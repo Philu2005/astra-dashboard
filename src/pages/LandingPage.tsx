@@ -27,7 +27,7 @@ const Section = ({ id, children, className }: { id?: string; children: ReactNode
 
 /* ─── hero ─── */
 const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
-  <section className="relative overflow-hidden pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pt-16 lg:min-h-[540px] xl:min-h-[600px]">
+  <section className="relative pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pt-16 lg:min-h-[540px] xl:min-h-[600px]">
     {/* left – text content */}
     <div className="relative z-10 max-w-xl space-y-6 lg:max-w-[45%]">
       <h1 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
@@ -58,8 +58,8 @@ const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
       </div>
     </div>
 
-    {/* right – hero art: breaks out of the max-w container */}
-    <div className="mt-10 lg:mt-0 lg:absolute lg:top-0 lg:bottom-0 lg:right-0 lg:w-[55vw] xl:w-[52vw] flex items-center justify-end" style={{ right: 'calc((100vw - 1200px) / -2 - 0px)' }}>
+    {/* right – hero art: right-aligned within the container, expanding leftward */}
+    <div className="mt-10 lg:mt-0 lg:absolute lg:top-0 lg:bottom-0 lg:right-0 lg:w-[60%] xl:w-[58%] flex items-center justify-end">
       <HeroDashboardPreview />
     </div>
   </section>
