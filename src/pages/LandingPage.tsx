@@ -27,7 +27,7 @@ const Section = ({ id, children, className }: { id?: string; children: ReactNode
 
 /* ─── hero ─── */
 const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
-  <section className="relative pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pt-16 lg:min-h-[540px] xl:min-h-[600px]">
+  <section className="relative overflow-hidden pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pt-16 lg:min-h-[540px] xl:min-h-[600px]">
     {/* left – text content */}
     <div className="relative z-10 max-w-xl space-y-6 lg:max-w-[45%]">
       <h1 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
