@@ -479,7 +479,7 @@ const TicketPanelsPage: React.FC = () => {
                             </p>
                             <StatusBadge tone={st.tone} text={st.text} />
                             {isPanelDirty && (
-                              <span className="flex h-2 w-2 rounded-full bg-astra-purple shadow-[0_0_8px_rgba(75,70,200,0.6)]" title="Ungespeicherte Änderungen" />
+                              <span className="flex h-2 w-2 rounded-full bg-astra-purple shadow-[0_0_8px_rgba(75,70,200,0.6)] shrink-0" title="Ungespeicherte Änderungen" />
                             )}
                           </div>
                           {panel.description && !isExpanded && (

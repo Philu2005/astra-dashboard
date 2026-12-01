@@ -158,7 +158,7 @@ const TicketLogPage: React.FC = () => {
                     <span className="text-[#dbe3ff] font-medium">Konfiguration</span>
                   </div>
                   <div className="flex items-center gap-2 text-[0.85rem]">
-                    <div className={`h-2.5 w-2.5 rounded-full ${isActive ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-[#3a3d5a]'}`} />
+                    <div className={`h-2.5 w-2.5 rounded-full shrink-0 ${isActive ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-[#3a3d5a]'}`} />
                     <span className={isActive ? 'text-emerald-400' : 'text-[#8b8fad]'}>
                       {isActive ? 'Aktiv' : 'Inaktiv'}
                     </span>
