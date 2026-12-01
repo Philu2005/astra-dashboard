@@ -185,12 +185,12 @@ class AstraClient:
         return await self._request("GET", f"/moderation/blacklist/{guild_id}", params={"user_id": user_id})
 
     async def post_blacklist_status(self, guild_id: str, user_id: str, enabled: bool) -> dict[str, Any]:
-        """POST /moderation/blacklist/{guild_id}/status?user_id=<user_id> { json: { enabled } }"""
+        """POST /moderation/blacklist/{guild_id}/status?user_id=<user_id>"""
         return await self._request(
             "POST",
             f"/moderation/blacklist/{guild_id}/status",
             params={"user_id": user_id},
-            json={"enabled": enabled},
+            json={"status": 1 if enabled else 0},
         )
 
     async def get_blacklist_words(self, guild_id: str, user_id: str) -> dict[str, Any]:

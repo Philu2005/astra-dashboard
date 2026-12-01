@@ -73,31 +73,57 @@ async def put_automod(guild_id: str, request: Request, body: dict[str, Any]) -> 
     return data
 
 
+
 # --- Blacklist ---
 @router.get("/blacklist/{guild_id}")
 async def get_blacklist(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
+
     try:
-        return await astra_client.get_blacklist_status(guild_id, user_id)
+        data = await astra_client.get_blacklist_status(guild_id, user_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
+
+    blacklist = data.get("blacklist", {}) if isinstance(data, dict) else {}
+
+    return {
+        "success": bool(data.get("success", True)),
+        "enabled": bool(blacklist.get("enabled", False)),
+    }
 
 
 @router.post("/blacklist/{guild_id}/status")
-async def post_blacklist_status(guild_id: str, request: Request, body: dict[str, Any]) -> dict[str, Any]:
+async def post_blacklist_status(
+    guild_id: str,
+    request: Request,
+    body: dict[str, Any],
+) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     enabled = body.get("enabled")
+
     if not isinstance(enabled, bool):
         raise HTTPException(status_code=400, detail="Ungültiger Status.")
+
     try:
-        return await astra_client.post_blacklist_status(guild_id, user_id, enabled)
+        data = await astra_client.post_blacklist_status(
+            guild_id, user_id, enabled
+        )
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
+    return {
+        "success": bool(data.get("success", True)),
+        "enabled": bool(data.get("status", 0)),
+    }
+
 
 @router.get("/blacklist/{guild_id}/words")
-async def get_blacklist_words(guild_id: str, request: Request) -> dict[str, Any]:
+async def get_blacklist_words(
+    guild_id: str,
+    request: Request,
+) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
+
     try:
         return await astra_client.get_blacklist_words(guild_id, user_id)
     except AstraApiError as exc:
@@ -105,27 +131,42 @@ async def get_blacklist_words(guild_id: str, request: Request) -> dict[str, Any]
 
 
 @router.post("/blacklist/{guild_id}/words")
-async def post_blacklist_words(guild_id: str, request: Request, body: dict[str, Any]) -> dict[str, Any]:
+async def post_blacklist_words(
+    guild_id: str,
+    request: Request,
+    body: dict[str, Any],
+) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     words = body.get("words")
-    if not isinstance(words, list):
+
+    if not isinstance(words, list) or not all(isinstance(w, str) for w in words):
         raise HTTPException(status_code=400, detail="Ungültige Wortliste.")
+
     try:
-        return await astra_client.post_blacklist_words(guild_id, user_id, words)
+        await astra_client.post_blacklist_words(guild_id, user_id, words)
+        return await astra_client.get_blacklist_words(guild_id, user_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
 
 @router.delete("/blacklist/{guild_id}/words")
-async def delete_blacklist_words(guild_id: str, request: Request, body: dict[str, Any]) -> dict[str, Any]:
+async def delete_blacklist_words(
+    guild_id: str,
+    request: Request,
+    body: dict[str, Any],
+) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     words = body.get("words")
-    if not isinstance(words, list):
+
+    if not isinstance(words, list) or not all(isinstance(w, str) for w in words):
         raise HTTPException(status_code=400, detail="Ungültige Wortliste.")
+
     try:
-        return await astra_client.delete_blacklist_words(guild_id, user_id, words)
+        await astra_client.delete_blacklist_words(guild_id, user_id, words)
+        return await astra_client.get_blacklist_words(guild_id, user_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
+
 
 
 # --- Modlog ---
