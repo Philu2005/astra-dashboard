@@ -1,4 +1,3 @@
-```
 import { ArrowRight, Check, ChevronDown, ChevronRight, Shield, Ticket, Zap, Trophy, UserPlus, Star, ClipboardList, Bell, Coins, Gamepad2, HardDrive, Monitor, Settings, MessageSquare, Bot, Layout, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -485,4 +484,3 @@ export const LandingPage = () => {
       </div>
   );
 };
-```
