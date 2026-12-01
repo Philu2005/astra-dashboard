@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+    <title>Animierter Schneefall für Astra Winterwelt</title>
+    <g fill="#eaf6ff">
+        <circle class="flake f1" cx="820" cy="80" r="2.2" opacity=".55"/>
+        <circle class="flake f2" cx="960" cy="160" r="2.8" opacity=".68"/>
+        <circle class="flake f3" cx="1110" cy="65" r="1.8" opacity=".58"/>
+        <circle class="flake f4" cx="1250" cy="220" r="2.4" opacity=".62"/>
+        <circle class="flake f5" cx="1450" cy="110" r="2" opacity=".65"/>
+        <circle class="flake f6" cx="1510" cy="300" r="2.7" opacity=".6"/>
+        <circle class="flake f7" cx="880" cy="390" r="2" opacity=".5"/>
+        <circle class="flake f8" cx="1060" cy="470" r="2.5" opacity=".62"/>
+        <circle class="flake f9" cx="1330" cy="390" r="2.1" opacity=".58"/>
+        <circle class="flake f10" cx="1540" cy="560" r="2.4" opacity=".65"/>
+        <circle class="flake f11" cx="990" cy="650" r="1.8" opacity=".55"/>
+        <circle class="flake f12" cx="1200" cy="740" r="2.5" opacity=".58"/>
+        <circle class="flake f13" cx="1400" cy="610" r="2" opacity=".62"/>
+        <circle class="flake f14" cx="1580" cy="790" r="2.3" opacity=".55"/>
+    </g>
+    <style>
+        .flake { animation: drift 18s linear infinite; }
+        .f1 { --dx: 34px; animation-duration: 17s; animation-delay: -8s; }
+        .f2 { --dx: -24px; animation-duration: 22s; animation-delay: -13s; }
+        .f3 { --dx: 18px; animation-duration: 19s; animation-delay: -4s; }
+        .f4 { --dx: -32px; animation-duration: 24s; animation-delay: -16s; }
+        .f5 { --dx: 28px; animation-duration: 20s; animation-delay: -10s; }
+        .f6 { --dx: -18px; animation-duration: 23s; animation-delay: -5s; }
+        .f7 { --dx: 22px; animation-duration: 21s; animation-delay: -15s; }
+        .f8 { --dx: -26px; animation-duration: 18s; animation-delay: -3s; }
+        .f9 { --dx: 30px; animation-duration: 25s; animation-delay: -18s; }
+        .f10 { --dx: -20px; animation-duration: 20s; animation-delay: -11s; }
+        .f11 { --dx: 25px; animation-duration: 22s; animation-delay: -7s; }
+        .f12 { --dx: -28px; animation-duration: 19s; animation-delay: -14s; }
+        .f13 { --dx: 16px; animation-duration: 24s; animation-delay: -9s; }
+        .f14 { --dx: -22px; animation-duration: 21s; animation-delay: -17s; }
+        @keyframes drift {
+        from { transform: translate3d(0,-920px,0); }
+        to { transform: translate3d(var(--dx),920px,0); }
+        }
+        @media (prefers-reduced-motion: reduce) { .flake { animation: none !important; } }
+    </style>
+</svg>

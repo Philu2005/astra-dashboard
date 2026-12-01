@@ -1,4 +1,4 @@
-import winterHeroSvg from '@/assets/astra-winter-hero.svg';
+import winterHeroSvg from '@/assets/astra-winter-mascot.svg';
 
 /* ────────────────────────────────────────────
    Hero product visualisation – Winter SVG

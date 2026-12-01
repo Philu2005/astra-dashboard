@@ -1,0 +1,121 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="mascotTitle mascotDesc"><title id="mascotTitle">Astra – animiertes Wintermaskottchen</title><desc id="mascotDesc">Das originale Astra-Sternmaskottchen schwebt dezent und lebendig vor der Winterlandschaft.</desc><defs>
+  <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9eb6d2" stop-opacity=".20"/>
+    <stop offset="1" stop-color="#526b8b" stop-opacity=".08"/>
+  </linearGradient>
+  <radialGradient id="moonGlow">
+    <stop offset="0" stop-color="#b9eaff" stop-opacity=".19"/>
+    <stop offset="1" stop-color="#7de3ff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="treeBack" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#172943"/>
+    <stop offset="1" stop-color="#0b172b"/>
+  </linearGradient>
+  <linearGradient id="treeFront" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#203b56"/>
+    <stop offset="1" stop-color="#102238"/>
+  </linearGradient>
+  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#b9f4ff"/>
+    <stop offset="1" stop-color="#55cce9"/>
+  </linearGradient>
+  <linearGradient id="starFace" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset=".62" stop-color="#f2fbff"/>
+    <stop offset="1" stop-color="#d9f5ff"/>
+  </linearGradient>
+  <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#7de3ff"/>
+    <stop offset="1" stop-color="#4b46c8"/>
+  </linearGradient>
+  <!-- Echte Alpha-Maske: links vollständig transparent, nach rechts weich deckend. -->
+  <linearGradient id="leftFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0">
+    <stop offset="0%" stop-color="white" stop-opacity=".04"/>
+    <stop offset="8%" stop-color="white" stop-opacity=".18"/>
+    <stop offset="18%" stop-color="white" stop-opacity=".38"/>
+    <stop offset="30%" stop-color="white" stop-opacity=".60"/>
+    <stop offset="44%" stop-color="white" stop-opacity=".80"/>
+    <stop offset="58%" stop-color="white" stop-opacity=".94"/>
+    <stop offset="68%" stop-color="white" stop-opacity="1"/>
+    <stop offset="100%" stop-color="white" stop-opacity="1"/>
+  </linearGradient>
+  <mask id="sceneAlpha" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900" style="mask-type:alpha">
+    <rect width="1600" height="900" fill="url(#leftFade)"/>
+  </mask>
+  <!-- Transparent top/bottom edges hide the rectangular SVG boundary. -->
+  <linearGradient id="verticalFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="900">
+    <stop offset="0%" stop-color="white" stop-opacity="0"/>
+    <stop offset="5%" stop-color="white" stop-opacity=".18"/>
+    <stop offset="12%" stop-color="white" stop-opacity=".58"/>
+    <stop offset="20%" stop-color="white" stop-opacity=".90"/>
+    <stop offset="27%" stop-color="white" stop-opacity="1"/>
+    <stop offset="73%" stop-color="white" stop-opacity="1"/>
+    <stop offset="82%" stop-color="white" stop-opacity=".90"/>
+    <stop offset="90%" stop-color="white" stop-opacity=".58"/>
+    <stop offset="96%" stop-color="white" stop-opacity=".18"/>
+    <stop offset="100%" stop-color="white" stop-opacity="0"/>
+  </linearGradient>
+  <mask id="verticalAlpha" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900" style="mask-type:alpha">
+    <rect width="1600" height="900" fill="url(#verticalFade)"/>
+  </mask>
+  <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%">
+    <feGaussianBlur stdDeviation="30"/>
+  </filter>
+  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="10" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <g id="pine">
+    <path d="M0 0 L-45 72 L-25 68 L-61 126 L-35 119 L-75 184 L-31 176 L-91 249 L-44 239 L-111 322 L111 322 L44 239 L91 249 L31 176 L75 184 L35 119 L61 126 L25 68 L45 72 Z" fill="url(#treeBack)"/>
+    <path d="M0 0 L-7 72 L-25 68 L-9 112 L-35 119 L-11 164 L-31 176 L-8 219 L-44 239 L-4 257 L-75 322 L0 322 Z" fill="#263e59" opacity=".28"/>
+    <path d="M-44 239 Q-12 246 0 243 Q24 247 44 239 M-31 176 Q-8 184 0 181 Q15 185 31 176 M-35 119 Q-8 126 0 123 Q17 127 35 119 M-25 68 Q-7 76 0 73 Q13 77 25 68" fill="none" stroke="#a9c5df" stroke-opacity=".48" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0 322 V365" stroke="#172538" stroke-width="18" stroke-linecap="round"/>
+  </g>
+  <g id="flake" fill="#e7f5ff">
+    <circle r="2.2"/>
+  </g>
+  <radialGradient id="mascotAura" cx="50%" cy="48%" r="50%"><stop offset="0" stop-color="#7de3ff" stop-opacity=".11"/><stop offset=".58" stop-color="#527bd0" stop-opacity=".045"/><stop offset="1" stop-color="#527bd0" stop-opacity="0"/></radialGradient></defs>
+
+  <g><ellipse cx="1280" cy="438" rx="148" ry="174" fill="url(#mascotAura)"/><ellipse cx="1280" cy="690" rx="86" ry="9" fill="#030817" opacity=".28"/></g><g transform="translate(850 190) scale(.585)"><g class="astra-float" filter="url(#mascotDepth)">
+    <g class="astra-wings">
+      <!-- rear angular wing tips -->
+      <path d="M690 250 L570 150 L610 300 L690 360Z" fill="#202c9c" stroke="#1b2b70" stroke-width="8.4" stroke-linejoin="round"/>
+      <path d="M950 250 L1070 150 L1030 300 L950 360Z" fill="#202c9c" stroke="#1b2b70" stroke-width="8.4" stroke-linejoin="round"/>
+      <path d="M622 190 L672 238 L654 288Z" fill="url(#cyan)" opacity=".85"/>
+      <path d="M1018 190 L968 238 L986 288Z" fill="url(#cyan)" opacity=".85"/>
+    </g>
+
+    <path d="M820 72 L872 294 L1078 385 L872 405 L820 640 L768 405 L562 385 L768 294Z" fill="#131b8c" stroke="#1b2b70" stroke-width="12.6" stroke-linejoin="round"/>
+    <path d="M820 98 L860 308 L1035 382 L860 391 L820 603 L780 391 L605 382 L780 308Z" fill="#edf8fc" stroke="#64d8f4" stroke-width="6.3" stroke-linejoin="round"/>
+    <path d="M820 120 L846 310 L995 374 L846 377 L820 574 L794 377 L645 374 L794 310Z" fill="#fff" opacity=".45"/>
+
+    <!-- eyes -->
+    <g class="astra-eyes">
+      <ellipse cx="775" cy="365" rx="20" ry="30" fill="#10164f"/>
+      <ellipse cx="865" cy="365" rx="20" ry="30" fill="#10164f"/>
+      <ellipse cx="781" cy="354" rx="6" ry="9" fill="#fff"/>
+      <ellipse cx="871" cy="354" rx="6" ry="9" fill="#fff"/>
+    </g>
+    <path d="M790 418 Q820 447 850 418" fill="none" stroke="#11174f" stroke-width="7.0" stroke-linecap="round"/>
+    <ellipse cx="738" cy="402" rx="17" ry="9" fill="#70c9ed" opacity=".42"/>
+    <ellipse cx="902" cy="402" rx="17" ry="9" fill="#70c9ed" opacity=".42"/>
+
+    <!-- scarf -->
+    <g class="astra-scarf">
+      <path d="M710 455 Q820 490 930 455 L925 493 Q820 535 715 493Z" fill="url(#scarf)" stroke="#1b2b70" stroke-width="7.0" stroke-linejoin="round"/>
+      <path d="M906 482 Q950 506 943 575 L901 584 Q910 535 882 501Z" fill="#4143b5" stroke="#1b2b70" stroke-width="6.3" stroke-linejoin="round"/>
+      <path d="M729 470 Q820 498 912 470" fill="none" stroke="#8a8cf0" stroke-opacity=".65" stroke-width="4.2" stroke-linecap="round"/>
+    </g>
+  </g>
+  </g><style>
+    .astra-float { transform-box: fill-box; transform-origin: center; animation: astraFloat 7.2s ease-in-out infinite; }
+    .astra-wings { transform-box: fill-box; transform-origin: center; animation: wingTilt 6.4s ease-in-out infinite; }
+    .astra-scarf { transform-box: fill-box; transform-origin: 50% 0%; animation: scarfSway 5.6s ease-in-out infinite; }
+    .astra-eyes { transform-box: fill-box; transform-origin: center; animation: blink 7.1s infinite; }
+    @keyframes astraFloat { 0%,100% { transform: translateY(0) rotate(-.45deg); } 50% { transform: translateY(-7px) rotate(.45deg); } }
+    @keyframes wingTilt { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-1.1deg); } }
+    @keyframes scarfSway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(1.3deg); } }
+    @keyframes blink { 0%,47%,51%,100% { transform: scaleY(1); } 49% { transform: scaleY(.08); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
+  </style></svg>

@@ -10,7 +10,9 @@ import {
   footerSocialLinks,
   footerGroups,
 } from '@/lib/landing-content';
-import heroWinterScene from '@/assets/astra-winter-hero.svg?url';
+import heroWinterBackground from '@/assets/astra-winter-background.webp?url';
+import heroWinterFx from '@/assets/astra-winter-fx.svg?url';
+import heroWinterMascot from '@/assets/astra-winter-mascot.svg?url';
 
 /* ─── shared button styles ─── */
 const btnPrimary =
@@ -33,15 +35,37 @@ const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
           aria-hidden="true"
           className="pointer-events-none relative z-0 left-1/2 -translate-x-1/2 mt-8 w-screen max-w-none lg:absolute lg:left-auto lg:top-1/2 lg:mt-0 lg:w-[min(56vw,1080px)] lg:translate-x-0 lg:-translate-y-1/2 lg:right-[calc((100vw-100%)/-2)]"
       >
-        <img
-            src={heroWinterScene}
-            alt=""
-            className="block h-auto w-full object-contain"
-            width="1600"
-            height="900"
-            fetchPriority="high"
-            decoding="async"
-        />
+        <div className="relative w-full">
+          <img
+              src={heroWinterBackground}
+              alt=""
+              className="block h-auto w-full object-contain"
+              width="2400"
+              height="1350"
+              fetchPriority="high"
+              decoding="async"
+          />
+          <img
+              src={heroWinterMascot}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+              width="1600"
+              height="900"
+              loading="eager"
+              decoding="async"
+          />
+          <img
+              src={heroWinterFx}
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
+              width="1600"
+              height="900"
+              loading="eager"
+              decoding="async"
+          />
+        </div>
       </div>
 
       {/* Text remains above the transparent left fade of the illustration. */}
