@@ -27,39 +27,39 @@ const Section = ({ id, children, className }: { id?: string; children: ReactNode
 
 /* ─── hero ─── */
 const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
-  <section className="pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pt-16">
-    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-      {/* left */}
-      <div className="space-y-6">
-        <h1 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
-          Mehr{' '}
-          <span className="bg-gradient-to-r from-[#6b63e8] via-[#4b46c8] to-[#7de3ff] bg-clip-text text-transparent">
-            Kontrolle
-          </span>{' '}
-          über deinen Discord‑Server.
-        </h1>
-        <p className="max-w-xl text-[1.05rem] leading-relaxed text-[#b0b8d4] sm:text-[1.15rem]">
-          Moderation, Tickets, Automatisierung, Levelsystem und vieles mehr – mit Astra verwaltest du die wichtigsten Bereiche deines Discord‑Servers an einem Ort. Über das Dashboard richtest du deine Funktionen bequem ein und behältst den Überblick.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <a href={ctaLinks.invite} className={btnPrimary}>
-            Astra zu Discord hinzufügen <ArrowRight className="h-4 w-4" />
-          </a>
-          <a href={ctaLinks.dashboard} className={btnSecondary}>
-            Dashboard entdecken
-          </a>
-        </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-[#9ca4c0]">
-          {['Moderation', 'Ticketsystem', 'Automatisierung', 'Level & Community'].map((t) => (
-            <span key={t} className="inline-flex items-center gap-1.5">
-              <Check className="h-3.5 w-3.5 text-[#7de3ff]" />
-              {t}
-            </span>
-          ))}
-        </div>
+  <section className="relative pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pt-16 lg:min-h-[540px] xl:min-h-[600px]">
+    {/* left – text content */}
+    <div className="relative z-10 max-w-xl space-y-6 lg:max-w-[45%]">
+      <h1 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
+        Mehr{' '}
+        <span className="bg-gradient-to-r from-[#6b63e8] via-[#4b46c8] to-[#7de3ff] bg-clip-text text-transparent">
+          Kontrolle
+        </span>{' '}
+        über deinen Discord‑Server.
+      </h1>
+      <p className="max-w-xl text-[1.05rem] leading-relaxed text-[#b0b8d4] sm:text-[1.15rem]">
+        Moderation, Tickets, Automatisierung, Levelsystem und vieles mehr – mit Astra verwaltest du die wichtigsten Bereiche deines Discord‑Servers an einem Ort. Über das Dashboard richtest du deine Funktionen bequem ein und behältst den Überblick.
+      </p>
+      <div className="flex flex-wrap gap-3">
+        <a href={ctaLinks.invite} className={btnPrimary}>
+          Astra zu Discord hinzufügen <ArrowRight className="h-4 w-4" />
+        </a>
+        <a href={ctaLinks.dashboard} className={btnSecondary}>
+          Dashboard entdecken
+        </a>
       </div>
+      <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-[#9ca4c0]">
+        {['Moderation', 'Ticketsystem', 'Automatisierung', 'Level & Community'].map((t) => (
+          <span key={t} className="inline-flex items-center gap-1.5">
+            <Check className="h-3.5 w-3.5 text-[#7de3ff]" />
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
 
-      {/* right – product visualisation */}
+    {/* right – hero art: breaks out of the max-w container */}
+    <div className="mt-10 lg:mt-0 lg:absolute lg:top-0 lg:bottom-0 lg:right-0 lg:w-[55vw] xl:w-[52vw] flex items-center justify-end" style={{ right: 'calc((100vw - 1200px) / -2 - 0px)' }}>
       <HeroDashboardPreview />
     </div>
   </section>
