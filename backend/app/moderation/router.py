@@ -60,8 +60,6 @@ async def put_automod(guild_id: str, request: Request, body: dict[str, Any]) -> 
         payload["rules"] = body["rules"]
     if "capslock" in body:
         payload["capslock"] = body["capslock"]
-    if "blacklist" in body:
-        payload["blacklist"] = body["blacklist"]
 
     try:
         data = await astra_client.put_automod_config(guild_id, user_id, payload)

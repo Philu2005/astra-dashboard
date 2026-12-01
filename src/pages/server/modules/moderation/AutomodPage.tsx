@@ -48,7 +48,8 @@ const AutomodPage: React.FC = () => {
 
   const buildConfig = useCallback((): Record<string, any> => {
     // Payload-Struktur entspricht der internen Astra-API:
-    // { rules, capslock: {enabled, percent}, blacklist: {enabled} }
+    // { rules, capslock: {enabled, percent} }
+    // Blacklist wird über separaten Endpunkt verwaltet.
     const capsPercentNum = capsPercent === '' ? undefined : Number(capsPercent);
     return {
       rules: rules
@@ -63,11 +64,8 @@ const AutomodPage: React.FC = () => {
         enabled: capsEnabled,
         percent: capsPercentNum,
       },
-      blacklist: {
-        enabled: Boolean(profanityEnabled),
-      },
     };
-  }, [rules, capsEnabled, capsPercent, profanityEnabled]);
+  }, [rules, capsEnabled, capsPercent]);
 
   const normalizeAction = (a: any): string => {
     const v = String(a ?? '').toLowerCase();
@@ -185,9 +183,14 @@ const AutomodPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await moderationApi.getAutomod(guildId);
+        const [autoRes, blackRes] = await Promise.all([
+          moderationApi.getAutomod(guildId),
+          moderationApi.getBlacklist(guildId)
+        ]);
         if (!active) return;
-        applyConfig(res.config || {});
+        applyConfig(autoRes.config || {});
+        // Status explizit setzen, da wir ihn separat laden
+        setProfanityEnabled(blackRes.enabled ?? false);
       } catch (e: any) {
         if (!active) return;
         setError(e?.message || 'Fehler beim Laden der AutoMod‑Konfiguration.');
@@ -209,14 +212,19 @@ const AutomodPage: React.FC = () => {
       setSaveState('success');
       setTimeout(() => setSaveState('idle'), 1600);
       try {
-        const fresh = await moderationApi.getAutomod(guildId);
+        const [fresh, freshBlack] = await Promise.all([
+          moderationApi.getAutomod(guildId),
+          moderationApi.getBlacklist(guildId)
+        ]);
         const cfg = fresh.config || {};
         applyConfig(cfg);
+        const pEn = freshBlack.enabled ?? false;
+        setProfanityEnabled(pEn);
         const snap = JSON.stringify({
           rules: parseRules(cfg),
           capsEnabled: toBool(cfg?.capslock?.enabled ?? false),
           capsPercent: cfg?.capslock?.percent ?? '',
-          profanityEnabled: toBool(cfg?.blacklist?.enabled ?? false),
+          profanityEnabled: pEn,
         });
         setInitialSnapshot(snap);
       } catch {
