@@ -111,13 +111,6 @@ export const dropdownRessourcen: DropdownItem[] = [
     icon: Sparkles,
     color: '#f59e0b',
   },
-  {
-    label: 'Blog',
-    description: 'Spannende Einblicke, Tipps und Neuigkeiten rund um Astra.',
-    href: '/blog',
-    icon: Newspaper,
-    color: '#7de3ff',
-  },
 ];
 
 export const landingHighlights = ['Modular', 'Leistungsstark', 'Deutschsprachig', 'Kostenlos'];

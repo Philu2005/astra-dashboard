@@ -3,7 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { AstraLogo } from '@/components/AstraLogo';
 import { cn } from '@/lib/utils';
-import { ctaLinks, dropdownRessourcen, dropdownWissen, DropdownItem } from '@/lib/landing-content';
+import { ctaLinks, dropdownRessourcen, DropdownItem } from '@/lib/landing-content';
 import { withFrom } from '@/lib/returnTo';
 
 const buttonPrimary =
@@ -150,7 +150,6 @@ const NavDropdown = ({
 export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftContent, customRightContent, showBackButton, backTo = '/', backLabel = 'Zurück' }: SharedNavbarProps) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [wissenOpen, setWissenOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const { authenticated, loading: authLoading, user } = useAuth();
   const isAdmin = user?.id === '789555434201677824';
