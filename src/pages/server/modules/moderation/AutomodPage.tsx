@@ -12,8 +12,9 @@ import { StyledSelect } from '@/components/ui/StyledSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledBadge } from '@/components/ui/StyledBadge';
 import { StatCard } from '@/components/StatCard';
-import { CaseSensitive, ListChecks, ShieldAlert, Plus, Trash2, HelpCircle } from 'lucide-react';
+import { CaseSensitive, ListChecks, ShieldAlert, Plus, Trash2, HelpCircle, ChevronDown, X, Loader2 } from 'lucide-react';
 import { StyledTooltip } from '@/components/ui/StyledTooltip';
+import { StyledInput } from '@/components/ui/StyledInput';
 
 type SaveState = 'idle' | 'saving' | 'success' | 'error';
 
@@ -29,6 +30,12 @@ const AutomodPage: React.FC = () => {
   const [capsPercent, setCapsPercent] = useState<number | ''>('');
 
   const [profanityEnabled, setProfanityEnabled] = useState<boolean>(false);
+  const [blacklistExpanded, setBlacklistExpanded] = useState(false);
+  const [blacklistWords, setBlacklistWords] = useState<string[]>([]);
+  const [loadingWords, setLoadingWords] = useState(false);
+  const [newWord, setNewWord] = useState('');
+  const [wordActionLoading, setWordActionLoading] = useState<string | null>(null);
+  const [addingWord, setAddingWord] = useState(false);
 
   const ACTION_OPTIONS = useMemo(
     () => [
@@ -104,6 +111,71 @@ const AutomodPage: React.FC = () => {
     // blacklist: { enabled } aus der internen API
     const profEn = cfg?.blacklist?.enabled ?? false;
     setProfanityEnabled(toBool(profEn));
+  };
+
+  const loadBlacklistWords = useCallback(async () => {
+    if (!guildId) return;
+    setLoadingWords(true);
+    try {
+      const res = await moderationApi.getBlacklistWords(guildId);
+      setBlacklistWords(res.words || []);
+    } catch (e: any) {
+      console.error('Failed to load blacklist words:', e);
+    } finally {
+      setLoadingWords(false);
+    }
+  }, [guildId]);
+
+  useEffect(() => {
+    if (blacklistExpanded && blacklistWords.length === 0) {
+      loadBlacklistWords();
+    }
+  }, [blacklistExpanded, loadBlacklistWords]);
+
+  const toggleBlacklistStatus = async (enabled: boolean) => {
+    if (!guildId) return;
+    // Wir setzen es sofort lokal für schnelles Feedback
+    setProfanityEnabled(enabled);
+    try {
+      await moderationApi.updateBlacklistStatus(guildId, enabled);
+    } catch (e: any) {
+      // Bei Fehler zurückrollen
+      setProfanityEnabled(!enabled);
+      setError(e?.message || 'Status konnte nicht aktualisiert werden.');
+    }
+  };
+
+  const addWord = async () => {
+    const word = newWord.trim().toLowerCase();
+    if (!word || !guildId) return;
+    if (blacklistWords.includes(word)) {
+      setNewWord('');
+      return;
+    }
+
+    setAddingWord(true);
+    try {
+      await moderationApi.addBlacklistWords(guildId, [word]);
+      setBlacklistWords(prev => [...prev, word]);
+      setNewWord('');
+    } catch (e: any) {
+      setError(e?.message || 'Wort konnte nicht hinzugefügt werden.');
+    } finally {
+      setAddingWord(false);
+    }
+  };
+
+  const removeWord = async (word: string) => {
+    if (!guildId) return;
+    setWordActionLoading(word);
+    try {
+      await moderationApi.deleteBlacklistWords(guildId, [word]);
+      setBlacklistWords(prev => prev.filter(w => w !== word));
+    } catch (e: any) {
+      setError(e?.message || 'Wort konnte nicht entfernt werden.');
+    } finally {
+      setWordActionLoading(null);
+    }
   };
 
   useEffect(() => {
@@ -390,10 +462,78 @@ const AutomodPage: React.FC = () => {
                     </p>
                     <div className="flex items-center justify-between gap-4">
                       <span className="text-[0.85rem] text-[#9ca2be] truncate">Filter aktivieren</span>
-                      <StyledSwitch checked={profanityEnabled} onChange={(v) => setProfanityEnabled(v)} className="shrink-0" />
+                      <StyledSwitch checked={profanityEnabled} onChange={(v) => toggleBlacklistStatus(v)} className="shrink-0" />
                     </div>
                   </div>
                 </div>
+
+                <div className="mt-4 pt-3 border-t border-border">
+                  <button 
+                    onClick={() => setBlacklistExpanded(!blacklistExpanded)}
+                    className="flex items-center justify-between w-full group transition-colors"
+                  >
+                    <div className="text-[0.82rem] font-medium text-[#dbe3ff]">Manuelle Wort-Blacklist</div>
+                    <ChevronDown className={`w-4 h-4 text-[#6b7194] group-hover:text-white transition-transform duration-200 ${blacklistExpanded ? 'rotate-180' : ''}`} />
+                  </button>
+
+                  {blacklistExpanded && (
+                    <div className="mt-3 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+                      <div className="flex gap-2">
+                        <StyledInput 
+                          placeholder="Neues Wort..." 
+                          value={newWord}
+                          onChange={(e) => setNewWord(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && addWord()}
+                          className="h-9 text-[0.85rem]"
+                          disabled={addingWord}
+                        />
+                        <StyledButton 
+                          size="sm" 
+                          onClick={addWord} 
+                          disabled={addingWord || !newWord.trim()}
+                          className="h-9 px-3 shrink-0"
+                        >
+                          {addingWord ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+                        </StyledButton>
+                      </div>
+
+                      <div className="min-h-[40px]">
+                        {loadingWords ? (
+                          <div className="flex items-center justify-center py-4">
+                            <Loader2 className="w-5 h-5 text-astra-purple animate-spin" />
+                          </div>
+                        ) : blacklistWords.length === 0 ? (
+                          <p className="text-[0.8rem] text-muted-foreground text-center py-2 italic">
+                            Noch keine eigenen Wörter hinterlegt.
+                          </p>
+                        ) : (
+                          <div className="flex flex-wrap gap-1.5">
+                            {blacklistWords.map((word) => (
+                              <div 
+                                key={word} 
+                                className="group flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-md bg-[#1d2238] border border-[#353c56] hover:border-astra-purple/40 transition-colors"
+                              >
+                                <span className="text-[0.82rem] text-[#c1c7de]">{word}</span>
+                                <button 
+                                  onClick={() => removeWord(word)}
+                                  disabled={wordActionLoading === word}
+                                  className="p-0.5 rounded-sm hover:bg-red-500/20 text-[#6b7194] hover:text-red-400 transition-colors disabled:opacity-50"
+                                >
+                                  {wordActionLoading === word ? (
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                  ) : (
+                                    <X className="w-3 h-3" />
+                                  )}
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <div className="mt-4 pt-3 border-t border-border">
                   <div className="text-[0.82rem] font-medium text-[#dbe3ff] mb-2">Erkennungsmöglichkeiten</div>
                   <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">

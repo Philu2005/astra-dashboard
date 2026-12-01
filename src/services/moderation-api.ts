@@ -38,6 +38,28 @@ export const moderationApi = {
     return handleResponse<AutomodResponse>(res);
   },
 
+  // Blacklist
+  async getBlacklist(guildId: string): Promise<{ success: boolean; enabled: boolean }> {
+    const res = await apiClient.get(`/moderation/blacklist/${guildId}`);
+    return handleResponse<{ success: boolean; enabled: boolean }>(res);
+  },
+  async updateBlacklistStatus(guildId: string, enabled: boolean): Promise<{ success: boolean; enabled: boolean }> {
+    const res = await apiClient.post(`/moderation/blacklist/${guildId}/status`, { enabled });
+    return handleResponse<{ success: boolean; enabled: boolean }>(res);
+  },
+  async getBlacklistWords(guildId: string): Promise<{ success: boolean; words: string[] }> {
+    const res = await apiClient.get(`/moderation/blacklist/${guildId}/words`);
+    return handleResponse<{ success: boolean; words: string[] }>(res);
+  },
+  async addBlacklistWords(guildId: string, words: string[]): Promise<{ success: boolean; words: string[] }> {
+    const res = await apiClient.post(`/moderation/blacklist/${guildId}/words`, { words });
+    return handleResponse<{ success: boolean; words: string[] }>(res);
+  },
+  async deleteBlacklistWords(guildId: string, words: string[]): Promise<{ success: boolean; words: string[] }> {
+    const res = await apiClient.delete(`/moderation/blacklist/${guildId}/words`, { words });
+    return handleResponse<{ success: boolean; words: string[] }>(res);
+  },
+
   // Modlog
   async getModlog(guildId: string): Promise<ModlogResponse> {
     const res = await apiClient.get(`/moderation/modlog/${guildId}`);

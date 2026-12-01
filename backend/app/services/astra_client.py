@@ -179,6 +179,44 @@ class AstraClient:
             json=config,
         )
 
+    # --- Moderation: Blacklist ---
+    async def get_blacklist_status(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /moderation/blacklist/{guild_id}?user_id=<user_id>"""
+        return await self._request("GET", f"/moderation/blacklist/{guild_id}", params={"user_id": user_id})
+
+    async def post_blacklist_status(self, guild_id: str, user_id: str, enabled: bool) -> dict[str, Any]:
+        """POST /moderation/blacklist/{guild_id}/status?user_id=<user_id> { json: { enabled } }"""
+        return await self._request(
+            "POST",
+            f"/moderation/blacklist/{guild_id}/status",
+            params={"user_id": user_id},
+            json={"enabled": enabled},
+        )
+
+    async def get_blacklist_words(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /moderation/blacklist/{guild_id}/words?user_id=<user_id>"""
+        return await self._request("GET", f"/moderation/blacklist/{guild_id}/words", params={"user_id": user_id})
+
+    async def post_blacklist_words(self, guild_id: str, user_id: str, words: list[str]) -> dict[str, Any]:
+        """POST /moderation/blacklist/{guild_id}/words?user_id=<user_id> { json: { words } }"""
+        return await self._request(
+            "POST",
+            f"/moderation/blacklist/{guild_id}/words",
+            params={"user_id": user_id},
+            json={"words": words},
+        )
+
+    async def delete_blacklist_words(self, guild_id: str, user_id: str, words: list[str]) -> dict[str, Any]:
+        """DELETE /moderation/blacklist/{guild_id}/words?user_id=<user_id> { json: { words } }"""
+        # Hinweis: Einige APIs unterstützen Body in DELETE nicht direkt über alle Proxies. 
+        # Falls die interne API es so erwartet, senden wir es so.
+        return await self._request(
+            "DELETE",
+            f"/moderation/blacklist/{guild_id}/words",
+            params={"user_id": user_id},
+            json={"words": words},
+        )
+
     # --- Moderation: Modlog ---
     async def get_modlog(self, guild_id: str, user_id: str) -> dict[str, Any]:
         """GET /moderation/modlog/{guild_id}?user_id=<user_id>"""
