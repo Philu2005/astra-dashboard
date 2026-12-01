@@ -8,7 +8,7 @@ export const updatesContent: UpdateEntry[] = [
     category: 'Moderation',
     illustration: 'moderation',
     date: '15. Nov 2026',
-    tags: ['Sicherheit', 'Automod', 'Management'],
+    tags: ['Moderation', 'Features'],
     isFeatured: true,
     detailHeadline: 'Deine Community. Deine Regeln.',
     detailIntro: 'Ich weiß selbst, wie viel Arbeit eine wachsende Community machen kann. Deshalb habe ich Astra so entwickelt, dass er dir den Rücken freihält. Eine gesunde Community braucht klare Leitplanken, und mit den Moderations-Tools von Astra kannst du diese ganz einfach setzen.',
@@ -38,7 +38,7 @@ export const updatesContent: UpdateEntry[] = [
     category: 'Ticketsystem',
     illustration: 'tickets',
     date: '10. Nov 2026',
-    tags: ['Support', 'Organisation', 'Tickets'],
+    tags: ['Features'],
     detailHeadline: 'Support ohne Chaos.',
     detailIntro: 'Wenn die ersten Support-Fragen im Chat untergehen, wird es Zeit für ein Ticket-System. Ich habe das System für Astra so entworfen, dass es sowohl für die Nutzer als auch für die Supporter intuitiv bleibt. Guter Support fängt nämlich bei einer sauberen Organisation an.',
     sections: [
@@ -67,7 +67,7 @@ export const updatesContent: UpdateEntry[] = [
     category: 'Community',
     illustration: 'levels',
     date: '05. Nov 2026',
-    tags: ['Leveling', 'Motivation', 'Rollen'],
+    tags: ['Community', 'Features'],
     detailHeadline: 'Aktivität, die sich lohnt.',
     detailIntro: 'Eine aktive Community lebt von der Beteiligung ihrer Mitglieder. Mit dem Levelsystem wollte ich einen Weg schaffen, diese Aktivität nicht nur zu messen, sondern auch zu feiern. Es macht einfach Spaß zu sehen, wie man selbst und andere im Level aufsteigen.',
     sections: [
@@ -97,7 +97,7 @@ export const updatesContent: UpdateEntry[] = [
     category: 'Economy',
     illustration: 'economy',
     date: '01. Nov 2026',
-    tags: ['Economy', 'Games', 'Fun'],
+    tags: ['Community', 'Features'],
     detailHeadline: 'Deine Community. Deine Wirtschaft.',
     detailIntro: 'Warum nicht eine eigene kleine Welt auf deinem Discord-Server schaffen? Das Economy-System war eines der komplexesten Features, die ich für Astra entwickelt habe. Es gibt deiner Community eine zusätzliche Dimension, in der Mitglieder interagieren und sich messen können.',
     sections: [
@@ -128,7 +128,7 @@ export const updatesContent: UpdateEntry[] = [
     category: 'Backups',
     illustration: 'backups',
     date: '28. Okt 2026',
-    tags: ['Backup', 'Sicherheit', 'Admin'],
+    tags: ['Moderation', 'Features'],
     detailHeadline: 'Sicherheit beginnt mit Vorbereitung.',
     detailIntro: 'Es gibt nichts Schlimmeres, als eine mühsam aufgebaute Server-Struktur durch einen Fehler zu verlieren. Deshalb war mir das Backup-System für Astra besonders wichtig. Es ist deine Versicherung für den Fall der Fälle.',
     sections: [
@@ -159,7 +159,7 @@ export const updatesContent: UpdateEntry[] = [
     category: 'Automation',
     illustration: 'automation',
     date: '20. Okt 2026',
-    tags: ['Automatisierung', 'Rollen', 'Benachrichtigungen'],
+    tags: ['Features', 'Updates'],
     detailHeadline: 'Astra übernimmt die Routine.',
     detailIntro: 'Discord-Server zu verwalten bedeutet oft, immer wieder die gleichen Aufgaben zu erledigen. Genau hier setze ich mit Astras Automatisierungs-Features an. Mein Ziel war es, alles, was sich automatisieren lässt, auch wirklich dem Bot zu überlassen.',
     sections: [
@@ -190,7 +190,7 @@ export const updatesContent: UpdateEntry[] = [
     category: 'Dashboard',
     illustration: 'dashboard',
     date: '15. Okt 2026',
-    tags: ['Dashboard', 'Web', 'UI'],
+    tags: ['Dashboard', 'Features'],
     detailHeadline: 'Alles im Blick. Alles an einem Ort.',
     detailIntro: 'Commands in Discord sind zwar schnell, aber für komplexe Einstellungen ist eine grafische Oberfläche oft besser. Deshalb habe ich das Astra Dashboard entwickelt. Es ist das Kontrollzentrum für deinen Server, direkt in deinem Browser.',
     sections: [
@@ -212,5 +212,53 @@ export const updatesContent: UpdateEntry[] = [
       'Ticketverwaltung'
     ],
     closingSentence: 'Die Verwaltung deines Servers – übersichtlich und zentral.'
+  },
+  {
+    id: 'automod-filter',
+    title: 'Dein Server, deine Regeln – Automod und individuelle Filter',
+    description: 'Schütze deine Community effizient vor Spam und Beleidigungen. Nutze vordefinierte oder erstelle eigene Filterregeln.',
+    category: 'Moderation',
+    illustration: 'moderation',
+    date: '10. Okt 2026',
+    tags: ['Moderation', 'Updates'],
+    detailHeadline: 'Präzise Filter für eine saubere Community.',
+    detailIntro: 'Ein guter Server braucht klare Regeln. Ich habe das Automod-System so flexibel wie möglich gestaltet, damit du genau festlegen kannst, was auf deinem Server erlaubt ist und was nicht.',
+    sections: [
+      {
+        title: 'Intelligente Filterung',
+        content: 'Von Capslock-Schutz bis hin zu komplexen Wort-Blacklists – Astra erkennt unerwünschte Inhalte zuverlässig und reagiert sofort nach deinen Vorgaben.'
+      }
+    ],
+    highlights: [
+      'Individuelle Blacklists',
+      'Capslock-Filter',
+      'Echtzeit-Moderation',
+      'Anti-Spam Schutz'
+    ],
+    closingSentence: 'Sicherheit, die man nicht sieht, aber spürt.'
+  },
+  {
+    id: 'notifications',
+    title: 'Bleib auf dem Laufenden – YouTube- und Twitch-Benachrichtigungen',
+    description: 'Verpasse keinen Stream und kein Video mehr. Astra informiert deine Community automatisch über neuen Content.',
+    category: 'Automation',
+    illustration: 'automation',
+    date: '05. Okt 2026',
+    tags: ['Updates', 'Features'],
+    detailHeadline: 'Content-Alerts direkt in Discord.',
+    detailIntro: 'Synchronisiere deine Social-Media-Präsenz mit deinem Discord-Server. Ich habe dieses Modul entwickelt, damit deine Community immer weiß, wann du live bist oder ein neues Video hochlädst.',
+    sections: [
+      {
+        title: 'Einfache Anbindung',
+        content: 'Mit nur wenigen Klicks verknüpfst du deine Kanäle. Astra übernimmt den Rest und postet ansprechend gestaltete Benachrichtigungen in den Kanal deiner Wahl.'
+      }
+    ],
+    highlights: [
+      'YouTube Integration',
+      'Twitch Live-Alerts',
+      'Custom Ping-Rollen',
+      'Automatisches Posting'
+    ],
+    closingSentence: 'Deine Community ist immer nur einen Klick entfernt.'
   }
 ];

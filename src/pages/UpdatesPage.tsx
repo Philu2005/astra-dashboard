@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { SharedNavbar } from '@/components/SharedNavbar';
 import { updatesContent } from '@/lib/updates-content';
-import { UpdateCategory, UpdateEntry } from '@/types/updates';
+import { UpdateEntry } from '@/types/updates';
 import { cn } from '@/lib/utils';
 import { Search, Sparkles, Shield, Ticket, Trophy, Coins, Database, Bell, ArrowRight, Zap, LayoutDashboard, MessageSquare } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -148,41 +148,19 @@ const getIllustration = (type?: string) => {
 
 // --- Components ---
 
-const CategoryChip = ({ 
-    category, 
-    active, 
-    onClick 
-}: { 
-    category: UpdateCategory; 
-    active?: boolean;
-    onClick?: () => void;
-}) => (
-    <button
-        onClick={onClick}
-        className={cn(
-            "px-4 py-1.5 rounded-full text-xs font-semibold transition-all border whitespace-nowrap",
-            active 
-                ? "bg-[#4b46c8] border-[#4b46c8] text-white shadow-[0_0_15px_rgba(75,70,200,0.3)]" 
-                : "bg-[#11182b]/50 border-[#2a2f45] text-[#8f97b6] hover:border-[#4b46c8]/40 hover:text-white"
-        )}
-    >
-        {category}
-    </button>
-);
-
 const TagChip = ({ tag, count, active, onClick }: { tag: string; count?: number; active?: boolean; onClick?: () => void }) => (
     <button
         onClick={onClick}
         className={cn(
-            "inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold border transition-all",
+            "inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] font-bold border transition-all",
             active
                 ? "bg-orange-500/20 border-orange-500 text-orange-400"
-                : "bg-orange-500/5 border-orange-500/20 text-orange-500/60 hover:border-orange-500/40 hover:text-orange-500"
+                : "bg-[#11182b]/50 border-[#2a2f45] text-[#8f97b6] hover:border-orange-500/40 hover:text-orange-500"
         )}
     >
         {tag}
         {count !== undefined && (
-            <span className="opacity-50">{count}</span>
+            <span className="opacity-50 text-[11px]">{count}</span>
         )}
     </button>
 );
@@ -191,33 +169,30 @@ const UpdateCard = ({ entry }: { entry: UpdateEntry }) => (
   <Link to={`/updates/${entry.id}`} className="group relative flex flex-col h-full bg-[#11182b]/50 border border-[#2a2f45] rounded-xl overflow-hidden transition-all duration-300 hover:border-[#4b46c8]/40 hover:bg-[#11182b]/80">
     {getIllustration(entry.illustration)}
     
-    <div className="flex flex-col flex-grow p-5">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] font-bold text-[#4b46c8] uppercase tracking-wider">{entry.category}</span>
-        {entry.date && <span className="text-[10px] text-[#5e6684]">{entry.date}</span>}
+    <div className="flex flex-col flex-grow p-6">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-[11px] font-bold text-[#4b46c8] uppercase tracking-wider">{entry.category}</span>
+        {entry.date && <span className="text-[11px] text-[#5e6684]">{entry.date}</span>}
       </div>
       
-      <h3 className="text-lg font-bold text-white mb-2 group-hover:text-[#7de3ff] transition-colors line-clamp-1">
+      <h3 className="text-xl font-bold text-white mb-3 group-hover:text-[#7de3ff] transition-colors line-clamp-1">
         {entry.title}
       </h3>
       
-      <p className="text-[#9fa8c8] text-xs leading-relaxed mb-4 line-clamp-2">
+      <p className="text-[#9fa8c8] text-sm leading-relaxed mb-6 line-clamp-2">
         {entry.description}
       </p>
       
-      <div className="mt-auto flex items-center text-[#4b46c8] font-bold text-[11px] group-hover:text-[#7de3ff] transition-colors">
+      <div className="mt-auto flex items-center text-[#4b46c8] font-bold text-[12px] group-hover:text-[#7de3ff] transition-colors">
         Beitrag lesen
-        <ArrowRight className="ml-1.5 w-3 h-3 transition-transform group-hover:translate-x-1" />
+        <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
       </div>
     </div>
   </Link>
 );
 
 export const UpdatesPage = () => {
-  const [activeCategory, setActiveCategory] = useState<UpdateCategory>('All Updates');
   const [activeTag, setActiveTag] = useState<string | null>(null);
-  
-  const categories: UpdateCategory[] = ['All Updates', 'Features', 'Moderation', 'Dashboard', 'Community', 'Automation', 'Ticketsystem', 'Backups', 'Economy'];
   
   const allTags = useMemo(() => {
     const tags: Record<string, number> = {};
@@ -235,11 +210,10 @@ export const UpdatesPage = () => {
 
   const filteredUpdates = useMemo(() => {
     return updatesContent.filter(entry => {
-      const matchesCategory = activeCategory === 'All Updates' || entry.category === activeCategory;
       const matchesTag = !activeTag || entry.tags?.includes(activeTag);
-      return matchesCategory && matchesTag;
+      return matchesTag;
     });
-  }, [activeCategory, activeTag]);
+  }, [activeTag]);
 
   return (
     <div className="min-h-screen bg-[#070912] text-white">
@@ -254,37 +228,22 @@ export const UpdatesPage = () => {
       <main className="relative z-10 max-w-[1200px] mx-auto px-4 py-12 sm:px-6 lg:px-8">
         
         {/* Header Section */}
-        <div className="mb-12">
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-4">
+        <div className="mb-16">
+            <h1 className="text-5xl md:text-6xl font-bold tracking-tight text-white mb-6">
                 What's new <span className="text-[#4b46c8]">in Astra?</span>
             </h1>
-            <p className="text-[#9fa8c8] max-w-xl text-sm leading-relaxed">
+            <p className="text-[#9fa8c8] max-w-2xl text-base md:text-lg leading-relaxed">
                 Ich entwickle Astra ständig weiter, um dir die beste Erfahrung für deinen Discord-Server zu bieten. 
-                Hier findest du alle Details zu den Funktionen.
+                Hier findest du alle Details zu den Funktionen und neuesten Entwicklungen.
             </p>
         </div>
 
-        {/* Category Filter Chips */}
-        <div className="flex items-center gap-2 mb-10 overflow-x-auto pb-4 no-scrollbar">
-            {categories.map(cat => (
-                <CategoryChip 
-                    key={cat} 
-                    category={cat} 
-                    active={activeCategory === cat}
-                    onClick={() => {
-                        setActiveCategory(cat);
-                        setActiveTag(null);
-                    }}
-                />
-            ))}
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-16">
             
             {/* Newsfeed */}
-            <div className="space-y-8">
+            <div className="space-y-12">
                 {filteredUpdates.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {filteredUpdates.map(update => (
                             <UpdateCard key={update.id} entry={update} />
                         ))}
@@ -294,7 +253,7 @@ export const UpdatesPage = () => {
                         <Search className="w-10 h-10 text-[#2a2f45] mx-auto mb-4" />
                         <p className="text-[#5e6684]">Keine Beiträge für diese Auswahl gefunden.</p>
                         <button 
-                            onClick={() => { setActiveCategory('All Updates'); setActiveTag(null); }}
+                            onClick={() => { setActiveTag(null); }}
                             className="mt-4 text-[#4b46c8] text-sm font-bold hover:underline"
                         >
                             Alle Filter zurücksetzen
@@ -304,23 +263,23 @@ export const UpdatesPage = () => {
             </div>
 
             {/* Sidebar */}
-            <aside className="space-y-10 order-last lg:order-none">
+            <aside className="space-y-8 order-last lg:order-none">
                 
                 {/* Neueste Beiträge */}
-                <section>
-                    <h3 className="text-sm font-bold text-white mb-5 uppercase tracking-widest flex items-center gap-2">
+                <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
+                    <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
                         <div className="w-1 h-4 bg-[#4b46c8] rounded-full" />
                         Neueste Beiträge
                     </h3>
-                    <div className="space-y-4">
+                    <div className="space-y-5">
                         {latestUpdates.map(update => (
                             <Link 
                                 key={update.id} 
                                 to={`/updates/${update.id}`}
                                 className="group block"
                             >
-                                <span className="block text-[10px] text-[#5e6684] mb-1">{update.date}</span>
-                                <h4 className="text-xs font-bold text-[#d7ddf2] group-hover:text-[#7de3ff] transition-colors line-clamp-1">
+                                <span className="block text-[11px] text-[#5e6684] mb-1">{update.date}</span>
+                                <h4 className="text-sm font-bold text-[#d7ddf2] group-hover:text-[#7de3ff] transition-colors line-clamp-2 leading-snug">
                                     {update.title}
                                 </h4>
                             </Link>
@@ -329,12 +288,12 @@ export const UpdatesPage = () => {
                 </section>
 
                 {/* Tags */}
-                <section>
-                    <h3 className="text-sm font-bold text-white mb-5 uppercase tracking-widest flex items-center gap-2">
+                <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
+                    <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
                         <div className="w-1 h-4 bg-orange-500 rounded-full" />
                         Tags
                     </h3>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2.5">
                         {allTags.map(([tag, count]) => (
                             <TagChip 
                                 key={tag} 
@@ -345,23 +304,6 @@ export const UpdatesPage = () => {
                             />
                         ))}
                     </div>
-                </section>
-
-                {/* Discord Support */}
-                <section className="p-6 bg-gradient-to-br from-[#4b46c8]/20 to-transparent border border-[#4b46c8]/20 rounded-2xl">
-                    <MessageSquare className="w-8 h-8 text-[#7de3ff] mb-4" />
-                    <h3 className="text-lg font-bold text-white mb-2">Updates direkt in Discord</h3>
-                    <p className="text-xs text-[#9fa8c8] mb-6 leading-relaxed">
-                        Tritt unserem Supportserver bei, um keine Ankündigung zu verpassen und direkt Hilfe zu erhalten.
-                    </p>
-                    <a 
-                        href="https://discord.gg/astra" 
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center w-full py-2.5 rounded-lg bg-[#4b46c8] text-xs font-bold text-white transition-all hover:bg-[#5f5ad6] hover:shadow-[0_0_15px_rgba(75,70,200,0.3)]"
-                    >
-                        Jetzt beitreten
-                    </a>
                 </section>
             </aside>
 
