@@ -1,7 +1,7 @@
 import { ArrowRight, Check, ChevronDown, ChevronRight, Shield, Ticket, Zap, Trophy, UserPlus, Star, ClipboardList, Bell, Coins, Gamepad2, HardDrive, Monitor, Settings, MessageSquare, Bot, Layout, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import dashboardPreviewImage from '../../docs/design/astra-dashboard-preview-rounded.png';
+import { DashboardMiniature } from '@/components/landing/DashboardMiniature';
 import { AstraLogo } from '@/components/AstraLogo';
 import { SharedNavbar } from '@/components/SharedNavbar';
 import { CookieSettingsTrigger } from '@/components/consent/CookieSettingsTrigger';
@@ -101,16 +101,12 @@ const DashboardSection = () => (
       </p>
     </div>
 
-    {/* dashboard preview image */}
+    {/* dashboard preview – faithful miniature of the real overview page */}
     <div className="relative mt-10">
       <div className="absolute -inset-4 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(75,70,200,0.1),transparent_70%)]" />
-      <img
-        src={dashboardPreviewImage}
-        alt="Astra Dashboard Vorschau"
-        className="relative block h-auto w-full rounded-2xl border border-[#222842] shadow-lg"
-        loading="lazy"
-        decoding="async"
-      />
+      <div className="relative">
+        <DashboardMiniature />
+      </div>
     </div>
 
     {/* dashboard modules */}
