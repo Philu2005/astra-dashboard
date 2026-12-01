@@ -475,7 +475,7 @@ const AutomodPage: React.FC = () => {
                     <div className="flex items-center gap-2.5">
                       <ListChecks className="w-4 h-4 text-astra-purple" />
                       <div className="text-[0.85rem] font-medium text-[#dbe3ff]">Wortliste verwalten</div>
-                      <StyledBadge variant="outline" className="h-5 px-1.5 text-[0.7rem] bg-[#2a2f45] border-[#3f4561]">
+                      <StyledBadge className="h-5 px-1.5 text-[0.7rem] bg-[#2a2f45] border-[#3f4561]">
                         {blacklistWords.length}
                       </StyledBadge>
                     </div>
