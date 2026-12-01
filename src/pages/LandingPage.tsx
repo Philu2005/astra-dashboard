@@ -31,8 +31,7 @@ const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
       {/* Winter artwork: full-size, viewport-right aligned, never cropped. */}
       <div
           aria-hidden="true"
-          className="pointer-events-none relative z-0 mx-auto mt-8 w-full max-w-[900px] sm:max-w-[1050px] lg:absolute lg:top-1/2 lg:mt-0 lg:w-[min(62vw,1180px)] lg:max-w-none lg:-translate-y-1/2"
-          style={{ right: 'min(0px, calc((1200px - 100vw) / 2))' }}
+          className="pointer-events-none relative z-0 left-1/2 -translate-x-1/2 mt-8 w-screen max-w-none lg:absolute lg:left-auto lg:top-1/2 lg:mt-0 lg:w-[min(62vw,1180px)] lg:translate-x-0 lg:-translate-y-1/2 lg:right-[calc((100vw-100%)/-2)]"
       >
         <img
             src={heroWinterScene}
