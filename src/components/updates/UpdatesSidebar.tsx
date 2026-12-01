@@ -33,22 +33,22 @@ export const UpdatesSidebar: React.FC<UpdatesSidebarProps> = ({ activeTag, onTag
   };
 
   return (
-    <aside className="space-y-6 lg:sticky lg:top-8 lg:self-start">
+    <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-8 lg:self-start">
       {/* Neueste Beiträge */}
-      <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
-        <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
-          <div className="w-1 h-4 bg-[#4b46c8] rounded-full" />
+      <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-4 sm:p-6">
+        <h3 className="text-[11px] sm:text-xs font-bold text-white mb-4 sm:mb-6 uppercase tracking-widest flex items-center gap-2">
+          <div className="w-1 h-3.5 sm:h-4 bg-[#4b46c8] rounded-full" />
           Neueste Beiträge
         </h3>
-        <div className="space-y-5">
+        <div className="space-y-3.5 sm:space-y-5">
           {latestUpdates.map((update: UpdateEntry) => (
             <Link
               key={update.id}
               to={`/updates/${update.id}`}
-              className="group block"
+              className="group block active:opacity-70"
             >
-              <span className="block text-[11px] text-[#5e6684] mb-1">{update.date}</span>
-              <h4 className="text-sm font-bold text-[#d7ddf2] group-hover:text-[#7de3ff] transition-colors line-clamp-2 leading-snug">
+              <span className="block text-[10px] sm:text-[11px] text-[#5e6684] mb-0.5 sm:mb-1">{update.date}</span>
+              <h4 className="text-[13px] sm:text-sm font-bold text-[#d7ddf2] group-hover:text-[#7de3ff] transition-colors line-clamp-2 leading-snug">
                 {update.title}
               </h4>
             </Link>
@@ -57,17 +57,17 @@ export const UpdatesSidebar: React.FC<UpdatesSidebarProps> = ({ activeTag, onTag
       </section>
 
       {/* Tags */}
-      <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
-        <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
-          <div className="w-1 h-4 bg-[#7de3ff] rounded-full" />
+      <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-4 sm:p-6">
+        <h3 className="text-[11px] sm:text-xs font-bold text-white mb-4 sm:mb-6 uppercase tracking-widest flex items-center gap-2">
+          <div className="w-1 h-3.5 sm:h-4 bg-[#7de3ff] rounded-full" />
           Tags
         </h3>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {allTags.map(([tag, count]: [string, number]) => (
             <button
               key={tag}
               onClick={() => handleTagClick(tag)}
-              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-bold border transition-all ${
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-[12px] font-bold border transition-all active:scale-95 ${
                 activeTag === tag
                   ? 'bg-[#4b46c8]/20 border-[#4b46c8] text-[#7de3ff]'
                   : 'bg-[#11182b]/50 border-[#2a2f45] text-[#8f97b6] hover:border-[#4b46c8]/40 hover:text-[#7de3ff]'
