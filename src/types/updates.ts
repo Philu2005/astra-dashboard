@@ -5,22 +5,30 @@ export type UpdateCategory = 'Features' | 'Moderation' | 'Dashboard' | 'Communit
 export interface UpdateSection {
   title: string;
   content: string;
+  image?: string; // Optional image for this section
+  list?: string[]; // Optional list for this section
 }
 
 export interface UpdateEntry {
   id: string;
   title: string;
-  description: string; // Brief text for the card
+  description: string;
   category: UpdateCategory;
-  date?: string;
-  illustration?: 'moderation' | 'tickets' | 'levels' | 'economy' | 'backups' | 'notifications' | 'automation' | 'dashboard';
+  date: string;
+  illustration: 'moderation' | 'tickets' | 'levels' | 'economy' | 'backups' | 'notifications' | 'automation' | 'dashboard';
   isFeatured?: boolean;
-  tags?: string[];
+  tags: string[];
   
   // Detail page content
   detailHeadline: string;
   detailIntro: string;
+  author?: {
+    name: string;
+    role: string;
+    avatar?: string;
+  };
   sections: UpdateSection[];
   highlights: string[];
   closingSentence: string;
+  readTime?: string;
 }
