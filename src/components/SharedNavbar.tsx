@@ -243,13 +243,6 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
           })}
 
           <NavDropdown
-            label="Wissen"
-            items={dropdownWissen}
-            activeRoute={activeRoute}
-            currentPath={currentPath}
-          />
-
-          <NavDropdown
             label="Ressourcen"
             items={dropdownRessourcen}
             activeRoute={activeRoute}
@@ -307,36 +300,6 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
                   {item.label}
                 </a>
               ))}
-
-            {/* Wissen (mobil) */}
-            <div className="mt-2">
-              <button
-                type="button"
-                onClick={() => setWissenOpen((v) => !v)}
-                className="flex w-full items-center justify-between px-1.5 py-3 text-[0.86rem] font-bold uppercase tracking-wider text-[#8288a5]"
-              >
-                Wissen
-                <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', wissenOpen && 'rotate-180')} />
-              </button>
-              {wissenOpen && (
-                <div className="grid grid-cols-1 gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
-                  {dropdownWissen.map((item) => (
-                    <a
-                      key={item.label}
-                      href={withFrom(item.href, currentPath)}
-                      onClick={() => setOpen(false)}
-                      className="flex items-center gap-3 rounded-xl border border-layout-divider bg-layout-topbar/70 px-4 py-3 text-[#d7ddf2] hover:border-[#3a4060]"
-                    >
-                      <item.icon className="w-5 h-5" style={{ color: item.color }} />
-                      <div className="flex flex-col">
-                        <span className="font-semibold text-white">{item.label}</span>
-                        <span className="text-[0.75rem] text-[#8e96b7]">{item.description}</span>
-                      </div>
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
 
             {/* Ressourcen (mobil) */}
             <div className="mt-2">

@@ -92,31 +92,31 @@ export const dropdownWissen: DropdownItem[] = [
 export const dropdownRessourcen: DropdownItem[] = [
   {
     label: 'Dokumentation',
-    description: 'Anleitungen und technische Referenz.',
+    description: 'Ausführliche Anleitungen zur Einrichtung und Konfiguration von Astra.',
     href: '/docs',
     icon: Scroll,
     color: '#4b46c8',
   },
   {
     label: 'Status',
-    description: 'Echtzeit-Überwachung unserer Dienste.',
+    description: 'Echtzeit-Überwachung der Systemstabilität und Service-Verfügbarkeit.',
     href: '/status',
     icon: StatusIcon,
     color: '#10b981',
   },
   {
     label: 'Updates',
-    description: 'Alle Neuerungen auf einen Blick.',
+    description: 'Bleib auf dem Laufenden über neue Features und Verbesserungen.',
     href: '/updates',
     icon: Sparkles,
     color: '#f59e0b',
   },
   {
-    label: 'Dashboard',
-    description: 'Verwalte deine Server intuitiv.',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-    color: '#b14fff',
+    label: 'Blog',
+    description: 'Spannende Einblicke, Tipps und Neuigkeiten rund um Astra.',
+    href: '/blog',
+    icon: Newspaper,
+    color: '#7de3ff',
   },
 ];
 
