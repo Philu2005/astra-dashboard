@@ -10,10 +10,6 @@ import {
   Sparkles, 
   Shield, 
   Ticket, 
-  Trophy, 
-  Coins, 
-  Database, 
-  Zap, 
   LayoutDashboard, 
   FileText,
   Activity,
@@ -21,11 +17,12 @@ import {
   Calendar,
   Clock
 } from 'lucide-react';
+import { UpdatesSidebar } from '@/components/updates/UpdatesSidebar';
 
 // --- Detail Banner Illustrations ---
 
-const BannerBase = ({ children }: { children: React.ReactNode }) => (
-  <div className="relative w-full h-[220px] md:h-[320px] flex items-stretch overflow-hidden bg-[#0a0e1a] rounded-t-2xl">
+const BannerBase = ({ children, className }: { children: React.ReactNode; className?: string }) => (
+  <div className={cn("relative w-full h-[220px] md:h-[320px] flex items-stretch overflow-hidden bg-[#0a0e1a] rounded-t-2xl", className)}>
     <div className="absolute inset-0 opacity-[0.03]" style={{
       backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
       backgroundSize: '40px 40px'
@@ -178,6 +175,7 @@ const StatusDetailBanner = () => (
   </BannerBase>
 );
 
+
 const getDetailIllustration = (type: string) => {
   switch (type) {
     case 'dashboard': return <DashboardDetailBanner />;
@@ -217,7 +215,7 @@ export const UpdateDetailPage = () => {
         <div className="absolute bottom-[20%] right-[-10%] w-[40%] h-[40%] bg-[#7de3ff]/5 blur-[100px] rounded-full" />
       </div>
 
-      <main className="relative z-10 max-w-[860px] mx-auto px-4 py-12 sm:px-6 lg:px-8">
+      <main className="relative z-10 max-w-[1200px] mx-auto px-4 py-12 sm:px-6 lg:px-8">
         
         {/* Back Link */}
         <Link 
@@ -227,6 +225,12 @@ export const UpdateDetailPage = () => {
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
           Zurück zur Übersicht
         </Link>
+
+        {/* Grid: Article + Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-10">
+
+        {/* Left: Article + Recommendations */}
+        <div>
 
         {/* === SINGLE CONTENT CARD === */}
         <article className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl overflow-hidden shadow-2xl shadow-black/20">
@@ -355,6 +359,13 @@ export const UpdateDetailPage = () => {
             </div>
           </div>
         )}
+
+        </div>{/* End left column */}
+
+        {/* Sidebar – right on desktop */}
+        <UpdatesSidebar />
+
+        </div>{/* End grid */}
       </main>
     </div>
   );

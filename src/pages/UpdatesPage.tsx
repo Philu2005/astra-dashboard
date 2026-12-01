@@ -3,14 +3,14 @@ import { SharedNavbar } from '@/components/SharedNavbar';
 import { updatesContent } from '@/data/updates';
 import type { UpdateEntry } from '@/data/updates';
 import { cn } from '@/lib/utils';
-import { Search, ArrowRight, LayoutDashboard, FileText, Activity, Shield, Ticket, Zap, Database, Trophy, Coins } from 'lucide-react';
+import { Search, ArrowRight, LayoutDashboard, FileText, Activity, Shield, Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { UpdatesSidebar } from '@/components/updates/UpdatesSidebar';
 
 // --- Banner-style Illustrations ---
 
 const BannerBase = ({ children, className }: { children: React.ReactNode; className?: string }) => (
   <div className={cn("relative w-full h-full min-h-[160px] flex items-stretch overflow-hidden bg-[#0a0e1a]", className)}>
-    {/* Subtle grid pattern */}
     <div className="absolute inset-0 opacity-[0.03]" style={{
       backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
       backgroundSize: '40px 40px'
@@ -21,23 +21,19 @@ const BannerBase = ({ children, className }: { children: React.ReactNode; classN
 
 const DashboardBanner = ({ isFeatured = false }: { isFeatured?: boolean }) => (
   <BannerBase>
-    {/* Left: Typography */}
     <div className={cn("relative z-10 flex flex-col justify-center px-6 md:px-10", isFeatured ? "w-1/2" : "w-2/5")}>
       <div className="absolute inset-0 bg-gradient-to-r from-[#4b46c8]/10 to-transparent" />
       <div className="relative">
         <div className="text-[10px] font-bold text-[#7de3ff] uppercase tracking-[0.2em] mb-2">Astra Dashboard</div>
-        <div className={cn("font-black text-white leading-[1.1]", isFeatured ? "text-2xl md:text-4xl" : "text-lg md:text-xl")}>
+        <div className={cn("font-black text-white leading-[1.1]", isFeatured ? "text-xl md:text-2xl" : "text-lg md:text-xl")}>
           Server<br />verwaltung<br /><span className="text-[#7de3ff]">neu gedacht</span>
         </div>
       </div>
     </div>
-    {/* Right: Dashboard illustration */}
     <div className={cn("relative flex items-center justify-center", isFeatured ? "w-1/2" : "w-3/5")}>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_50%,rgba(75,70,200,0.15)_0%,transparent_70%)]" />
-      {/* Floating panels */}
       <div className="relative w-full h-full flex items-center justify-center p-4">
-        {/* Main panel */}
-        <div className={cn("relative bg-[#111827] border border-[#1e2740] rounded-xl shadow-2xl overflow-hidden", isFeatured ? "w-48 h-32 md:w-64 md:h-44" : "w-36 h-24")}>
+        <div className={cn("relative bg-[#111827] border border-[#1e2740] rounded-xl shadow-2xl overflow-hidden", isFeatured ? "w-40 h-28 md:w-52 md:h-36" : "w-36 h-24")}>
           <div className="flex items-center gap-1.5 px-3 py-2 border-b border-[#1e2740]">
             <div className="w-1.5 h-1.5 rounded-full bg-red-500/60" />
             <div className="w-1.5 h-1.5 rounded-full bg-amber-500/60" />
@@ -63,8 +59,7 @@ const DashboardBanner = ({ isFeatured = false }: { isFeatured?: boolean }) => (
             </div>
           </div>
         </div>
-        {/* Floating side panel */}
-        <div className={cn("absolute bg-[#111827]/90 border border-[#4b46c8]/20 rounded-lg shadow-[0_0_30px_rgba(75,70,200,0.15)] backdrop-blur-sm", isFeatured ? "w-24 h-20 md:w-32 md:h-24 -right-2 -top-2 md:right-4 md:top-2" : "w-16 h-14 right-1 top-1")}>
+        <div className={cn("absolute bg-[#111827]/90 border border-[#4b46c8]/20 rounded-lg shadow-[0_0_30px_rgba(75,70,200,0.15)] backdrop-blur-sm", isFeatured ? "w-20 h-16 md:w-28 md:h-20 -right-2 -top-2 md:right-4 md:top-2" : "w-16 h-14 right-1 top-1")}>
           <div className="p-2 space-y-1">
             <div className="flex items-center gap-1">
               <Shield className={cn("text-[#4b46c8]", isFeatured ? "w-3 h-3" : "w-2 h-2")} />
@@ -74,8 +69,7 @@ const DashboardBanner = ({ isFeatured = false }: { isFeatured?: boolean }) => (
             <div className="h-1 w-1/2 bg-[#1e2740] rounded-full" />
           </div>
         </div>
-        {/* Floating bottom panel */}
-        <div className={cn("absolute bg-[#111827]/90 border border-[#7de3ff]/15 rounded-lg shadow-[0_0_20px_rgba(125,227,255,0.1)] backdrop-blur-sm", isFeatured ? "w-28 h-14 md:w-36 md:h-16 -left-2 -bottom-1 md:left-4 md:bottom-4" : "w-20 h-10 left-1 bottom-1")}>
+        <div className={cn("absolute bg-[#111827]/90 border border-[#7de3ff]/15 rounded-lg shadow-[0_0_20px_rgba(125,227,255,0.1)] backdrop-blur-sm", isFeatured ? "w-24 h-12 md:w-32 md:h-14 -left-2 -bottom-1 md:left-4 md:bottom-4" : "w-20 h-10 left-1 bottom-1")}>
           <div className="p-2 flex items-center gap-2">
             <Ticket className={cn("text-[#7de3ff]", isFeatured ? "w-3 h-3" : "w-2 h-2")} />
             <div className="flex-1 space-y-1">
@@ -85,7 +79,6 @@ const DashboardBanner = ({ isFeatured = false }: { isFeatured?: boolean }) => (
           </div>
         </div>
       </div>
-      {/* Glow */}
       <div className="absolute bottom-0 right-0 w-32 h-32 bg-[#4b46c8]/10 blur-[60px] rounded-full" />
     </div>
   </BannerBase>
@@ -148,7 +141,7 @@ const StatusBanner = () => (
     <div className="relative w-3/5 flex items-center justify-center">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(16,185,129,0.06)_0%,transparent_70%)]" />
       <div className="relative w-36 h-24 bg-[#111827] border border-[#1e2740] rounded-xl shadow-2xl p-3 space-y-2">
-        {['Astra Bot', 'Dashboard', 'Website'].map((service, i) => (
+        {['Astra Bot', 'Dashboard', 'Website'].map((service: string, i: number) => (
           <div key={i} className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]" />
             <div className="h-1 flex-1 bg-[#1e2740] rounded-full" />
@@ -156,7 +149,7 @@ const StatusBanner = () => (
           </div>
         ))}
         <div className="flex gap-1 mt-1">
-          {Array.from({ length: 12 }).map((_, i) => (
+          {Array.from({ length: 12 }).map((_: unknown, i: number) => (
             <div key={i} className="flex-1 h-2 bg-emerald-500/20 rounded-sm" />
           ))}
         </div>
@@ -169,6 +162,7 @@ const StatusBanner = () => (
   </BannerBase>
 );
 
+
 const getIllustration = (type: string, isFeatured = false) => {
   switch (type) {
     case 'dashboard': return <DashboardBanner isFeatured={isFeatured} />;
@@ -180,22 +174,6 @@ const getIllustration = (type: string, isFeatured = false) => {
 
 // --- Components ---
 
-const TagChip = ({ tag, count, active, onClick }: { tag: string; count?: number; active?: boolean; onClick?: () => void }) => (
-  <button
-    onClick={onClick}
-    className={cn(
-      "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-bold border transition-all",
-      active
-        ? "bg-[#4b46c8]/20 border-[#4b46c8] text-[#7de3ff]"
-        : "bg-[#11182b]/50 border-[#2a2f45] text-[#8f97b6] hover:border-[#4b46c8]/40 hover:text-[#7de3ff]"
-    )}
-  >
-    {tag}
-    {count !== undefined && (
-      <span className="opacity-50 text-[10px]">{count}</span>
-    )}
-  </button>
-);
 
 const UpdateCard = ({ entry }: { entry: UpdateEntry }) => (
   <Link to={`/updates/${entry.id}`} className="group relative flex flex-col h-full bg-[#11182b]/50 border border-[#2a2f45] rounded-xl overflow-hidden transition-all duration-300 hover:border-[#4b46c8]/40 hover:bg-[#11182b]/80 hover:-translate-y-1">
@@ -228,28 +206,15 @@ const UpdateCard = ({ entry }: { entry: UpdateEntry }) => (
 export const UpdatesPage = () => {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   
-  const allTags = useMemo(() => {
-    const tags: Record<string, number> = {};
-    updatesContent.forEach(u => {
-      u.tags?.forEach(tag => {
-        tags[tag] = (tags[tag] || 0) + 1;
-      });
-    });
-    return Object.entries(tags).sort((a, b) => b[1] - a[1]);
-  }, []);
-
-  const latestUpdates = useMemo(() => {
-    return [...updatesContent].slice(0, 3);
-  }, []);
 
   const filteredUpdates = useMemo(() => {
-    return updatesContent.filter(entry => {
+    return updatesContent.filter((entry: UpdateEntry) => {
       const matchesTag = !activeTag || entry.tags?.includes(activeTag);
       return matchesTag;
     });
   }, [activeTag]);
 
-  const featured = updatesContent.find(u => u.isFeatured);
+  const featured = updatesContent.find((u: UpdateEntry) => u.isFeatured);
 
   return (
     <div className="min-h-screen bg-[#070912] text-white">
@@ -264,7 +229,7 @@ export const UpdatesPage = () => {
       <main className="relative z-10 max-w-[1200px] mx-auto px-4 py-12 sm:px-6 lg:px-8">
         
         {/* Hero Section – centered */}
-        <div className="text-center mb-20">
+        <div className="text-center mb-16">
           <h1 className="text-5xl md:text-6xl lg:text-7xl font-black tracking-tight text-white mb-6">
             What's new <span className="text-[#4b46c8]">in Astra?</span>
           </h1>
@@ -274,47 +239,47 @@ export const UpdatesPage = () => {
           </p>
         </div>
 
-        {/* Featured Post – Dashboard */}
-        {!activeTag && featured && (
-          <div className="mb-20">
-            <Link to={`/updates/${featured.id}`} className="group relative block bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl overflow-hidden transition-all duration-500 hover:border-[#4b46c8]/50 shadow-2xl shadow-[#4b46c8]/5">
-              {/* Banner */}
-              <div className="h-64 md:h-80 overflow-hidden">
-                {getIllustration(featured.illustration, true)}
-              </div>
-              {/* Content */}
-              <div className="p-8 md:p-12">
-                <div className="flex items-center gap-4 mb-5">
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-[#4b46c8] text-white uppercase tracking-widest">Featured</span>
-                  <span className="text-xs text-[#5e6684] font-medium">{featured.date}</span>
-                </div>
-                <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-4 group-hover:text-[#7de3ff] transition-colors leading-tight">
-                  {featured.title}
-                </h2>
-                <p className="text-[#7de3ff]/80 text-lg md:text-xl font-medium mb-4">
-                  Die Verwaltung deines Discord-Servers. Neu gedacht.
-                </p>
-                <p className="text-[#9fa8c8] text-base md:text-lg leading-relaxed mb-8 max-w-3xl">
-                  {featured.description}
-                </p>
-                <div className="inline-flex items-center gap-2 text-[#7de3ff] font-bold text-sm group-hover:gap-3 transition-all">
-                  Mehr erfahren
-                  <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
-                </div>
-              </div>
-            </Link>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-12">
+        {/* Grid: Main content + Sidebar */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-10">
           
-          {/* Newsfeed */}
+          {/* Left: Featured + Newsfeed */}
           <div>
+            {/* Featured Post – Dashboard (compact) */}
+            {!activeTag && featured && (
+              <div className="mb-10">
+                <Link to={`/updates/${featured.id}`} className="group relative block bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl overflow-hidden transition-all duration-500 hover:border-[#4b46c8]/50 shadow-2xl shadow-[#4b46c8]/5">
+                  <div className="h-44 md:h-52 overflow-hidden">
+                    {getIllustration(featured.illustration, true)}
+                  </div>
+                  <div className="p-6 md:p-8">
+                    <div className="flex items-center gap-4 mb-3">
+                      <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-[#4b46c8] text-white uppercase tracking-widest">Featured</span>
+                      <span className="text-xs text-[#5e6684] font-medium">{featured.date}</span>
+                    </div>
+                    <h2 className="text-2xl md:text-3xl font-black text-white mb-3 group-hover:text-[#7de3ff] transition-colors leading-tight">
+                      {featured.title}
+                    </h2>
+                    <p className="text-[#7de3ff]/80 text-base font-medium mb-3">
+                      Die Verwaltung deines Discord-Servers. Neu gedacht.
+                    </p>
+                    <p className="text-[#9fa8c8] text-sm md:text-base leading-relaxed mb-6 max-w-3xl line-clamp-3">
+                      {featured.description}
+                    </p>
+                    <div className="inline-flex items-center gap-2 text-[#7de3ff] font-bold text-sm group-hover:gap-3 transition-all">
+                      Mehr erfahren
+                      <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            )}
+
+            {/* Newsfeed Grid */}
             {filteredUpdates.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {filteredUpdates
-                  .filter(u => activeTag || !u.isFeatured)
-                  .map(update => (
+                  .filter((u: UpdateEntry) => activeTag || !u.isFeatured)
+                  .map((update: UpdateEntry) => (
                     <UpdateCard key={update.id} entry={update} />
                   ))
                 }
@@ -333,50 +298,8 @@ export const UpdatesPage = () => {
             )}
           </div>
 
-          {/* Sidebar */}
-          <aside className="space-y-8 order-last lg:order-none">
-            
-            {/* Neueste Beiträge */}
-            <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
-              <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
-                <div className="w-1 h-4 bg-[#4b46c8] rounded-full" />
-                Neueste Beiträge
-              </h3>
-              <div className="space-y-5">
-                {latestUpdates.map(update => (
-                  <Link 
-                    key={update.id} 
-                    to={`/updates/${update.id}`}
-                    className="group block"
-                  >
-                    <span className="block text-[11px] text-[#5e6684] mb-1">{update.date}</span>
-                    <h4 className="text-sm font-bold text-[#d7ddf2] group-hover:text-[#7de3ff] transition-colors line-clamp-2 leading-snug">
-                      {update.title}
-                    </h4>
-                  </Link>
-                ))}
-              </div>
-            </section>
-
-            {/* Tags */}
-            <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
-              <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
-                <div className="w-1 h-4 bg-[#7de3ff] rounded-full" />
-                Tags
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {allTags.map(([tag, count]) => (
-                  <TagChip 
-                    key={tag} 
-                    tag={tag} 
-                    count={count} 
-                    active={activeTag === tag}
-                    onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-                  />
-                ))}
-              </div>
-            </section>
-          </aside>
+          {/* Sidebar – right on desktop */}
+          <UpdatesSidebar activeTag={activeTag} onTagClick={setActiveTag} />
 
         </div>
       </main>

@@ -1,0 +1,84 @@
+import React, { useMemo } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { updatesContent } from '@/data/updates';
+import type { UpdateEntry } from '@/data/updates';
+
+interface UpdatesSidebarProps {
+  activeTag?: string | null;
+  onTagClick?: (tag: string | null) => void;
+}
+
+export const UpdatesSidebar: React.FC<UpdatesSidebarProps> = ({ activeTag, onTagClick }) => {
+  const navigate = useNavigate();
+
+  const latestUpdates = useMemo(() => [...updatesContent].slice(0, 5), []);
+
+  const allTags = useMemo(() => {
+    const tags: Record<string, number> = {};
+    updatesContent.forEach((u: UpdateEntry) => {
+      u.tags?.forEach((tag: string) => {
+        tags[tag] = (tags[tag] || 0) + 1;
+      });
+    });
+    return Object.entries(tags).sort((a, b) => b[1] - a[1]);
+  }, []);
+
+  const handleTagClick = (tag: string) => {
+    if (onTagClick) {
+      onTagClick(activeTag === tag ? null : tag);
+    } else {
+      // On detail pages, navigate to overview with tag
+      navigate(`/updates?tag=${encodeURIComponent(tag)}`);
+    }
+  };
+
+  return (
+    <aside className="space-y-6 lg:sticky lg:top-8 lg:self-start">
+      {/* Neueste Beiträge */}
+      <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
+        <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
+          <div className="w-1 h-4 bg-[#4b46c8] rounded-full" />
+          Neueste Beiträge
+        </h3>
+        <div className="space-y-5">
+          {latestUpdates.map((update: UpdateEntry) => (
+            <Link
+              key={update.id}
+              to={`/updates/${update.id}`}
+              className="group block"
+            >
+              <span className="block text-[11px] text-[#5e6684] mb-1">{update.date}</span>
+              <h4 className="text-sm font-bold text-[#d7ddf2] group-hover:text-[#7de3ff] transition-colors line-clamp-2 leading-snug">
+                {update.title}
+              </h4>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Tags */}
+      <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-6">
+        <h3 className="text-xs font-bold text-white mb-6 uppercase tracking-widest flex items-center gap-2">
+          <div className="w-1 h-4 bg-[#7de3ff] rounded-full" />
+          Tags
+        </h3>
+        <div className="flex flex-wrap gap-2">
+          {allTags.map(([tag, count]: [string, number]) => (
+            <button
+              key={tag}
+              onClick={() => handleTagClick(tag)}
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[12px] font-bold border transition-all ${
+                activeTag === tag
+                  ? 'bg-[#4b46c8]/20 border-[#4b46c8] text-[#7de3ff]'
+                  : 'bg-[#11182b]/50 border-[#2a2f45] text-[#8f97b6] hover:border-[#4b46c8]/40 hover:text-[#7de3ff]'
+              }`}
+            >
+              {tag}
+              <span className="opacity-50 text-[10px]">{count}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </aside>
+  );
+};
