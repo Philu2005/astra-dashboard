@@ -458,71 +458,78 @@ const AutomodPage: React.FC = () => {
                       </span>
                     </div>
                     <p className="text-[0.88rem] text-muted-foreground mb-3">
-                      Erkennt Beleidigungen automatisch und berücksichtigt den Zusammenhang einer Nachricht, um harmlose Aussagen nicht unnötig zu bestrafen.
+                      Verwalte eine servereigene Blacklist mit verbotenen Begriffen. Nachrichten mit diesen Wörtern werden automatisch blockiert.
                     </p>
                     <div className="flex items-center justify-between gap-4">
-                      <span className="text-[0.85rem] text-[#9ca2be] truncate">Filter aktivieren</span>
+                      <span className="text-[0.85rem] text-[#9ca2be] truncate font-medium">Filter aktivieren</span>
                       <StyledSwitch checked={profanityEnabled} onChange={(v) => toggleBlacklistStatus(v)} className="shrink-0" />
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-border">
+                <div className="mt-5">
                   <button 
                     onClick={() => setBlacklistExpanded(!blacklistExpanded)}
-                    className="flex items-center justify-between w-full group transition-colors"
+                    className="flex items-center justify-between w-full px-3 py-2.5 rounded-lg bg-[#1d2238]/50 border border-[#353c56] hover:bg-[#1d2238] transition-all group"
                   >
-                    <div className="text-[0.82rem] font-medium text-[#dbe3ff]">Manuelle Wort-Blacklist</div>
-                    <ChevronDown className={`w-4 h-4 text-[#6b7194] group-hover:text-white transition-transform duration-200 ${blacklistExpanded ? 'rotate-180' : ''}`} />
+                    <div className="flex items-center gap-2.5">
+                      <ListChecks className="w-4 h-4 text-astra-purple" />
+                      <div className="text-[0.85rem] font-medium text-[#dbe3ff]">Wortliste verwalten</div>
+                      <StyledBadge variant="outline" className="h-5 px-1.5 text-[0.7rem] bg-[#2a2f45] border-[#3f4561]">
+                        {blacklistWords.length}
+                      </StyledBadge>
+                    </div>
+                    <ChevronDown className={`w-4 h-4 text-[#6b7194] group-hover:text-white transition-transform duration-300 ${blacklistExpanded ? 'rotate-180' : ''}`} />
                   </button>
 
                   {blacklistExpanded && (
-                    <div className="mt-3 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
-                      <div className="flex gap-2">
+                    <div className="mt-3 space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                      <div className="flex gap-2 p-1">
                         <StyledInput 
-                          placeholder="Neues Wort..." 
+                          placeholder="Begriff hinzufügen..." 
                           value={newWord}
                           onChange={(e) => setNewWord(e.target.value)}
                           onKeyDown={(e) => e.key === 'Enter' && addWord()}
-                          className="h-9 text-[0.85rem]"
+                          className="h-10 text-[0.88rem] bg-[#0f121d] border-[#2a2f45] focus:border-astra-purple/50 transition-colors"
                           disabled={addingWord}
                         />
                         <StyledButton 
-                          size="sm" 
                           onClick={addWord} 
                           disabled={addingWord || !newWord.trim()}
-                          className="h-9 px-3 shrink-0"
+                          className="h-10 px-4 shrink-0 bg-astra-purple hover:bg-astra-purple/90"
                         >
                           {addingWord ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
                         </StyledButton>
                       </div>
 
-                      <div className="min-h-[40px]">
+                      <div className="min-h-[40px] px-1">
                         {loadingWords ? (
-                          <div className="flex items-center justify-center py-4">
-                            <Loader2 className="w-5 h-5 text-astra-purple animate-spin" />
+                          <div className="flex items-center justify-center py-6">
+                            <Loader2 className="w-6 h-6 text-astra-purple animate-spin" />
                           </div>
                         ) : blacklistWords.length === 0 ? (
-                          <p className="text-[0.8rem] text-muted-foreground text-center py-2 italic">
-                            Noch keine eigenen Wörter hinterlegt.
-                          </p>
+                          <div className="flex flex-col items-center justify-center py-6 px-4 rounded-lg border border-dashed border-[#2a2f45] bg-[#1d2238]/20">
+                            <p className="text-[0.82rem] text-[#6b7194] italic text-center">
+                              Noch keine Begriffe auf der Blacklist.
+                            </p>
+                          </div>
                         ) : (
-                          <div className="flex flex-wrap gap-1.5">
+                          <div className="flex flex-wrap gap-2">
                             {blacklistWords.map((word) => (
                               <div 
                                 key={word} 
-                                className="group flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-md bg-[#1d2238] border border-[#353c56] hover:border-astra-purple/40 transition-colors"
+                                className="group flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-lg bg-[#1d2238] border border-[#353c56] hover:border-astra-purple/40 hover:bg-[#252a41] transition-all"
                               >
-                                <span className="text-[0.82rem] text-[#c1c7de]">{word}</span>
+                                <span className="text-[0.85rem] text-[#c1c7de] font-medium">{word}</span>
                                 <button 
                                   onClick={() => removeWord(word)}
                                   disabled={wordActionLoading === word}
-                                  className="p-0.5 rounded-sm hover:bg-red-500/20 text-[#6b7194] hover:text-red-400 transition-colors disabled:opacity-50"
+                                  className="p-1 rounded-md hover:bg-red-500/20 text-[#6b7194] hover:text-red-400 transition-colors disabled:opacity-50"
                                 >
                                   {wordActionLoading === word ? (
-                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
                                   ) : (
-                                    <X className="w-3 h-3" />
+                                    <X className="w-3.5 h-3.5" />
                                   )}
                                 </button>
                               </div>
@@ -532,27 +539,6 @@ const AutomodPage: React.FC = () => {
                       </div>
                     </div>
                   )}
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-border">
-                  <div className="text-[0.82rem] font-medium text-[#dbe3ff] mb-2">Erkennungsmöglichkeiten</div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                    <div className="rounded-md border border-border bg-background/40 p-2">
-                      <div className="text-[0.82rem] font-medium text-foreground">Automatisch</div>
-                      <div className="text-[0.78rem] text-muted-foreground">Eindeutige Beleidigungen werden sofort behandelt.</div>
-                    </div>
-                    <div className="rounded-md border border-border bg-background/40 p-2">
-                      <div className="text-[0.82rem] font-medium text-foreground">Manuell prüfen</div>
-                      <div className="text-[0.78rem] text-muted-foreground">Unklare Fälle werden Moderatoren vorgelegt.</div>
-                    </div>
-                    <div className="rounded-md border border-border bg-background/40 p-2">
-                      <div className="text-[0.82rem] font-medium text-foreground">Ignorieren</div>
-                      <div className="text-[0.78rem] text-muted-foreground">Harmlose Aussagen bleiben unbeachtet.</div>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-[0.8rem] text-muted-foreground">
-                    <span className="font-medium text-foreground">Mehrsprachig</span> · Unterstützt Deutsch, Englisch und weitere Sprachen.
-                  </p>
                 </div>
               </SettingsCard>
 
