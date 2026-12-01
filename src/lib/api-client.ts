@@ -84,7 +84,7 @@ export const apiClient = {
     return response;
   },
 
-  async delete(endpoint: string, options?: RequestInit) {
+  async delete(endpoint: string, data?: unknown, options?: RequestInit) {
     assertNoDoubleApiPrefix(endpoint);
     const base = resolveBase(endpoint);
     const response = await fetch(`${base}${endpoint}`, {
@@ -92,8 +92,10 @@ export const apiClient = {
       credentials: 'include',
       headers: {
         'Accept': 'application/json',
+        'Content-Type': 'application/json',
         ...options?.headers,
       },
+      body: data ? JSON.stringify(data) : undefined,
       ...options,
     });
     return response;
