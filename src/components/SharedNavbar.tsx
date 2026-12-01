@@ -56,6 +56,7 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
   const navItems: NavItem[] = [
     { label: 'Start', href: '/' },
     { label: 'Features', href: '/#features' },
+    { label: 'Updates', href: '/updates' },
     { label: 'Support', href: '/support' },
   ];
 
@@ -181,13 +182,14 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
                 >
                   Status
                 </a>
-                <div
+                <a
                   role="menuitem"
-                  aria-disabled="true"
-                  className="block rounded-lg px-3 py-2 text-[0.95rem] text-[#9aa2c3] border border-dashed border-transparent hover:border-[#2a2f45] cursor-not-allowed"
+                  href={withFrom('/updates', currentPath)}
+                  className="block rounded-lg px-3 py-2 text-[0.95rem] text-[#d7ddf2] hover:bg-[#131625] focus:bg-[#131625] focus:outline-none"
+                  onClick={() => setResourcesOpen(false)}
                 >
-                  Updates (Demnächst)
-                </div>
+                  Updates
+                </a>
               </div>
             )}
           </div>

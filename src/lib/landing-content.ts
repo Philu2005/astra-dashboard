@@ -44,9 +44,9 @@ export type LandingStat = {
 };
 
 export const landingNavItems: LandingNavItem[] = [
-  { label: 'Start', href: '#start' },
-  { label: 'Features', href: '#features' },
-  { label: 'Dashboard-Einblick', href: '#insights' },
+  { label: 'Start', href: '/' },
+  { label: 'Features', href: '/#features' },
+  { label: 'Updates', href: '/updates' },
   { label: 'Dokumentation', href: '/docs' },
   { label: 'Status', href: '/status' },
   { label: 'Support', href: '/support' },
@@ -140,7 +140,7 @@ export const footerGroups = [
 export const footerSocialLinks = [
   { label: 'Discord', href: '/support', icon: Headset },
   { label: 'Dokumentation', href: '/docs', icon: MessageCircleQuestion },
-  { label: 'Updates', href: '/status', icon: Sparkles },
+  { label: 'Updates', href: '/updates', icon: Sparkles },
 ];
 
 export const ctaLinks = {
@@ -150,9 +150,10 @@ export const ctaLinks = {
   docs: '/docs',
   support: '/support',
   status: '/status',
+  updates: '/updates',
   home: '/',
-  features: '#features',
-  insights: '#insights',
+  features: '/#features',
+  insights: '/#insights',
 };
 
 export const heroBadge = {
