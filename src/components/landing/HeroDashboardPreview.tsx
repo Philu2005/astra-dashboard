@@ -9,7 +9,7 @@ export const HeroDashboardPreview = () => (
     <img
       src={winterHeroSvg}
       alt="Astra Winterwelt – Maskottchen in verschneiter Landschaft"
-      className="w-full max-w-[640px] lg:max-w-none lg:w-[115%] lg:-mr-8 xl:-mr-12 h-auto select-none pointer-events-none"
+      className="w-full max-w-[520px] sm:max-w-[600px] lg:max-w-[900px] xl:max-w-[950px] lg:-mr-4 xl:-mr-6 h-auto select-none pointer-events-none"
       draggable={false}
     />
   </div>
