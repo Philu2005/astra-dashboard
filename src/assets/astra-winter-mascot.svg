@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-labelledby="mascotTitle mascotDesc"><title id="mascotTitle">Astra – animiertes Wintermaskottchen</title><desc id="mascotDesc">Das originale Astra-Sternmaskottchen schwebt dezent und lebendig vor der Winterlandschaft.</desc><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="3200" height="1800" role="img" aria-labelledby="mascotTitle mascotDesc"><title id="mascotTitle">Astra – animiertes Wintermaskottchen</title><desc id="mascotDesc">Das originale Astra-Sternmaskottchen schwebt dezent und lebendig vor der Winterlandschaft.</desc><defs>
   <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#9eb6d2" stop-opacity=".20"/>
     <stop offset="1" stop-color="#526b8b" stop-opacity=".08"/>
