@@ -4,20 +4,22 @@ export const updatesContent: UpdateEntry[] = [
   {
     id: 'moderation',
     title: 'Moderation unter Kontrolle',
-    description: 'Schütze deine Community mit einem vielseitigen Moderationssystem. Verwalte Verwarnungen, Automod-Regeln, individuelle Filter und Modlogs zentral.',
+    description: 'Mein Ziel bei der Entwicklung des Moderationssystems war es, dir volle Kontrolle zu geben. Verwalte Verwarnungen und Automod-Regeln übersichtlich an einem Ort.',
     category: 'Moderation',
     illustration: 'moderation',
+    date: '15. Nov 2026',
+    tags: ['Sicherheit', 'Automod', 'Management'],
     isFeatured: true,
     detailHeadline: 'Deine Community. Deine Regeln.',
-    detailIntro: 'Eine gesunde Community braucht klare Regeln und zuverlässige Moderation. Astra bietet dir verschiedene Werkzeuge, mit denen du deinen Server übersichtlich verwalten und unerwünschtes Verhalten kontrollieren kannst.',
+    detailIntro: 'Ich weiß selbst, wie viel Arbeit eine wachsende Community machen kann. Deshalb habe ich Astra so entwickelt, dass er dir den Rücken freihält. Eine gesunde Community braucht klare Leitplanken, und mit den Moderations-Tools von Astra kannst du diese ganz einfach setzen.',
     sections: [
       {
         title: 'Automatisierte Moderation',
-        content: 'Mit dem Automod-System kannst du Moderationsregeln individuell konfigurieren. Ergänze eigene Regeln, verwalte den Capslock-Filter und nutze die Wort-Blacklist.'
+        content: 'Mir war es wichtig, dass du nicht jede Nachricht selbst prüfen musst. Das Automod-System lässt sich extrem fein justieren. Du kannst eigene Wort-Filtern erstellen oder den Capslock-Filter nutzen, um die Qualität der Unterhaltungen hochzuhalten. Ich habe das System so flexibel wie möglich gestaltet, damit es exakt zu deinen Server-Regeln passt.'
       },
       {
         title: 'Alles im Blick',
-        content: 'Über das Warnsystem kannst du Verwarnungen verwalten und nachvollziehen. Das Modlog hilft dir dabei, Moderationsereignisse zu dokumentieren.'
+        content: 'Wenn es doch mal zu Problemen kommt, hilft dir das Warnsystem. Ich habe eine Übersicht eingebaut, mit der du Verwarnungen nicht nur aussprechen, sondern auch deren Verlauf nachvollziehen kannst. Das Modlog dokumentiert dabei jedes wichtige Ereignis, damit dein Team immer auf dem gleichen Stand bleibt. Transparenz in der Moderation war mir bei der Entwicklung ein großes Anliegen.'
       }
     ],
     highlights: [
@@ -32,19 +34,21 @@ export const updatesContent: UpdateEntry[] = [
   {
     id: 'ticketsystem',
     title: 'Support, der organisiert bleibt',
-    description: 'Organisiere Support-Anfragen mit einem integrierten Ticketsystem. Erstelle Panels, konfiguriere Einstellungen und behalte den Überblick über deine Support-Struktur.',
+    description: 'Niemand mag Chaos bei Support-Anfragen. Mit dem Ticketsystem schaffst du eine klare Struktur für deine Mitglieder und dein Team.',
     category: 'Ticketsystem',
     illustration: 'tickets',
+    date: '10. Nov 2026',
+    tags: ['Support', 'Organisation', 'Tickets'],
     detailHeadline: 'Support ohne Chaos.',
-    detailIntro: 'Wenn eine Community wächst, wird guter Support immer wichtiger. Mit Astras Ticketsystem kannst du eine strukturierte Anlaufstelle für deine Mitglieder schaffen.',
+    detailIntro: 'Wenn die ersten Support-Fragen im Chat untergehen, wird es Zeit für ein Ticket-System. Ich habe das System für Astra so entworfen, dass es sowohl für die Nutzer als auch für die Supporter intuitiv bleibt. Guter Support fängt nämlich bei einer sauberen Organisation an.',
     sections: [
       {
         title: 'Einfach eingerichtet',
-        content: 'Der Ticket-Setup-Wizard unterstützt dich bei der Einrichtung. Über Ticket-Panels können Mitglieder ihre Support-Anfragen starten.'
+        content: 'Ich wollte den Einrichtungsprozess so einfach wie möglich halten. Der Ticket-Setup-Wizard führt dich Schritt für Schritt durch die Konfiguration. Du kannst eigene Panels erstellen, über die deine Mitglieder mit nur einem Klick ein Ticket eröffnen können. Das spart Zeit und sorgt dafür, dass Anfragen direkt an der richtigen Stelle landen.'
       },
       {
         title: 'Individuell verwalten',
-        content: 'Konfiguriere dein Ticketsystem und verwalte bestehende Panels. Über die Ticket-Logs behältst du die Übersicht über die eingerichtete Support-Struktur.'
+        content: 'Jeder Server ist anders, deshalb kannst du dein Ticketsystem genau an deine Bedürfnisse anpassen. Über die Ticket-Logs behältst du immer die Übersicht, was gerade passiert ist. Mir war wichtig, dass Astra hier nicht im Weg steht, sondern dich dabei unterstützt, deinen Mitgliedern schnell und professionell zu helfen.'
       }
     ],
     highlights: [
@@ -59,19 +63,21 @@ export const updatesContent: UpdateEntry[] = [
   {
     id: 'community-levels',
     title: 'Jede Nachricht bringt dich weiter',
-    description: 'Motiviere deine Mitglieder mit XP, Leveln und individuellen Rank-Cards. Belohne Aktivität mit Levelrollen und verfolge den Fortschritt in Ranglisten.',
+    description: 'Ich liebe es, wenn Aktivität belohnt wird. Das Levelsystem macht Fortschritt in deiner Community sichtbar und motiviert deine Mitglieder.',
     category: 'Community',
     illustration: 'levels',
+    date: '05. Nov 2026',
+    tags: ['Leveling', 'Motivation', 'Rollen'],
     detailHeadline: 'Aktivität, die sich lohnt.',
-    detailIntro: 'Eine aktive Community lebt von ihren Mitgliedern. Mit dem Astra-Levelsystem wird die Beteiligung sichtbar und Fortschritt zu einem Teil des Community-Erlebnisses.',
+    detailIntro: 'Eine aktive Community lebt von der Beteiligung ihrer Mitglieder. Mit dem Levelsystem wollte ich einen Weg schaffen, diese Aktivität nicht nur zu messen, sondern auch zu feiern. Es macht einfach Spaß zu sehen, wie man selbst und andere im Level aufsteigen.',
     sections: [
       {
         title: 'XP und Level',
-        content: 'Mitglieder sammeln XP und steigen dadurch im Level auf. Über Ranglisten lässt sich der Fortschritt innerhalb der Community verfolgen.'
+        content: 'Das Herzstück sind natürlich die Erfahrungspunkte. Wer schreibt, bekommt XP und steigt im Level auf. Ich habe Ranglisten integriert, damit ein gesunder Wettbewerb entstehen kann. Es ist toll zu sehen, wie Mitglieder sich gegenseitig motivieren, um in der Liste nach oben zu klettern.'
       },
       {
         title: 'Dein persönlicher Rang',
-        content: 'Mit verschiedenen Rank-Card-Styles lässt sich die Darstellung des eigenen Levels gestalten. Zusätzlich können Levelrollen als Belohnung eingerichtet werden.'
+        content: 'Damit jeder seinen eigenen Stil zeigen kann, habe ich verschiedene Rank-Card-Styles eingebaut. Außerdem kannst du Levelrollen als automatische Belohnungen einrichten. Mir war dabei wichtig, dass du als Admin die volle Kontrolle über die Vergabe und die benötigten XP hast.'
       }
     ],
     highlights: [
@@ -87,19 +93,21 @@ export const updatesContent: UpdateEntry[] = [
   {
     id: 'economy',
     title: 'Eine eigene Wirtschaft für deine Community',
-    description: 'Schaffe eine virtuelle Wirtschaft mit Jobs, Kontoständen, Ranglisten und abwechslungsreichen Casino- und Minigames.',
+    description: 'Mit dem Economy-System bekommt dein Server eine ganz neue Tiefe. Jobs, Spiele und Wettbewerb sorgen für langanhaltenden Spaß.',
     category: 'Economy',
     illustration: 'economy',
+    date: '01. Nov 2026',
+    tags: ['Economy', 'Games', 'Fun'],
     detailHeadline: 'Deine Community. Deine Wirtschaft.',
-    detailIntro: 'Mit dem Economy-System bekommt deine Community eine eigene virtuelle Wirtschaft. Mitglieder können Geld verdienen, sparen, spielen und sich miteinander messen.',
+    detailIntro: 'Warum nicht eine eigene kleine Welt auf deinem Discord-Server schaffen? Das Economy-System war eines der komplexesten Features, die ich für Astra entwickelt habe. Es gibt deiner Community eine zusätzliche Dimension, in der Mitglieder interagieren und sich messen können.',
     sections: [
       {
         title: 'Verdiene dein eigenes Guthaben',
-        content: 'Mit dem Jobsystem können Mitglieder verschiedene Tätigkeiten ausführen und dafür virtuelle Belohnungen erhalten.'
+        content: 'Über das Jobsystem können Mitglieder virtuelles Geld verdienen. Ich habe darauf geachtet, dass die Balance stimmt – es soll fordernd sein, aber auch motivieren. Die Mitglieder können ihr Guthaben sparen oder in der Community einsetzen.'
       },
       {
         title: 'Spiele und Wettbewerb',
-        content: 'Blackjack, Coinflip und Slots sorgen für zusätzliche Unterhaltung. Über Economy-Ranglisten können Mitglieder ihren Kontostand miteinander vergleichen.'
+        content: 'Um für Unterhaltung zu sorgen, habe ich Klassiker wie Blackjack, Coinflip und Slots direkt in Astra integriert. Über die Economy-Ranglisten sieht man sofort, wer der erfolgreichste "Geschäftsmann" auf dem Server ist. Diese spielerischen Elemente lockern den Alltag auf dem Server spürbar auf.'
       }
     ],
     highlights: [
@@ -116,19 +124,21 @@ export const updatesContent: UpdateEntry[] = [
   {
     id: 'backups',
     title: 'Dein Server. Deine Sicherheit.',
-    description: 'Sichere deine Serverkonfiguration und behalte die Kontrolle über deine Backups. Erstellen, wiederherstellen, exportieren und importieren.',
+    description: 'Ich weiß, wie viel Zeit in die Konfiguration eines Servers fließt. Mit dem Backup-System kannst du deine Arbeit jederzeit sichern.',
     category: 'Backups',
     illustration: 'backups',
+    date: '28. Okt 2026',
+    tags: ['Backup', 'Sicherheit', 'Admin'],
     detailHeadline: 'Sicherheit beginnt mit Vorbereitung.',
-    detailIntro: 'Eine Serverkonfiguration aufzubauen kostet Zeit. Das Backup-System von Astra bietet dir Werkzeuge, um wichtige Serverkonfigurationen zu sichern und bei Bedarf wiederherzustellen.',
+    detailIntro: 'Es gibt nichts Schlimmeres, als eine mühsam aufgebaute Server-Struktur durch einen Fehler zu verlieren. Deshalb war mir das Backup-System für Astra besonders wichtig. Es ist deine Versicherung für den Fall der Fälle.',
     sections: [
       {
         title: 'Backups erstellen und verwalten',
-        content: 'Erstelle Backups und behalte mit der Backup-Übersicht deine vorhandenen Sicherungen im Blick.'
+        content: 'Du kannst jederzeit Sicherungen deiner Kanäle, Rollen und Einstellungen erstellen. In der Übersicht behältst du den Überblick über alle vorhandenen Backups. Ich habe das System so gebaut, dass es schnell und zuverlässig im Hintergrund arbeitet.'
       },
       {
         title: 'Flexibel wiederherstellen',
-        content: 'Lade gespeicherte Backups, exportiere sie oder importiere vorhandene Sicherungen. Mit der Undo-Funktion kannst du die letzte Wiederherstellung rückgängig machen.'
+        content: 'Sollte wirklich mal etwas schiefgehen, kannst du Backups einfach wieder einspielen. Du kannst sie sogar exportieren und auf anderen Servern importieren. Und falls eine Wiederherstellung nicht das gewünschte Ergebnis liefert, gibt es eine Undo-Funktion. Sicherheit war noch nie so entspannt.'
       }
     ],
     highlights: [
@@ -145,19 +155,21 @@ export const updatesContent: UpdateEntry[] = [
   {
     id: 'automation',
     title: 'Weniger Handarbeit. Mehr Automatisierung.',
-    description: 'Automatisiere wiederkehrende Serveraufgaben mit Joinroles, ReactionRoles, Voice-Setup und automatischen YouTube- und Twitch-Benachrichtigungen.',
+    description: 'Ich möchte, dass du mehr Zeit für deine Community hast. Astra übernimmt die täglichen Routineaufgaben für dich.',
     category: 'Automation',
     illustration: 'automation',
+    date: '20. Okt 2026',
+    tags: ['Automatisierung', 'Rollen', 'Benachrichtigungen'],
     detailHeadline: 'Astra übernimmt die Routine.',
-    detailIntro: 'Viele Aufgaben auf einem Discord-Server wiederholen sich täglich. Astra stellt verschiedene Werkzeuge bereit, mit denen du Abläufe vereinfachen und deine Community besser organisieren kannst.',
+    detailIntro: 'Discord-Server zu verwalten bedeutet oft, immer wieder die gleichen Aufgaben zu erledigen. Genau hier setze ich mit Astras Automatisierungs-Features an. Mein Ziel war es, alles, was sich automatisieren lässt, auch wirklich dem Bot zu überlassen.',
     sections: [
       {
         title: 'Rollen und Serververwaltung',
-        content: 'Mit Joinrole und Botrole lassen sich Rollen für Mitglieder und Bots verwalten. ReactionRoles ermöglichen eine interaktive Rollenvergabe. Das Voice-Setup unterstützt bei der Einrichtung von Sprachkanälen.'
+        content: 'Mit Joinroles bekommen neue Mitglieder sofort ihre Rollen, und ReactionRoles ermöglichen eine interaktive Rollenvergabe durch die Nutzer selbst. Auch das Voice-Setup hilft dir dabei, Sprachkanäle ohne manuellen Aufwand zu organisieren. Ich habe diese Funktionen entwickelt, um dir als Admin den Alltag zu erleichtern.'
       },
       {
         title: 'Immer auf dem Laufenden',
-        content: 'Mit YouTube- und Twitch-Benachrichtigungen kann deine Community über neue Videos und Livestreams informiert werden.'
+        content: 'Damit deine Community nichts verpasst, kann Astra automatisch Benachrichtigungen für YouTube und Twitch posten. So bleibst du mit deinen Mitgliedern in Kontakt, ohne jedes Mal selbst einen Link teilen zu müssen. Es sind diese kleinen Dinge, die am Ende viel Zeit sparen.'
       }
     ],
     highlights: [
@@ -173,20 +185,22 @@ export const updatesContent: UpdateEntry[] = [
   },
   {
     id: 'dashboard',
-    title: 'Astra Dashboard: Dein Server an einem Ort',
-    description: 'Verwalte deine Astra-Serverfunktionen über eine zentrale Weboberfläche. Greife auf Moderation, Tickets und weitere Servereinstellungen zu.',
+    title: 'Astra Dashboard: Dein Server an einem ort',
+    description: 'Die Konfiguration über Commands kann mühsam sein. Über das Dashboard hast du alle Einstellungen visuell im Blick.',
     category: 'Dashboard',
     illustration: 'dashboard',
+    date: '15. Okt 2026',
+    tags: ['Dashboard', 'Web', 'UI'],
     detailHeadline: 'Alles im Blick. Alles an einem Ort.',
-    detailIntro: 'Das Astra Dashboard ergänzt den Discord-Bot um eine zentrale Verwaltungsoberfläche. Statt jede Einstellung ausschließlich über Commands zu verwalten, kannst du unterstützte Funktionen bequem über eine grafische Oberfläche konfigurieren.',
+    detailIntro: 'Commands in Discord sind zwar schnell, aber für komplexe Einstellungen ist eine grafische Oberfläche oft besser. Deshalb habe ich das Astra Dashboard entwickelt. Es ist das Kontrollzentrum für deinen Server, direkt in deinem Browser.',
     sections: [
       {
         title: 'Zentrale Serververwaltung',
-        content: 'Wähle deinen Discord-Server und greife auf die dafür verfügbaren Verwaltungsbereiche zu.'
+        content: 'Nach dem Login kannst du einfach deinen Server auswählen und siehst sofort alle verfügbaren Module. Ich habe viel Wert auf ein sauberes Design gelegt, damit du dich sofort zurechtfindest und nicht in Menüs verläufst.'
       },
       {
         title: 'Übersichtliche Module',
-        content: 'Die Dashboard-Module bündeln die vorhandenen Funktionen, beispielsweise Moderation, AutoMod, Verwarnungen, Modlog und Ticketverwaltung.'
+        content: 'Ob Moderation, Tickets oder AutoMod – jedes Feature hat seinen eigenen Platz im Dashboard. Du kannst Einstellungen ändern, Logs einsehen und Statistiken verfolgen. Mein Ziel war es, das Dashboard so mächtig wie möglich zu machen, ohne die Benutzerfreundlichkeit zu opfern.'
       }
     ],
     highlights: [

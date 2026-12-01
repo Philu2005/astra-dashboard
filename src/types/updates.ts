@@ -15,6 +15,7 @@ export interface UpdateEntry {
   date?: string;
   illustration?: 'moderation' | 'tickets' | 'levels' | 'economy' | 'backups' | 'notifications' | 'automation' | 'dashboard';
   isFeatured?: boolean;
+  tags?: string[];
   
   // Detail page content
   detailHeadline: string;
