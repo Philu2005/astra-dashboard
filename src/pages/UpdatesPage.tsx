@@ -3,7 +3,7 @@ import { SharedNavbar } from '@/components/SharedNavbar';
 import { updatesContent } from '@/data/updates';
 import type { UpdateEntry } from '@/data/updates';
 import { cn } from '@/lib/utils';
-import { Search, ArrowRight, LayoutDashboard, FileText, Activity, Shield, Ticket } from 'lucide-react';
+import { Search, ArrowRight, LayoutDashboard, FileText, Activity, Shield, Ticket, Menu, Settings, ToggleRight, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { UpdatesSidebar } from '@/components/updates/UpdatesSidebar';
 
@@ -162,12 +162,91 @@ const StatusBanner = () => (
   </BannerBase>
 );
 
+const DashboardNavigationBanner = () => (
+  <BannerBase>
+    <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-[#4b46c8]/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[10px] font-bold text-[#7de3ff] uppercase tracking-[0.2em] mb-2">Navigation</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">
+          Mehr<br />Übersicht<br /><span className="text-[#7de3ff]">weniger Suchen</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(75,70,200,0.1)_0%,transparent_70%)]" />
+      <div className="relative w-36 h-24 bg-[#111827] border border-[#1e2740] rounded-xl shadow-2xl overflow-hidden">
+        <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-[#1e2740]">
+          <Menu className="w-2.5 h-2.5 text-[#7de3ff]" />
+          <div className="h-1 w-10 bg-[#1e2740] rounded-full" />
+        </div>
+        <div className="p-2 flex gap-2">
+          <div className="w-10 space-y-1.5">
+            <div className="h-2 bg-[#4b46c8]/30 rounded flex items-center px-1"><Shield className="w-1.5 h-1.5 text-[#4b46c8]" /></div>
+            <div className="h-2 bg-[#1e2740] rounded flex items-center px-1"><Ticket className="w-1.5 h-1.5 text-[#5e6684]" /></div>
+            <div className="h-2 bg-[#1e2740] rounded flex items-center px-1"><Settings className="w-1.5 h-1.5 text-[#5e6684]" /></div>
+          </div>
+          <div className="flex-1 space-y-1">
+            <div className="h-1.5 bg-[#4b46c8]/15 rounded-full" />
+            <div className="h-1 w-4/5 bg-[#1e2740] rounded-full" />
+            <div className="h-1 w-3/5 bg-[#1e2740] rounded-full" />
+            <div className="h-1 w-2/3 bg-[#1e2740] rounded-full" />
+          </div>
+        </div>
+      </div>
+      <div className="absolute right-3 top-2 w-14 h-12 bg-[#111827]/80 border border-[#4b46c8]/15 rounded-lg p-1.5 backdrop-blur-sm space-y-1">
+        <div className="h-1.5 bg-[#4b46c8]/20 rounded-full" />
+        <div className="h-1 w-3/4 bg-[#1e2740] rounded-full" />
+        <div className="h-1 w-1/2 bg-[#1e2740] rounded-full" />
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const DashboardControlsBanner = () => (
+  <BannerBase>
+    <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-[#4b46c8]/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[10px] font-bold text-[#7de3ff] uppercase tracking-[0.2em] mb-2">Controls</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">
+          Bedien-<br />elemente<br /><span className="text-[#7de3ff]">neu gestaltet</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(75,70,200,0.1)_0%,transparent_70%)]" />
+      <div className="relative w-36 h-24 bg-[#111827] border border-[#1e2740] rounded-xl shadow-2xl p-3 space-y-2">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 h-3 bg-[#0f1220] rounded border border-[#1e2740] flex items-center px-1.5 justify-between">
+            <div className="h-1 w-8 bg-[#1e2740] rounded-full" />
+            <ChevronDown className="w-2 h-2 text-[#5e6684]" />
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-5 h-2.5 bg-[#4b46c8] rounded-full relative"><div className="absolute right-0.5 top-0.5 w-1.5 h-1.5 bg-white rounded-full" /></div>
+          <div className="h-1 flex-1 bg-[#1e2740] rounded-full" />
+        </div>
+        <div className="flex gap-1">
+          <div className="px-1.5 py-0.5 bg-[#4b46c8]/20 border border-[#4b46c8]/30 rounded-full"><div className="h-1 w-4 bg-[#7de3ff]/40 rounded-full" /></div>
+          <div className="px-1.5 py-0.5 bg-[#4b46c8]/20 border border-[#4b46c8]/30 rounded-full"><div className="h-1 w-3 bg-[#7de3ff]/40 rounded-full" /></div>
+        </div>
+      </div>
+      <div className="absolute right-4 bottom-3 flex items-center gap-1.5 px-2 py-1 bg-[#111827]/80 border border-[#4b46c8]/15 rounded-lg backdrop-blur-sm">
+        <ToggleRight className="w-3 h-3 text-[#4b46c8]" />
+        <div className="h-1 w-6 bg-[#1e2740] rounded-full" />
+      </div>
+    </div>
+  </BannerBase>
+);
 
 const getIllustration = (type: string, isFeatured = false) => {
   switch (type) {
     case 'dashboard': return <DashboardBanner isFeatured={isFeatured} />;
     case 'documentation': return <DocumentationBanner />;
     case 'status': return <StatusBanner />;
+    case 'dashboard-navigation': return <DashboardNavigationBanner />;
+    case 'dashboard-controls': return <DashboardControlsBanner />;
     default: return <DashboardBanner />;
   }
 };

@@ -33,7 +33,7 @@ export const UpdatesSidebar: React.FC<UpdatesSidebarProps> = ({ activeTag, onTag
   };
 
   return (
-    <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-8 lg:self-start">
+    <aside className="space-y-4 sm:space-y-6 lg:sticky lg:top-[88px] lg:self-start">
       {/* Neueste Beiträge */}
       <section className="bg-[#11182b]/50 border border-[#2a2f45] rounded-xl p-4 sm:p-6">
         <h3 className="text-[11px] sm:text-xs font-bold text-white mb-4 sm:mb-6 uppercase tracking-widest flex items-center gap-2">
