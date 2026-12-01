@@ -32,7 +32,6 @@ const AutomodPage: React.FC = () => {
   const [profanityEnabled, setProfanityEnabled] = useState<boolean>(false);
   const [blacklistExpanded, setBlacklistExpanded] = useState(false);
   const [blacklistWords, setBlacklistWords] = useState<string[]>([]);
-  const [loadingWords, setLoadingWords] = useState(false);
   const [newWord, setNewWord] = useState('');
   const [wordActionLoading, setWordActionLoading] = useState<string | null>(null);
   const [addingWord, setAddingWord] = useState(false);
@@ -111,24 +110,7 @@ const AutomodPage: React.FC = () => {
     setProfanityEnabled(toBool(profEn));
   };
 
-  const loadBlacklistWords = useCallback(async () => {
-    if (!guildId) return;
-    setLoadingWords(true);
-    try {
-      const res = await moderationApi.getBlacklistWords(guildId);
-      setBlacklistWords(res.words || []);
-    } catch (e: any) {
-      console.error('Failed to load blacklist words:', e);
-    } finally {
-      setLoadingWords(false);
-    }
-  }, [guildId]);
 
-  useEffect(() => {
-    if (blacklistExpanded && blacklistWords.length === 0) {
-      loadBlacklistWords();
-    }
-  }, [blacklistExpanded, loadBlacklistWords]);
 
   const toggleBlacklistStatus = async (enabled: boolean) => {
     if (!guildId) return;
@@ -183,14 +165,16 @@ const AutomodPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const [autoRes, blackRes] = await Promise.all([
+        const [autoRes, blackRes, wordsRes] = await Promise.all([
           moderationApi.getAutomod(guildId),
-          moderationApi.getBlacklist(guildId)
+          moderationApi.getBlacklist(guildId),
+          moderationApi.getBlacklistWords(guildId)
         ]);
         if (!active) return;
         applyConfig(autoRes.config || {});
         // Status explizit setzen, da wir ihn separat laden
         setProfanityEnabled(blackRes.enabled ?? false);
+        setBlacklistWords(wordsRes.words || []);
       } catch (e: any) {
         if (!active) return;
         setError(e?.message || 'Fehler beim Laden der AutoMod‑Konfiguration.');
@@ -511,11 +495,7 @@ const AutomodPage: React.FC = () => {
                       </div>
 
                       <div className="min-h-[40px] px-1">
-                        {loadingWords ? (
-                          <div className="flex items-center justify-center py-6">
-                            <Loader2 className="w-6 h-6 text-astra-purple animate-spin" />
-                          </div>
-                        ) : blacklistWords.length === 0 ? (
+                        {blacklistWords.length === 0 ? (
                           <div className="flex flex-col items-center justify-center py-6 px-4 rounded-lg border border-dashed border-[#2a2f45] bg-[#1d2238]/20">
                             <p className="text-[0.82rem] text-[#6b7194] italic text-center">
                               Noch keine Begriffe auf der Blacklist.
