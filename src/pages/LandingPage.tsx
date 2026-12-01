@@ -11,6 +11,7 @@ import {
   footerSocialLinks,
   footerGroups,
 } from '@/lib/landing-content';
+import { HeroDashboardPreview } from '@/components/landing/HeroDashboardPreview';
 
 /* ─── shared button styles ─── */
 const btnPrimary =
@@ -60,150 +61,7 @@ const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
       </div>
 
       {/* right – product visualisation */}
-      <div className="relative mx-auto w-full max-w-[540px] lg:mx-0">
-        <div className="absolute -inset-8 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(75,70,200,0.12),transparent_70%)]" />
-        {/* Mini Dashboard */}
-        <div className="relative rounded-2xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-xl overflow-hidden">
-          {/* Dashboard Header */}
-          <div className="flex items-center gap-2.5 border-b border-[#2d3246] bg-[#111528] px-4 py-2.5">
-            <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#4b46c8]">
-              <Bot className="h-3.5 w-3.5 text-white" />
-            </div>
-            <span className="text-[11px] font-semibold text-white tracking-wide">Astra</span>
-            <span className="text-[10px] text-[#6b7194]">·</span>
-            <span className="text-[10px] text-[#8b93b3]">Serverübersicht</span>
-            <div className="ml-auto flex items-center gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#162a1e] px-2 py-0.5 text-[9px] font-medium text-[#34d399]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
-                Online
-              </span>
-            </div>
-          </div>
-
-          <div className="p-3.5 space-y-3">
-            {/* Stat Cards Row */}
-            <div className="grid grid-cols-4 gap-2">
-              {[
-                { icon: Users, label: 'Mitglieder', val: '1.247', color: 'text-[#7de3ff]' },
-                { icon: Ticket, label: 'Tickets', val: '3', color: 'text-[#a78bfa]' },
-                { icon: Shield, label: 'Mod-Events', val: '12', color: 'text-[#f59e0b]' },
-                { icon: Zap, label: 'Module', val: '8', color: 'text-[#34d399]' },
-              ].map((s) => (
-                <div key={s.label} className="rounded-xl border border-[#2d3246] bg-[#0f1225]/80 p-2.5">
-                  <div className="flex items-center gap-1.5 mb-1.5">
-                    <s.icon className={`h-3 w-3 ${s.color}`} />
-                    <span className="text-[9px] text-[#6b7194] font-medium">{s.label}</span>
-                  </div>
-                  <p className="text-[15px] font-bold text-white leading-none">{s.val}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* Module Cards */}
-            <div className="grid grid-cols-2 gap-2">
-              {/* Automod */}
-              <div className="rounded-xl border border-[#2d3246] bg-[#0f1225]/80 p-3">
-                <div className="flex items-center justify-between mb-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-[#1f2338] border border-[#373c53]">
-                      <Shield className="h-3 w-3 text-[#7de3ff]" />
-                    </div>
-                    <span className="text-[10px] font-semibold text-white">Automod</span>
-                  </div>
-                  <span className="rounded-full bg-[#162a1e] px-1.5 py-0.5 text-[8px] font-medium text-[#34d399]">Aktiv</span>
-                </div>
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] text-[#8b93b3]">Blacklist‑Filter</span>
-                    <div className="h-3 w-6 rounded-full bg-[#4b46c8] relative"><div className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white" /></div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] text-[#8b93b3]">Caps‑Filter</span>
-                    <div className="h-3 w-6 rounded-full bg-[#4b46c8] relative"><div className="absolute right-0.5 top-0.5 h-2 w-2 rounded-full bg-white" /></div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] text-[#8b93b3]">Warn‑Regeln</span>
-                    <span className="text-[9px] font-medium text-white">3</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tickets */}
-              <div className="rounded-xl border border-[#2d3246] bg-[#0f1225]/80 p-3">
-                <div className="flex items-center justify-between mb-2.5">
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-[#1f2338] border border-[#373c53]">
-                      <Ticket className="h-3 w-3 text-[#a78bfa]" />
-                    </div>
-                    <span className="text-[10px] font-semibold text-white">Tickets</span>
-                  </div>
-                  <span className="rounded-full bg-[#162a1e] px-1.5 py-0.5 text-[8px] font-medium text-[#34d399]">Aktiv</span>
-                </div>
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] text-[#8b93b3]">Offene Tickets</span>
-                    <span className="text-[9px] font-medium text-white">3</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] text-[#8b93b3]">Panels</span>
-                    <span className="text-[9px] font-medium text-white">2</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] text-[#8b93b3]">Kategorie</span>
-                    <span className="text-[9px] font-medium text-[#8b93b3]">Support</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Access Row */}
-            <div className="rounded-xl border border-[#2d3246] bg-[#0f1225]/80 p-2.5">
-              <div className="flex items-center gap-1.5 mb-2">
-                <Zap className="h-3 w-3 text-[#9d94ff]" />
-                <span className="text-[10px] font-semibold text-white">Schnellzugriff</span>
-              </div>
-              <div className="grid grid-cols-4 gap-1.5">
-                {[
-                  { icon: Star, label: 'Reaction Roles', color: 'text-[#f59e0b]' },
-                  { icon: Trophy, label: 'Levelsystem', color: 'text-[#7de3ff]' },
-                  { icon: UserPlus, label: 'Join Roles', color: 'text-[#34d399]' },
-                  { icon: ClipboardList, label: 'Modlog', color: 'text-[#a78bfa]' },
-                ].map((m) => (
-                  <div key={m.label} className="flex flex-col items-center gap-1 rounded-lg bg-[#1a1e36]/60 border border-[#2d3246] p-2 transition-colors hover:border-[#4a5180]">
-                    <div className="flex h-5 w-5 items-center justify-center rounded-md bg-[#1f2338] border border-[#373c53]">
-                      <m.icon className={`h-3 w-3 ${m.color}`} />
-                    </div>
-                    <span className="text-[8px] text-[#8b93b3] text-center leading-tight">{m.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Activity Feed */}
-            <div className="rounded-xl border border-[#2d3246] bg-[#0f1225]/80 p-2.5">
-              <div className="flex items-center gap-1.5 mb-2">
-                <Monitor className="h-3 w-3 text-[#9d94ff]" />
-                <span className="text-[10px] font-semibold text-white">Letzte Aktivitäten</span>
-              </div>
-              <div className="space-y-1">
-                {[
-                  { text: 'Automod-Regel angepasst', time: 'vor 12 Min', icon: Shield, color: 'text-[#7de3ff]' },
-                  { text: 'Ticket-System konfiguriert', time: 'vor 37 Min', icon: Ticket, color: 'text-[#a78bfa]' },
-                  { text: 'Joinrole hinzugefügt', time: 'vor 1 Std', icon: UserPlus, color: 'text-[#34d399]' },
-                ].map((a) => (
-                  <div key={a.text} className="flex items-center gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-[#1b1f32]/60">
-                    <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#1f2338] border border-[#373c53]">
-                      <a.icon className={`h-2.5 w-2.5 ${a.color}`} />
-                    </div>
-                    <span className="flex-1 text-[9px] text-[#c1c7de]">{a.text}</span>
-                    <span className="text-[8px] text-[#6b7194] whitespace-nowrap">{a.time}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <HeroDashboardPreview />
     </div>
   </section>
 );
