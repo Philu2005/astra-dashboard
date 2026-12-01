@@ -1,9 +1,9 @@
 import { Menu, X, ChevronLeft, ChevronDown } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { AstraLogo } from '@/components/AstraLogo';
 import { cn } from '@/lib/utils';
-import { ctaLinks } from '@/lib/landing-content';
+import { ctaLinks, dropdownRessourcen, dropdownWissen, DropdownItem } from '@/lib/landing-content';
 import { withFrom } from '@/lib/returnTo';
 
 const buttonPrimary =
@@ -39,9 +39,118 @@ interface SharedNavbarProps {
   backLabel?: string;
 }
 
+const NavDropdown = ({
+  label,
+  items,
+  activeRoute,
+  currentPath,
+}: {
+  label: string;
+  items: DropdownItem[];
+  activeRoute?: string;
+  currentPath: string;
+}) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
+
+  const handleMouseEnter = () => {
+    if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
+    setIsOpen(true);
+  };
+
+  const handleMouseLeave = () => {
+    timeoutRef.current = window.setTimeout(() => {
+      setIsOpen(false);
+    }, 150);
+  };
+
+  // Prüfen, ob ein Link im Dropdown aktiv ist
+  const isAnyChildActive = items.some(item => {
+    if (activeRoute === item.href) return true;
+    if (item.href !== '/' && activeRoute?.startsWith(item.href)) return true;
+    return false;
+  });
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+    >
+      <button
+        type="button"
+        className={cn(
+          'flex items-center gap-1.5 text-[0.96rem] font-medium transition-all duration-200 py-1 px-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4b46c8]/60 rounded-md',
+          isOpen || isAnyChildActive ? 'text-white' : 'text-[#bcc3df] hover:text-white'
+        )}
+        aria-haspopup="menu"
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen((v) => !v)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') setIsOpen(false);
+        }}
+      >
+        {label}
+        <ChevronDown
+          className={cn(
+            'w-4 h-4 transition-transform duration-300 opacity-70',
+            isOpen && 'rotate-180 opacity-100 text-astra-cyan'
+          )}
+        />
+        {isAnyChildActive && !isOpen && (
+          <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] rounded-full" />
+        )}
+      </button>
+
+      {/* Invisible bridge to prevent mouse-leave when moving to dropdown */}
+      {isOpen && <div className="absolute top-full left-0 w-full h-2 z-[51]" />}
+
+      {isOpen && (
+        <div
+          role="menu"
+          className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[280px] sm:w-[320px] rounded-2xl border border-[#2a2f45] bg-[#0f1220]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.05)_inset] p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+        >
+          <div className="grid grid-cols-1 gap-1">
+            {items.map((item) => (
+              <a
+                key={item.label}
+                role="menuitem"
+                href={withFrom(item.href, currentPath)}
+                className="group flex items-start gap-3.5 p-3 rounded-xl transition-all duration-200 hover:bg-[#1a1f35] focus:bg-[#1a1f35] focus:outline-none"
+                onClick={() => setIsOpen(false)}
+              >
+                <div
+                  className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0 transition-transform duration-300 group-hover:scale-110 shadow-lg border border-white/5"
+                  style={{ backgroundColor: `${item.color}20` }}
+                >
+                  <item.icon
+                    className="w-5 h-5 transition-colors duration-300"
+                    style={{ color: item.color || '#4b46c8' }}
+                  />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[0.94rem] font-semibold text-[#d7ddf2] group-hover:text-white transition-colors">
+                      {item.label}
+                    </span>
+                  </div>
+                  <p className="text-[0.82rem] leading-relaxed text-[#8e96b7] group-hover:text-[#b0b8db] transition-colors mt-0.5">
+                    {item.description}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftContent, customRightContent, showBackButton, backTo = '/', backLabel = 'Zurück' }: SharedNavbarProps) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [wissenOpen, setWissenOpen] = useState(false);
   const [resourcesOpen, setResourcesOpen] = useState(false);
   const { authenticated, loading: authLoading, user } = useAuth();
   const isAdmin = user?.id === '789555434201677824';
@@ -56,8 +165,6 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
   const navItems: NavItem[] = [
     { label: 'Start', href: '/' },
     { label: 'Features', href: '/#features' },
-    { label: 'Updates', href: '/updates' },
-    { label: 'Support', href: '/support' },
   ];
 
   const isLinkActive = (href: string) => {
@@ -135,64 +242,19 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
             );
           })}
 
-          {/* Ressourcen-Dropdown */}
-          <div className="relative" onMouseLeave={() => setResourcesOpen(false)}>
-            {/* Toggle */}
-            <button
-              type="button"
-              className={cn(
-                'relative text-[0.96rem] font-medium transition-all duration-200 py-1 px-1 text-left',
-                'text-[#bcc3df] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4b46c8]/60 rounded-md'
-              )}
-              aria-haspopup="menu"
-              aria-expanded={resourcesOpen}
-              onClick={() => setResourcesOpen((v) => !v)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setResourcesOpen((v) => !v);
-                }
-                if (e.key === 'Escape') {
-                  setResourcesOpen(false);
-                }
-              }}
-            >
-              Ressourcen
-            </button>
-            {/* Panel */}
-            {resourcesOpen && (
-              <div
-                role="menu"
-                aria-label="Ressourcen"
-                className="absolute left-0 top-full mt-2 min-w-[220px] rounded-xl border border-[#2a2f45] bg-[#0f1220] shadow-[0_8px_28px_rgba(0,0,0,0.45)] p-1.5 z-50"
-              >
-                <a
-                  role="menuitem"
-                  href={withFrom('/docs', currentPath)}
-                  className="block rounded-lg px-3 py-2 text-[0.95rem] text-[#d7ddf2] hover:bg-[#131625] focus:bg-[#131625] focus:outline-none"
-                  onClick={() => setResourcesOpen(false)}
-                >
-                  Dokumentation
-                </a>
-                <a
-                  role="menuitem"
-                  href={withFrom('/status', currentPath)}
-                  className="block rounded-lg px-3 py-2 text-[0.95rem] text-[#d7ddf2] hover:bg-[#131625] focus:bg-[#131625] focus:outline-none"
-                  onClick={() => setResourcesOpen(false)}
-                >
-                  Status
-                </a>
-                <a
-                  role="menuitem"
-                  href={withFrom('/updates', currentPath)}
-                  className="block rounded-lg px-3 py-2 text-[0.95rem] text-[#d7ddf2] hover:bg-[#131625] focus:bg-[#131625] focus:outline-none"
-                  onClick={() => setResourcesOpen(false)}
-                >
-                  Updates
-                </a>
-              </div>
-            )}
-          </div>
+          <NavDropdown
+            label="Wissen"
+            items={dropdownWissen}
+            activeRoute={activeRoute}
+            currentPath={currentPath}
+          />
+
+          <NavDropdown
+            label="Ressourcen"
+            items={dropdownRessourcen}
+            activeRoute={activeRoute}
+            currentPath={currentPath}
+          />
         </div>
         )}
 
@@ -246,38 +308,62 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
                 </a>
               ))}
 
+            {/* Wissen (mobil) */}
+            <div className="mt-2">
+              <button
+                type="button"
+                onClick={() => setWissenOpen((v) => !v)}
+                className="flex w-full items-center justify-between px-1.5 py-3 text-[0.86rem] font-bold uppercase tracking-wider text-[#8288a5]"
+              >
+                Wissen
+                <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', wissenOpen && 'rotate-180')} />
+              </button>
+              {wissenOpen && (
+                <div className="grid grid-cols-1 gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                  {dropdownWissen.map((item) => (
+                    <a
+                      key={item.label}
+                      href={withFrom(item.href, currentPath)}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 rounded-xl border border-layout-divider bg-layout-topbar/70 px-4 py-3 text-[#d7ddf2] hover:border-[#3a4060]"
+                    >
+                      <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-white">{item.label}</span>
+                        <span className="text-[0.75rem] text-[#8e96b7]">{item.description}</span>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Ressourcen (mobil) */}
-            <div className="mt-4">
+            <div className="mt-2">
               <button
                 type="button"
                 onClick={() => setResourcesOpen((v) => !v)}
-                className="flex w-full items-center justify-between px-1.5 pb-2 text-[0.86rem] font-bold uppercase tracking-wider text-[#8288a5]"
+                className="flex w-full items-center justify-between px-1.5 py-3 text-[0.86rem] font-bold uppercase tracking-wider text-[#8288a5]"
               >
                 Ressourcen
                 <ChevronDown className={cn('h-4 w-4 transition-transform duration-200', resourcesOpen && 'rotate-180')} />
               </button>
               {resourcesOpen && (
                 <div className="grid grid-cols-1 gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
-                  <a
-                    href={withFrom('/docs', currentPath)}
-                    onClick={() => setOpen(false)}
-                    className="rounded-xl border border-layout-divider bg-layout-topbar/70 px-4 py-3 text-[#d7ddf2] hover:border-[#3a4060]"
-                  >
-                    Dokumentation
-                  </a>
-                  <a
-                    href={withFrom('/status', currentPath)}
-                    onClick={() => setOpen(false)}
-                    className="block rounded-xl border border-layout-divider bg-layout-topbar/70 px-4 py-3 text-[#d7ddf2] hover:border-[#3a4060]"
-                  >
-                    Status
-                  </a>
-                  <div
-                    aria-disabled="true"
-                    className="rounded-xl border border-dashed border-layout-divider bg-layout-topbar/50 px-4 py-3 text-[#6b7194] cursor-not-allowed"
-                  >
-                    Updates (Demnächst)
-                  </div>
+                  {dropdownRessourcen.map((item) => (
+                    <a
+                      key={item.label}
+                      href={withFrom(item.href, currentPath)}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3 rounded-xl border border-layout-divider bg-layout-topbar/70 px-4 py-3 text-[#d7ddf2] hover:border-[#3a4060]"
+                    >
+                      <item.icon className="w-5 h-5" style={{ color: item.color }} />
+                      <div className="flex flex-col">
+                        <span className="font-semibold text-white">{item.label}</span>
+                        <span className="text-[0.75rem] text-[#8e96b7]">{item.description}</span>
+                      </div>
+                    </a>
+                  ))}
                 </div>
               )}
             </div>

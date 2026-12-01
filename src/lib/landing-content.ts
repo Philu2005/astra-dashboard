@@ -16,12 +16,25 @@ import {
   Sparkles,
   MessageCircleQuestion,
   LucideIcon,
+  Newspaper,
+  LayoutDashboard,
+  Files,
+  Activity as StatusIcon,
+  Scroll,
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 
 export type LandingNavItem = {
   label: string;
   href: string;
+};
+
+export type DropdownItem = {
+  label: string;
+  description: string;
+  href: string;
+  icon: LucideIcon;
+  color?: string;
 };
 
 export type LandingFeature = {
@@ -50,6 +63,61 @@ export const landingNavItems: LandingNavItem[] = [
   { label: 'Dokumentation', href: '/docs' },
   { label: 'Status', href: '/status' },
   { label: 'Support', href: '/support' },
+];
+
+export const dropdownWissen: DropdownItem[] = [
+  {
+    label: 'Dokumentation',
+    description: 'Alles über die Einrichtung und Nutzung von Astra.',
+    href: '/docs',
+    icon: Files,
+    color: '#4b46c8',
+  },
+  {
+    label: 'Blog',
+    description: 'Neuigkeiten, Tipps und Hintergrundinfos.',
+    href: '/blog',
+    icon: Newspaper,
+    color: '#7de3ff',
+  },
+  {
+    label: 'Status',
+    description: 'Aktueller Systemstatus und Verfügbarkeit.',
+    href: '/status',
+    icon: StatusIcon,
+    color: '#10b981',
+  },
+];
+
+export const dropdownRessourcen: DropdownItem[] = [
+  {
+    label: 'Dokumentation',
+    description: 'Anleitungen und technische Referenz.',
+    href: '/docs',
+    icon: Scroll,
+    color: '#4b46c8',
+  },
+  {
+    label: 'Status',
+    description: 'Echtzeit-Überwachung unserer Dienste.',
+    href: '/status',
+    icon: StatusIcon,
+    color: '#10b981',
+  },
+  {
+    label: 'Updates',
+    description: 'Alle Neuerungen auf einen Blick.',
+    href: '/updates',
+    icon: Sparkles,
+    color: '#f59e0b',
+  },
+  {
+    label: 'Dashboard',
+    description: 'Verwalte deine Server intuitiv.',
+    href: '/dashboard',
+    icon: LayoutDashboard,
+    color: '#b14fff',
+  },
 ];
 
 export const landingHighlights = ['Modular', 'Leistungsstark', 'Deutschsprachig', 'Kostenlos'];
