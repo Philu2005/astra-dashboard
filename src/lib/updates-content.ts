@@ -1,4 +1,4 @@
-import { UpdateEntry } from '@/types/updates';
+import { UpdateEntry } from '@/data/updates/types';
 
 export const updatesContent: UpdateEntry[] = [
   {
