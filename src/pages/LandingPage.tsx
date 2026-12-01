@@ -1,312 +1,496 @@
-import { ArrowRight, Check, Menu, Monitor, X } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Check, ChevronDown, ChevronRight, Shield, Ticket, Zap, Trophy, UserPlus, Star, ClipboardList, Bell, Coins, Gamepad2, HardDrive, Monitor, Settings, MessageSquare, Bot, Layout, Users } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import dashboardPreviewImage from '../../docs/design/astra-dashboard-preview-rounded.png';
 import { AstraLogo } from '@/components/AstraLogo';
 import { SharedNavbar } from '@/components/SharedNavbar';
-import { AstraHeroProductDemo } from '@/components/landing/AstraHeroProductDemo';
 import { CookieSettingsTrigger } from '@/components/consent/CookieSettingsTrigger';
 import { cn } from '@/lib/utils';
 import {
   ctaLinks,
-  dashboardBenefits,
   footerSocialLinks,
   footerGroups,
-  heroBadge,
-  landingFeatures,
-  landingHighlights,
-  landingNavItems,
-  landingStats,
 } from '@/lib/landing-content';
-import { apiClient } from '@/lib/api-client';
 
-const buttonPrimary =
-  'inline-flex items-center justify-center gap-2.5 rounded-xl border border-[#7770f5] bg-[linear-gradient(138deg,#6662e8_0%,#4b46c8_52%,#b14fff_100%)] px-5 py-2.5 text-sm font-semibold text-white tracking-wide transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9f95ff] hover:shadow-[0_14px_28px_-16px_rgba(168,85,247,0.9)]';
-const buttonSecondary =
-  'inline-flex items-center justify-center gap-2.5 rounded-xl border border-layout-divider bg-layout-topbar/70 px-5 py-2.5 text-sm font-semibold text-[#d7ddf2] tracking-wide transition-all duration-300 hover:border-[#5d649b] hover:bg-layout-hover hover:-translate-y-0.5';
+/* ─── shared button styles ─── */
+const btnPrimary =
+  'inline-flex items-center justify-center gap-2 rounded-xl border border-[#6d62d6] bg-[#4b46c8] px-6 py-3 text-sm font-semibold text-white tracking-wide transition-colors duration-200 hover:bg-[#5a54d4] hover:border-[#7f78e0]';
+const btnSecondary =
+  'inline-flex items-center justify-center gap-2 rounded-xl border border-[#2c3248] bg-[#13162a]/80 px-6 py-3 text-sm font-semibold text-[#d0d6ec] tracking-wide transition-colors duration-200 hover:border-[#4a5180] hover:bg-[#1a1e36]';
 
-const useInView = (threshold = 0.25) => {
-  const ref = useRef<HTMLElement | null>(null);
-  const [isInView, setIsInView] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.disconnect();
-        }
-      },
-      { threshold },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [threshold]);
-
-  return { ref, isInView };
-};
-
-const useCountUp = ({ target, decimals = 0, start }: { target: number; decimals?: number; start: boolean }) => {
-  const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    if (!start) {
-      return;
-    }
-
-    const duration = 1200;
-    const startedAt = performance.now();
-    let rafId = 0;
-
-    const animate = (timestamp: number) => {
-      const progress = Math.min((timestamp - startedAt) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setValue(target * eased);
-      if (progress < 1) {
-        rafId = requestAnimationFrame(animate);
-      }
-    };
-
-    rafId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafId);
-  }, [start, target]);
-
-  return value.toFixed(decimals);
-};
-
-const ScrollReveal = ({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) => {
-  const { ref, isInView } = useInView();
-
-  return (
-    <div
-      ref={ref as React.RefObject<HTMLDivElement>}
-      className={cn(
-        'transition-all duration-700 will-change-transform motion-reduce:transition-none',
-        isInView ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0',
-        className,
-      )}
-      style={{ transitionDelay: `${delay}ms` }}
-    >
-      {children}
-    </div>
-  );
-};
-
-const HeroSection = ({ authenticated }: { authenticated: boolean }) => {
-  const BadgeIcon = heroBadge.icon;
-
-  return (
-    <section id="start" className="grid grid-cols-1 gap-8 border-b border-layout-divider pb-12 pt-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(410px,0.9fr)] lg:items-center">
-      <ScrollReveal className="space-y-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#3e4370] bg-[#171a2d]/90 px-4 py-2 text-[0.86rem] text-[#d4daf2]">
-          <BadgeIcon className="h-4 w-4 text-[#b085ff]" />
-          {heroBadge.text}
-        </div>
-        <h1 className="text-[clamp(2.2rem,5.2vw,4.25rem)] leading-[1.04] tracking-[-0.03em] text-white">
-          Mehr Kontrolle.
-          <span className="mt-1 block bg-[linear-gradient(90deg,#c79cff_0%,#a855f7_52%,#7de3ff_100%)] bg-clip-text text-transparent">Mehr Möglichkeiten.<span className="ml-2 inline-block origin-[60%_75%] align-top text-white animate-[astra-wave_2.8s_ease-in-out_infinite]">👋</span></span>
-        </h1>
-        <p className="max-w-2xl text-[1.1rem] leading-relaxed text-[#bcc3df] sm:text-[1.24rem]">
-          Verwalte deine Discord-Community mit Astra – zentral, übersichtlich und leistungsstark.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          {authenticated
-            ? <a href={ctaLinks.dashboard} className={buttonPrimary}>Dashboard öffnen <ArrowRight className="h-4 w-4" /></a>
-            : <a href={ctaLinks.login} className={buttonPrimary}>Mit Discord anmelden <ArrowRight className="h-4 w-4" /></a>}
-          <a href={ctaLinks.invite} className={buttonSecondary}>Astra einladen</a>
-        </div>
-        <div className="grid grid-cols-2 gap-3 text-sm text-[#d1d7ef] sm:grid-cols-4">
-          {landingHighlights.map((item) => (
-            <span key={item} className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-[#22c55e]" />{item}</span>
-          ))}
-        </div>
-      </ScrollReveal>
-
-      <ScrollReveal delay={120} className="w-full">
-        <AstraHeroProductDemo className="max-w-[500px]" />
-      </ScrollReveal>
-    </section>
-  );
-};
-
-const FeatureCard = ({ icon: Icon, title, description, visual }: (typeof landingFeatures)[number]) => (
-  <article className="group rounded-[1.2rem] border border-[#2c3248] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] p-5 shadow-astra transition-all duration-300 hover:-translate-y-1 hover:border-[#575fc0]">
-    <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#3a4163] bg-[#1f2338] text-[#ad8cff]">
-      <Icon className="h-5 w-5" />
-    </div>
-    <h3 className="text-[1.36rem] font-semibold text-white tracking-tight">{title}</h3>
-    <p className="mt-2 text-[0.97rem] leading-relaxed text-[#aab2cf]">{description}</p>
-    <div className="mt-4 rounded-lg border border-[#303752] bg-[#111527] px-3 py-2.5 text-xs text-[#b9c3de]">
-      <p>{visual.top}</p>
-      <p className="mt-1 text-[#8ee7ff]">{visual.bottom}</p>
-    </div>
-  </article>
+/* ─── section wrapper ─── */
+const Section = ({ id, children, className }: { id?: string; children: ReactNode; className?: string }) => (
+  <section id={id} className={cn('py-16 sm:py-20', className)}>
+    {children}
+  </section>
 );
 
-const FeatureSection = () => (
-  <section id="features" className="space-y-5 border-b border-layout-divider py-12">
-    <ScrollReveal className="flex items-end justify-between gap-4">
-      <div>
-        <h2 className="flex items-center gap-3 text-[clamp(1.75rem,2.8vw,2.25rem)] font-semibold tracking-tight text-white">
-          <div className="relative flex items-center justify-center w-10 h-10 bg-[#4b46c8] rounded-xl shadow-astra-glow border border-[#5f5ad6]/20 overflow-hidden shrink-0">
-            <AstraLogo size={36} glow="soft" fill className="scale-[1.18]" alt="Astra Features" />
-          </div>
-          Alles, was du für deine Community brauchst.
-        </h2>
-        <p className="mt-1 text-[#adb4d0]">Von Tickets bis Levels – ein konsistentes Set an Werkzeugen für moderne Discord-Server.</p>
+/* ─── hero ─── */
+const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
+  <section className="pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pt-16">
+    <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      {/* left */}
+      <div className="space-y-6">
+        <h1 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
+          Mehr{' '}
+          <span className="bg-gradient-to-r from-[#6b63e8] via-[#4b46c8] to-[#7de3ff] bg-clip-text text-transparent">
+            Kontrolle
+          </span>{' '}
+          über deinen Discord‑Server.
+        </h1>
+        <p className="max-w-xl text-[1.05rem] leading-relaxed text-[#b0b8d4] sm:text-[1.15rem]">
+          Moderation, Tickets, Automatisierung, Levelsystem und vieles mehr – mit Astra verwaltest du die wichtigsten Bereiche deines Discord‑Servers an einem Ort. Über das Dashboard richtest du deine Funktionen bequem ein und behältst den Überblick.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <a href={ctaLinks.invite} className={btnPrimary}>
+            Astra zu Discord hinzufügen <ArrowRight className="h-4 w-4" />
+          </a>
+          <a href={ctaLinks.dashboard} className={btnSecondary}>
+            Dashboard entdecken
+          </a>
+        </div>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-[#9ca4c0]">
+          {['Moderation', 'Ticketsystem', 'Automatisierung', 'Level & Community'].map((t) => (
+            <span key={t} className="inline-flex items-center gap-1.5">
+              <Check className="h-3.5 w-3.5 text-[#7de3ff]" />
+              {t}
+            </span>
+          ))}
+        </div>
       </div>
-      <a href={ctaLinks.insights} className="hidden sm:inline-flex items-center gap-2 rounded-xl border border-layout-divider bg-layout-topbar/70 px-4 py-2.5 text-sm font-semibold text-[#d8ddf1] hover:border-[#5f66a0]">Dashboard-Einblick <ArrowRight className="h-4 w-4" /></a>
-    </ScrollReveal>
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {landingFeatures.map((feature, index) => (
-        <ScrollReveal key={feature.title} delay={index * 60}>
-          <FeatureCard {...feature} />
-        </ScrollReveal>
-      ))}
+
+      {/* right – product visualisation */}
+      <div className="relative mx-auto w-full max-w-[540px] lg:mx-0">
+        <div className="absolute -inset-8 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(75,70,200,0.15),transparent_70%)]" />
+        <div className="relative space-y-3">
+          {/* main panel */}
+          <div className="rounded-2xl border border-[#252a42] bg-[#111528]/90 p-4 shadow-lg">
+            <div className="mb-3 flex items-center gap-2">
+              <div className="h-2.5 w-2.5 rounded-full bg-[#4b46c8]" />
+              <span className="text-xs font-medium text-[#8b93b3]">Astra Dashboard – Serverübersicht</span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: 'Mitglieder', val: '1.247' },
+                { label: 'Aktive Tickets', val: '3' },
+                { label: 'Warns heute', val: '12' },
+              ].map((s) => (
+                <div key={s.label} className="rounded-lg border border-[#252a42] bg-[#0d1020] p-2.5 text-center">
+                  <p className="text-lg font-semibold text-white">{s.val}</p>
+                  <p className="text-[10px] text-[#7b83a3]">{s.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* floating panels */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl border border-[#252a42] bg-[#111528]/90 p-3 shadow-lg">
+              <div className="mb-2 flex items-center gap-1.5">
+                <Shield className="h-3.5 w-3.5 text-[#7de3ff]" />
+                <span className="text-[11px] font-medium text-[#8b93b3]">Automod</span>
+              </div>
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-[#9ca4c0]">Blacklist‑Filter</span>
+                  <span className="rounded-full bg-[#162a1e] px-1.5 py-0.5 text-[#34d399]">Aktiv</span>
+                </div>
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="text-[#9ca4c0]">Caps‑Filter</span>
+                  <span className="rounded-full bg-[#162a1e] px-1.5 py-0.5 text-[#34d399]">Aktiv</span>
+                </div>
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#252a42] bg-[#111528]/90 p-3 shadow-lg">
+              <div className="mb-2 flex items-center gap-1.5">
+                <Ticket className="h-3.5 w-3.5 text-[#a78bfa]" />
+                <span className="text-[11px] font-medium text-[#8b93b3]">Tickets</span>
+              </div>
+              <div className="space-y-1.5 text-[10px]">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#9ca4c0]">Offene Tickets</span>
+                  <span className="text-white font-medium">3</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#9ca4c0]">Panels konfiguriert</span>
+                  <span className="text-white font-medium">2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 );
 
-const DashboardPreview = () => (
-  <section id="insights" className="grid grid-cols-1 gap-6 border-b border-layout-divider py-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(320px,0.75fr)] lg:items-center">
-    <ScrollReveal>
+/* ─── trust / what astra offers ─── */
+const TrustSection = () => (
+  <Section>
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {[
+        { icon: Bot, title: 'Vielseitiger Bot', desc: 'Moderation, Tickets, Levels, Economy und mehr in einem einzigen Bot.' },
+        { icon: Layout, title: 'Zentrales Dashboard', desc: 'Alle Module übersichtlich über eine moderne Weboberfläche verwalten.' },
+        { icon: Settings, title: 'Konfigurierbar', desc: 'Funktionen individuell an die Anforderungen deines Servers anpassen.' },
+        { icon: Zap, title: 'Aktive Entwicklung', desc: 'Regelmäßige Updates, neue Module und kontinuierliche Verbesserungen.' },
+      ].map((item) => (
+        <div key={item.title} className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-5">
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#7de3ff]">
+            <item.icon className="h-5 w-5" />
+          </div>
+          <h3 className="text-[1.05rem] font-semibold text-white">{item.title}</h3>
+          <p className="mt-1 text-sm leading-relaxed text-[#9ca4c0]">{item.desc}</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+);
+
+/* ─── dashboard section ─── */
+const DashboardSection = () => (
+  <Section id="dashboard">
+    <div className="text-center">
+      <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
+        Ein Dashboard.{' '}
+        <span className="bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] bg-clip-text text-transparent">Dein gesamter Server.</span>
+      </h2>
+      <p className="mx-auto mt-3 max-w-2xl text-[1.02rem] leading-relaxed text-[#a8b0cc]">
+        Ich wollte die Verwaltung von Astra nicht dauerhaft auf einzelne Discord‑Befehle beschränken. Deshalb entwickle ich ein eigenes Dashboard, über das du deine Serverkonfiguration übersichtlich verwalten kannst. Die verschiedenen Module bekommen eine einheitliche Oberfläche und sollen dir die tägliche Arbeit deutlich erleichtern.
+      </p>
+    </div>
+
+    {/* dashboard preview image */}
+    <div className="relative mt-10">
+      <div className="absolute -inset-4 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(75,70,200,0.1),transparent_70%)]" />
       <img
         src={dashboardPreviewImage}
         alt="Astra Dashboard Vorschau"
-        className="block h-auto w-full"
+        className="relative block h-auto w-full rounded-2xl border border-[#222842] shadow-lg"
         loading="lazy"
         decoding="async"
       />
-    </ScrollReveal>
+    </div>
 
-    <ScrollReveal delay={120} className="space-y-4">
-      <h2 className="flex items-center gap-2 text-[2rem] font-semibold tracking-tight text-white"><Monitor className="h-6 w-6 text-[#ad8cff]" />Das Dashboard</h2>
-      <p className="text-[1.05rem] leading-relaxed text-[#b8bfd9]">Behalte die volle Kontrolle über deine Server, Module und Einstellungen – modern, übersichtlich und intuitiv.</p>
-      <ul className="space-y-2.5">
-        {dashboardBenefits.map((benefit) => (
-          <li key={benefit} className="inline-flex items-center gap-2.5 text-[#d4daf0]"><Check className="h-4 w-4 text-[#22c55e]" />{benefit}</li>
-        ))}
-      </ul>
-      <a href={ctaLinks.dashboard} className={buttonSecondary}>Dashboard entdecken <ArrowRight className="h-4 w-4" /></a>
-    </ScrollReveal>
-  </section>
-);
-
-const StatisticCard = ({ label, value, suffix, decimals = 0, display, icon: Icon }: (typeof landingStats)[number]) => {
-  const { ref, isInView } = useInView(0.4);
-  const counted = useCountUp({ target: value, decimals, start: isInView });
-
-  const rendered = useMemo(() => {
-    if (!isInView) {
-      return display;
-    }
-    if (decimals > 0) {
-      return `${counted.replace('.', ',')}${suffix ? ` ${suffix}` : ''}`;
-    }
-    const formatted = Number(counted).toLocaleString('de-DE');
-    return `${formatted}${suffix ?? ''}`;
-  }, [counted, decimals, display, isInView, suffix]);
-
-  return (
-    <article ref={ref as React.RefObject<HTMLElement>} className="rounded-[1rem] border border-layout-divider bg-[linear-gradient(180deg,#141728_0%,#111420_100%)] p-4 shadow-astra">
-        <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#3b4060] bg-[#1c2136] text-[#a98eff]">
-          <Icon className="h-5 w-5" />
+    {/* dashboard modules */}
+    <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {/* Moderation & Automod */}
+      <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6">
+        <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#a78bfa]">
+          <Shield className="h-5 w-5" />
         </div>
-        <p className="mt-3 text-[1.9rem] font-semibold leading-none tracking-tight text-white">{rendered}</p>
-        <p className="mt-1 text-[0.95rem] text-[#aab2cd]">{label}</p>
-      </article>
-  );
-};
-
-const StatisticsSection = () => {
-  const [liveStats, setLiveStats] = useState<{ users: number; guilds: number; commands: number } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const fetchStats = async () => {
-      try {
-        const res = await apiClient.get('/dashboard/stats');
-        if (!res.ok) return;
-        const json = await res.json();
-        if (!cancelled && json?.stats) setLiveStats(json.stats);
-      } catch { /* ignore */ }
-    };
-    fetchStats();
-    const id = setInterval(fetchStats, 60_000);
-    return () => { cancelled = true; clearInterval(id); };
-  }, []);
-
-  const stats = useMemo(() => {
-    if (!liveStats) return landingStats;
-    return landingStats.map((item) => {
-      if (item.label === 'Nutzer') return { ...item, value: liveStats.users, suffix: '', decimals: 0, display: liveStats.users.toLocaleString('de-DE') };
-      if (item.label === 'Server') return { ...item, value: liveStats.guilds, suffix: '', decimals: 0, display: liveStats.guilds.toLocaleString('de-DE') };
-      if (item.label === 'Befehle') {
-        const millions = liveStats.commands / 1_000_000;
-        if (millions >= 1) return { ...item, value: parseFloat(millions.toFixed(1)), suffix: 'M+', decimals: 1, display: `${millions.toFixed(1).replace('.', ',')}M+` };
-        const thousands = liveStats.commands / 1_000;
-        if (thousands >= 1) return { ...item, value: parseFloat(thousands.toFixed(1)), suffix: 'K+', decimals: 1, display: `${thousands.toFixed(1).replace('.', ',')}K+` };
-        return { ...item, value: liveStats.commands, suffix: '', decimals: 0, display: liveStats.commands.toLocaleString('de-DE') };
-      }
-      return item;
-    });
-  }, [liveStats]);
-
-  return (
-    <section className="grid grid-cols-1 gap-4 py-8 sm:grid-cols-2 xl:grid-cols-4">
-      {stats.map((item, index) => (
-        <ScrollReveal key={item.label} delay={index * 70}>
-          <StatisticCard {...item} />
-        </ScrollReveal>
-      ))}
-    </section>
-  );
-};
-
-const CallToAction = ({ authenticated }: { authenticated: boolean }) => (
-  <section className="rounded-[1.35rem] border border-[#6d45cf] bg-[linear-gradient(90deg,rgba(103,68,208,0.46)_0%,rgba(138,67,211,0.5)_35%,rgba(41,25,76,0.85)_100%)] p-5 shadow-[0_30px_65px_-46px_rgba(135,80,255,0.9)] sm:p-7">
-    <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-      <div>
-        <h2 className="text-[2rem] font-semibold tracking-tight text-white">Jetzt mit Astra starten</h2>
-        <p className="mt-1 text-[#d8dcf1]">Melde dich mit Discord an, verwalte deine Server und entdecke alle Funktionen von Astra.</p>
+        <h3 className="text-lg font-semibold text-white">Moderation & Automod</h3>
+        <p className="mt-2 text-sm leading-relaxed text-[#9ca4c0]">
+          Konfiguriere Moderationsregeln, verwalte die Wort‑Blacklist und richte automatische Eskalationsstufen ein. Der Automod reagiert auf Verstöße und protokolliert alles im Modlog.
+        </p>
+        <ul className="mt-3 space-y-1.5 text-sm text-[#b0b8d4]">
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Automod‑Konfiguration</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Wort‑Blacklist</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Caps‑Filter</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Warn‑ und Eskalationssystem</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Modlog</li>
+        </ul>
       </div>
-      <div className="flex flex-wrap gap-3">
-        {authenticated
-          ? <a href={ctaLinks.dashboard} className={buttonPrimary}>Dashboard öffnen</a>
-          : <a href={ctaLinks.login} className={buttonPrimary}>Mit Discord anmelden</a>}
-        <a href={ctaLinks.invite} className={buttonSecondary}>Astra einladen</a>
+
+      {/* Ticketsystem */}
+      <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6">
+        <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#7de3ff]">
+          <Ticket className="h-5 w-5" />
+        </div>
+        <h3 className="text-lg font-semibold text-white">Ticketsystem</h3>
+        <p className="mt-2 text-sm leading-relaxed text-[#9ca4c0]">
+          Erstelle konfigurierbare Ticket‑Panels, verwalte offene Supportanfragen und behalte den Überblick über alle Tickets deines Servers.
+        </p>
+        <ul className="mt-3 space-y-1.5 text-sm text-[#b0b8d4]">
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Konfiguration</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Panels</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Übersicht</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Logs</li>
+        </ul>
+      </div>
+
+      {/* Weitere Module */}
+      <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6">
+        <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#34d399]">
+          <Monitor className="h-5 w-5" />
+        </div>
+        <h3 className="text-lg font-semibold text-white">Serverübersicht & Module</h3>
+        <p className="mt-2 text-sm leading-relaxed text-[#9ca4c0]">
+          Die zentrale Serverübersicht zeigt dir die wichtigsten Informationen auf einen Blick. Weitere Module werden Schritt für Schritt in das Dashboard integriert.
+        </p>
+        <ul className="mt-3 space-y-1.5 text-sm text-[#b0b8d4]">
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Serverauswahl</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Modulbasierte Navigation</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Moderne Formulare & Auswahlmenüs</li>
+          <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Einheitliche Bedienoberfläche</li>
+        </ul>
       </div>
     </div>
-  </section>
+
+    <p className="mt-8 text-center text-sm text-[#8b93b3]">
+      Das Dashboard wird kontinuierlich erweitert. Weitere Module und Verbesserungen folgen.
+    </p>
+  </Section>
 );
 
+/* ─── features section ─── */
+type FeatureGroup = {
+  title: string;
+  icon: typeof Shield;
+  iconColor: string;
+  features: string[];
+};
+
+const featureGroups: FeatureGroup[] = [
+  {
+    title: 'Moderation & Sicherheit',
+    icon: Shield,
+    iconColor: '#a78bfa',
+    features: ['Automod mit Eskalationsstufen', 'Wort‑Blacklist', 'Caps‑Filter', 'Warn‑System', 'Modlog', 'Kick / Ban / Timeout'],
+  },
+  {
+    title: 'Community & Engagement',
+    icon: Trophy,
+    iconColor: '#fbbf24',
+    features: ['XP‑ und Levelsystem', 'Ranglisten', 'Automatische Rollenbelohnungen', 'Reaction Roles', 'Join Roles & Bot Roles'],
+  },
+  {
+    title: 'Support & Organisation',
+    icon: Ticket,
+    iconColor: '#7de3ff',
+    features: ['Ticketsystem', 'Konfigurierbare Ticket‑Panels', 'Ticket‑Logs', 'Supportorganisation'],
+  },
+  {
+    title: 'Benachrichtigungen',
+    icon: Bell,
+    iconColor: '#f472b6',
+    features: ['YouTube‑Benachrichtigungen', 'Twitch‑Benachrichtigungen', 'Konfigurierbare Ereignisse'],
+  },
+  {
+    title: 'Economy & Unterhaltung',
+    icon: Coins,
+    iconColor: '#34d399',
+    features: ['Economy‑System', 'Jobs', 'Minispiele', 'Fox‑RPG'],
+  },
+  {
+    title: 'Weitere Funktionen',
+    icon: HardDrive,
+    iconColor: '#60a5fa',
+    features: ['Backup‑System', 'Reaction Roles', 'Automatische Rollenvergabe', 'Serverautomatisierung'],
+  },
+];
+
+const FeaturesSection = () => (
+  <Section id="features">
+    <div className="text-center">
+      <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
+        Alles, was dein Server braucht.
+      </h2>
+      <p className="mx-auto mt-3 max-w-2xl text-[1.02rem] leading-relaxed text-[#a8b0cc]">
+        Von Moderation über Tickets bis hin zu Levelsystem und Economy – Astra bringt ein umfassendes Set an Werkzeugen für moderne Discord‑Server mit.
+      </p>
+    </div>
+
+    <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {featureGroups.map((group) => (
+        <div key={group.title} className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-5 transition-colors duration-200 hover:border-[#353d60]">
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34]" style={{ color: group.iconColor }}>
+            <group.icon className="h-5 w-5" />
+          </div>
+          <h3 className="text-[1.05rem] font-semibold text-white">{group.title}</h3>
+          <ul className="mt-3 space-y-1.5">
+            {group.features.map((f) => (
+              <li key={f} className="flex items-center gap-2 text-sm text-[#b0b8d4]">
+                <Check className="h-3.5 w-3.5 shrink-0 text-[#7de3ff]" />
+                {f}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Section>
+);
+
+/* ─── steps section ─── */
+const StepsSection = () => (
+  <Section>
+    <div className="text-center">
+      <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
+        So einfach funktioniert Astra.
+      </h2>
+    </div>
+
+    <div className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-3">
+      {[
+        {
+          step: '01',
+          title: 'Bot hinzufügen',
+          desc: 'Lade Astra auf deinen Discord‑Server ein und erteile die benötigten Berechtigungen.',
+          icon: UserPlus,
+        },
+        {
+          step: '02',
+          title: 'Dashboard öffnen',
+          desc: 'Melde dich an und wähle den Server aus, den du verwalten möchtest.',
+          icon: Monitor,
+        },
+        {
+          step: '03',
+          title: 'Funktionen konfigurieren',
+          desc: 'Richte deine Module ein und passe Astra an die Anforderungen deiner Community an.',
+          icon: Settings,
+        },
+      ].map((s, i) => (
+        <div key={s.step} className="relative text-center">
+          {i < 2 && (
+            <div className="absolute right-0 top-8 hidden h-px w-6 translate-x-full bg-[#2c3350] sm:block" />
+          )}
+          <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#2c3350] bg-[#171c34] text-[#7de3ff]">
+            <s.icon className="h-6 w-6" />
+          </div>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#4b46c8]">{s.step}</p>
+          <h3 className="mt-1 text-lg font-semibold text-white">{s.title}</h3>
+          <p className="mt-1.5 text-sm leading-relaxed text-[#9ca4c0]">{s.desc}</p>
+        </div>
+      ))}
+    </div>
+  </Section>
+);
+
+/* ─── roadmap / development section ─── */
+const DevelopmentSection = () => (
+  <Section>
+    <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6 sm:p-10">
+      <div className="mx-auto max-w-2xl text-center">
+        <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
+          Das ist erst der Anfang.
+        </h2>
+        <p className="mt-4 text-[1.02rem] leading-relaxed text-[#a8b0cc]">
+          Das neue Astra Dashboard ist die Grundlage für eine deutlich übersichtlichere Verwaltung. Ich arbeite daran, weitere Funktionen und Module Schritt für Schritt in die Oberfläche zu integrieren. Dabei sollen nicht nur neue Möglichkeiten entstehen – auch die Bedienung und die bestehenden Bereiche werden kontinuierlich verbessert.
+        </p>
+        <a href={ctaLinks.updates} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#7de3ff] transition-colors duration-200 hover:text-white">
+          Alle Updates ansehen <ChevronRight className="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+  </Section>
+);
+
+/* ─── FAQ ─── */
+const faqItems = [
+  {
+    q: 'Wie füge ich Astra zu meinem Server hinzu?',
+    a: 'Klicke auf „Astra zu Discord hinzufügen", wähle deinen Server aus und erteile die benötigten Berechtigungen. Astra ist danach sofort einsatzbereit.',
+  },
+  {
+    q: 'Wie funktioniert das Dashboard?',
+    a: 'Melde dich über Discord an und wähle den Server aus, den du verwalten möchtest. Im Dashboard findest du die verschiedenen Module wie Moderation, Tickets und weitere Einstellungen übersichtlich aufbereitet.',
+  },
+  {
+    q: 'Welche Funktionen kann ich konfigurieren?',
+    a: 'Über das Dashboard lassen sich unter anderem Automod‑Regeln, Ticket‑Panels, Moderationseinstellungen und weitere Module konfigurieren. Zusätzliche Funktionen wie Levels, Economy und Reaction Roles werden über Discord‑Befehle eingerichtet.',
+  },
+  {
+    q: 'Ist Astra kostenlos?',
+    a: 'Ja, Astra kann kostenlos genutzt werden. Alle grundlegenden Funktionen stehen ohne Einschränkungen zur Verfügung.',
+  },
+  {
+    q: 'Welche Berechtigungen benötigt der Bot?',
+    a: 'Astra benötigt je nach aktivierten Modulen unterschiedliche Berechtigungen – beispielsweise Nachrichten verwalten für die Moderation oder Kanäle verwalten für das Ticketsystem. Beim Einladen werden die empfohlenen Berechtigungen automatisch vorgeschlagen.',
+  },
+  {
+    q: 'Wie kann ich Hilfe bekommen?',
+    a: 'Über den Support‑Server auf Discord erreichst du mich direkt. Außerdem findest du in der Dokumentation Anleitungen zu den wichtigsten Funktionen.',
+  },
+  {
+    q: 'Wie werden neue Funktionen angekündigt?',
+    a: 'Alle Neuigkeiten und Updates werden auf der Updates‑Seite veröffentlicht. Dort findest du ausführliche Artikel zu neuen Funktionen und Verbesserungen.',
+  },
+];
+
+const FAQItem = ({ q, a }: { q: string; a: string }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-[#222842]">
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors duration-200 hover:text-white"
+      >
+        <span className="text-[0.95rem] font-medium text-[#d0d6ec]">{q}</span>
+        <ChevronDown className={cn('h-4 w-4 shrink-0 text-[#7b83a3] transition-transform duration-200', open && 'rotate-180')} />
+      </button>
+      <div className={cn('overflow-hidden transition-all duration-200', open ? 'max-h-60 pb-4' : 'max-h-0')}>
+        <p className="text-sm leading-relaxed text-[#9ca4c0]">{a}</p>
+      </div>
+    </div>
+  );
+};
+
+const FAQSection = () => (
+  <Section id="faq">
+    <div className="mx-auto max-w-2xl">
+      <h2 className="text-center text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
+        Häufige Fragen
+      </h2>
+      <div className="mt-8">
+        {faqItems.map((item) => (
+          <FAQItem key={item.q} {...item} />
+        ))}
+      </div>
+    </div>
+  </Section>
+);
+
+/* ─── final CTA ─── */
+const FinalCTA = () => (
+  <Section>
+    <div className="relative overflow-hidden rounded-2xl border border-[#2c2a5e] bg-[#0f1225] p-8 sm:p-12">
+      <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(75,70,200,0.2),transparent_70%)]" />
+      <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(125,227,255,0.1),transparent_70%)]" />
+      <div className="relative text-center">
+        <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
+          Mach mehr aus deinem Discord‑Server.
+        </h2>
+        <p className="mx-auto mt-3 max-w-xl text-[1.02rem] leading-relaxed text-[#a8b0cc]">
+          Starte mit Astra und verwalte Moderation, Support und Community‑Funktionen an einem zentralen Ort.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          <a href={ctaLinks.invite} className={btnPrimary}>
+            Astra jetzt hinzufügen <ArrowRight className="h-4 w-4" />
+          </a>
+          <a href={ctaLinks.dashboard} className={btnSecondary}>
+            Dashboard entdecken
+          </a>
+        </div>
+      </div>
+    </div>
+  </Section>
+);
+
+/* ─── footer ─── */
 const LandingFooter = () => (
-  <footer className="mt-10 border-t border-layout-divider pt-8">
+  <footer className="border-t border-[#1c2038] pt-10 pb-6">
     <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.9fr)]">
       <div>
         <a href={ctaLinks.home} className="inline-flex items-center gap-3 group">
-          <div className="relative flex items-center justify-center w-10 h-10 bg-[#4b46c8] rounded-xl shadow-astra-glow border border-[#5f5ad6]/20 overflow-hidden shrink-0 transition-transform group-hover:scale-105">
+          <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border border-[#5f5ad6]/20 bg-[#4b46c8] shadow-lg transition-transform duration-200 group-hover:scale-105">
             <AstraLogo size={36} glow="soft" fill className="scale-[1.18]" alt="Astra" />
           </div>
           <div>
-            <p className="text-[1.8rem] font-semibold tracking-tight text-white leading-none">Astra</p>
-            <p className="text-[#9ea6c3]">Discord Bot</p>
+            <p className="text-[1.6rem] font-semibold leading-none tracking-tight text-white">Astra</p>
+            <p className="text-sm text-[#8b93b3]">Discord Bot</p>
           </div>
         </a>
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         {footerGroups.map((group) => (
           <div key={group.title}>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-[0.08em] text-[#b4bbd6]">{group.title}</p>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#7b83a3]">{group.title}</p>
             <ul className="space-y-2">
               {group.links.map((link) => (
-                <li key={link.label}><a href={link.href} className="text-[#9fa8c8] hover:text-white transition-colors">{link.label}</a></li>
+                <li key={link.label}>
+                  <a href={link.href} className="text-sm text-[#9ca4c0] transition-colors duration-200 hover:text-white">{link.label}</a>
+                </li>
               ))}
             </ul>
           </div>
@@ -315,70 +499,45 @@ const LandingFooter = () => (
     </div>
     <div className="mt-6 flex items-center gap-2.5">
       {footerSocialLinks.map(({ label, href, icon: Icon }) => (
-        <a key={label} href={href} aria-label={label} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#2e3550] bg-[#13192b] text-[#c8d2ec] transition-colors hover:text-white hover:border-[#5962a0]">
+        <a key={label} href={href} aria-label={label} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#222842] bg-[#0f1225] text-[#9ca4c0] transition-colors duration-200 hover:border-[#4a5180] hover:text-white">
           <Icon className="h-4 w-4" />
         </a>
       ))}
     </div>
-    <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-layout-divider pt-4 text-sm text-[#8f97b6]">
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[#1c2038] pt-4 text-sm text-[#6b7394]">
       <p>© 2026 Astra. Alle Rechte vorbehalten.</p>
       <div className="flex items-center gap-4">
-        <CookieSettingsTrigger className="text-[#9fa8c8] transition-colors hover:text-white" />
+        <CookieSettingsTrigger className="text-[#8b93b3] transition-colors duration-200 hover:text-white" />
         <p>v3.2.0</p>
       </div>
     </div>
   </footer>
 );
 
-const LandingLoader = ({ visible }: { visible: boolean }) => (
-  <div className={cn('fixed inset-0 z-[90] flex items-center justify-center bg-[#090d1a] transition-opacity duration-500', visible ? 'opacity-100' : 'pointer-events-none opacity-0')} aria-hidden={!visible}>
-    <div className="w-[min(90vw,400px)] rounded-2xl border border-[#2b3552] bg-[#11182b]/92 p-6 shadow-[0_30px_60px_-40px_rgba(95,86,216,0.95)] backdrop-blur">
-      <div className="flex items-center gap-4">
-        <div className="relative shrink-0 flex items-center justify-center w-14 h-14 bg-[#4b46c8] rounded-2xl shadow-astra-glow border border-[#5f5ad6]/30 overflow-hidden">
-          <AstraLogo size={52} glow="soft" fill className="scale-[1.18]" alt="Astra" />
-        </div>
-        <div>
-          <p className="text-xl font-bold tracking-tight text-white leading-tight">Astra</p>
-          <p className="text-[0.82rem] font-medium text-[#9ea9cb]">Initialisiere Dashboard-Erlebnis...</p>
-        </div>
-      </div>
-      <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#1a2339]">
-        <div className="h-full w-1/2 rounded-full bg-[linear-gradient(90deg,#4b46c8_0%,#a855f7_52%,#7de3ff_100%)] animate-[astra-loader-progress_1.5s_ease-in-out_infinite]" />
-      </div>
-    </div>
-  </div>
-);
-
+/* ─── main page ─── */
 export const LandingPage = () => {
-  const { authenticated, loading: authLoading } = useAuth();
-  const [loaderVisible, setLoaderVisible] = useState(true);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => setLoaderVisible(false), 900);
-    return () => window.clearTimeout(timer);
-  }, []);
+  const { authenticated } = useAuth();
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#070912] text-white scroll-smooth">
-      <LandingLoader visible={loaderVisible} />
-      <div className="fixed inset-0 pointer-events-none z-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_10%,rgba(75,70,200,0.33)_0%,rgba(75,70,200,0.06)_22%,rgba(75,70,200,0)_44%)] animate-[astra-shift_22s_ease-in-out_infinite]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_68%_26%,rgba(125,227,255,0.2)_0%,rgba(125,227,255,0)_37%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_85%,rgba(168,85,247,0.16)_0%,rgba(168,85,247,0)_40%)]" />
+    <div className="min-h-screen bg-[#070912] text-white">
+      {/* subtle static background glow */}
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(75,70,200,0.18)_0%,transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,rgba(125,227,255,0.06)_0%,transparent_50%)]" />
       </div>
+
       <div className="relative z-10">
         <SharedNavbar activeRoute="/" />
-        <main className="mx-auto w-full max-w-[1520px] px-4 pb-8 sm:px-5 lg:px-7">
+        <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <HeroSection authenticated={authenticated} />
-          <FeatureSection />
-          <DashboardPreview />
-          <StatisticsSection />
-          <ScrollReveal>
-            <CallToAction authenticated={authenticated} />
-          </ScrollReveal>
-          <ScrollReveal>
-            <LandingFooter />
-          </ScrollReveal>
+          <TrustSection />
+          <DashboardSection />
+          <FeaturesSection />
+          <StepsSection />
+          <DevelopmentSection />
+          <FAQSection />
+          <FinalCTA />
+          <LandingFooter />
         </main>
       </div>
     </div>
