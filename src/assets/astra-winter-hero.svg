@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Astra Winterwelt</title>
+  <desc id="desc">Eine ruhige, dunkelblaue Winterlandschaft mit verschneiten Tannen, fallendem Schnee und dem originalen Astra-Sternmaskottchen.</desc>
+
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#080d20"/>
+      <stop offset=".58" stop-color="#101a34"/>
+      <stop offset="1" stop-color="#18243a"/>
+    </linearGradient>
+    <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9eb6d2" stop-opacity=".20"/>
+      <stop offset="1" stop-color="#526b8b" stop-opacity=".08"/>
+    </linearGradient>
+    <radialGradient id="moonGlow">
+      <stop offset="0" stop-color="#b9eaff" stop-opacity=".19"/>
+      <stop offset="1" stop-color="#7de3ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="astraGlow">
+      <stop offset="0" stop-color="#7de3ff" stop-opacity=".25"/>
+      <stop offset=".48" stop-color="#4b46c8" stop-opacity=".10"/>
+      <stop offset="1" stop-color="#4b46c8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="treeBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172943"/>
+      <stop offset="1" stop-color="#0b172b"/>
+    </linearGradient>
+    <linearGradient id="treeFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#203b56"/>
+      <stop offset="1" stop-color="#102238"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b9f4ff"/>
+      <stop offset="1" stop-color="#55cce9"/>
+    </linearGradient>
+    <linearGradient id="starFace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".62" stop-color="#f2fbff"/>
+      <stop offset="1" stop-color="#d9f5ff"/>
+    </linearGradient>
+    <linearGradient id="scarf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7de3ff"/>
+      <stop offset="1" stop-color="#4b46c8"/>
+    </linearGradient>
+    <!-- Echte Alpha-Maske: links vollständig transparent, nach rechts weich deckend. -->
+    <linearGradient id="leftFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1600" y2="0">
+      <stop offset="0%" stop-color="white" stop-opacity=".04"/>
+      <stop offset="8%" stop-color="white" stop-opacity=".18"/>
+      <stop offset="18%" stop-color="white" stop-opacity=".38"/>
+      <stop offset="30%" stop-color="white" stop-opacity=".60"/>
+      <stop offset="44%" stop-color="white" stop-opacity=".80"/>
+      <stop offset="58%" stop-color="white" stop-opacity=".94"/>
+      <stop offset="68%" stop-color="white" stop-opacity="1"/>
+      <stop offset="100%" stop-color="white" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="sceneAlpha" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900" style="mask-type:alpha">
+      <rect width="1600" height="900" fill="url(#leftFade)"/>
+    </mask>
+    <filter id="softBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="pine">
+      <path d="M0 0 L-45 72 L-25 68 L-61 126 L-35 119 L-75 184 L-31 176 L-91 249 L-44 239 L-111 322 L111 322 L44 239 L91 249 L31 176 L75 184 L35 119 L61 126 L25 68 L45 72 Z" fill="url(#treeBack)"/>
+      <path d="M0 0 L-7 72 L-25 68 L-9 112 L-35 119 L-11 164 L-31 176 L-8 219 L-44 239 L-4 257 L-75 322 L0 322 Z" fill="#263e59" opacity=".28"/>
+      <path d="M-44 239 Q-12 246 0 243 Q24 247 44 239 M-31 176 Q-8 184 0 181 Q15 185 31 176 M-35 119 Q-8 126 0 123 Q17 127 35 119 M-25 68 Q-7 76 0 73 Q13 77 25 68"
+            fill="none" stroke="#a9c5df" stroke-opacity=".48" stroke-width="5" stroke-linecap="round"/>
+      <path d="M0 322 V365" stroke="#172538" stroke-width="18" stroke-linecap="round"/>
+    </g>
+    <g id="flake" fill="#e7f5ff">
+      <circle r="2.2"/>
+    </g>
+  </defs>
+
+  <!-- Landscape layer: only this layer receives the left-to-right alpha fade. -->
+  <g mask="url(#sceneAlpha)">
+    <rect x="0" y="0" width="1600" height="900" fill="url(#sky)"/>
+    <circle cx="1280" cy="170" r="220" fill="url(#moonGlow)"/>
+    <circle cx="1325" cy="135" r="39" fill="#c6e7fa" opacity=".76"/>
+    <circle cx="1342" cy="119" r="39" fill="#0b1428"/>
+
+    <!-- distant stars -->
+    <g fill="#d9efff">
+      <circle cx="820" cy="112" r="2" opacity=".7"/><circle cx="1004" cy="84" r="1.8" opacity=".6"/>
+      <circle cx="1142" cy="248" r="1.6" opacity=".6"/><circle cx="1458" cy="80" r="2" opacity=".75"/>
+      <circle cx="1530" cy="286" r="1.5" opacity=".6"/><circle cx="920" cy="292" r="1.5" opacity=".5"/>
+      <circle cx="1260" cy="54" r="1.4" opacity=".6"/><circle cx="1504" cy="410" r="1.7" opacity=".6"/>
+    </g>
+    <g stroke="#bfeaff" stroke-width="2" stroke-linecap="round" opacity=".38">
+      <path d="M1080 128v10m-5-5h10"/><path d="M1470 220v9m-4.5-4.5h9"/>
+      <path d="M895 205v8m-4-4h8"/>
+    </g>
+
+    <!-- distant tree line -->
+    <g opacity=".62">
+      <use xlink:href="#pine" transform="translate(390 390) scale(.58)"/>
+      <use xlink:href="#pine" transform="translate(555 330) scale(.66)"/>
+      <use xlink:href="#pine" transform="translate(680 285) scale(.72)"/>
+      <use xlink:href="#pine" transform="translate(760 300) scale(.75)"/>
+      <use xlink:href="#pine" transform="translate(900 245) scale(.92)"/>
+      <use xlink:href="#pine" transform="translate(1050 315) scale(.72)"/>
+      <use xlink:href="#pine" transform="translate(1190 225) scale(.95)"/>
+      <use xlink:href="#pine" transform="translate(1400 280) scale(.82)"/>
+      <use xlink:href="#pine" transform="translate(1530 220) scale(1.02)"/>
+    </g>
+
+    <!-- midground pines -->
+    <g opacity=".88">
+      <use xlink:href="#pine" transform="translate(485 455) scale(.72)"/>
+      <use xlink:href="#pine" transform="translate(650 405) scale(.86)"/>
+      <use xlink:href="#pine" transform="translate(820 360) scale(1.03)"/>
+      <use xlink:href="#pine" transform="translate(1010 330) scale(1.2)"/>
+      <use xlink:href="#pine" transform="translate(1210 345) scale(1.12)"/>
+      <use xlink:href="#pine" transform="translate(1435 335) scale(1.18)"/>
+      <use xlink:href="#pine" transform="translate(1580 365) scale(.9)"/>
+    </g>
+
+    <!-- snowy ground and soft rolling drifts -->
+    <path d="M0 690 Q180 650 330 682 Q500 635 650 680 Q800 640 940 675 Q1080 635 1210 675 Q1370 620 1600 675 L1600 900 L0 900Z"
+          fill="#0b172a" opacity=".82"/>
+    <path d="M0 735 Q180 695 350 728 Q500 690 650 730 Q830 681 990 722 Q1140 680 1300 721 Q1460 681 1600 718 L1600 900 L0 900Z"
+          fill="url(#snow)"/>
+    <path d="M80 790 Q250 755 420 780 Q600 744 760 778 Q900 744 1080 778 Q1260 741 1430 778 Q1530 759 1600 774"
+          fill="none" stroke="#9ec6e4" stroke-opacity=".17" stroke-width="3"/>
+    <g fill="#b9d8ee" opacity=".28">
+      <ellipse cx="250" cy="766" rx="74" ry="5"/><ellipse cx="560" cy="812" rx="95" ry="6"/>
+      <ellipse cx="820" cy="766" rx="74" ry="5"/><ellipse cx="1110" cy="812" rx="95" ry="6"/>
+      <ellipse cx="1455" cy="755" rx="84" ry="5"/>
+    </g>
+
+    <!-- foreground tree silhouettes -->
+    <g opacity=".92">
+      <use xlink:href="#pine" transform="translate(300 500) scale(.68)"/>
+      <use xlink:href="#pine" transform="translate(570 470) scale(.78)"/>
+      <use xlink:href="#pine" transform="translate(740 455) scale(.92)"/>
+      <use xlink:href="#pine" transform="translate(940 420) scale(1.22)"/>
+      <use xlink:href="#pine" transform="translate(1515 430) scale(1.15)"/>
+    </g>
+
+    <!-- small cyan forest lights -->
+    <g filter="url(#glow)">
+      <circle cx="895" cy="695" r="3" fill="#7de3ff" opacity=".78"/>
+      <circle cx="1378" cy="680" r="2.5" fill="#7de3ff" opacity=".72"/>
+      <circle cx="1540" cy="610" r="2" fill="#7de3ff" opacity=".6"/>
+    </g>
+
+    <!-- Astra's subtle pool of light -->
+    <ellipse cx="1280" cy="540" rx="230" ry="250" fill="url(#astraGlow)" filter="url(#softBlur)"/>
+
+    <!-- layered snowfall: different speeds and depths -->
+    <g class="snow-back" fill="#e8f5ff" opacity=".52">
+      <circle cx="790" cy="80" r="2"/><circle cx="980" cy="180" r="2.4"/><circle cx="1120" cy="40" r="1.8"/>
+      <circle cx="1380" cy="245" r="2.2"/><circle cx="1510" cy="130" r="1.8"/><circle cx="870" cy="430" r="2"/>
+      <circle cx="1260" cy="300" r="1.8"/><circle cx="1470" cy="520" r="2.3"/>
+      <circle cx="930" cy="345" r="2.1"/><circle cx="1080" cy="510" r="1.9"/>
+      <circle cx="1195" cy="185" r="2.2"/><circle cx="1390" cy="610" r="2"/>
+      <circle cx="1545" cy="465" r="2.2"/><circle cx="1015" cy="720" r="1.8"/>
+      <circle cx="1285" cy="760" r="2.1"/><circle cx="1490" cy="40" r="2"/>
+      <circle cx="890" cy="590" r="1.8"/><circle cx="1125" cy="275" r="2.2"/>
+    </g>
+    <g class="snow-front" fill="#f1f8ff" opacity=".75">
+      <circle cx="840" cy="250" r="3"/><circle cx="1055" cy="120" r="2.8"/><circle cx="1160" cy="610" r="3.2"/>
+      <circle cx="1450" cy="360" r="3"/><circle cx="1540" cy="720" r="2.8"/><circle cx="990" cy="570" r="2.5"/>
+      <circle cx="1340" cy="80" r="2.6"/><circle cx="760" cy="650" r="2.4"/>
+      <circle cx="920" cy="160" r="3.1"/><circle cx="1100" cy="390" r="3.4"/>
+      <circle cx="1240" cy="535" r="2.9"/><circle cx="1510" cy="245" r="3.2"/>
+      <circle cx="1370" cy="790" r="3.1"/><circle cx="1040" cy="820" r="2.8"/>
+      <circle cx="1580" cy="555" r="3.3"/><circle cx="890" cy="760" r="2.9"/>
+    </g>
+  </g>
+
+    <!-- Mascot layer: deliberately outside sceneAlpha, so Astra never fades with the forest. -->
+    <ellipse cx="1280" cy="690" rx="112" ry="15" fill="#030817" opacity=".48"/>
+    <ellipse cx="1280" cy="465" rx="210" ry="235" fill="url(#astraGlow)" filter="url(#softBlur)"/>
+    <g class="astra-float" transform="translate(850 190) scale(.64)">
+      <g class="astra-wings">
+        <!-- rear angular wing tips -->
+        <path d="M690 250 L570 150 L610 300 L690 360Z" fill="#202c9c" stroke="#10166f" stroke-width="12" stroke-linejoin="round"/>
+        <path d="M950 250 L1070 150 L1030 300 L950 360Z" fill="#202c9c" stroke="#10166f" stroke-width="12" stroke-linejoin="round"/>
+        <path d="M622 190 L672 238 L654 288Z" fill="url(#cyan)" opacity=".85"/>
+        <path d="M1018 190 L968 238 L986 288Z" fill="url(#cyan)" opacity=".85"/>
+      </g>
+
+      <path d="M820 72 L872 294 L1078 385 L872 405 L820 640 L768 405 L562 385 L768 294Z"
+            fill="#131b8c" stroke="#0d126c" stroke-width="18" stroke-linejoin="round"/>
+      <path d="M820 98 L860 308 L1035 382 L860 391 L820 603 L780 391 L605 382 L780 308Z"
+            fill="url(#starFace)" stroke="#64d8f4" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M820 120 L846 310 L995 374 L846 377 L820 574 L794 377 L645 374 L794 310Z"
+            fill="#fff" opacity=".45"/>
+
+      <!-- eyes -->
+      <g class="astra-eyes">
+        <ellipse cx="775" cy="365" rx="20" ry="30" fill="#10164f"/>
+        <ellipse cx="865" cy="365" rx="20" ry="30" fill="#10164f"/>
+        <ellipse cx="781" cy="354" rx="6" ry="9" fill="#fff"/>
+        <ellipse cx="871" cy="354" rx="6" ry="9" fill="#fff"/>
+      </g>
+      <path d="M790 418 Q820 447 850 418" fill="none" stroke="#11174f" stroke-width="10" stroke-linecap="round"/>
+      <ellipse cx="738" cy="402" rx="17" ry="9" fill="#70c9ed" opacity=".42"/>
+      <ellipse cx="902" cy="402" rx="17" ry="9" fill="#70c9ed" opacity=".42"/>
+
+      <!-- scarf -->
+      <g class="astra-scarf">
+        <path d="M710 455 Q820 490 930 455 L925 493 Q820 535 715 493Z" fill="url(#scarf)" stroke="#151b70" stroke-width="10" stroke-linejoin="round"/>
+        <path d="M906 482 Q950 506 943 575 L901 584 Q910 535 882 501Z" fill="#4143b5" stroke="#151b70" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M729 470 Q820 498 912 470" fill="none" stroke="#8a8cf0" stroke-opacity=".65" stroke-width="6" stroke-linecap="round"/>
+      </g>
+    </g>
+
+
+  <style>
+    .astra-float { transform-box: fill-box; transform-origin: center; animation: astraFloat 5.8s ease-in-out infinite; }
+    .astra-wings { transform-box: fill-box; transform-origin: center; animation: wingTilt 5.2s ease-in-out infinite; }
+    .astra-scarf { transform-box: fill-box; transform-origin: 50% 0%; animation: scarfSway 4.8s ease-in-out infinite; }
+    .astra-eyes { transform-box: fill-box; transform-origin: center; animation: blink 6.2s infinite; }
+    .aura-pulse { transform-box: fill-box; transform-origin: center; animation: aura 5.5s ease-in-out infinite; }
+    .snow-back { animation: snowfall 30s linear infinite; }
+    .snow-front { animation: snowfall 19s linear infinite; }
+    @keyframes astraFloat { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-13px) rotate(1deg); } }
+    @keyframes wingTilt { 0%,100% { transform: rotate(0deg) translateY(0); } 35% { transform: rotate(-2.2deg) translateY(-3px); } 70% { transform: rotate(2deg) translateY(2px); } }
+    @keyframes scarfSway { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(2deg); } }
+    @keyframes blink { 0%,46%,50%,100% { transform: scaleY(1); } 48% { transform: scaleY(.08); } }
+    @keyframes aura { 0%,100% { opacity:.12; transform:scale(.94); } 50% { opacity:.38; transform:scale(1.06); } }
+    @keyframes snowfall { from { transform:translate3d(0,-900px,0); } to { transform:translate3d(-55px,900px,0); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; }
+    }
+  </style>
+</svg>

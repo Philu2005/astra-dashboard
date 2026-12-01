@@ -1,7 +1,6 @@
 import { ArrowRight, Check, ChevronDown, ChevronRight, Shield, Ticket, Zap, Trophy, UserPlus, Star, ClipboardList, Bell, Coins, Gamepad2, HardDrive, Monitor, Settings, MessageSquare, Bot, Layout, Users } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { DashboardMiniature } from '@/components/landing/DashboardMiniature';
 import { AstraLogo } from '@/components/AstraLogo';
 import { SharedNavbar } from '@/components/SharedNavbar';
 import { CookieSettingsTrigger } from '@/components/consent/CookieSettingsTrigger';
@@ -101,13 +100,6 @@ const DashboardSection = () => (
       </p>
     </div>
 
-    {/* dashboard preview – faithful miniature of the real overview page */}
-    <div className="relative mt-10">
-      <div className="absolute -inset-4 rounded-3xl bg-[radial-gradient(ellipse_at_center,rgba(75,70,200,0.1),transparent_70%)]" />
-      <div className="relative">
-        <DashboardMiniature />
-      </div>
-    </div>
 
     {/* dashboard modules */}
     <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
