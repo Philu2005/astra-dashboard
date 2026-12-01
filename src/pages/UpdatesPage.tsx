@@ -4,7 +4,8 @@ import { AstraLogo } from '@/components/AstraLogo';
 import { updatesContent } from '@/lib/updates-content';
 import { UpdateCategory, UpdateEntry } from '@/types/updates';
 import { cn } from '@/lib/utils';
-import { Search, Filter, Sparkles, Shield, Ticket, Trophy, Coins, Database, Bell, ArrowRight, ExternalLink } from 'lucide-react';
+import { Search, Filter, Sparkles, Shield, Ticket, Trophy, Coins, Database, Bell, ArrowRight, ExternalLink, Zap, LayoutDashboard } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 // --- Illustrations ---
 
@@ -120,6 +121,34 @@ const NotificationsIllustration = () => (
   </IllustrationContainer>
 );
 
+const AutomationIllustration = () => (
+  <IllustrationContainer color="cyan">
+    <div className="relative">
+      <div className="absolute -inset-4 bg-[#7de3ff]/10 blur-xl rounded-full" />
+      <Zap className="w-16 h-16 text-[#7de3ff] relative z-10" />
+    </div>
+  </IllustrationContainer>
+);
+
+const DashboardIllustration = () => (
+  <IllustrationContainer>
+    <div className="relative w-20 h-16 bg-[#1a1f35] border border-[#2a2f45] rounded-lg shadow-xl p-1 overflow-hidden">
+      <div className="flex gap-0.5 mb-1">
+        <div className="w-1 h-1 bg-red-500 rounded-full" />
+        <div className="w-1 h-1 bg-amber-500 rounded-full" />
+        <div className="w-1 h-1 bg-green-500 rounded-full" />
+      </div>
+      <div className="grid grid-cols-2 gap-1">
+        <div className="h-2 bg-[#4b46c8]/40 rounded" />
+        <div className="h-2 bg-[#7de3ff]/20 rounded" />
+        <div className="h-6 col-span-2 bg-[#2a2f45] rounded flex items-center justify-center">
+          <LayoutDashboard className="w-3 h-3 text-[#7de3ff]" />
+        </div>
+      </div>
+    </div>
+  </IllustrationContainer>
+);
+
 const getIllustration = (type?: string) => {
   switch (type) {
     case 'moderation': return <ModerationIllustration />;
@@ -128,6 +157,8 @@ const getIllustration = (type?: string) => {
     case 'economy': return <EconomyIllustration />;
     case 'backups': return <BackupsIllustration />;
     case 'notifications': return <NotificationsIllustration />;
+    case 'automation': return <AutomationIllustration />;
+    case 'dashboard': return <DashboardIllustration />;
     default: return (
       <IllustrationContainer>
         <Sparkles className="w-16 h-16 text-[#4b46c8]/40" />
@@ -139,13 +170,17 @@ const getIllustration = (type?: string) => {
 // --- Components ---
 
 const CategoryBadge = ({ category }: { category: UpdateCategory }) => {
-  const styles: Record<UpdateCategory, string> = {
+  const styles: Partial<Record<UpdateCategory, string>> = {
     'Features': 'bg-[#4b46c8]/10 text-[#7de3ff] border-[#4b46c8]/20',
     'Moderation': 'bg-red-500/10 text-red-400 border-red-500/20',
-    'Dashboard': 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+    'Dashboard': 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
     'Community': 'bg-green-500/10 text-green-400 border-green-500/20',
     'Improvements': 'bg-blue-500/10 text-blue-400 border-blue-500/20',
-    'All Updates': 'bg-white/5 text-white/60 border-white/10'
+    'All Updates': 'bg-white/5 text-white/60 border-white/10',
+    'Automation': 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+    'Ticketsystem': 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+    'Backups': 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+    'Economy': 'bg-amber-500/10 text-amber-400 border-amber-500/20'
   };
 
   return (
@@ -156,7 +191,7 @@ const CategoryBadge = ({ category }: { category: UpdateCategory }) => {
 };
 
 const UpdateCard = ({ entry }: { entry: UpdateEntry }) => (
-  <div className="group relative flex flex-col h-full bg-[#11182b]/50 border border-[#2a2f45] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[#4b46c8]/50 hover:shadow-[0_20px_40px_-20px_rgba(75,70,200,0.3)] hover:-translate-y-1">
+  <Link to={`/updates/${entry.id}`} className="group relative flex flex-col h-full bg-[#11182b]/50 border border-[#2a2f45] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[#4b46c8]/50 hover:shadow-[0_20px_40px_-20px_rgba(75,70,200,0.3)] hover:-translate-y-1">
     {getIllustration(entry.illustration)}
     
     <div className="flex flex-col flex-grow p-6">
@@ -178,7 +213,7 @@ const UpdateCard = ({ entry }: { entry: UpdateEntry }) => (
         <ArrowRight className="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" />
       </div>
     </div>
-  </div>
+  </Link>
 );
 
 const FeaturedCard = ({ entry }: { entry: UpdateEntry }) => (
@@ -209,10 +244,10 @@ const FeaturedCard = ({ entry }: { entry: UpdateEntry }) => (
       </p>
       
       <div className="flex flex-wrap gap-4">
-        <button className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4b46c8] px-6 py-3 text-sm font-bold text-white transition-all hover:bg-[#5f5ad6] hover:shadow-[0_0_20px_rgba(75,70,200,0.4)] hover:-translate-y-0.5">
+        <Link to={`/updates/${entry.id}`} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#4b46c8] px-6 py-3 text-sm font-bold text-white transition-all hover:bg-[#5f5ad6] hover:shadow-[0_0_20px_rgba(75,70,200,0.4)] hover:-translate-y-0.5">
           Feature Spotlight lesen
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </Link>
       </div>
     </div>
   </div>
@@ -222,7 +257,7 @@ export const UpdatesPage = () => {
   const [activeCategory, setActiveCategory] = useState<UpdateCategory>('All Updates');
   const [searchQuery, setSearchQuery] = useState('');
   
-  const categories: UpdateCategory[] = ['All Updates', 'Features', 'Moderation', 'Dashboard', 'Community', 'Improvements'];
+  const categories: UpdateCategory[] = ['All Updates', 'Features', 'Moderation', 'Dashboard', 'Community', 'Automation', 'Ticketsystem', 'Backups', 'Economy'];
   
   const filteredUpdates = useMemo(() => {
     return updatesContent.filter(entry => {

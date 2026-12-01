@@ -108,33 +108,33 @@ const NavDropdown = ({
       {isOpen && (
         <div
           role="menu"
-          className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[280px] sm:w-[320px] rounded-2xl border border-[#2a2f45] bg-[#0f1220]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.05)_inset] p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+          className="absolute left-1/2 -translate-x-1/2 top-full mt-2 w-[260px] sm:w-[280px] rounded-2xl border border-[#2a2f45] bg-[#0f1220]/95 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.5),0_0_0_1px_rgba(255,255,255,0.05)_inset] p-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
         >
-          <div className="grid grid-cols-1 gap-1">
+          <div className="grid grid-cols-1 gap-0.5">
             {items.map((item) => (
               <a
                 key={item.label}
                 role="menuitem"
                 href={withFrom(item.href, currentPath)}
-                className="group flex items-start gap-3.5 p-3 rounded-xl transition-all duration-200 hover:bg-[#1a1f35] focus:bg-[#1a1f35] focus:outline-none"
+                className="group flex items-start gap-3 p-2.5 rounded-xl transition-all duration-200 hover:bg-[#1a1f35] focus:bg-[#1a1f35] focus:outline-none"
                 onClick={() => setIsOpen(false)}
               >
                 <div
-                  className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0 transition-transform duration-300 group-hover:scale-110 shadow-lg border border-white/5"
+                  className="flex items-center justify-center w-9 h-9 rounded-lg shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-lg border border-white/5"
                   style={{ backgroundColor: `${item.color}20` }}
                 >
                   <item.icon
-                    className="w-5 h-5 transition-colors duration-300"
+                    className="w-4.5 h-4.5 transition-colors duration-300"
                     style={{ color: item.color || '#4b46c8' }}
                   />
                 </div>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[0.94rem] font-semibold text-[#d7ddf2] group-hover:text-white transition-colors">
+                    <span className="text-[0.9rem] font-semibold text-[#d7ddf2] group-hover:text-white transition-colors truncate">
                       {item.label}
                     </span>
                   </div>
-                  <p className="text-[0.82rem] leading-relaxed text-[#8e96b7] group-hover:text-[#b0b8db] transition-colors mt-0.5">
+                  <p className="text-[0.78rem] leading-snug text-[#8e96b7] group-hover:text-[#b0b8db] transition-colors mt-0">
                     {item.description}
                   </p>
                 </div>

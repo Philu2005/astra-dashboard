@@ -8,6 +8,7 @@ import TicketDetailPage from '@/pages/TicketDetailPage';
 import AdminTicketsPage from '@/pages/admin/AdminTicketsPage';
 import StatusPage from '@/pages/StatusPage';
 import { UpdatesPage } from '@/pages/UpdatesPage';
+import { UpdateDetailPage } from '@/pages/UpdateDetailPage';
 import { useAuth } from '@/contexts/AuthContext';
 import { ServerProvider } from '@/contexts/ServerContext';
 import { CookieConsentBanner } from '@/components/consent/CookieConsentBanner';
@@ -247,6 +248,7 @@ const router = createBrowserRouter([
       { path: '/docs', element: <DocsPage /> },
       { path: '/status', element: <StatusPage /> },
       { path: '/updates', element: <UpdatesPage /> },
+      { path: '/updates/:id', element: <UpdateDetailPage /> },
       { path: '/login', element: <LoginRedirectPage /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },
       { path: '/invite', element: <InviteRedirectPage /> },
