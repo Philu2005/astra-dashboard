@@ -29,11 +29,11 @@ const Section = ({ id, children, className }: { id?: string; children: ReactNode
 
 /* ─── hero ─── */
 const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
-    <section className="relative isolate pb-12 pt-10 sm:pb-16 sm:pt-14 lg:min-h-[700px] lg:pb-20 lg:pt-16 xl:min-h-[760px]">
+    <section className="relative isolate flex flex-col pb-12 pt-10 sm:pb-16 sm:pt-14 lg:block lg:min-h-[700px] lg:pb-20 lg:pt-16 xl:min-h-[760px]">
       {/* Winter artwork: full-size, viewport-right aligned, never cropped. */}
       <div
           aria-hidden="true"
-          className="pointer-events-none relative z-0 left-1/2 -translate-x-1/2 mt-8 w-screen max-w-none lg:absolute lg:left-auto lg:top-[calc(50%_-_3.5rem)] lg:mt-0 lg:w-[min(58vw,1100px)] lg:translate-x-0 lg:-translate-y-1/2 lg:right-[calc((100vw-100%)/-2)]"
+          className="pointer-events-none relative z-0 order-2 left-1/2 -translate-x-1/2 mt-6 w-screen max-w-none lg:absolute lg:order-none lg:left-auto lg:top-[calc(50%_-_3.5rem)] lg:mt-0 lg:w-[min(58vw,1100px)] lg:translate-x-0 lg:-translate-y-1/2 lg:right-[calc((100vw-100%)/-2)]"
       >
         <div className="relative w-full">
           <img
@@ -69,7 +69,7 @@ const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
       </div>
 
       {/* Text remains above the transparent left fade of the illustration. */}
-      <div className="relative z-10 space-y-6 lg:max-w-[47%]">
+      <div className="relative z-10 order-1 space-y-6 lg:order-none lg:max-w-[47%]">
         <h1 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
           Mehr{' '}
           <span className="bg-gradient-to-r from-[#6b63e8] via-[#4b46c8] to-[#7de3ff] bg-clip-text text-transparent">
@@ -483,6 +483,7 @@ const LandingFooter = () => (
 export const LandingPage = () => {
   const { authenticated } = useAuth();
 
+  // @ts-ignore
   return (
       <div className="min-h-screen bg-[#070912] text-white">
         {/* subtle static background glow */}

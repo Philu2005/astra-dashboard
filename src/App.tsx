@@ -9,6 +9,9 @@ import AdminTicketsPage from '@/pages/admin/AdminTicketsPage';
 import StatusPage from '@/pages/StatusPage';
 import { UpdatesPage } from '@/pages/UpdatesPage';
 import { UpdateDetailPage } from '@/pages/UpdateDetailPage';
+import { ImpressumPage } from '@/pages/ImpressumPage';
+import { DatenschutzPage } from '@/pages/DatenschutzPage';
+import { NutzungsbedingungenPage } from '@/pages/NutzungsbedingungenPage';
 import { useAuth } from '@/contexts/AuthContext';
 import { ServerProvider } from '@/contexts/ServerContext';
 import { CookieConsentBanner } from '@/components/consent/CookieConsentBanner';
@@ -249,6 +252,9 @@ const router = createBrowserRouter([
       { path: '/status', element: <StatusPage /> },
       { path: '/updates', element: <UpdatesPage /> },
       { path: '/updates/:id', element: <UpdateDetailPage /> },
+      { path: '/impressum', element: <ImpressumPage /> },
+      { path: '/datenschutz', element: <DatenschutzPage /> },
+      { path: '/nutzungsbedingungen', element: <NutzungsbedingungenPage /> },
       { path: '/login', element: <LoginRedirectPage /> },
       { path: '/auth/callback', element: <AuthCallbackPage /> },
       { path: '/invite', element: <InviteRedirectPage /> },

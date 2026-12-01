@@ -190,9 +190,9 @@ export const footerGroups = [
   {
     title: 'Rechtliches',
     links: [
-      { label: 'Datenschutz', href: '/support' },
-      { label: 'Impressum', href: '/support' },
-      { label: 'Nutzungsbedingungen', href: '/support' },
+      { label: 'Datenschutz', href: '/datenschutz' },
+      { label: 'Impressum', href: '/impressum' },
+      { label: 'Nutzungsbedingungen', href: '/nutzungsbedingungen' },
     ],
     icon: Headset,
   },
