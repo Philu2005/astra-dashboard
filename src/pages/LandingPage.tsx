@@ -10,7 +10,7 @@ import {
   footerSocialLinks,
   footerGroups,
 } from '@/lib/landing-content';
-import heroWinterScene from '@/assets/astra-winter-hero-transparent-faded.svg?url';
+import heroWinterScene from '@/assets/astra-winter-hero.svg?url';
 
 /* ─── shared button styles ─── */
 const btnPrimary =
