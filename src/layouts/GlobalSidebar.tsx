@@ -87,24 +87,19 @@ export const GlobalSidebar: React.FC = () => {
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto px-4 space-y-7 pt-3 pb-6">
         <div className="space-y-1">
-          <NavItem icon={Home} label="Übersicht" active={location.pathname === '/dashboard'} href="/dashboard" />
+          <NavItem icon={ServerIcon} label="Meine Server" active={location.pathname === '/servers'} href="/servers" />
+          {!isAdmin && (
+            <NavItem icon={Headset} label="Support" active={location.pathname === '/support' || location.pathname.startsWith('/support/ticket/')} href="/support" />
+          )}
+          {isAdmin && (
+            <NavItem icon={FileText} label="Support-Tickets" active={location.pathname === '/dashboard/tickets'} href="/dashboard/tickets" />
+          )}
         </div>
 
-        <div className="space-y-2">
-          <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
-            Allgemein
-          </p>
-          <div className="space-y-1">
-            <NavItem icon={ServerIcon} label="Meine Server" active={location.pathname === '/servers' || location.pathname.startsWith('/servers/')} href="/servers" />
-            {!isAdmin && (
-              <NavItem icon={Headset} label="Support" active={location.pathname === '/support' || location.pathname.startsWith('/support/ticket/')} href="/support" />
-            )}
-            <NavItem icon={BookOpen} label="Dokumentation" href={withFrom('/docs', location.pathname)} />
-            <NavItem icon={Activity} label="Status" href={withFrom('/status', location.pathname)} />
-            {isAdmin && (
-              <NavItem icon={FileText} label="Support-Tickets" active={location.pathname === '/dashboard/tickets'} href="/dashboard/tickets" />
-            )}
-          </div>
+        {/* Footer-Links */}
+        <div className="!mt-auto pt-6 space-y-1">
+          <NavItem icon={BookOpen} label="Dokumentation" href={withFrom('/docs', location.pathname)} />
+          <NavItem icon={Activity} label="Status" href={withFrom('/status', location.pathname)} />
         </div>
       </div>
 

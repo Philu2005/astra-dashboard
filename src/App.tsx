@@ -93,7 +93,7 @@ const AuthCallbackPage: React.FC = () => {
       .post('/auth/exchange', { token })
       .then(async (res) => {
         if (res.ok) {
-          window.location.replace('/dashboard');
+          window.location.replace('/servers');
         } else {
           window.location.replace('/login?error=token_exchange_failed');
         }
@@ -203,11 +203,7 @@ const router = createBrowserRouter([
         children: [
           {
             path: 'dashboard',
-            element: (
-              <RequireAuth message="dashboard">
-                <Dashboard />
-              </RequireAuth>
-            ),
+            element: <Navigate to="/servers" replace />,
           },
           {
             path: 'dashboard/status',

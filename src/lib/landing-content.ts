@@ -174,7 +174,7 @@ export const footerGroups = [
     links: [
       { label: 'Features', href: '#features' },
       { label: 'Dashboard-Einblick', href: '#insights' },
-      { label: 'Dashboard', href: '/dashboard' },
+      { label: 'Dashboard', href: '/servers' },
     ],
     icon: ChartSpline,
   },
@@ -207,7 +207,7 @@ export const footerSocialLinks = [
 export const ctaLinks = {
   login: apiClient.getLoginUrl(),
   invite: '/support',
-  dashboard: '/dashboard',
+  dashboard: '/servers',
   docs: '/docs',
   support: '/support',
   status: '/status',
