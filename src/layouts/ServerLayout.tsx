@@ -2,10 +2,11 @@ import React from 'react';
 import { Outlet, useParams } from 'react-router-dom';
 import { Topbar } from '@/layouts/Topbar';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import ServerSidebar from '@/layouts/ServerSidebar';
+import { UnifiedSidebar } from '@/layouts/UnifiedSidebar';
 import { useServerContext } from '@/contexts/ServerContext';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
 import { useSidebar } from '@/contexts/SidebarContext';
+import { BotStatusProvider } from '@/contexts/BotStatusContext';
 
 const ServerLayout: React.FC = () => {
   const { guildId } = useParams();
@@ -76,8 +77,8 @@ const ServerLayout: React.FC = () => {
         />
       )}
 
-      {/* Server Sidebar */}
-      <ServerSidebar />
+      {/* Sidebar */}
+      <UnifiedSidebar />
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
@@ -91,7 +92,9 @@ const ServerLayout: React.FC = () => {
             <Breadcrumbs />
           </div>
           <div className="w-full h-full">
-            <Outlet />
+            <BotStatusProvider>
+              <Outlet />
+            </BotStatusProvider>
           </div>
         </main>
       </div>

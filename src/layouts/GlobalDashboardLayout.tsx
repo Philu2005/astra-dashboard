@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import GlobalSidebar from '@/layouts/GlobalSidebar';
+import { UnifiedSidebar } from '@/layouts/UnifiedSidebar';
 import { Topbar } from '@/layouts/Topbar';
 import { AstraLogo } from '@/components/AstraLogo';
 import { useSidebar } from '@/contexts/SidebarContext';
@@ -65,7 +65,7 @@ export const GlobalDashboardLayout: React.FC<GlobalDashboardLayoutProps> = ({ ch
         <div className="absolute right-[24%] top-[38%] w-1.5 h-1.5 rounded-full bg-[#9b93ff]/40 animate-[astra-float_20s_ease-in-out_infinite]" />
       </div>
 
-      <GlobalSidebar />
+      <UnifiedSidebar />
 
       {/* Mobile Overlay */}
       {isOpen && !isDesktop && (

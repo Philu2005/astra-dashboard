@@ -326,6 +326,11 @@ export const Dashboard = () => {
               {modulesRegistry.map((m) => (
                 <QuickAccessCard key={m.key} title={m.name} description={m.description} icon={m.icon as any} to={guildId ? m.buildPath(guildId) : undefined} />
               ))}
+              <QuickAccessCard title="Automod" description="Regeln verwalten" icon={ShieldAlert} />
+              <QuickAccessCard title="Modlog" description="Events & Logs" icon={History} />
+              <QuickAccessCard title="Reaction Roles" description="Rollen über Reaktionen" icon={Star} />
+              <QuickAccessCard title="Levels" description="XP & Level-System" icon={Trophy} />
+              <QuickAccessCard title="Joinroles" description="Rollen bei Beitritt" icon={UserPlus} />
             </div>
           </div>
 
