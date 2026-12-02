@@ -23,7 +23,7 @@ import { createBrowserRouter, RouterProvider, Outlet, useLocation, useParams, Na
 import GlobalDashboardLayout from '@/layouts/GlobalDashboardLayout';
 import ServerLayout from '@/layouts/ServerLayout';
 import ServerOverview from '@/pages/server/ServerOverview';
-import ServerSettingsPlaceholder from '@/pages/server/ServerSettingsPlaceholder';
+import ServerSettingsPage from '@/pages/server/ServerSettingsPage';
 import BotPersonalizationPage from '@/pages/server/BotPersonalizationPage';
 import ModuleOverview from '@/pages/server/modules/ModuleOverview';
 import ModuleLayout from '@/layouts/modules/ModuleLayout';
@@ -110,7 +110,7 @@ const LoginRedirectPage: React.FC = () => {
   useEffect(() => {
     if (loading) return;
     if (authenticated) {
-      window.location.replace('/dashboard');
+      window.location.replace('/servers');
       return;
     }
     if (!error) {
@@ -269,8 +269,8 @@ const router = createBrowserRouter([
         ),
         children: [
           { index: true, element: <ServerOverview /> },
-          { path: 'settings', element: <ServerSettingsPlaceholder /> },
-          { path: 'personalization', element: <BotPersonalizationPage /> },
+          { path: 'settings', element: <ServerSettingsPage /> },
+          { path: 'personalization', element: <Navigate to="../settings" replace /> },
           { path: 'modules', element: <ModuleOverview /> },
           {
             path: 'modules/moderation',

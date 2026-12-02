@@ -1,7 +1,13 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useServerContext } from '@/contexts/ServerContext';
-import { Users, ShieldCheck, Activity } from 'lucide-react';
+import { Users, ShieldCheck, Activity, ArrowRight, Clock, User, Globe, ChevronRight } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { cn } from '@/lib/utils';
+import { modulesRegistry } from '@/modules/registry';
+import { updatesContent } from '@/data/updates';
+import { apiClient } from '@/lib/api-client';
 
+// --- Info Card ---
 const InfoCard: React.FC<{ title: string; value: React.ReactNode; icon: React.ElementType }> = ({ title, value, icon: Icon }) => (
   <div className="bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] rounded-[1.05rem] p-4 sm:p-5 shadow-astra">
     <div className="flex items-center gap-3">
@@ -16,8 +22,125 @@ const InfoCard: React.FC<{ title: string; value: React.ReactNode; icon: React.El
   </div>
 );
 
+// --- Quick Access Card ---
+const QuickAccessCard: React.FC<{
+  name: string;
+  description: string;
+  icon: React.ElementType;
+  to: string;
+}> = ({ name, description, icon: Icon, to }) => (
+  <Link
+    to={to}
+    className="group bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] rounded-[1.05rem] p-4 shadow-astra hover:border-[#4b46c8]/40 transition-all duration-200"
+  >
+    <div className="flex items-start gap-3">
+      <div className="w-10 h-10 rounded-xl bg-[#161a30] border border-[#2a2f45] flex items-center justify-center shrink-0 group-hover:border-[#4b46c8]/30 transition-colors">
+        <Icon className="w-5 h-5 text-[#9ea7c6] group-hover:text-[#7de3ff] transition-colors" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between">
+          <h3 className="text-[0.95rem] font-semibold text-white group-hover:text-[#7de3ff] transition-colors">{name}</h3>
+          <ArrowRight className="w-4 h-4 text-[#555a73] group-hover:text-[#7de3ff] transition-colors shrink-0" />
+        </div>
+        <p className="text-[0.82rem] text-[#6b7194] mt-0.5 line-clamp-2">{description}</p>
+      </div>
+    </div>
+  </Link>
+);
+
+// --- Changelog Entry Type ---
+interface ServerChangelogEntry {
+  id: number;
+  module: string;
+  action: string;
+  description: string;
+  user_id: string;
+  created_at: string;
+}
+
+// --- Server Changelog Section ---
+const ServerChangelog: React.FC<{ guildId: string }> = ({ guildId }) => {
+  const [entries, setEntries] = useState<ServerChangelogEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    apiClient.get(`/changelog/${guildId}?limit=10`)
+      .then(async (res) => {
+        if (!res.ok || cancelled) { setLoading(false); return; }
+        const data = await res.json();
+        if (!cancelled && Array.isArray(data.entries)) setEntries(data.entries);
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [guildId]);
+
+  if (loading) {
+    return (
+      <div className="text-[0.85rem] text-[#6b7194] py-4 text-center">Änderungen werden geladen…</div>
+    );
+  }
+
+  if (entries.length === 0) {
+    return (
+      <div className="text-[0.85rem] text-[#6b7194] py-4 text-center">Noch keine Änderungen protokolliert.</div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {entries.map((e) => (
+        <div key={e.id} className="flex items-start gap-3 px-3 py-2.5 rounded-lg bg-[#0e1120]/60 border border-[#2a2f45]/40">
+          <Clock className="w-4 h-4 text-[#555a73] mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[0.85rem] text-[#c1c7de]">{e.description}</p>
+            <div className="flex items-center gap-2 mt-1 text-[0.75rem] text-[#555a73]">
+              <span className="px-1.5 py-0.5 rounded bg-[#1a1d35] text-[#8288a5] text-[0.72rem]">{e.module}</span>
+              <span>{new Date(e.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// --- Global Updates Section ---
+const GlobalUpdates: React.FC = () => {
+  const latestUpdates = updatesContent.slice(0, 3);
+
+  return (
+    <div className="space-y-2">
+      {latestUpdates.map((update) => (
+        <Link
+          key={update.id}
+          to={`/updates/${update.id}`}
+          className="flex items-start gap-3 px-3 py-2.5 rounded-lg bg-[#0e1120]/60 border border-[#2a2f45]/40 hover:border-[#4b46c8]/30 transition-colors group"
+        >
+          <Globe className="w-4 h-4 text-[#4b46c8] mt-0.5 shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[0.85rem] text-[#c1c7de] group-hover:text-white transition-colors">{update.title}</p>
+            <div className="flex items-center gap-2 mt-1 text-[0.75rem] text-[#555a73]">
+              <span className="px-1.5 py-0.5 rounded bg-[#1a1d35] text-[#7de3ff] text-[0.72rem]">{update.category}</span>
+              <span>{update.date}</span>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[#555a73] group-hover:text-[#7de3ff] transition-colors shrink-0 mt-0.5" />
+        </Link>
+      ))}
+      <Link to="/updates" className="block text-center text-[0.82rem] text-[#4b46c8] hover:text-[#7de3ff] transition-colors mt-2">
+        Alle Updates anzeigen →
+      </Link>
+    </div>
+  );
+};
+
+// --- Main ---
 export const ServerOverview: React.FC = () => {
   const { selectedServer } = useServerContext();
+  const { guildId } = useParams();
   if (!selectedServer) return null;
 
   return (
@@ -34,7 +157,7 @@ export const ServerOverview: React.FC = () => {
           )}
           <div className="min-w-0">
             <h1 className="text-[1.2rem] sm:text-[1.6rem] font-bold tracking-[-0.01em] truncate">{selectedServer.name}</h1>
-            <p className="text-[#8d92a8] text-[0.82rem] sm:text-[0.92rem]">Verwaltung und Einstellungen</p>
+            <p className="text-[#8d92a8] text-[0.82rem] sm:text-[0.92rem]">Serverübersicht</p>
           </div>
         </div>
       </div>
@@ -46,12 +169,43 @@ export const ServerOverview: React.FC = () => {
         <InfoCard title="Rolle" value={selectedServer.owner ? 'Serverbesitzer' : 'Administrator/Moderator'} icon={ShieldCheck} />
       </div>
 
-      <div className="bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] rounded-[1.05rem] p-4 sm:p-6">
-        <h2 className="text-[1rem] sm:text-[1.12rem] font-semibold mb-2">Willkommen in der Serververwaltung</h2>
-        <p className="text-[#b8bed6] text-[0.88rem] sm:text-[0.98rem] leading-relaxed">
-          Hier findest du serverweite Einstellungen, Module und administrative Bereiche wie Berechtigungen, Logs und Statistiken.
-          Nutze die Navigation auf der linken Seite, um Bereiche zu öffnen. Diese Seite dient als Übersicht und Einstieg.
-        </p>
+      {/* Quick Access – alle Module */}
+      <div>
+        <h2 className="text-[1rem] sm:text-[1.12rem] font-semibold text-white mb-3">Schnellzugriff – Module</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {modulesRegistry.map((m) => (
+            <QuickAccessCard
+              key={m.key}
+              name={m.name}
+              description={m.description}
+              icon={m.icon}
+              to={m.buildPath(String(guildId))}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Changelogs – two columns */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Server Changelog */}
+        <div className="bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] rounded-[1.05rem] p-4 sm:p-5 shadow-astra">
+          <div className="flex items-center gap-2 mb-3">
+            <Clock className="w-4 h-4 text-[#9ea7c6]" />
+            <h2 className="text-[0.95rem] font-semibold text-white">Letzte Änderungen</h2>
+            <span className="text-[0.72rem] px-1.5 py-0.5 rounded bg-[#1a1d35] text-[#8288a5] ml-auto">Server</span>
+          </div>
+          {guildId && <ServerChangelog guildId={guildId} />}
+        </div>
+
+        {/* Global Updates */}
+        <div className="bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] rounded-[1.05rem] p-4 sm:p-5 shadow-astra">
+          <div className="flex items-center gap-2 mb-3">
+            <Globe className="w-4 h-4 text-[#4b46c8]" />
+            <h2 className="text-[0.95rem] font-semibold text-white">Astra Updates</h2>
+            <span className="text-[0.72rem] px-1.5 py-0.5 rounded bg-[#1a1d35] text-[#7de3ff] ml-auto">Global</span>
+          </div>
+          <GlobalUpdates />
+        </div>
       </div>
     </div>
   );

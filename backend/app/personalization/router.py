@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app.config import settings
 from app.auth.sessions import session_manager
 from app.services.astra_client import astra_client, AstraApiError
+from app.changelog.service import log_change
 
 router = APIRouter(prefix="/api", tags=["Personalization"])
 logger = logging.getLogger("astra.personalization")
@@ -65,7 +66,10 @@ async def get_personalization(guild_id: str, request: Request):
 async def put_personalization_name(guild_id: str, payload: NicknamePayload, request: Request):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.put_personalization_name(guild_id, user_id, payload.nickname)
+        result = await astra_client.put_personalization_name(guild_id, user_id, payload.nickname)
+        await log_change(guild_id, user_id, "Bot-Personalisierung", "nickname_changed",
+                         f"Bot-Nickname geändert: {payload.nickname or 'Zurückgesetzt auf Standard'}")
+        return result
     except AstraApiError as exc:
         logger.warning("Nickname konnte nicht gespeichert werden (guild=%s): %s", guild_id, exc)
         raise _handle_astra_error(exc)
@@ -78,7 +82,10 @@ async def put_personalization_name(guild_id: str, payload: NicknamePayload, requ
 async def upload_avatar(guild_id: str, request: Request, file: UploadFile = File(...)):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.upload_personalization_avatar(guild_id, user_id, file)
+        result = await astra_client.upload_personalization_avatar(guild_id, user_id, file)
+        await log_change(guild_id, user_id, "Bot-Personalisierung", "avatar_uploaded",
+                         "Bot-Profilbild aktualisiert")
+        return result
     except AstraApiError as exc:
         logger.warning("Avatar-Upload fehlgeschlagen (guild=%s): %s", guild_id, exc)
         raise _handle_astra_error(exc)
@@ -91,7 +98,10 @@ async def upload_avatar(guild_id: str, request: Request, file: UploadFile = File
 async def upload_banner(guild_id: str, request: Request, file: UploadFile = File(...)):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.upload_personalization_banner(guild_id, user_id, file)
+        result = await astra_client.upload_personalization_banner(guild_id, user_id, file)
+        await log_change(guild_id, user_id, "Bot-Personalisierung", "banner_uploaded",
+                         "Bot-Banner aktualisiert")
+        return result
     except AstraApiError as exc:
         logger.warning("Banner-Upload fehlgeschlagen (guild=%s): %s", guild_id, exc)
         raise _handle_astra_error(exc)
@@ -104,7 +114,10 @@ async def upload_banner(guild_id: str, request: Request, file: UploadFile = File
 async def delete_avatar(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.delete_personalization_avatar(guild_id, user_id)
+        result = await astra_client.delete_personalization_avatar(guild_id, user_id)
+        await log_change(guild_id, user_id, "Bot-Personalisierung", "avatar_deleted",
+                         "Bot-Profilbild entfernt")
+        return result
     except AstraApiError as exc:
         logger.warning("Avatar-Löschung fehlgeschlagen (guild=%s): %s", guild_id, exc)
         raise _handle_astra_error(exc)
@@ -117,7 +130,10 @@ async def delete_avatar(guild_id: str, request: Request):
 async def delete_banner(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.delete_personalization_banner(guild_id, user_id)
+        result = await astra_client.delete_personalization_banner(guild_id, user_id)
+        await log_change(guild_id, user_id, "Bot-Personalisierung", "banner_deleted",
+                         "Bot-Banner entfernt")
+        return result
     except AstraApiError as exc:
         logger.warning("Banner-Löschung fehlgeschlagen (guild=%s): %s", guild_id, exc)
         raise _handle_astra_error(exc)
@@ -130,7 +146,10 @@ async def delete_banner(guild_id: str, request: Request):
 async def reset_personalization(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.reset_personalization(guild_id, user_id)
+        result = await astra_client.reset_personalization(guild_id, user_id)
+        await log_change(guild_id, user_id, "Bot-Personalisierung", "reset",
+                         "Gesamte Bot-Personalisierung zurückgesetzt")
+        return result
     except AstraApiError as exc:
         logger.warning("Personalisierung-Reset fehlgeschlagen (guild=%s): %s", guild_id, exc)
         raise _handle_astra_error(exc)

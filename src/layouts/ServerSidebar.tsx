@@ -1,6 +1,6 @@
-import React from 'react';
-import { Layers, FileText, BarChart3, Shield, Home, Cog, LayoutDashboard, Paintbrush } from 'lucide-react';
-import { NavLink, useParams, Link } from 'react-router-dom';
+import React, { useState, useRef, useEffect } from 'react';
+import { Layers, FileText, BarChart3, Shield, Home, Cog, LayoutDashboard, ChevronDown, BookOpen, Activity, Scale, FileCheck, ScrollText, ExternalLink } from 'lucide-react';
+import { NavLink, useParams, Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { categories, modulesRegistry } from '@/modules/registry';
 import { AstraLogo } from '@/components/AstraLogo';
@@ -8,6 +8,7 @@ import { useBotStatusContext } from '@/contexts/BotStatusContext';
 import { botStatusConfig } from '@/hooks/useBotStatus';
 import { appConfig } from '@/lib/app-config';
 import { useSidebar } from '@/contexts/SidebarContext';
+import { useServerContext, type DisplayServer } from '@/contexts/ServerContext';
 
 interface ServerSidebarProps {}
 
@@ -32,6 +33,72 @@ const NavItem: React.FC<{ to: string; icon: React.ElementType; label: string; on
   );
 };
 
+// --- Server Dropdown ---
+const ServerDropdown: React.FC<{
+  currentServer: DisplayServer;
+  servers: DisplayServer[];
+  onSelect: (server: DisplayServer) => void;
+}> = ({ currentServer, servers, onSelect }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative px-4 py-3">
+      <button
+        onClick={() => setOpen(!open)}
+        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl border border-[#2a2f45] bg-[#0e1120] hover:border-[#3d4260] transition-colors duration-200"
+      >
+        {currentServer.icon ? (
+          <img src={currentServer.icon} alt={currentServer.name} className="w-8 h-8 rounded-lg object-cover shrink-0" />
+        ) : (
+          <div className="w-8 h-8 rounded-lg bg-[#4b46c8] text-white text-xs font-bold flex items-center justify-center shrink-0">
+            {currentServer.initials}
+          </div>
+        )}
+        <span className="flex-1 text-left text-[0.92rem] font-medium text-white truncate">{currentServer.name}</span>
+        <ChevronDown className={cn('w-4 h-4 text-[#6b7194] transition-transform duration-200', open && 'rotate-180')} />
+      </button>
+
+      {open && (
+        <div className="absolute left-4 right-4 top-full mt-1 z-50 rounded-xl border border-[#2a2f45] bg-[#0e1120] shadow-[0_12px_40px_rgba(0,0,0,0.5)] max-h-[280px] overflow-y-auto">
+          {servers.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => { onSelect(s); setOpen(false); }}
+              className={cn(
+                'w-full flex items-center gap-3 px-3 py-2.5 text-left transition-colors duration-150 first:rounded-t-xl last:rounded-b-xl',
+                s.id === currentServer.id
+                  ? 'bg-[#4b46c8]/15 text-white'
+                  : 'text-[#acb3cf] hover:bg-[#161a30] hover:text-white'
+              )}
+            >
+              {s.icon ? (
+                <img src={s.icon} alt={s.name} className="w-7 h-7 rounded-lg object-cover shrink-0" />
+              ) : (
+                <div className="w-7 h-7 rounded-lg bg-[#4b46c8] text-white text-[0.7rem] font-bold flex items-center justify-center shrink-0">
+                  {s.initials}
+                </div>
+              )}
+              <span className="flex-1 text-[0.88rem] font-medium truncate">{s.name}</span>
+              {s.id === currentServer.id && (
+                <div className="w-2 h-2 rounded-full bg-[#7de3ff] shrink-0" />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
   const { guildId } = useParams();
   const base = `/servers/${guildId}`;
@@ -39,6 +106,13 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
   const sidebarStatusConfig = botStatusConfig[botStatus];
   const inviteUrl = appConfig.botInviteUrl;
   const { isOpen, isDesktop, close } = useSidebar();
+  const { servers, selectedServer } = useServerContext();
+  const navigate = useNavigate();
+
+  const handleServerSwitch = (server: DisplayServer) => {
+    navigate(`/servers/${server.id}`);
+    if (!isDesktop) close();
+  };
 
   return (
     <aside
@@ -48,16 +122,25 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
       )}
       aria-hidden={!isDesktop && !isOpen}
     >
-      {/* Branding – on mobile, add left padding to make room for the fixed hamburger button */}
+      {/* Branding */}
       <div className="pl-[68px] lg:pl-8 pr-6 pt-5 pb-4 flex items-center gap-4 min-h-[78px] border-b border-layout-divider">
-        <div className="relative flex items-center justify-center w-[56px] h-[56px] bg-[#463fb9] rounded-2xl shadow-astra-glow border border-[#4f4ab6]/45 overflow-hidden shrink-0">
+        <Link to="/servers" className="relative flex items-center justify-center w-[56px] h-[56px] bg-[#463fb9] rounded-2xl shadow-astra-glow border border-[#4f4ab6]/45 overflow-hidden shrink-0">
           <AstraLogo size={56} glow="soft" fill className="scale-[1.18]" />
-        </div>
+        </Link>
         <div className="flex-1 min-w-0">
           <h1 className="text-white font-bold text-[2.1rem] leading-none tracking-[-0.02em]">Astra</h1>
           <p className="text-[#a0a6c3] text-[1.12rem] font-medium leading-none -mt-0.5">Dashboard</p>
         </div>
       </div>
+
+      {/* Server Dropdown */}
+      {selectedServer && (
+        <ServerDropdown
+          currentServer={selectedServer}
+          servers={servers}
+          onSelect={handleServerSwitch}
+        />
+      )}
 
       {/* Navigation */}
       <div className="flex-1 overflow-y-auto px-4 space-y-7 pt-3 pb-6">
@@ -68,7 +151,6 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
           <div className="space-y-1">
             <NavItem to={base} icon={Home} label="Übersicht" onClick={!isDesktop ? close : undefined} />
             <NavItem to={`${base}/settings`} icon={Cog} label="Einstellungen" onClick={!isDesktop ? close : undefined} />
-            <NavItem to={`${base}/personalization`} icon={Paintbrush} label="Bot-Personalisierung" onClick={!isDesktop ? close : undefined} />
             <NavItem to={`${base}/modules`} icon={Layers} label="Module" onClick={!isDesktop ? close : undefined} />
           </div>
         </div>
@@ -84,7 +166,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
           </div>
         </div>
 
-        {/* Module-Schnellauswahl aus Registry */}
+        {/* Module aus Registry */}
         <div className="space-y-2">
           <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
             Module
@@ -113,20 +195,9 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
         </div>
       </div>
 
-      {/* Zur Übersicht */}
-      <div className="px-4 pb-3">
-        <Link
-          to="/dashboard"
-          onClick={!isDesktop ? close : undefined}
-          className="flex items-center gap-3 px-4 h-11 rounded-xl transition-all duration-200 border border-transparent text-[#acb3cf] hover:text-[#f0f2ff] hover:bg-layout-hover hover:border-layout-divider"
-        >
-          <LayoutDashboard className="w-5 h-5 text-[#9ea7c6]" strokeWidth={2} />
-          <span className="text-[1rem] sm:text-[1.06rem] lg:text-[1.12rem] font-medium leading-none">Zur Übersicht</span>
-        </Link>
-      </div>
-
-      {/* Footer */}
-      <div className="px-5 py-5 border-t border-layout-divider space-y-4 bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
+      {/* Footer – dezent, ganz unten */}
+      <div className="px-4 py-4 border-t border-layout-divider bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
+        {/* Invite Button */}
         <a
           href={inviteUrl || '#'}
           target="_blank"
@@ -140,7 +211,19 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
         >
           Astra einladen
         </a>
-        <div className="flex items-center justify-between rounded-xl border border-layout-divider bg-layout-hover px-3 py-2.5 text-[11px] text-[#9ca2be]">
+
+        {/* Dezente Footer-Links */}
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 justify-center">
+          <Link to="/docs" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Docs</Link>
+          <Link to="/status" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Status</Link>
+          <Link to="/updates" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Updates</Link>
+          <Link to="/datenschutz" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Datenschutz</Link>
+          <Link to="/impressum" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Impressum</Link>
+          <Link to="/nutzungsbedingungen" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">AGB</Link>
+        </div>
+
+        {/* Status bar */}
+        <div className="mt-3 flex items-center justify-between rounded-xl border border-layout-divider bg-layout-hover px-3 py-2.5 text-[11px] text-[#9ca2be]">
           <span className="font-semibold">v3.2.0</span>
           <div className="flex items-center gap-2">
             <div className={`w-2.5 h-2.5 rounded-full ${sidebarStatusConfig.dotColor}`} />

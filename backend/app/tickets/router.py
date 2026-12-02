@@ -19,6 +19,7 @@ from fastapi import APIRouter, HTTPException, Request
 from app.auth.sessions import session_manager
 from app.config import settings
 from app.services.astra_client import astra_client, AstraApiError
+from app.changelog.service import log_change
 from app.tickets.schemas import (
     TicketConfigResponse,
     TicketConfigUpdateRequest,
@@ -110,6 +111,8 @@ async def put_ticket_config(guild_id: str, request: Request, body: TicketConfigU
         data = await astra_client.put_ticket_config(guild_id, user_id, body.config)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
+    await log_change(guild_id, user_id, "Tickets", "config_updated",
+                     "Ticket-Konfiguration geändert")
     if isinstance(data, dict) and "config" not in data:
         return {"success": True, "config": data}
     return data
@@ -185,6 +188,8 @@ async def publish_ticket_panel(guild_id: str, request: Request, body: TicketPane
             result["panel_message_id"] = data["panel_message_id"]
         if "message" in data:
             result["message"] = data["message"]
+    await log_change(guild_id, user_id, "Tickets", "panel_published",
+                     "Ticket-Panel veröffentlicht")
     return result
 
 
@@ -214,6 +219,8 @@ async def update_ticket_panel(guild_id: str, channel_id: str, request: Request, 
         data = await astra_client.update_ticket_panel(guild_id, channel_id, user_id, payload)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
+    await log_change(guild_id, user_id, "Tickets", "panel_updated",
+                     "Ticket-Panel aktualisiert")
     return {"success": True, "message": data.get("message", "Panel aktualisiert.") if isinstance(data, dict) else "Panel aktualisiert."}
 
 
@@ -275,6 +282,8 @@ async def update_ticket_panel_config(
         if "message" in data:
             result["message"] = data["message"]
 
+    await log_change(guild_id, user_id, "Tickets", "panel_config_updated",
+                     "Ticket-Panel-Konfiguration geändert")
     return result
 
 
@@ -296,6 +305,8 @@ async def delete_ticket_panel(guild_id: str, channel_id: str, message_id: str, r
         data = await astra_client.delete_ticket_panel(guild_id, channel_id, message_id, user_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
+    await log_change(guild_id, user_id, "Tickets", "panel_deleted",
+                     "Ticket-Panel gelöscht")
     return {"success": True, "message": data.get("message", "Panel gelöscht.") if isinstance(data, dict) else "Panel gelöscht."}
 
 
@@ -395,6 +406,8 @@ async def put_ticket_log(guild_id: str, request: Request, body: TicketLogUpdateR
         data = await astra_client.put_ticket_log(guild_id, user_id, body.channel_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
+    await log_change(guild_id, user_id, "Tickets", "log_channel_set",
+                     "Ticket-Log-Kanal gesetzt")
     if isinstance(data, dict):
         channel_id = data.get("channel_id") or data.get("channelId") or body.channel_id
         return {"success": True, "channel_id": channel_id}
@@ -419,4 +432,6 @@ async def delete_ticket_log(guild_id: str, request: Request) -> dict[str, Any]:
         await astra_client.delete_ticket_log(guild_id, user_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
+    await log_change(guild_id, user_id, "Tickets", "log_channel_removed",
+                     "Ticket-Log-Kanal entfernt")
     return {"success": True, "message": "Ticket-Log-Konfiguration entfernt."}

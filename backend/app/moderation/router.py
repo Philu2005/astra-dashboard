@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from app.auth.sessions import session_manager
 from app.config import settings
 from app.services.astra_client import astra_client, AstraApiError
+from app.changelog.service import log_change
 
 
 router = APIRouter(prefix="/api/moderation", tags=["Moderation"])
@@ -66,6 +67,9 @@ async def put_automod(guild_id: str, request: Request, body: dict[str, Any]) -> 
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
+    await log_change(guild_id, user_id, "Moderation", "automod_config_updated",
+                     "AutoMod-Konfiguration geändert")
+
     if isinstance(data, dict) and "config" not in data:
         return {"success": True, "config": data}
     return data
@@ -109,6 +113,9 @@ async def post_blacklist_status(
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
+    await log_change(guild_id, user_id, "Moderation", "blacklist_status_changed",
+                     f"Blacklist {'aktiviert' if enabled else 'deaktiviert'}")
+
     return {
         "success": bool(data.get("success", True)),
         "enabled": bool(data.get("status", 0)),
@@ -142,6 +149,8 @@ async def post_blacklist_words(
 
     try:
         await astra_client.post_blacklist_words(guild_id, user_id, words)
+        await log_change(guild_id, user_id, "Moderation", "blacklist_words_added",
+                         f"Blacklist: {len(words)} Wörter hinzugefügt")
         return await astra_client.get_blacklist_words(guild_id, user_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
@@ -161,6 +170,8 @@ async def delete_blacklist_words(
 
     try:
         await astra_client.delete_blacklist_words(guild_id, user_id, words)
+        await log_change(guild_id, user_id, "Moderation", "blacklist_words_removed",
+                         f"Blacklist: {len(words)} Wörter entfernt")
         return await astra_client.get_blacklist_words(guild_id, user_id)
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
@@ -184,7 +195,10 @@ async def put_modlog(guild_id: str, request: Request, body: dict[str, Any]) -> d
     if not isinstance(channel_id, str) or not channel_id:
         raise HTTPException(status_code=400, detail="Ungültige Kanal-ID.")
     try:
-        return await astra_client.put_modlog(guild_id, user_id, channel_id)
+        result = await astra_client.put_modlog(guild_id, user_id, channel_id)
+        await log_change(guild_id, user_id, "Moderation", "modlog_channel_set",
+                         "Modlog-Kanal gesetzt")
+        return result
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
@@ -193,7 +207,10 @@ async def put_modlog(guild_id: str, request: Request, body: dict[str, Any]) -> d
 async def delete_modlog(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.delete_modlog(guild_id, user_id)
+        result = await astra_client.delete_modlog(guild_id, user_id)
+        await log_change(guild_id, user_id, "Moderation", "modlog_channel_removed",
+                         "Modlog-Kanal entfernt")
+        return result
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
@@ -211,7 +228,10 @@ async def get_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
 async def delete_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.delete_warns_guild(guild_id, user_id)
+        result = await astra_client.delete_warns_guild(guild_id, user_id)
+        await log_change(guild_id, user_id, "Moderation", "warns_cleared",
+                         "Alle Verwarnungen des Servers gelöscht")
+        return result
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
@@ -228,6 +248,9 @@ async def get_warns(guild_id: str, member_id: str, request: Request) -> dict[str
 async def delete_warns(guild_id: str, member_id: str, request: Request, warn_id: str | None = None, all: bool = False) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.delete_warn(guild_id, member_id, user_id, warn_id=warn_id, delete_all=all)
+        result = await astra_client.delete_warn(guild_id, member_id, user_id, warn_id=warn_id, delete_all=all)
+        desc = f"Verwarnungen für Mitglied {member_id} gelöscht" if all else f"Verwarnung für Mitglied {member_id} entfernt"
+        await log_change(guild_id, user_id, "Moderation", "warn_deleted", desc)
+        return result
     except AstraApiError as exc:
         raise _handle_astra_error(exc)

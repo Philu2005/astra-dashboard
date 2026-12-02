@@ -264,7 +264,27 @@ async def init_tables() -> None:
                 """
             )
 
-            # 5) Likes für Dokumentationsartikel (idempotent)
+            # 5) Server-Changelog für serverbezogene Konfigurationsänderungen
+            await cur.execute(
+                """
+                CREATE TABLE IF NOT EXISTS server_changelog (
+                    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    guild_id VARCHAR(20) NOT NULL,
+                    user_id VARCHAR(20) NOT NULL,
+                    module VARCHAR(100) NOT NULL,
+                    action VARCHAR(100) NOT NULL,
+                    description VARCHAR(500) NOT NULL,
+                    old_value TEXT NULL,
+                    new_value TEXT NULL,
+                    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_guild (guild_id),
+                    INDEX idx_guild_created (guild_id, created_at),
+                    INDEX idx_user (user_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """
+            )
+
+            # 6) Likes für Dokumentationsartikel (idempotent)
             await cur.execute(
                 """
                 CREATE TABLE IF NOT EXISTS docs_article_likes (
