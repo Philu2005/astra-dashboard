@@ -541,7 +541,9 @@ const BotPersonalizationPage: React.FC = () => {
                   <ImageUploadArea
                     label="Profilbild hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
-                    currentUrl={(localAvatarPreview || resolveImageUrl(data?.avatar_path ?? null) || null) as string | null}
+                    currentUrl={(
+                      localAvatarPreview || (data?.avatar_path ? personalizationApi.imageUrl(guildId!, 'avatar') : null)
+                    ) as string | null}
                     localPreview={localAvatarPreview}
                     uploading={avatarUploading}
                     aspect="square"
@@ -553,7 +555,9 @@ const BotPersonalizationPage: React.FC = () => {
                   <ImageUploadArea
                     label="Banner hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
-                    currentUrl={(localBannerPreview || resolveImageUrl(data?.banner_path ?? null) || null) as string | null}
+                    currentUrl={(
+                      localBannerPreview || (data?.banner_path ? personalizationApi.imageUrl(guildId!, 'banner') : null)
+                    ) as string | null}
                     localPreview={localBannerPreview}
                     uploading={bannerUploading}
                     aspect="banner"
