@@ -658,7 +658,7 @@ const BotPersonalizationPage: React.FC = () => {
                     aspect="square"
                     onFileSelect={handleAvatarSelect}
                     onRemove={handleAvatarRemove}
-                    hasImage={!!(((data && data.avatar_path !== null)) || localAvatarPreview)}
+                    hasImage={!!(data && data.avatar_path !== null)}
                     removing={avatarRemoving}
                   />
                   <ImageUploadArea
@@ -674,7 +674,7 @@ const BotPersonalizationPage: React.FC = () => {
                     aspect="banner"
                     onFileSelect={handleBannerSelect}
                     onRemove={handleBannerRemove}
-                    hasImage={!!(((data && data.banner_path !== null)) || localBannerPreview)}
+                    hasImage={!!(data && data.banner_path !== null)}
                     removing={bannerRemoving}
                   />
                 </div>
