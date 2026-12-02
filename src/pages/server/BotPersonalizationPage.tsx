@@ -11,7 +11,7 @@ import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { apiClient } from '@/lib/api-client';
 import defaultAvatar from '@/assets/Idee_2_blau.jpg';
 import defaultBanner from '@/assets/profile-banner.gif';
-import verifiedApp from '@/assets/verified-app.png';
+import verifiedAppBadge from '@/assets/verified-app.png';
 
 // --- Feedback-Banner ---
 interface FeedbackBannerProps {
@@ -148,28 +148,28 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
     <div className="rounded-2xl border border-[#2a2f45]/80 bg-[#111326] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.3)]">
       {/* Banner */}
       <div className="h-[120px] relative bg-gradient-to-br from-[#4b46c8]/40 to-[#1a1d35]">
-        {bannerUrl && (
-          <img src={bannerUrl} alt="Banner" className="absolute inset-0 w-full h-full object-cover" />
-        )}
+        <img
+          src={bannerUrl || defaultBanner}
+          alt="Banner"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
       </div>
       {/* Avatar + Info */}
       <div className="relative px-5 pb-5">
         <div className="relative -mt-[40px] mb-3">
           <div className="w-[80px] h-[80px] rounded-full border-[4px] border-[#111326] bg-[#1a1d35] overflow-hidden">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-[#4b46c8]/30">
-                <User className="h-8 w-8 text-[#7de3ff]" />
-              </div>
-            )}
+            <img src={avatarUrl || defaultAvatar} alt="Avatar" className="w-full h-full object-cover" />
           </div>
         </div>
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 whitespace-nowrap">
             <h3 className="text-white font-semibold text-[1.1rem] leading-tight truncate">{displayName}</h3>
             {/* Discord APP-Badge als PNG-Asset */}
-            <img src={verifiedApp} alt="Verified App" className="h-4 w-auto align-middle" />
+            <img
+              src={verifiedAppBadge}
+              alt="Discord App"
+              className="h-[20px] w-auto shrink-0 align-middle select-none"
+            />
           </div>
           <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
             <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
@@ -452,7 +452,7 @@ const BotPersonalizationPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[700px_380px] gap-5 items-stretch">
           {/* Left: Settings */}
           <div className="space-y-6">
-            <SettingsCard title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
+            <SettingsCard className="h-full" title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
               <div className="space-y-6">
               {/* A. Nickname */}
               <div className="space-y-2">
@@ -542,7 +542,7 @@ const BotPersonalizationPage: React.FC = () => {
           </div>
 
           {/* Right: Preview (no outer card) */}
-          <div className="flex flex-col">
+          <div className="flex flex-col h-full">
             <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">Live-Vorschau</p>
             <div className="flex-1 flex flex-col">
               <ProfilePreview
