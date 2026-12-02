@@ -11,8 +11,8 @@ import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { apiClient } from '@/lib/api-client';
 import defaultAvatar from '@/assets/Idee_2_blau.jpg';
 import defaultBanner from '@/assets/profile-banner.gif';
-// PNG war zu klein sichtbar wegen transparenter Ränder – nutzen nun eine enge SVG-Variante
-import { DiscordAppVerifiedBadge } from '@/components/icons/DiscordAppVerifiedBadge';
+// Kombiniertes APP-Badge (Haken + APP in EINER Pill)
+import { DiscordAppVerifiedAppPill } from '@/components/icons/DiscordAppVerifiedAppPill';
 
 // --- Feedback-Banner ---
 interface FeedbackBannerProps {
@@ -165,8 +165,8 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 whitespace-nowrap">
             <h3 className="text-white font-semibold text-[1.1rem] leading-tight truncate">{displayName}</h3>
-            {/* Discord APP-Badge als enges SVG ohne unsichtbare Außenränder */}
-            <DiscordAppVerifiedBadge className="h-[20px] w-auto shrink-0" />
+            {/* Ein einziges kombiniertes Badge wie gefordert: Haken + APP in einer Pill */}
+            <DiscordAppVerifiedAppPill className="h-[20px]" />
           </div>
           <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
             <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
