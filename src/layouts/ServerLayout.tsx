@@ -2,7 +2,7 @@ import React from 'react';
 import { Outlet, useParams } from 'react-router-dom';
 import { Topbar } from '@/layouts/Topbar';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
-import { UnifiedSidebar } from '@/layouts/UnifiedSidebar';
+import { ServerSidebar } from '@/layouts/ServerSidebar';
 import { useServerContext } from '@/contexts/ServerContext';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
 import { useSidebar } from '@/contexts/SidebarContext';
@@ -78,7 +78,7 @@ const ServerLayout: React.FC = () => {
       )}
 
       {/* Sidebar */}
-      <UnifiedSidebar />
+      <ServerSidebar />
 
       {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
