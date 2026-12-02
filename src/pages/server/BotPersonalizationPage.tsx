@@ -538,26 +538,24 @@ const BotPersonalizationPage: React.FC = () => {
                 </div>
               </div>
             </div>
-              </div>
             </SettingsCard>
           </div>
 
-          {/* Right: Preview */}
+          {/* Right: Preview (as Card) */}
           <div className="flex flex-col">
-            <div className="space-y-3 flex-1">
-              <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em]">Live-Vorschau</p>
-              <div className="h-full">
+            <SettingsCard title="Live-Vorschau">
+              <div className="space-y-3">
                 <ProfilePreview
                   nickname={previewNickname}
                   avatarUrl={previewAvatar}
                   bannerUrl={previewBanner}
                 />
-                <p className="mt-3 text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
+                <p className="text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
                   Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
                   Sie entspricht nicht dem tatsächlichen Discord-Profil.
                 </p>
               </div>
-            </div>
+            </SettingsCard>
           </div>
         </div>
       </div>
