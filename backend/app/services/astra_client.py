@@ -444,4 +444,48 @@ class AstraClient:
         return await self._request("POST", f"/personalization/{guild_id}/reset", params={"user_id": user_id})
 
 
+    async def get_personalization_image(self, guild_id: str, user_id: str, kind: str) -> tuple[bytes, str]:
+        """GET /personalization/{guild_id}/image/{kind}?user_id=<user_id>
+
+        Returns tuple(content_bytes, content_type)
+        """
+        if kind not in {"avatar", "banner"}:
+            raise AstraApiError("Ungültiger Bildtyp.", status_code=400)
+
+        url = f"{self.base_url}/personalization/{guild_id}/image/{kind}"
+        headers = self._auth_headers()
+        params = {"user_id": user_id}
+
+        start_time = time.perf_counter()
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=5.0)) as client:
+                response = await client.get(url, params=params, headers=headers)
+        except httpx.ConnectError:
+            logger.warning("Astra Bot API nicht erreichbar: %s", url)
+            raise AstraApiError("Astra ist derzeit nicht erreichbar.", status_code=503)
+        except httpx.TimeoutException:
+            logger.warning("Timeout bei Bildabruf von Astra Bot API: %s", url)
+            raise AstraApiError("Zeitüberschreitung bei der Verbindung zu Astra.", status_code=504)
+        except httpx.HTTPError as exc:
+            logger.warning("HTTP-Fehler bei Astra (Bildabruf): %s (%s)", url, exc.__class__.__name__)
+            raise AstraApiError("Kommunikationsfehler mit Astra.", status_code=502)
+        finally:
+            duration = (time.perf_counter() - start_time) * 1000
+            logger.info(f"[Performance] Astra API Image fetch {kind} for {guild_id} took {duration:.2f}ms")
+
+        if response.status_code == 401:
+            raise AstraApiError("Interner Authentifizierungsfehler.", status_code=401)
+        if response.status_code == 403:
+            raise AstraApiError("Keine ausreichenden Berechtigungen.", status_code=403)
+        if response.status_code == 404:
+            raise AstraApiError("Bild nicht gefunden.", status_code=404)
+        if response.status_code >= 500:
+            raise AstraApiError("Interner Fehler auf Astra-Seite.", status_code=response.status_code)
+        if response.status_code >= 400:
+            raise AstraApiError("Ungültige Anfrage.", status_code=response.status_code)
+
+        content_type = response.headers.get("Content-Type", "application/octet-stream")
+        return response.content, content_type
+
+
 astra_client = AstraClient()

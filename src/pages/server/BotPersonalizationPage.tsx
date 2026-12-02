@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { Paintbrush, Upload, Trash2, RotateCcw, Save, User, Image, AlertTriangle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { personalizationApi, PersonalizationApiError } from '@/services/personalization-api';
+import { personalizationApi, PersonalizationApiError, type OperationResult } from '@/services/personalization-api';
 import type { PersonalizationData } from '@/types/personalization';
 import { SettingsCard } from '@/components/ui/SettingsCard';
 import { StyledInput } from '@/components/ui/StyledInput';
@@ -93,9 +93,20 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#6b7194]">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#6b7194] px-3 text-center">
             {aspect === 'square' ? <User className="h-8 w-8" /> : <Image className="h-8 w-8" />}
             <span className="text-[0.82rem]">Datei auswählen</span>
+            {aspect === 'square' ? (
+              <span className="text-[0.72rem] leading-snug text-[#8086a8]">
+                Empfohlen: <span className="text-[#c1c7de]">512×512&nbsp;px</span><br />
+                <span className="text-[#aab0cb]">PNG, JPG, GIF (animiert)</span>
+              </span>
+            ) : (
+              <span className="text-[0.72rem] leading-snug text-[#8086a8]">
+                Empfohlen: <span className="text-[#c1c7de]">600×240&nbsp;px</span> (<span className="text-[#c1c7de]">5:2</span>)<br />
+                <span className="text-[#aab0cb]">PNG, JPG, GIF (animiert)</span>
+              </span>
+            )}
           </div>
         )}
         {(uploading || removing) && (
@@ -271,11 +282,20 @@ const BotPersonalizationPage: React.FC = () => {
     setFeedback(null);
     try {
       const value = nicknameInput.trim() || null;
-      await personalizationApi.setNickname(guildId, value);
+      const res: OperationResult = await personalizationApi.setNickname(guildId, value);
       if (activeGuildRef.current !== guildId) return;
       setData((prev) => prev ? { ...prev, nickname: value } : prev);
       setNicknameDirty(false);
-      setFeedback({ type: 'success', message: 'Name erfolgreich gespeichert.' });
+      const applied = (res.discord_applied ?? res.applied ?? false) && res.success !== false;
+      if (res.success && applied) {
+        setFeedback({ type: 'success', message: 'Name gespeichert und auf Discord aktualisiert.' });
+      } else if (res.success && !applied) {
+        const reason = res.discord_error || 'Discord hat die Änderung noch nicht übernommen.';
+        setFeedback({ type: 'error', message: `Gespeichert – aber Discord-Aktualisierung fehlgeschlagen: ${reason}` });
+      } else {
+        const msg = res.error || 'Name konnte nicht gespeichert werden.';
+        setFeedback({ type: 'error', message: msg });
+      }
     } catch (err) {
       if (activeGuildRef.current !== guildId) return;
       const msg = err instanceof PersonalizationApiError ? err.message : 'Name konnte nicht gespeichert werden.';
@@ -293,11 +313,20 @@ const BotPersonalizationPage: React.FC = () => {
     setAvatarUploading(true);
     setFeedback(null);
     try {
-      await personalizationApi.uploadAvatar(guildId, file);
+      const res: OperationResult = await personalizationApi.uploadAvatar(guildId, file);
       if (activeGuildRef.current !== guildId) return;
       // Reload to get server path
       await loadData(guildId);
-      setFeedback({ type: 'success', message: 'Profilbild erfolgreich hochgeladen.' });
+      const applied = (res.discord_applied ?? res.applied ?? false) && res.success !== false;
+      if (res.success && applied) {
+        setFeedback({ type: 'success', message: 'Profilbild hochgeladen und auf Discord aktualisiert.' });
+      } else if (res.success && !applied) {
+        const reason = res.discord_error || 'Discord hat die Änderung noch nicht übernommen.';
+        setFeedback({ type: 'error', message: `Upload erfolgreich – aber Discord-Aktualisierung fehlgeschlagen: ${reason}` });
+      } else {
+        const msg = res.error || 'Profilbild konnte nicht hochgeladen werden.';
+        setFeedback({ type: 'error', message: msg });
+      }
     } catch (err) {
       if (activeGuildRef.current !== guildId) return;
       setLocalAvatarPreview(null);
@@ -315,10 +344,19 @@ const BotPersonalizationPage: React.FC = () => {
     setBannerUploading(true);
     setFeedback(null);
     try {
-      await personalizationApi.uploadBanner(guildId, file);
+      const res: OperationResult = await personalizationApi.uploadBanner(guildId, file);
       if (activeGuildRef.current !== guildId) return;
       await loadData(guildId);
-      setFeedback({ type: 'success', message: 'Banner erfolgreich hochgeladen.' });
+      const applied = (res.discord_applied ?? res.applied ?? false) && res.success !== false;
+      if (res.success && applied) {
+        setFeedback({ type: 'success', message: 'Banner hochgeladen und auf Discord aktualisiert.' });
+      } else if (res.success && !applied) {
+        const reason = res.discord_error || 'Discord hat die Änderung noch nicht übernommen.';
+        setFeedback({ type: 'error', message: `Upload erfolgreich – aber Discord-Aktualisierung fehlgeschlagen: ${reason}` });
+      } else {
+        const msg = res.error || 'Banner konnte nicht hochgeladen werden.';
+        setFeedback({ type: 'error', message: msg });
+      }
     } catch (err) {
       if (activeGuildRef.current !== guildId) return;
       setLocalBannerPreview(null);
@@ -393,8 +431,8 @@ const BotPersonalizationPage: React.FC = () => {
   // Preview values
   const previewNickname = nicknameDirty ? nicknameInput : (data?.nickname || '');
   // Profilvorschau: Standardbilder NUR hier als Fallback verwenden
-  const serverAvatar = resolveImageUrl(data?.avatar_path ?? null);
-  const serverBanner = resolveImageUrl(data?.banner_path ?? null);
+  const serverAvatar = data?.avatar_path ? personalizationApi.imageUrl(guildId!, 'avatar') : null;
+  const serverBanner = data?.banner_path ? personalizationApi.imageUrl(guildId!, 'banner') : null;
   const previewAvatar = (localAvatarPreview || serverAvatar || (defaultAvatar as string)) as string;
   const previewBanner = (localBannerPreview || serverBanner || (defaultBanner as string)) as string;
 
@@ -499,11 +537,6 @@ const BotPersonalizationPage: React.FC = () => {
                     hasImage={!!(data?.avatar_path || localAvatarPreview)}
                     removing={avatarRemoving}
                   />
-                  {/* Hinweis: ideale Größen & Formate für Discord-Avatare */}
-                  <p className="text-[0.75rem] text-[#6b7194] leading-relaxed">
-                    Empfohlen: <span className="text-[#c1c7de]">512×512&nbsp;px</span>, Formate: <span className="text-[#c1c7de]">PNG, JPG, GIF (animiert)</span>.
-                    Quadratisch – in Discord meist rund dargestellt.
-                  </p>
                   <ImageUploadArea
                     label="Banner hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
@@ -516,11 +549,6 @@ const BotPersonalizationPage: React.FC = () => {
                     hasImage={!!(data?.banner_path || localBannerPreview)}
                     removing={bannerRemoving}
                   />
-                  {/* Hinweis: ideale Größen & Formate für Discord-Profilbanner */}
-                  <p className="text-[0.75rem] text-[#6b7194] leading-relaxed">
-                    Empfohlen: <span className="text-[#c1c7de]">600×240&nbsp;px</span> (Seitenverhältnis <span className="text-[#c1c7de]">5:2</span>), Formate: <span className="text-[#c1c7de]">PNG, JPG, GIF (animiert)</span>.
-                    Breit und flach – wichtige Inhalte mittig platzieren.
-                  </p>
                 </div>
               </div>
 

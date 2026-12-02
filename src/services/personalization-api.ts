@@ -1,6 +1,14 @@
 import { apiClient } from '@/lib/api-client';
 import type { PersonalizationData } from '@/types/personalization';
 
+export interface OperationResult {
+  success: boolean;
+  applied?: boolean;
+  discord_applied?: boolean;
+  error?: string | null;
+  discord_error?: string | null;
+}
+
 export class PersonalizationApiError extends Error {
   constructor(
     message: string,
@@ -42,12 +50,12 @@ export const personalizationApi = {
     return handleResponse<PersonalizationData>(res);
   },
 
-  async setNickname(guildId: string, nickname: string | null): Promise<unknown> {
+  async setNickname(guildId: string, nickname: string | null): Promise<OperationResult> {
     const res = await apiClient.put(`/personalization/${guildId}/name`, { nickname });
-    return handleResponse(res);
+    return handleResponse<OperationResult>(res);
   },
 
-  async uploadAvatar(guildId: string, file: File): Promise<unknown> {
+  async uploadAvatar(guildId: string, file: File): Promise<OperationResult> {
     const formData = new FormData();
     formData.append('file', file);
 
@@ -57,10 +65,10 @@ export const personalizationApi = {
       credentials: 'include',
       body: formData,
     });
-    return handleResponse(response);
+    return handleResponse<OperationResult>(response);
   },
 
-  async uploadBanner(guildId: string, file: File): Promise<unknown> {
+  async uploadBanner(guildId: string, file: File): Promise<OperationResult> {
     const formData = new FormData();
     formData.append('file', file);
 
@@ -70,21 +78,26 @@ export const personalizationApi = {
       credentials: 'include',
       body: formData,
     });
-    return handleResponse(response);
+    return handleResponse<OperationResult>(response);
   },
 
-  async deleteAvatar(guildId: string): Promise<unknown> {
+  async deleteAvatar(guildId: string): Promise<OperationResult> {
     const res = await apiClient.delete(`/personalization/${guildId}/avatar`);
-    return handleResponse(res);
+    return handleResponse<OperationResult>(res);
   },
 
-  async deleteBanner(guildId: string): Promise<unknown> {
+  async deleteBanner(guildId: string): Promise<OperationResult> {
     const res = await apiClient.delete(`/personalization/${guildId}/banner`);
-    return handleResponse(res);
+    return handleResponse<OperationResult>(res);
   },
 
-  async resetAll(guildId: string): Promise<unknown> {
+  async resetAll(guildId: string): Promise<OperationResult> {
     const res = await apiClient.post(`/personalization/${guildId}/reset`);
-    return handleResponse(res);
+    return handleResponse<OperationResult>(res);
+  },
+
+  imageUrl(guildId: string, kind: 'avatar' | 'banner'): string {
+    const base = apiClient.getBaseUrl();
+    return `${base}/personalization/${guildId}/image/${kind}`;
   },
 };
