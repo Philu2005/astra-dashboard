@@ -439,11 +439,11 @@ const BotPersonalizationPage: React.FC = () => {
     : (nicknameDirty ? nicknameInput : '');
   // Profilvorschau: Standardbilder NUR hier als Fallback verwenden
   // Wichtig: Cache-Busting für Proxy-URLs, damit nach Upload/Entfernen sofort das korrekte Bild erscheint
-  const serverAvatar = data?.avatar_path
-    ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path)}`
+  const serverAvatar = (data && data.avatar_path !== null)
+    ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
     : null;
-  const serverBanner = data?.banner_path
-    ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path)}`
+  const serverBanner = (data && data.banner_path !== null)
+    ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
     : null;
   const previewAvatar = (localAvatarPreview || serverAvatar || (defaultAvatar as string)) as string;
   const previewBanner = (localBannerPreview || serverBanner || (defaultBanner as string)) as string;
@@ -542,8 +542,8 @@ const BotPersonalizationPage: React.FC = () => {
                     label="Profilbild hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
                     currentUrl={(
-                      localAvatarPreview || (data?.avatar_path
-                        ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path)}`
+                      localAvatarPreview || ((data && data.avatar_path !== null)
+                        ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
                         : null)
                     ) as string | null}
                     localPreview={localAvatarPreview}
@@ -551,15 +551,15 @@ const BotPersonalizationPage: React.FC = () => {
                     aspect="square"
                     onFileSelect={handleAvatarSelect}
                     onRemove={handleAvatarRemove}
-                    hasImage={!!(data?.avatar_path || localAvatarPreview)}
+                    hasImage={!!(((data && data.avatar_path !== null)) || localAvatarPreview)}
                     removing={avatarRemoving}
                   />
                   <ImageUploadArea
                     label="Banner hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
                     currentUrl={(
-                      localBannerPreview || (data?.banner_path
-                        ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path)}`
+                      localBannerPreview || ((data && data.banner_path !== null)
+                        ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
                         : null)
                     ) as string | null}
                     localPreview={localBannerPreview}
@@ -567,7 +567,7 @@ const BotPersonalizationPage: React.FC = () => {
                     aspect="banner"
                     onFileSelect={handleBannerSelect}
                     onRemove={handleBannerRemove}
-                    hasImage={!!(data?.banner_path || localBannerPreview)}
+                    hasImage={!!(((data && data.banner_path !== null)) || localBannerPreview)}
                     removing={bannerRemoving}
                   />
                 </div>
