@@ -150,9 +150,10 @@ interface ProfilePreviewProps {
   nickname: string;
   avatarUrl: string | null;
   bannerUrl: string | null;
+  dimNickname?: boolean;
 }
 
-const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, bannerUrl }) => {
+const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, bannerUrl, dimNickname = false }) => {
   const displayName = nickname || 'Astra';
   const aboutText = "`🚀` Astra – All-in-One Discord Bot\n\n`🧩` Features\n├ Level & XP\n├ Economy & Mini-Games\n├ Moderation & Automod\n├ Tickets & Reaction Roles\n\n`🔗` Links\n├ Website: https://astra-bot.de\n├ Support: https://astra-bot.de/support\n\n`👨‍💻` Developer\n├ Philu2005\n├ Built with `❤️` & `☕`";
 
@@ -175,7 +176,10 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <h3 className="text-white font-semibold text-[1.1rem] leading-tight truncate">{displayName}</h3>
+            <h3 className={cn(
+              'font-semibold text-[1.1rem] leading-tight truncate',
+              dimNickname ? 'text-[#9fa8c8]' : 'text-white',
+            )}>{displayName}</h3>
             {/* Ein einziges kombiniertes Badge wie gefordert: Haken + APP in einer Pill */}
             <DiscordAppVerifiedAppPill className="h-[20px]" />
           </div>
@@ -429,12 +433,21 @@ const BotPersonalizationPage: React.FC = () => {
   };
 
   // Preview values
-  const previewNickname = nicknameDirty ? nicknameInput : (data?.nickname || '');
+  // Vorschau-Name:
+  // - Wenn ein serverindividueller Name gesetzt ist (data.nickname != null), dann IMMER diesen anzeigen.
+  // - Wenn keiner gesetzt ist (Standard), dann:
+  //    * während der Eingabe (nicknameDirty) den getippten Namen in grau als Preview zeigen
+  //    * sonst den festen Standardnamen "Astra"
+  const hasCustomNickname = data?.nickname !== null && data?.nickname !== undefined;
+  const previewNickname = hasCustomNickname
+    ? (nicknameDirty ? nicknameInput : (data?.nickname || ''))
+    : (nicknameDirty ? nicknameInput : '');
   // Profilvorschau: Standardbilder NUR hier als Fallback verwenden
   const serverAvatar = data?.avatar_path ? personalizationApi.imageUrl(guildId!, 'avatar') : null;
   const serverBanner = data?.banner_path ? personalizationApi.imageUrl(guildId!, 'banner') : null;
   const previewAvatar = (localAvatarPreview || serverAvatar || (defaultAvatar as string)) as string;
   const previewBanner = (localBannerPreview || serverBanner || (defaultBanner as string)) as string;
+  const dimNickname = !hasCustomNickname && nicknameDirty && !!nicknameInput.trim();
 
   // --- Loading state ---
   if (loading && !data) {
@@ -584,6 +597,7 @@ const BotPersonalizationPage: React.FC = () => {
                 nickname={previewNickname}
                 avatarUrl={previewAvatar}
                 bannerUrl={previewBanner}
+                dimNickname={dimNickname}
               />
               <p className="mt-3 text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
                 Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
