@@ -21,6 +21,7 @@ from app.docs_likes.router import router as docs_likes_router
 from app.monitoring.service import start_scheduler, stop_scheduler
 from app.moderation.router import router as moderation_router
 from app.tickets.router import router as tickets_router
+from app.personalization.router import router as personalization_router
 
 
 logging.basicConfig(level=logging.INFO)
@@ -135,6 +136,7 @@ app.include_router(monitoring_router, prefix="/api")
 app.include_router(moderation_router)
 app.include_router(docs_likes_router, prefix="/api")
 app.include_router(tickets_router)
+app.include_router(personalization_router)
 
 
 # Health check – available at both /health (direct) and /api/health (via reverse proxy)

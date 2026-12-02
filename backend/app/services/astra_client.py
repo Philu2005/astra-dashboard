@@ -3,6 +3,7 @@ import logging
 from typing import Any, Optional
 
 import httpx
+from fastapi import UploadFile
 from app.config import settings
 
 logger = logging.getLogger("astra.internal_api")
@@ -338,6 +339,109 @@ class AstraClient:
             "user_ids": ",".join(member_ids)
         }
         return await self._request("GET", f"/moderation/members/lookup/{guild_id}", params=params)
+
+    # --- Multipart Upload Helper ---
+    async def _upload(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: Optional[dict[str, str]] = None,
+        file: UploadFile,
+        field_name: str = "file",
+    ) -> Any:
+        """Multipart-Datei-Upload an die interne Astra API."""
+        url = f"{self.base_url}{path}"
+        headers = self._auth_headers()
+
+        content = await file.read()
+        files = {field_name: (file.filename, content, file.content_type or "application/octet-stream")}
+
+        start_time = time.perf_counter()
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0)) as client:
+                response = await client.request(method, url, params=params, headers=headers, files=files)
+        except httpx.ConnectError:
+            logger.warning("Astra Bot API nicht erreichbar: %s", url)
+            raise AstraApiError("Astra ist derzeit nicht erreichbar.", status_code=503)
+        except httpx.TimeoutException:
+            logger.warning("Timeout bei Upload an Astra Bot API: %s", url)
+            raise AstraApiError("Zeitüberschreitung bei der Verbindung zu Astra.", status_code=504)
+        except httpx.HTTPError as exc:
+            logger.warning("HTTP-Fehler bei Astra-Upload: %s (%s)", url, exc.__class__.__name__)
+            raise AstraApiError("Kommunikationsfehler mit Astra.", status_code=502)
+        finally:
+            duration = (time.perf_counter() - start_time) * 1000
+            logger.info(f"[Performance] Astra API Upload to {path} took {duration:.2f}ms")
+
+        if response.status_code == 401:
+            raise AstraApiError("Interner Authentifizierungsfehler.", status_code=401)
+        if response.status_code == 403:
+            raise AstraApiError("Keine ausreichenden Berechtigungen.", status_code=403)
+        if response.status_code == 404:
+            raise AstraApiError("Server nicht gefunden oder Astra nicht installiert.", status_code=404)
+        if response.status_code >= 500:
+            raise AstraApiError("Interner Fehler auf Astra-Seite.", status_code=response.status_code)
+        if response.status_code >= 400:
+            detail = "Ungültige Anfrage."
+            try:
+                body = response.json()
+                if isinstance(body, dict) and "detail" in body:
+                    detail = body["detail"]
+            except ValueError:
+                pass
+            raise AstraApiError(detail, status_code=response.status_code)
+
+        try:
+            return response.json()
+        except ValueError:
+            raise AstraApiError("Ungültige Antwort von Astra.", status_code=502)
+
+    # --- Personalization ---
+    async def get_personalization(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /personalization/{guild_id}?user_id=<user_id>"""
+        return await self._request("GET", f"/personalization/{guild_id}", params={"user_id": user_id})
+
+    async def put_personalization_name(self, guild_id: str, user_id: str, nickname: Optional[str]) -> dict[str, Any]:
+        """PUT /personalization/{guild_id}/name?user_id=<user_id>"""
+        return await self._request(
+            "PUT",
+            f"/personalization/{guild_id}/name",
+            params={"user_id": user_id},
+            json={"nickname": nickname},
+        )
+
+    async def upload_personalization_avatar(self, guild_id: str, user_id: str, file: UploadFile) -> dict[str, Any]:
+        """POST /personalization/{guild_id}/avatar?user_id=<user_id>"""
+        return await self._upload(
+            "POST",
+            f"/personalization/{guild_id}/avatar",
+            params={"user_id": user_id},
+            file=file,
+            field_name="file",
+        )
+
+    async def upload_personalization_banner(self, guild_id: str, user_id: str, file: UploadFile) -> dict[str, Any]:
+        """POST /personalization/{guild_id}/banner?user_id=<user_id>"""
+        return await self._upload(
+            "POST",
+            f"/personalization/{guild_id}/banner",
+            params={"user_id": user_id},
+            file=file,
+            field_name="file",
+        )
+
+    async def delete_personalization_avatar(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """DELETE /personalization/{guild_id}/avatar?user_id=<user_id>"""
+        return await self._request("DELETE", f"/personalization/{guild_id}/avatar", params={"user_id": user_id})
+
+    async def delete_personalization_banner(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """DELETE /personalization/{guild_id}/banner?user_id=<user_id>"""
+        return await self._request("DELETE", f"/personalization/{guild_id}/banner", params={"user_id": user_id})
+
+    async def reset_personalization(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """POST /personalization/{guild_id}/reset?user_id=<user_id>"""
+        return await self._request("POST", f"/personalization/{guild_id}/reset", params={"user_id": user_id})
 
 
 astra_client = AstraClient()

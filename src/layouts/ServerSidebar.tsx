@@ -1,5 +1,5 @@
 import React from 'react';
-import { Layers, FileText, BarChart3, Shield, Home, Cog, LayoutDashboard } from 'lucide-react';
+import { Layers, FileText, BarChart3, Shield, Home, Cog, LayoutDashboard, Paintbrush } from 'lucide-react';
 import { NavLink, useParams, Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { categories, modulesRegistry } from '@/modules/registry';
@@ -68,6 +68,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
           <div className="space-y-1">
             <NavItem to={base} icon={Home} label="Übersicht" onClick={!isDesktop ? close : undefined} />
             <NavItem to={`${base}/settings`} icon={Cog} label="Einstellungen" onClick={!isDesktop ? close : undefined} />
+            <NavItem to={`${base}/personalization`} icon={Paintbrush} label="Bot-Personalisierung" onClick={!isDesktop ? close : undefined} />
             <NavItem to={`${base}/modules`} icon={Layers} label="Module" onClick={!isDesktop ? close : undefined} />
           </div>
         </div>

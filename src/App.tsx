@@ -24,6 +24,7 @@ import GlobalDashboardLayout from '@/layouts/GlobalDashboardLayout';
 import ServerLayout from '@/layouts/ServerLayout';
 import ServerOverview from '@/pages/server/ServerOverview';
 import ServerSettingsPlaceholder from '@/pages/server/ServerSettingsPlaceholder';
+import BotPersonalizationPage from '@/pages/server/BotPersonalizationPage';
 import ModuleOverview from '@/pages/server/modules/ModuleOverview';
 import ModuleLayout from '@/layouts/modules/ModuleLayout';
 import AutomodPage from '@/pages/server/modules/moderation/AutomodPage';
@@ -269,6 +270,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <ServerOverview /> },
           { path: 'settings', element: <ServerSettingsPlaceholder /> },
+          { path: 'personalization', element: <BotPersonalizationPage /> },
           { path: 'modules', element: <ModuleOverview /> },
           {
             path: 'modules/moderation',
