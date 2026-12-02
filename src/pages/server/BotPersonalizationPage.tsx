@@ -9,6 +9,8 @@ import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { apiClient } from '@/lib/api-client';
+import defaultAvatar from '@/assets/Idee_2_blau.jpg';
+import defaultBanner from '@/assets/profile-banner.gif';
 
 // --- Feedback-Banner ---
 interface FeedbackBannerProps {
@@ -65,13 +67,16 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
   }, [onFileSelect]);
 
   return (
-    <div className="flex-1 min-w-0">
+    <div className={cn('min-w-0', aspect === 'square' ? 'sm:max-w-[220px]' : '')}>
       <p className="text-[0.88rem] font-medium text-[#c1c7de] mb-2">{label}</p>
       <div
         className={cn(
           'relative rounded-xl border-2 border-dashed border-[#2a2f45] bg-[#0a0d1a] overflow-hidden transition-colors duration-200',
           'hover:border-[#4b46c8]/40 group cursor-pointer',
-          aspect === 'square' ? 'aspect-square' : 'aspect-[3/1]',
+          // kompaktere Größen
+          aspect === 'square'
+            ? 'h-[180px] w-[180px] mx-auto'
+            : 'h-[120px] w-full aspect-[3/1]'
         )}
         onClick={() => !uploading && !removing && inputRef.current?.click()}
         onDragOver={(e) => e.preventDefault()}
@@ -390,8 +395,9 @@ const BotPersonalizationPage: React.FC = () => {
 
   // Preview values
   const previewNickname = nicknameDirty ? nicknameInput : (data?.nickname || '');
-  const previewAvatar = localAvatarPreview || resolveImageUrl(data?.avatar_path ?? null);
-  const previewBanner = localBannerPreview || resolveImageUrl(data?.banner_path ?? null);
+  // Fallbacks auf Standardbilder, wenn keine individuellen Bilder vorhanden sind
+  const previewAvatar = (localAvatarPreview || resolveImageUrl(data?.avatar_path ?? null) || defaultAvatar) as string;
+  const previewBanner = (localBannerPreview || resolveImageUrl(data?.banner_path ?? null) || defaultBanner) as string;
 
   // --- Loading state ---
   if (loading && !data) {
@@ -480,10 +486,10 @@ const BotPersonalizationPage: React.FC = () => {
               {/* B. Avatar & Banner */}
               <div className="space-y-2">
                 <label className="text-[0.88rem] font-medium text-[#c1c7de]">Profilbild & Banner</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <ImageUploadArea
                     label="Profilbild hochladen"
-                    currentUrl={resolveImageUrl(data?.avatar_path ?? null)}
+                    currentUrl={(localAvatarPreview || resolveImageUrl(data?.avatar_path ?? null) || defaultAvatar) as string}
                     localPreview={localAvatarPreview}
                     uploading={avatarUploading}
                     aspect="square"
@@ -494,7 +500,7 @@ const BotPersonalizationPage: React.FC = () => {
                   />
                   <ImageUploadArea
                     label="Banner hochladen"
-                    currentUrl={resolveImageUrl(data?.banner_path ?? null)}
+                    currentUrl={(localBannerPreview || resolveImageUrl(data?.banner_path ?? null) || defaultBanner) as string}
                     localPreview={localBannerPreview}
                     uploading={bannerUploading}
                     aspect="banner"
