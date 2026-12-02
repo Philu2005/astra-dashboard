@@ -8,7 +8,6 @@ import { SettingsCard } from '@/components/ui/SettingsCard';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
-import { apiClient } from '@/lib/api-client';
 import defaultAvatar from '@/assets/Idee_2_blau.jpg';
 import defaultBanner from '@/assets/profile-banner.gif';
 // Kombiniertes APP-Badge (Haken + APP in EINER Pill)
@@ -227,13 +226,9 @@ const BotPersonalizationPage: React.FC = () => {
   // Request guard
   const activeGuildRef = useRef(guildId);
 
-  const baseUrl = apiClient.getBaseUrl();
-
-  const resolveImageUrl = useCallback((path: string | null): string | null => {
-    if (!path) return null;
-    if (path.startsWith('http')) return path;
-    return `${baseUrl}${path.startsWith('/') ? '' : '/'}${path}`;
-  }, [baseUrl]);
+  // Hinweis: Bild-URLs kommen ausschließlich über den Proxy-Endpunkt
+  // personalizationApi.imageUrl(...). Für Previews wird zusätzlich ein
+  // Cache-Busting-Query-Parameter mit dem tatsächlichen Pfad angehängt.
 
   // Load personalization
   const loadData = useCallback(async (gid: string) => {
