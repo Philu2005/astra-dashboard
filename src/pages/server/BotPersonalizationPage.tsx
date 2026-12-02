@@ -499,6 +499,11 @@ const BotPersonalizationPage: React.FC = () => {
                     hasImage={!!(data?.avatar_path || localAvatarPreview)}
                     removing={avatarRemoving}
                   />
+                  {/* Hinweis: ideale Größen & Formate für Discord-Avatare */}
+                  <p className="text-[0.75rem] text-[#6b7194] leading-relaxed">
+                    Empfohlen: <span className="text-[#c1c7de]">512×512&nbsp;px</span>, Formate: <span className="text-[#c1c7de]">PNG, JPG, GIF (animiert)</span>.
+                    Quadratisch – in Discord meist rund dargestellt.
+                  </p>
                   <ImageUploadArea
                     label="Banner hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
@@ -511,6 +516,11 @@ const BotPersonalizationPage: React.FC = () => {
                     hasImage={!!(data?.banner_path || localBannerPreview)}
                     removing={bannerRemoving}
                   />
+                  {/* Hinweis: ideale Größen & Formate für Discord-Profilbanner */}
+                  <p className="text-[0.75rem] text-[#6b7194] leading-relaxed">
+                    Empfohlen: <span className="text-[#c1c7de]">600×240&nbsp;px</span> (Seitenverhältnis <span className="text-[#c1c7de]">5:2</span>), Formate: <span className="text-[#c1c7de]">PNG, JPG, GIF (animiert)</span>.
+                    Breit und flach – wichtige Inhalte mittig platzieren.
+                  </p>
                 </div>
               </div>
 

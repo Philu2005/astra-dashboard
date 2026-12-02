@@ -32,9 +32,14 @@ export const DiscordAppVerifiedAppPill: React.FC<DiscordAppVerifiedAppPillProps>
         aria-hidden="true"
         className="h-[12px] w-[12px] mr-1.5"
       >
+        {/* Deutlich kräftigerer Haken: runde Enden/Ecken und höheres strokeWidth */}
         <path
-          d="M9.000 16.200L4.800 12.000L3.400 13.400L9.000 19.000L21.000 7.000L19.600 5.600L9.000 16.200Z"
-          fill="#FFFFFF"
+          d="M6 12.5l3.8 3.8L18.5 7.8"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
       </svg>
       <span className="text-[11px] font-semibold leading-none tracking-wide">APP</span>
