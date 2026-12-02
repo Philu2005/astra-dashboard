@@ -59,9 +59,16 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
   label, currentUrl, localPreview, uploading, aspect, onFileSelect, onRemove, hasImage, removing,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  // Fehlerzustand pro Bildquelle, um defekte Bilder nicht als Alt-Text zu zeigen
+  const [imgError, setImgError] = useState(false);
   // Upload-Feld-Vorschau: nur eigene Uploads anzeigen (lokale Preview oder gespeicherte individuelle URL)
   // Standardbilder dürfen HIER NICHT angezeigt werden.
   const previewSrc = localPreview || currentUrl;
+
+  // Fehler zurücksetzen, wenn sich die Quelle ändert
+  useEffect(() => {
+    setImgError(false);
+  }, [previewSrc]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -85,11 +92,14 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
         onDragOver={(e) => e.preventDefault()}
         onDrop={handleDrop}
       >
-        {previewSrc ? (
+        {previewSrc && !imgError ? (
           <img
+            key={previewSrc}
             src={previewSrc}
             alt={label}
             className="absolute inset-0 w-full h-full object-cover"
+            onError={() => setImgError(true)}
+            draggable={false}
           />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#6b7194] px-3 text-center">
@@ -156,21 +166,38 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
   const displayName = nickname || 'Astra';
   const aboutText = "`🚀` Astra – All-in-One Discord Bot\n\n`🧩` Features\n├ Level & XP\n├ Economy & Mini-Games\n├ Moderation & Automod\n├ Tickets & Reaction Roles\n\n`🔗` Links\n├ Website: https://astra-bot.de\n├ Support: https://astra-bot.de/support\n\n`👨‍💻` Developer\n├ Philu2005\n├ Built with `❤️` & `☕`";
 
+  // Eigene Fehlerzustände, um bei 404/503 auf Standardbilder zurückzufallen
+  const [avatarErr, setAvatarErr] = useState(false);
+  const [bannerErr, setBannerErr] = useState(false);
+
+  useEffect(() => { setAvatarErr(false); }, [avatarUrl]);
+  useEffect(() => { setBannerErr(false); }, [bannerUrl]);
+
   return (
     <div className="rounded-2xl border border-[#2a2f45]/80 bg-[#111326] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.3)]">
       {/* Banner */}
       <div className="h-[120px] relative bg-gradient-to-br from-[#4b46c8]/40 to-[#1a1d35]">
         <img
-          src={bannerUrl || defaultBanner}
+          key={(bannerUrl || defaultBanner) + String(bannerErr)}
+          src={bannerErr ? (defaultBanner as string) : (bannerUrl || (defaultBanner as string))}
           alt="Banner"
           className="absolute inset-0 w-full h-full object-cover"
+          onError={() => setBannerErr(true)}
+          draggable={false}
         />
       </div>
       {/* Avatar + Info */}
       <div className="relative px-5 pb-5">
         <div className="relative -mt-[40px] mb-3">
           <div className="w-[80px] h-[80px] rounded-full border-[4px] border-[#111326] bg-[#1a1d35] overflow-hidden">
-            <img src={avatarUrl || defaultAvatar} alt="Avatar" className="w-full h-full object-cover" />
+            <img
+              key={(avatarUrl || defaultAvatar) + String(avatarErr)}
+              src={avatarErr ? (defaultAvatar as string) : (avatarUrl || (defaultAvatar as string))}
+              alt="Avatar"
+              className="w-full h-full object-cover"
+              onError={() => setAvatarErr(true)}
+              draggable={false}
+            />
           </div>
         </div>
         <div className="space-y-1.5">
@@ -215,6 +242,9 @@ const BotPersonalizationPage: React.FC = () => {
   // Local previews (before save)
   const [localAvatarPreview, setLocalAvatarPreview] = useState<string | null>(null);
   const [localBannerPreview, setLocalBannerPreview] = useState<string | null>(null);
+  // Objekt-URLs verfolgen, um Memory-Leaks und veraltete Quellen zu vermeiden
+  const avatarObjectUrlRef = useRef<string | null>(null);
+  const bannerObjectUrlRef = useRef<string | null>(null);
 
   // Reset dialog
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
@@ -240,6 +270,15 @@ const BotPersonalizationPage: React.FC = () => {
       setData(result);
       setNicknameInput(result.nickname || '');
       setNicknameDirty(false);
+      // Lokale Previews zurücksetzen und ggf. Blob-URLs freigeben
+      if (avatarObjectUrlRef.current) {
+        try { URL.revokeObjectURL(avatarObjectUrlRef.current); } catch {}
+        avatarObjectUrlRef.current = null;
+      }
+      if (bannerObjectUrlRef.current) {
+        try { URL.revokeObjectURL(bannerObjectUrlRef.current); } catch {}
+        bannerObjectUrlRef.current = null;
+      }
       setLocalAvatarPreview(null);
       setLocalBannerPreview(null);
     } catch (err) {
@@ -255,6 +294,17 @@ const BotPersonalizationPage: React.FC = () => {
   useEffect(() => {
     if (!guildId) return;
     activeGuildRef.current = guildId;
+    // Beim Guild-Wechsel: lokale Previews zurücksetzen und Blob-URLs freigeben
+    if (avatarObjectUrlRef.current) {
+      try { URL.revokeObjectURL(avatarObjectUrlRef.current); } catch {}
+      avatarObjectUrlRef.current = null;
+    }
+    if (bannerObjectUrlRef.current) {
+      try { URL.revokeObjectURL(bannerObjectUrlRef.current); } catch {}
+      bannerObjectUrlRef.current = null;
+    }
+    setLocalAvatarPreview(null);
+    setLocalBannerPreview(null);
     setData(null);
     setFeedback(null);
     setResetDialogOpen(false);
@@ -307,7 +357,12 @@ const BotPersonalizationPage: React.FC = () => {
   const handleAvatarSelect = async (file: File) => {
     if (!guildId || avatarUploading) return;
     // Local preview
+    if (avatarObjectUrlRef.current) {
+      try { URL.revokeObjectURL(avatarObjectUrlRef.current); } catch {}
+      avatarObjectUrlRef.current = null;
+    }
     const url = URL.createObjectURL(file);
+    avatarObjectUrlRef.current = url;
     setLocalAvatarPreview(url);
     setAvatarUploading(true);
     setFeedback(null);
@@ -328,6 +383,10 @@ const BotPersonalizationPage: React.FC = () => {
       }
     } catch (err) {
       if (activeGuildRef.current !== guildId) return;
+      if (avatarObjectUrlRef.current) {
+        try { URL.revokeObjectURL(avatarObjectUrlRef.current); } catch {}
+        avatarObjectUrlRef.current = null;
+      }
       setLocalAvatarPreview(null);
       const msg = err instanceof PersonalizationApiError ? err.message : 'Profilbild konnte nicht hochgeladen werden.';
       setFeedback({ type: 'error', message: msg });
@@ -338,7 +397,12 @@ const BotPersonalizationPage: React.FC = () => {
 
   const handleBannerSelect = async (file: File) => {
     if (!guildId || bannerUploading) return;
+    if (bannerObjectUrlRef.current) {
+      try { URL.revokeObjectURL(bannerObjectUrlRef.current); } catch {}
+      bannerObjectUrlRef.current = null;
+    }
     const url = URL.createObjectURL(file);
+    bannerObjectUrlRef.current = url;
     setLocalBannerPreview(url);
     setBannerUploading(true);
     setFeedback(null);
@@ -358,6 +422,10 @@ const BotPersonalizationPage: React.FC = () => {
       }
     } catch (err) {
       if (activeGuildRef.current !== guildId) return;
+      if (bannerObjectUrlRef.current) {
+        try { URL.revokeObjectURL(bannerObjectUrlRef.current); } catch {}
+        bannerObjectUrlRef.current = null;
+      }
       setLocalBannerPreview(null);
       const msg = err instanceof PersonalizationApiError ? err.message : 'Banner konnte nicht hochgeladen werden.';
       setFeedback({ type: 'error', message: msg });
@@ -374,6 +442,10 @@ const BotPersonalizationPage: React.FC = () => {
       await personalizationApi.deleteAvatar(guildId);
       if (activeGuildRef.current !== guildId) return;
       setData((prev) => prev ? { ...prev, avatar_path: null } : prev);
+      if (avatarObjectUrlRef.current) {
+        try { URL.revokeObjectURL(avatarObjectUrlRef.current); } catch {}
+        avatarObjectUrlRef.current = null;
+      }
       setLocalAvatarPreview(null);
       setFeedback({ type: 'success', message: 'Profilbild entfernt.' });
     } catch (err) {
@@ -393,6 +465,10 @@ const BotPersonalizationPage: React.FC = () => {
       await personalizationApi.deleteBanner(guildId);
       if (activeGuildRef.current !== guildId) return;
       setData((prev) => prev ? { ...prev, banner_path: null } : prev);
+      if (bannerObjectUrlRef.current) {
+        try { URL.revokeObjectURL(bannerObjectUrlRef.current); } catch {}
+        bannerObjectUrlRef.current = null;
+      }
       setLocalBannerPreview(null);
       setFeedback({ type: 'success', message: 'Banner entfernt.' });
     } catch (err) {
@@ -414,6 +490,14 @@ const BotPersonalizationPage: React.FC = () => {
       setResetDialogOpen(false);
       setNicknameInput('');
       setNicknameDirty(false);
+      if (avatarObjectUrlRef.current) {
+        try { URL.revokeObjectURL(avatarObjectUrlRef.current); } catch {}
+        avatarObjectUrlRef.current = null;
+      }
+      if (bannerObjectUrlRef.current) {
+        try { URL.revokeObjectURL(bannerObjectUrlRef.current); } catch {}
+        bannerObjectUrlRef.current = null;
+      }
       setLocalAvatarPreview(null);
       setLocalBannerPreview(null);
       await loadData(guildId);
@@ -426,6 +510,20 @@ const BotPersonalizationPage: React.FC = () => {
       if (activeGuildRef.current === guildId) setResetting(false);
     }
   };
+
+  // Aufräumen bei Unmount: Blob-URLs freigeben
+  useEffect(() => {
+    return () => {
+      if (avatarObjectUrlRef.current) {
+        try { URL.revokeObjectURL(avatarObjectUrlRef.current); } catch {}
+        avatarObjectUrlRef.current = null;
+      }
+      if (bannerObjectUrlRef.current) {
+        try { URL.revokeObjectURL(bannerObjectUrlRef.current); } catch {}
+        bannerObjectUrlRef.current = null;
+      }
+    };
+  }, []);
 
   // Preview values
   // Vorschau-Name:
