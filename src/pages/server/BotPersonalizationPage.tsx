@@ -11,6 +11,7 @@ import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { apiClient } from '@/lib/api-client';
 import defaultAvatar from '@/assets/Idee_2_blau.jpg';
 import defaultBanner from '@/assets/profile-banner.gif';
+import verifiedApp from '@/assets/verified-app.png';
 
 // --- Feedback-Banner ---
 interface FeedbackBannerProps {
@@ -167,11 +168,8 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <h3 className="text-white font-semibold text-[1.1rem] leading-tight truncate">{displayName}</h3>
-            {/* Discord-typisches APP-Badge */}
-            <span className="inline-flex items-center gap-1 rounded-sm bg-[#5865F2] text-white px-1.5 py-[2px] text-[0.70rem] font-semibold leading-none">
-              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="opacity-90"><path d="M9 16.2 4.8 12l1.4-1.4L9 13.4l8.8-8.8L19.2 6 9 16.2z"/></svg>
-              APP
-            </span>
+            {/* Discord APP-Badge als PNG-Asset */}
+            <img src={verifiedApp} alt="Verified App" className="h-4 w-auto align-middle" />
           </div>
           <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
             <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
@@ -449,12 +447,13 @@ const BotPersonalizationPage: React.FC = () => {
         />
       )}
 
-      {/* Two-column layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6">
-        {/* Left: Settings */}
-        <div className="space-y-6">
-          <SettingsCard title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
-            <div className="space-y-6">
+      {/* Two-column layout with compact, equal-height cards */}
+      <div className="w-full flex justify-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[700px_380px] gap-6 items-stretch" style={{maxWidth: 1180}}>
+          {/* Left: Settings */}
+          <div className="space-y-6">
+            <SettingsCard title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
+              <div className="space-y-6">
               {/* A. Nickname */}
               <div className="space-y-2">
                 <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>
@@ -539,22 +538,26 @@ const BotPersonalizationPage: React.FC = () => {
                 </div>
               </div>
             </div>
-          </SettingsCard>
-        </div>
+              </div>
+            </SettingsCard>
+          </div>
 
-        {/* Right: Preview */}
-        <div className="space-y-3">
-          <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em]">Live-Vorschau</p>
-          <div className="sticky top-6">
-            <ProfilePreview
-              nickname={previewNickname}
-              avatarUrl={previewAvatar}
-              bannerUrl={previewBanner}
-            />
-            <p className="mt-3 text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
-              Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
-              Sie entspricht nicht dem tatsächlichen Discord-Profil.
-            </p>
+          {/* Right: Preview */}
+          <div className="flex flex-col">
+            <div className="space-y-3 flex-1">
+              <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em]">Live-Vorschau</p>
+              <div className="h-full">
+                <ProfilePreview
+                  nickname={previewNickname}
+                  avatarUrl={previewAvatar}
+                  bannerUrl={previewBanner}
+                />
+                <p className="mt-3 text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
+                  Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
+                  Sie entspricht nicht dem tatsächlichen Discord-Profil.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </div>
