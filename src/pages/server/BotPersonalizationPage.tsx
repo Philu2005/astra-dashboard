@@ -245,6 +245,9 @@ const BotPersonalizationPage: React.FC = () => {
   // Objekt-URLs verfolgen, um Memory-Leaks und veraltete Quellen zu vermeiden
   const avatarObjectUrlRef = useRef<string | null>(null);
   const bannerObjectUrlRef = useRef<string | null>(null);
+  // Upload-Sequenzen, um veraltete Antworten zu ignorieren
+  const avatarUploadSeqRef = useRef(0);
+  const bannerUploadSeqRef = useRef(0);
 
   // Reset dialog
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
@@ -366,10 +369,14 @@ const BotPersonalizationPage: React.FC = () => {
     setLocalAvatarPreview(url);
     setAvatarUploading(true);
     setFeedback(null);
+    // Sequence erhöhen und lokale Kopie merken
+    const mySeq = ++avatarUploadSeqRef.current;
     try {
       const res: OperationResult = await personalizationApi.uploadAvatar(guildId, file);
       if (activeGuildRef.current !== guildId) return;
-      // Reload to get server path
+      // Nur die neueste Upload-Antwort verarbeiten
+      if (mySeq !== avatarUploadSeqRef.current) return;
+      // Reload to get server path (aktualisiert avatar_path und leert lokale Preview)
       await loadData(guildId);
       const applied = (res.discord_applied ?? res.applied ?? false) && res.success !== false;
       if (res.success && applied) {
@@ -406,9 +413,11 @@ const BotPersonalizationPage: React.FC = () => {
     setLocalBannerPreview(url);
     setBannerUploading(true);
     setFeedback(null);
+    const mySeq = ++bannerUploadSeqRef.current;
     try {
       const res: OperationResult = await personalizationApi.uploadBanner(guildId, file);
       if (activeGuildRef.current !== guildId) return;
+      if (mySeq !== bannerUploadSeqRef.current) return;
       await loadData(guildId);
       const applied = (res.discord_applied ?? res.applied ?? false) && res.success !== false;
       if (res.success && applied) {
