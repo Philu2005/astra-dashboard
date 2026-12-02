@@ -58,6 +58,8 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
   label, currentUrl, localPreview, uploading, aspect, onFileSelect, onRemove, hasImage, removing,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  // Upload-Feld-Vorschau: nur eigene Uploads anzeigen (lokale Preview oder gespeicherte individuelle URL)
+  // Standardbilder dürfen HIER NICHT angezeigt werden.
   const previewSrc = localPreview || currentUrl;
 
   const handleDrop = useCallback((e: React.DragEvent) => {
@@ -139,6 +141,7 @@ interface ProfilePreviewProps {
 
 const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, bannerUrl }) => {
   const displayName = nickname || 'Astra';
+  const aboutText = "`🚀` Astra – All-in-One Discord Bot\n\n`🧩` Features\n├ Level & XP\n├ Economy & Mini-Games\n├ Moderation & Automod\n├ Tickets & Reaction Roles\n\n`🔗` Links\n├ Website: https://astra-bot.de\n├ Support: https://astra-bot.de/support\n\n`👨‍💻` Developer\n├ Philu2005\n├ Built with `❤️` & `☕`";
 
   return (
     <div className="rounded-2xl border border-[#2a2f45]/80 bg-[#111326] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.3)]">
@@ -164,16 +167,15 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
             <h3 className="text-white font-semibold text-[1.1rem] leading-tight truncate">{displayName}</h3>
+            {/* Discord-typisches APP-Badge */}
+            <span className="inline-flex items-center gap-1 rounded-sm bg-[#5865F2] text-white px-1.5 py-[2px] text-[0.70rem] font-semibold leading-none">
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="opacity-90"><path d="M9 16.2 4.8 12l1.4-1.4L9 13.4l8.8-8.8L19.2 6 9 16.2z"/></svg>
+              APP
+            </span>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-[#5865f2]/20 border border-[#5865f2]/30 px-2 py-0.5 text-[0.72rem] font-semibold text-[#8b9dff] uppercase tracking-wide">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21.17 2.06A13.1 13.1 0 0 0 19 1.87a12.94 12.94 0 0 0-7 2.07A12.94 12.94 0 0 0 5 1.87c-.73 0-1.47.07-2.18.19C1.66 2.27.88 3.38 1.09 4.55l2.35 13.13c.22 1.24 1.39 2.1 2.64 1.93A10.9 10.9 0 0 1 12 21.3a10.9 10.9 0 0 1 5.92-1.7c1.25.18 2.42-.69 2.64-1.93L22.91 4.55c.21-1.17-.57-2.28-1.74-2.49zM12 15a3 3 0 1 1 0-6 3 3 0 0 1 0 6z" /></svg>
-            APP
-          </span>
           <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
             <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
-            <p className="text-[0.85rem] text-[#c1c7de] leading-relaxed">
-              Astra – Dein Discord-Bot für Moderation, Tickets, Leveling und mehr.
-            </p>
+            <pre className="text-[0.85rem] text-[#c1c7de] leading-relaxed whitespace-pre-wrap font-sans">{aboutText}</pre>
           </div>
         </div>
       </div>
@@ -395,9 +397,11 @@ const BotPersonalizationPage: React.FC = () => {
 
   // Preview values
   const previewNickname = nicknameDirty ? nicknameInput : (data?.nickname || '');
-  // Fallbacks auf Standardbilder, wenn keine individuellen Bilder vorhanden sind
-  const previewAvatar = (localAvatarPreview || resolveImageUrl(data?.avatar_path ?? null) || defaultAvatar) as string;
-  const previewBanner = (localBannerPreview || resolveImageUrl(data?.banner_path ?? null) || defaultBanner) as string;
+  // Profilvorschau: Standardbilder NUR hier als Fallback verwenden
+  const serverAvatar = resolveImageUrl(data?.avatar_path ?? null);
+  const serverBanner = resolveImageUrl(data?.banner_path ?? null);
+  const previewAvatar = (localAvatarPreview || serverAvatar || (defaultAvatar as string)) as string;
+  const previewBanner = (localBannerPreview || serverBanner || (defaultBanner as string)) as string;
 
   // --- Loading state ---
   if (loading && !data) {
@@ -489,7 +493,8 @@ const BotPersonalizationPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <ImageUploadArea
                     label="Profilbild hochladen"
-                    currentUrl={(localAvatarPreview || resolveImageUrl(data?.avatar_path ?? null) || defaultAvatar) as string}
+                    // Upload-Feld selbst: KEINE Standardbilder anzeigen
+                    currentUrl={(localAvatarPreview || resolveImageUrl(data?.avatar_path ?? null) || null) as string | null}
                     localPreview={localAvatarPreview}
                     uploading={avatarUploading}
                     aspect="square"
@@ -500,7 +505,8 @@ const BotPersonalizationPage: React.FC = () => {
                   />
                   <ImageUploadArea
                     label="Banner hochladen"
-                    currentUrl={(localBannerPreview || resolveImageUrl(data?.banner_path ?? null) || defaultBanner) as string}
+                    // Upload-Feld selbst: KEINE Standardbilder anzeigen
+                    currentUrl={(localBannerPreview || resolveImageUrl(data?.banner_path ?? null) || null) as string | null}
                     localPreview={localBannerPreview}
                     uploading={bannerUploading}
                     aspect="banner"
