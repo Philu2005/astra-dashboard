@@ -22,7 +22,6 @@ import { useEffect, useRef } from 'react';
 import { createBrowserRouter, RouterProvider, Outlet, useLocation, useParams, Navigate } from 'react-router-dom';
 import GlobalDashboardLayout from '@/layouts/GlobalDashboardLayout';
 import ServerLayout from '@/layouts/ServerLayout';
-import ServerOverview from '@/pages/server/ServerOverview';
 import ServerSettingsPage from '@/pages/server/ServerSettingsPage';
 import BotPersonalizationPage from '@/pages/server/BotPersonalizationPage';
 import ModuleOverview from '@/pages/server/modules/ModuleOverview';
@@ -264,7 +263,7 @@ const router = createBrowserRouter([
           </RequireAuth>
         ),
         children: [
-          { index: true, element: <ServerOverview /> },
+          { index: true, element: <Dashboard /> },
           { path: 'settings', element: <ServerSettingsPage /> },
           { path: 'personalization', element: <Navigate to="../settings" replace /> },
           { path: 'modules', element: <ModuleOverview /> },

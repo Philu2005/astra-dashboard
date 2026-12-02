@@ -7,6 +7,9 @@ import { useBotStatusContext } from '@/contexts/BotStatusContext';
 import { botStatusConfig } from '@/hooks/useBotStatus';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { useCommandStatistics } from '@/hooks/useCommandStatistics';
+import { useParams, Link } from 'react-router-dom';
+import { modulesRegistry } from '@/modules/registry';
+import { apiClient } from '@/lib/api-client';
 import {
   Users,
   Layout,
@@ -48,6 +51,17 @@ const calcPointY = (value: number, maxValue: number) =>
 const statusConfig = botStatusConfig;
 
 const formatNumber = (n: number): string => n.toLocaleString('de-DE');
+
+const formatTimeAgo = (isoDate: string): string => {
+  const diff = Date.now() - new Date(isoDate).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return 'gerade eben';
+  if (mins < 60) return `vor ${mins} Minuten`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `vor ${hours} Stunde${hours > 1 ? 'n' : ''}`;
+  const days = Math.floor(hours / 24);
+  return `vor ${days} Tag${days > 1 ? 'en' : ''}`;
+};
 
 export const Dashboard = () => {
   const mountTime = React.useRef(performance.now());
@@ -133,13 +147,40 @@ export const Dashboard = () => {
     return { weekday: d.weekday, date: d.date, count: d.count };
   }, [cmdStats, activeIndex]);
 
-  const activityItems = [
-    { title: 'Ticketsystem aktualisiert', subtitle: 'Astra Community', time: 'vor 12 Minuten', icon: History },
-    { title: 'Joinrole hinzugefügt', subtitle: 'Astra Community', time: 'vor 37 Minuten', icon: UserPlus },
-    { title: 'Automod-Regel angepasst', subtitle: 'Gaming Lounge', time: 'vor 1 Stunde', icon: ShieldAlert },
-    { title: 'Neue Moderatorenrechte gesetzt', subtitle: 'Astra Community', time: 'vor 2 Stunden', icon: Shield },
-    { title: 'Level-Belohnung aktualisiert', subtitle: 'Creator Hub', time: 'vor 3 Stunden', icon: Trophy },
-  ];
+  // --- Echte Changelog-Daten aus der DB laden ---
+  const { guildId } = useParams();
+  const [activityItems, setActivityItems] = React.useState<{ title: string; subtitle: string; time: string; icon: React.ElementType }[]>([]);
+  const [activityLoading, setActivityLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!guildId) return;
+    let cancelled = false;
+    setActivityLoading(true);
+    apiClient.get(`/changelog/${guildId}?limit=5`)
+      .then(async (res) => {
+        if (!res.ok || cancelled) { setActivityLoading(false); return; }
+        const data = await res.json();
+        if (!cancelled && Array.isArray(data.entries)) {
+          const iconMap: Record<string, React.ElementType> = {
+            'Tickets': Ticket,
+            'Moderation': ShieldAlert,
+            'Personalisierung': Star,
+          };
+          setActivityItems(data.entries.map((e: any) => {
+            const ago = formatTimeAgo(e.created_at);
+            return {
+              title: e.description,
+              subtitle: e.module,
+              time: ago,
+              icon: iconMap[e.module] || History,
+            };
+          }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => { if (!cancelled) setActivityLoading(false); });
+    return () => { cancelled = true; };
+  }, [guildId]);
 
   const tooltipWidth = 136;
   const tooltipHeight = 58;
@@ -282,12 +323,9 @@ export const Dashboard = () => {
               <h3 className="text-white font-semibold text-[2.1rem] tracking-tight leading-none">Schnellzugriff</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5">
-              <QuickAccessCard title="Tickets" description="Konfigurieren" icon={Ticket} />
-              <QuickAccessCard title="Automod" description="Regeln verwalten" icon={ShieldAlert} />
-              <QuickAccessCard title="Modlog" description="Events & Logs" icon={History} />
-              <QuickAccessCard title="Reaction Roles" description="Rollen über Reaktionen" icon={Star} />
-              <QuickAccessCard title="Levels" description="XP & Level-System" icon={Trophy} />
-              <QuickAccessCard title="Joinroles" description="Rollen bei Beitritt" icon={UserPlus} />
+              {modulesRegistry.map((m) => (
+                <QuickAccessCard key={m.key} title={m.name} description={m.description} icon={m.icon as any} to={guildId ? m.buildPath(guildId) : undefined} />
+              ))}
             </div>
           </div>
 
@@ -298,12 +336,16 @@ export const Dashboard = () => {
                 <History className="w-5 h-5 text-[#9d94ff]" />
                 <h3 className="text-white font-semibold text-[1.96rem] tracking-tight leading-none">Letzte Aktivitäten</h3>
               </div>
-              <button className="text-[1rem] font-medium text-[#9d94ff] hover:text-astra-cyan flex items-center gap-1.5 transition-all duration-300">
+              <Link to={guildId ? `/servers/${guildId}/logs` : '#'} className="text-[1rem] font-medium text-[#9d94ff] hover:text-astra-cyan flex items-center gap-1.5 transition-all duration-300">
                 ALLE AKTIVITÄTEN <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              </Link>
             </div>
             <div className="space-y-1.5">
-              {activityItems.map((activity, idx) => (
+              {activityLoading ? (
+                <div className="flex items-center justify-center py-6 text-[#9d94ff]"><Loader2 className="w-5 h-5 animate-spin" /></div>
+              ) : activityItems.length === 0 ? (
+                <div className="text-[#8d93b0] text-[0.9rem] text-center py-6">Noch keine Aktivitäten protokolliert.</div>
+              ) : activityItems.map((activity, idx) => (
                 <div
                   key={idx}
                   className={`items-center gap-3.5 p-2.5 rounded-xl hover:bg-[#1b1f32]/85 transition-all duration-300 group cursor-pointer border border-transparent hover:border-[#373c53] ${
