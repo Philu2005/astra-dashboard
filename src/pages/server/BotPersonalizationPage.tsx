@@ -443,8 +443,13 @@ const BotPersonalizationPage: React.FC = () => {
     ? (nicknameDirty ? nicknameInput : (data?.nickname || ''))
     : (nicknameDirty ? nicknameInput : '');
   // Profilvorschau: Standardbilder NUR hier als Fallback verwenden
-  const serverAvatar = data?.avatar_path ? personalizationApi.imageUrl(guildId!, 'avatar') : null;
-  const serverBanner = data?.banner_path ? personalizationApi.imageUrl(guildId!, 'banner') : null;
+  // Wichtig: Cache-Busting für Proxy-URLs, damit nach Upload/Entfernen sofort das korrekte Bild erscheint
+  const serverAvatar = data?.avatar_path
+    ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path)}`
+    : null;
+  const serverBanner = data?.banner_path
+    ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path)}`
+    : null;
   const previewAvatar = (localAvatarPreview || serverAvatar || (defaultAvatar as string)) as string;
   const previewBanner = (localBannerPreview || serverBanner || (defaultBanner as string)) as string;
   const dimNickname = !hasCustomNickname && nicknameDirty && !!nicknameInput.trim();
@@ -542,7 +547,9 @@ const BotPersonalizationPage: React.FC = () => {
                     label="Profilbild hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
                     currentUrl={(
-                      localAvatarPreview || (data?.avatar_path ? personalizationApi.imageUrl(guildId!, 'avatar') : null)
+                      localAvatarPreview || (data?.avatar_path
+                        ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path)}`
+                        : null)
                     ) as string | null}
                     localPreview={localAvatarPreview}
                     uploading={avatarUploading}
@@ -556,7 +563,9 @@ const BotPersonalizationPage: React.FC = () => {
                     label="Banner hochladen"
                     // Upload-Feld selbst: KEINE Standardbilder anzeigen
                     currentUrl={(
-                      localBannerPreview || (data?.banner_path ? personalizationApi.imageUrl(guildId!, 'banner') : null)
+                      localBannerPreview || (data?.banner_path
+                        ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path)}`
+                        : null)
                     ) as string | null}
                     localPreview={localBannerPreview}
                     uploading={bannerUploading}
