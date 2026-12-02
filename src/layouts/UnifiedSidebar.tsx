@@ -22,7 +22,7 @@ import { useBotStatusContext } from '@/contexts/BotStatusContext';
 import { botStatusConfig } from '@/hooks/useBotStatus';
 import { appConfig } from '@/lib/app-config';
 import { useSidebar } from '@/contexts/SidebarContext';
-import { useServerContext, type DisplayServer } from '@/contexts/ServerContext';
+import { useOptionalServerContext, type DisplayServer } from '@/contexts/ServerContext';
 import { useAuth } from '@/contexts/AuthContext';
 
 // --- Reusable NavItem (internal link with active state) ---
@@ -199,7 +199,9 @@ export const UnifiedSidebar: React.FC = () => {
   const botStatus = useBotStatusContext();
   const sidebarStatusConfig = botStatusConfig[botStatus];
   const { isOpen, isDesktop, close } = useSidebar();
-  const { servers, selectedServer } = useServerContext();
+  const serverCtx = useOptionalServerContext();
+  const servers = serverCtx?.servers ?? [];
+  const selectedServer = serverCtx?.selectedServer ?? null;
   const { user } = useAuth();
   const isAdmin = user?.id === '789555434201677824';
 

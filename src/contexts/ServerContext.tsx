@@ -247,3 +247,7 @@ export function useServerContext(): ServerContextValue {
   }
   return ctx;
 }
+
+export function useOptionalServerContext(): ServerContextValue | null {
+  return useContext(ServerContext);
+}
