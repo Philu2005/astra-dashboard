@@ -447,9 +447,9 @@ const BotPersonalizationPage: React.FC = () => {
         />
       )}
 
-      {/* Two-column layout with compact, equal-height cards */}
-      <div className="w-full flex justify-center">
-        <div className="grid grid-cols-1 lg:grid-cols-[700px_380px] gap-6 items-stretch" style={{maxWidth: 1180}}>
+      {/* Two-column layout with compact, equal-height sections (left-aligned) */}
+      <div className="w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-[700px_380px] gap-5 items-stretch">
           {/* Left: Settings */}
           <div className="space-y-6">
             <SettingsCard title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
@@ -541,21 +541,20 @@ const BotPersonalizationPage: React.FC = () => {
             </SettingsCard>
           </div>
 
-          {/* Right: Preview (as Card) */}
+          {/* Right: Preview (no outer card) */}
           <div className="flex flex-col">
-            <SettingsCard title="Live-Vorschau">
-              <div className="space-y-3">
-                <ProfilePreview
-                  nickname={previewNickname}
-                  avatarUrl={previewAvatar}
-                  bannerUrl={previewBanner}
-                />
-                <p className="text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
-                  Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
-                  Sie entspricht nicht dem tatsächlichen Discord-Profil.
-                </p>
-              </div>
-            </SettingsCard>
+            <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">Live-Vorschau</p>
+            <div className="flex-1 flex flex-col">
+              <ProfilePreview
+                nickname={previewNickname}
+                avatarUrl={previewAvatar}
+                bannerUrl={previewBanner}
+              />
+              <p className="mt-3 text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
+                Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
+                Sie entspricht nicht dem tatsächlichen Discord-Profil.
+              </p>
+            </div>
           </div>
         </div>
       </div>
