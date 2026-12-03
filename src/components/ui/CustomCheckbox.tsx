@@ -69,10 +69,10 @@ export const CustomCheckbox = React.forwardRef<HTMLInputElement, CustomCheckboxP
         {(label || description || error) && (
           <span className="inline-flex min-w-0 flex-col">
             {label && (
-              <span className={cn('text-[0.95rem] text-[#e6e9f8]')}>{label}</span>
+              <span className={cn('text-[0.85rem] text-[#e6e9f8]')}>{label}</span>
             )}
             {description && (
-              <span className="text-[0.86rem] text-[#9fa8c8]">{description}</span>
+              <span className="text-[0.78rem] text-[#9fa8c8]">{description}</span>
             )}
             {error && (
               <span role="alert" className="text-[0.86rem] text-red-400">{error}</span>

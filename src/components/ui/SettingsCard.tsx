@@ -19,10 +19,10 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
   size = 'md',
   ...props
 }) => {
-  const headerPad = size === 'sm' ? 'px-4 py-3' : 'px-6 py-5';
-  const bodyPad = size === 'sm' ? 'px-4 py-4' : 'px-6 py-5';
-  const titleClass = size === 'sm' ? 'text-[0.98rem]' : 'text-[1.05rem]';
-  const descClass = size === 'sm' ? 'text-[0.85rem] leading-5' : 'text-[0.9rem] leading-6';
+  const headerPad = size === 'sm' ? 'px-3.5 py-2.5' : 'px-4 py-3';
+  const bodyPad = size === 'sm' ? 'px-3.5 py-3' : 'px-4 py-3.5';
+  const titleClass = size === 'sm' ? 'text-[0.9rem]' : 'text-[0.95rem]';
+  const descClass = size === 'sm' ? 'text-[0.8rem] leading-5' : 'text-[0.82rem] leading-5';
   return (
     <section
       className={cn(

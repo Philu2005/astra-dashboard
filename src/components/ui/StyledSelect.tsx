@@ -263,8 +263,8 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
               onKeyDown={onKeyDown}
               placeholder="Channels suchen …"
               className={cn(
-                'w-full rounded-lg border border-[#252a40] bg-[#0a0d1a] py-2 pl-9 pr-3',
-                'text-[0.85rem] text-white placeholder-[#5c6180]',
+                'w-full rounded-md border border-[#252a40] bg-[#0a0d1a] py-1.5 pl-8 pr-2.5',
+                'text-[0.8rem] text-white placeholder-[#5c6180]',
                 'outline-none transition-colors duration-150',
                 'focus:border-astra-purple/50 focus:ring-1 focus:ring-astra-purple/30',
                 'motion-reduce:transition-none',
@@ -283,7 +283,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
               <div
                 key={`g-${opt.value}`}
                 aria-hidden
-                className="select-none px-3 pt-3.5 pb-1 text-[0.7rem] font-bold uppercase tracking-wider text-[#6b7194]"
+                className="select-none px-2.5 pt-2.5 pb-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#6b7194]"
               >
                 {opt.label}
               </div>
@@ -303,7 +303,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
               onMouseDown={e => e.preventDefault()}
               onClick={() => !isDisabled && commit(opt.value)}
               className={cn(
-                'group mx-1.5 flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[0.88rem]',
+                'group mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-[5px] text-[0.82rem]',
                 'transition-colors duration-100 motion-reduce:transition-none',
                 isDisabled && 'cursor-not-allowed opacity-40',
                 isActive && !isChecked && 'bg-[#1a1f38]',
@@ -335,7 +335,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
   if (renderTrigger) {
     return (
       <div ref={rootRef} className={cn('w-full', disabled && 'opacity-60', className)}>
-        {label && <div className="mb-1.5 text-[0.95rem] text-[#dbe3ff]">{label}</div>}
+        {label && <div className="mb-1 text-[0.85rem] text-[#dbe3ff]">{label}</div>}
         {renderTrigger({
           open,
           selected,
@@ -356,7 +356,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
   // Default trigger (button)
   return (
     <div ref={rootRef} className={cn('w-full', disabled && 'opacity-60', className)}>
-      {label && <div className="mb-1.5 text-[0.95rem] text-[#dbe3ff]">{label}</div>}
+      {label && <div className="mb-1 text-[0.85rem] text-[#dbe3ff]">{label}</div>}
       <button
         ref={buttonRef}
         type="button"
@@ -367,7 +367,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
         onClick={toggleOpen}
         onKeyDown={onKeyDown}
         className={cn(
-          'flex h-10 w-full items-center justify-between rounded-lg border bg-[#0d1025] px-3 text-left text-[0.9rem] text-white',
+          'flex h-8 w-full items-center justify-between rounded-lg border bg-[#0d1025] px-2.5 text-left text-[0.84rem] text-white',
           'border-[#252a40] hover:border-[#3a3f5c]',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-astra-purple/40',
           'transition-colors duration-150 motion-reduce:transition-none',

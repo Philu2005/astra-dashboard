@@ -79,9 +79,9 @@ export const StyledNumberInput = React.forwardRef<HTMLInputElement, StyledNumber
           pattern="[0-9]*"
           disabled={disabled}
           className={cn(
-            'h-10 w-full rounded-md border bg-[#0f1220] pl-3',
+            'h-8 w-full rounded-md border bg-[#0f1220] pl-3',
             controls ? 'pr-12' : 'pr-3',
-            'text-[0.95rem] text-white',
+            'text-[0.85rem] text-white',
             'border-[#2a2f45] placeholder:text-[#7f86a8]',
             'focus:outline-none focus-visible:border-astra-purple/40 focus:ring-0',
             'hover:border-astra-purple/25',
@@ -104,7 +104,7 @@ export const StyledNumberInput = React.forwardRef<HTMLInputElement, StyledNumber
               type="button"
               onClick={() => setByDelta(-parse(step as any) || -1)}
               className={cn(
-                'block h-8 w-8 select-none bg-[#13162a] text-[#cfd5f0]',
+                'block h-7 w-7 select-none bg-[#13162a] text-[#cfd5f0]',
                 'transition-colors hover:bg-[#171b33] active:bg-[#0f1220] focus:outline-none focus-visible:ring-2 focus-visible:ring-astra-purple/40',
               )}
               aria-label="decrement"
@@ -118,7 +118,7 @@ export const StyledNumberInput = React.forwardRef<HTMLInputElement, StyledNumber
               type="button"
               onClick={() => setByDelta(parse(step as any) || 1)}
               className={cn(
-                'block h-8 w-8 select-none bg-[#13162a] text-[#cfd5f0]',
+                'block h-7 w-7 select-none bg-[#13162a] text-[#cfd5f0]',
                 'transition-colors hover:bg-[#171b33] active:bg-[#0f1220] focus:outline-none focus-visible:ring-2 focus-visible:ring-astra-purple/40',
               )}
               aria-label="increment"

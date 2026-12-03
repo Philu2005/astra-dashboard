@@ -53,7 +53,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     ? 'aspect-[3/1]'
     : aspect === 'square'
       ? 'aspect-square'
-      : 'h-[160px]';
+      : 'h-[120px]';
 
   const previewSrc = localPreview || value;
 
@@ -81,8 +81,8 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
           />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#7d84a8]">
-            <Upload className="h-7 w-7" />
-            <span className="text-[0.82rem]">Datei auswählen oder hierher ziehen</span>
+            <Upload className="h-5 w-5" />
+            <span className="text-[0.75rem]">Datei auswählen oder hierher ziehen</span>
             {hint && <span className="text-[0.72rem] text-[#99a0c0]">{hint}</span>}
           </div>
         )}

@@ -112,9 +112,9 @@ export const StyledSwitch = React.forwardRef<HTMLButtonElement, StyledSwitchProp
 
         {(label || hint || error) && (
           <label htmlFor={switchId} className={cn('flex min-w-0 flex-col', disabled ? 'cursor-default' : 'cursor-pointer')}>
-            {label && <span className="text-[0.95rem] leading-5 text-[#dbe3ff]">{label}</span>}
+            {label && <span className="text-[0.85rem] leading-5 text-[#dbe3ff]">{label}</span>}
             {(hint || error) && (
-              <span className={cn('text-[0.82rem]', error ? 'text-red-400' : 'text-[#8fa1c6]')}>{error || hint}</span>
+              <span className={cn('text-[0.78rem]', error ? 'text-red-400' : 'text-[#8fa1c6]')}>{error || hint}</span>
             )}
           </label>
         )}

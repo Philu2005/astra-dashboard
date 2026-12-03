@@ -20,7 +20,7 @@ export const StyledInput = React.forwardRef<HTMLInputElement, StyledInputProps>(
           ref={ref}
           disabled={disabled}
           className={cn(
-            'h-10 w-full rounded-md border bg-[#0f1220] text-[0.95rem] text-white',
+            'h-8 w-full rounded-md border bg-[#0f1220] text-[0.85rem] text-white',
             'border-[#2a2f45] placeholder:text-[#7f86a8]',
             'focus:outline-none focus:border-astra-purple/40 focus:ring-0',
             'hover:border-astra-purple/25',

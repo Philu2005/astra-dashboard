@@ -373,8 +373,8 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
       <span
         key={id}
         className={cn(
-          'inline-flex items-center gap-1.5 rounded-md border border-[#2a2f52] bg-[#161b35] px-2 py-1',
-          'text-[0.84rem] text-white leading-tight',
+          'inline-flex items-center gap-1 rounded-md border border-[#2a2f52] bg-[#161b35] px-1.5 py-0.5',
+          'text-[0.78rem] text-white leading-tight',
           'transition-colors duration-100',
         )}
       >
@@ -412,7 +412,7 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
         onMouseDown={e => e.preventDefault()}
         onClick={() => !opt.disabled && commitValue(opt.value)}
         className={cn(
-          'mx-1.5 flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[0.88rem]',
+          'mx-1 flex cursor-pointer items-center gap-2 rounded-md px-2 py-[5px] text-[0.82rem]',
           'transition-colors duration-100 motion-reduce:transition-none',
           isChecked && 'bg-astra-purple/20 text-white',
           isActive && !isChecked && 'bg-[#1a1f38]',
@@ -465,8 +465,8 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
               onKeyDown={onKeyDown}
               placeholder="Channels suchen …"
               className={cn(
-                'w-full rounded-lg border border-[#252a40] bg-[#0a0d1a] py-2 pl-9 pr-3',
-                'text-[0.85rem] text-white placeholder-[#5c6180]',
+                'w-full rounded-md border border-[#252a40] bg-[#0a0d1a] py-1.5 pl-8 pr-2.5',
+                'text-[0.8rem] text-white placeholder-[#5c6180]',
                 'outline-none transition-colors duration-150',
                 'focus:border-astra-purple/50 focus:ring-1 focus:ring-astra-purple/30',
                 'motion-reduce:transition-none',
@@ -486,7 +486,7 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
               <div
                 key={`g-${opt.value}`}
                 aria-hidden
-                className="select-none px-3 pt-3.5 pb-1 text-[0.7rem] font-bold uppercase tracking-wider text-[#6b7194]"
+                className="select-none px-2.5 pt-2.5 pb-0.5 text-[0.65rem] font-bold uppercase tracking-wider text-[#6b7194]"
               >
                 {opt.label}
               </div>
@@ -514,9 +514,9 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
           onClick={() => { if (!disabled) { toggleOpen(); setTimeout(() => inlineInputRef.current?.focus(), 10); } }}
           onKeyDown={onKeyDown}
           className={cn(
-            'flex min-h-[44px] w-full flex-wrap items-center gap-1.5',
-            'rounded-xl border bg-[#0d1025] px-2.5 py-1.5',
-            'text-left text-[0.9rem] text-white cursor-pointer',
+            'flex min-h-[34px] w-full flex-wrap items-center gap-1',
+            'rounded-lg border bg-[#0d1025] px-2 py-1',
+            'text-left text-[0.84rem] text-white cursor-pointer',
             'border-[#252a40] hover:border-[#3a3f5c]',
             'transition-colors duration-150 motion-reduce:transition-none',
             'focus-within:ring-2 focus-within:ring-astra-purple/40 focus-within:border-astra-purple/50',
@@ -569,9 +569,9 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
         onClick={() => !disabled && toggleOpen()}
         onKeyDown={onKeyDown}
         className={cn(
-          'flex min-h-[44px] w-full items-center gap-2',
-          'rounded-xl border bg-[#0d1025] px-2.5 py-1.5',
-          'text-left text-[0.9rem] text-white cursor-pointer',
+          'flex min-h-[34px] w-full items-center gap-2',
+          'rounded-lg border bg-[#0d1025] px-2 py-1',
+          'text-left text-[0.84rem] text-white cursor-pointer',
           'border-[#252a40] hover:border-[#3a3f5c]',
           'transition-colors duration-150 motion-reduce:transition-none',
           'focus:outline-none focus-visible:ring-2 focus-visible:ring-astra-purple/40 focus-visible:border-astra-purple/50',

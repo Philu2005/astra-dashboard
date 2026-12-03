@@ -67,7 +67,7 @@ export const StyledCheckbox = React.forwardRef<HTMLInputElement, StyledCheckboxP
         </span>
         {(label || hint || error) && (
           <span className="flex min-w-0 flex-col">
-            {label && <span className="text-[0.95rem] leading-5 text-[#dbe3ff]">{label}</span>}
+            {label && <span className="text-[0.85rem] leading-5 text-[#dbe3ff]">{label}</span>}
             {(hint || error) && (
               <span className={cn('text-[0.82rem]', error ? 'text-red-400' : 'text-[#8fa1c6]')}>{error || hint}</span>
             )}

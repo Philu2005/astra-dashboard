@@ -15,7 +15,7 @@ export const StyledTextarea = React.forwardRef<HTMLTextAreaElement, StyledTextar
           ref={ref}
           disabled={disabled}
           className={cn(
-            'min-h-[90px] w-full rounded-md border bg-[#0f1220] p-3 text-[0.95rem] text-white',
+            'min-h-[68px] w-full rounded-md border bg-[#0f1220] px-3 py-2 text-[0.85rem] text-white',
             'border-[#2a2f45] placeholder:text-[#7f86a8]',
             'focus:outline-none focus:border-astra-purple/40 focus:ring-0',
             'hover:border-astra-purple/25',

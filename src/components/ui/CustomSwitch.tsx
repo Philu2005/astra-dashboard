@@ -11,7 +11,7 @@ export const CustomSwitch = React.forwardRef<HTMLInputElement, CustomSwitchProps
   ({ className, label, description, disabled, ...props }, ref) => {
     const id = useId();
     return (
-      <label htmlFor={id} className={cn('group flex cursor-pointer items-center gap-4', disabled && 'opacity-60 cursor-not-allowed')}>
+      <label htmlFor={id} className={cn('group flex cursor-pointer items-center gap-3', disabled && 'opacity-60 cursor-not-allowed')}>
         <span className="relative inline-flex h-6 w-11 items-center">
           <input
             id={id}
@@ -46,8 +46,8 @@ export const CustomSwitch = React.forwardRef<HTMLInputElement, CustomSwitchProps
         </span>
         {(label || description) && (
           <span className="inline-flex min-w-0 flex-col">
-            {label && <span className="text-[0.95rem] text-[#e6e9f8]">{label}</span>}
-            {description && <span className="text-[0.86rem] text-[#9fa8c8]">{description}</span>}
+            {label && <span className="text-[0.85rem] text-[#e6e9f8]">{label}</span>}
+            {description && <span className="text-[0.78rem] text-[#9fa8c8]">{description}</span>}
           </span>
         )}
       </label>
