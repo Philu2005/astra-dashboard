@@ -582,11 +582,11 @@ const BotPersonalizationPage: React.FC = () => {
     <div className="space-y-4 max-w-[960px]">
       {/* Page Header */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">
+        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">
           <Paintbrush className="h-6 w-6 text-[#7de3ff]" />
         </div>
         <div>
-          <h1 className="text-[1.4rem] font-bold text-white leading-tight">Bot-Personalisierer</h1>
+          <h1 className="text-[1.2rem] font-bold text-white leading-tight">Bot-Personalisierer</h1>
           <p className="text-[0.82rem] text-[#9fa8c8] mt-0.5">
             So heißt und so sieht Astra nur auf diesem Server aus – auf anderen bleibt alles, wie es ist.
           </p>
