@@ -357,7 +357,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
   useEffect(() => { setBannerErr(false); }, [bannerUrl]);
 
   return (
-      <div className="rounded-2xl border border-[#2a2f45]/80 bg-[#111326] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.3)]">
+      <div className="rounded-[1.15rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] overflow-hidden shadow-astra">
         {/* Banner */}
         <div className="h-[128px] relative bg-gradient-to-br from-[#4b46c8]/40 to-[#1a1d35]">
           <img
@@ -373,7 +373,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
         <div className="relative px-5 pb-5">
           <div className="relative -mt-[42px] mb-3">
             <div className="relative h-[84px] w-[84px]">
-              <div className="h-[84px] w-[84px] overflow-hidden rounded-full border-[4px] border-[#111326] bg-[#1a1d35]">
+              <div className="h-[84px] w-[84px] overflow-hidden rounded-full border-[4px] border-[#141728] bg-[#1a1d35]">
                 <img
                     key={(avatarUrl || defaultAvatar) + String(avatarErr)}
                     src={avatarErr ? (defaultAvatar as string) : (avatarUrl || (defaultAvatar as string))}
@@ -386,7 +386,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
               <span
                   aria-label="Bot ist online"
                   title="Online"
-                  className="absolute -bottom-[1px] -right-[1px] h-[22px] w-[22px] rounded-full border-[4px] border-[#111326] bg-[#23a55a] shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
+                  className="absolute -bottom-[1px] -right-[1px] h-[22px] w-[22px] rounded-full border-[4px] border-[#141728] bg-[#23a55a] shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
               />
             </div>
           </div>
@@ -415,9 +415,9 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
                 <text x="37" y="14.1" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="700" letterSpacing=".35">APP</text>
               </svg>
             </div>
-            <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
+            <div className="mt-3 rounded-xl bg-[#1d2238] border border-[#353c56] px-3 py-2.5">
               <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
-              <div className="text-[0.85rem] text-[#c1c7de] leading-relaxed font-sans"><DiscordMarkdown content={aboutText} /></div>
+              <div className="text-[0.9rem] text-[#cfd5ea] leading-relaxed font-sans"><DiscordMarkdown content={aboutText} /></div>
             </div>
           </div>
         </div>
