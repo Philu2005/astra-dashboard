@@ -28,18 +28,18 @@ const FeedbackBanner: React.FC<FeedbackBannerProps> = ({ type, message, onDismis
   }, [onDismiss]);
 
   return (
-    <div
-      className={cn(
-        'flex items-center gap-3 rounded-xl border px-4 py-3 text-[0.92rem] animate-[fade-in_150ms_ease-out]',
-        type === 'success'
-          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
-          : 'border-rose-500/30 bg-rose-500/10 text-rose-300',
-      )}
-    >
-      {type === 'success' ? <CheckCircle2 className="h-5 w-5 shrink-0" /> : <XCircle className="h-5 w-5 shrink-0" />}
-      <span className="flex-1">{message}</span>
-      <button onClick={onDismiss} className="shrink-0 text-current opacity-60 hover:opacity-100 transition-opacity">✕</button>
-    </div>
+      <div
+          className={cn(
+              'flex items-center gap-3 rounded-xl border px-4 py-3 text-[0.92rem] animate-[fade-in_150ms_ease-out]',
+              type === 'success'
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  : 'border-rose-500/30 bg-rose-500/10 text-rose-300',
+          )}
+      >
+        {type === 'success' ? <CheckCircle2 className="h-5 w-5 shrink-0" /> : <XCircle className="h-5 w-5 shrink-0" />}
+        <span className="flex-1">{message}</span>
+        <button onClick={onDismiss} className="shrink-0 text-current opacity-60 hover:opacity-100 transition-opacity">✕</button>
+      </div>
   );
 };
 
@@ -57,101 +57,134 @@ interface ImageUploadAreaProps {
 }
 
 const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
-  label, currentUrl, localPreview, uploading, aspect, onFileSelect, onRemove, hasImage, removing,
-}) => {
+                                                           label, currentUrl, localPreview, uploading, aspect, onFileSelect, onRemove, hasImage, removing,
+                                                         }) => {
   const inputRef = useRef<HTMLInputElement>(null);
-  // Fehlerzustand pro Bildquelle, um defekte Bilder nicht als Alt-Text zu zeigen
   const [imgError, setImgError] = useState(false);
-  // Upload-Feld-Vorschau: nur eigene Uploads anzeigen (lokale Preview oder gespeicherte individuelle URL)
-  // Standardbilder dürfen HIER NICHT angezeigt werden.
   const previewSrc = localPreview || currentUrl;
+  const isSquare = aspect === 'square';
+  const busy = uploading || removing;
 
-  // Fehler zurücksetzen, wenn sich die Quelle ändert
   useEffect(() => {
     setImgError(false);
   }, [previewSrc]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
+    if (busy) return;
     const file = e.dataTransfer.files[0];
     if (file) onFileSelect(file);
-  }, [onFileSelect]);
+  }, [busy, onFileSelect]);
+
+  const openFilePicker = () => {
+    if (!busy) inputRef.current?.click();
+  };
 
   return (
-    <div className={cn('min-w-0', aspect === 'square' ? 'sm:max-w-[220px]' : '')}>
-      <p className="text-[0.88rem] font-medium text-[#c1c7de] mb-2">{label}</p>
-      <div
-        className={cn(
-          'relative rounded-xl border-2 border-dashed border-[#2a2f45] bg-[#0a0d1a] overflow-hidden transition-colors duration-200',
-          'hover:border-[#4b46c8]/40 group cursor-pointer',
-          // kompaktere Größen
-          aspect === 'square'
-            ? 'h-[180px] w-[180px] mx-auto'
-            : 'h-[120px] w-full aspect-[3/1]'
-        )}
-        onClick={() => !uploading && !removing && inputRef.current?.click()}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={handleDrop}
-      >
-        {previewSrc && !imgError ? (
-          <img
-            key={previewSrc}
-            src={previewSrc}
-            alt={label}
-            className="absolute inset-0 w-full h-full object-cover"
-            onError={() => setImgError(true)}
-            draggable={false}
-          />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#6b7194] px-3 text-center">
-            {aspect === 'square' ? <User className="h-8 w-8" /> : <Image className="h-8 w-8" />}
-            <span className="text-[0.82rem]">Datei auswählen</span>
-            {aspect === 'square' ? (
-              <span className="text-[0.72rem] leading-snug text-[#8086a8]">
-                Empfohlen: <span className="text-[#c1c7de]">512×512&nbsp;px</span><br />
-                <span className="text-[#aab0cb]">PNG, JPG, GIF (animiert)</span>
-              </span>
-            ) : (
-              <span className="text-[0.72rem] leading-snug text-[#8086a8]">
-                Empfohlen: <span className="text-[#c1c7de]">600×240&nbsp;px</span> (<span className="text-[#c1c7de]">5:2</span>)<br />
-                <span className="text-[#aab0cb]">PNG, JPG, GIF (animiert)</span>
-              </span>
-            )}
+      <section className="group/upload min-w-0 overflow-hidden rounded-2xl border border-[#2b3048] bg-[linear-gradient(145deg,#151a2b_0%,#101423_100%)] p-4 transition-all duration-200 hover:border-[#4b46c8]/45 sm:p-5">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#7de3ff]">
+              {isSquare ? <User className="h-[17px] w-[17px]" /> : <Image className="h-[17px] w-[17px]" />}
+            </div>
+            <div className="min-w-0">
+              <h4 className="truncate text-[0.86rem] font-semibold text-[#e2e7f7]">{label}</h4>
+              <p className="mt-0.5 text-[0.7rem] text-[#737d9c]">
+                {isSquare ? 'Quadratisches Format' : 'Breites Titelbild'}
+              </p>
+            </div>
           </div>
-        )}
-        {(uploading || removing) && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-            <Loader2 className="h-6 w-6 animate-spin text-[#7de3ff]" />
-          </div>
-        )}
-        {!uploading && !removing && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/40 transition-colors duration-200">
-            <Upload className="h-6 w-6 text-white opacity-0 group-hover:opacity-80 transition-opacity duration-200" />
-          </div>
-        )}
-        <input
-          ref={inputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) onFileSelect(file);
-            e.target.value = '';
-          }}
-        />
-      </div>
-      {hasImage && (
+          <span className={cn(
+              'shrink-0 rounded-full border px-2.5 py-1 text-[0.64rem] font-semibold',
+              previewSrc && !imgError
+                  ? 'border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-300'
+                  : 'border-[#3a4059] bg-[#20253a] text-[#929bb8]',
+          )}>
+          {previewSrc && !imgError ? 'Vorschau' : 'Nicht gesetzt'}
+        </span>
+        </div>
+
         <button
-          onClick={(e) => { e.stopPropagation(); onRemove(); }}
-          disabled={removing || uploading}
-          className="mt-2 flex items-center gap-1.5 text-[0.82rem] text-rose-400 hover:text-rose-300 transition-colors disabled:opacity-50"
+            type="button"
+            onClick={openFilePicker}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={handleDrop}
+            disabled={busy}
+            aria-label={`${label}: Datei auswählen oder hier ablegen`}
+            className={cn(
+                'relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#3a4059] bg-[#0b0f1c] text-center transition-all duration-200',
+                'hover:border-[#7770ed]/70 hover:bg-[#11162a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4b46c8]/60',
+                'disabled:cursor-wait disabled:opacity-70',
+                isSquare ? 'mx-auto aspect-square max-w-[220px]' : 'aspect-[5/2] min-h-[130px]',
+            )}
         >
-          <Trash2 className="h-3.5 w-3.5" />
-          Entfernen
+          {previewSrc && !imgError ? (
+              <>
+                <img
+                    key={previewSrc}
+                    src={previewSrc}
+                    alt={`${label} Vorschau`}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover/upload:scale-[1.025]"
+                    onError={() => setImgError(true)}
+                    draggable={false}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080b15]/85 via-[#080b15]/10 to-transparent opacity-70 transition-opacity group-hover/upload:opacity-100" />
+                <div className="absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 rounded-lg border border-white/10 bg-[#0b0f1c]/75 px-3 py-2 text-[0.72rem] font-semibold text-white opacity-0 backdrop-blur-md transition-opacity group-hover/upload:opacity-100">
+                  <Upload className="h-3.5 w-3.5" />
+                  Bild ändern
+                </div>
+              </>
+          ) : (
+              <div className="flex flex-col items-center px-4 py-5">
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff] shadow-[0_4px_18px_rgba(75,70,200,0.12)]">
+                  <Upload className="h-5 w-5" />
+                </div>
+                <span className="text-[0.8rem] font-semibold text-[#dce2f5]">Datei auswählen</span>
+                <span className="mt-1 text-[0.68rem] text-[#737d9c]">oder per Drag & Drop ablegen</span>
+              </div>
+          )}
+
+          {busy && (
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#080b15]/75 backdrop-blur-sm">
+                <Loader2 className="h-6 w-6 animate-spin text-[#7de3ff]" />
+                <span className="text-[0.72rem] font-medium text-white">
+              {uploading ? 'Wird hochgeladen …' : 'Wird entfernt …'}
+            </span>
+              </div>
+          )}
         </button>
-      )}
-    </div>
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[0.68rem] leading-relaxed text-[#737d9c]">
+            Empfohlen: <span className="font-medium text-[#aeb7d1]">{isSquare ? '512 × 512 px' : '600 × 240 px (5:2)'}</span>
+            <span className="mx-1.5 text-[#424963]">·</span>
+            PNG, JPG, GIF
+          </p>
+          {hasImage && (
+              <button
+                  type="button"
+                  onClick={onRemove}
+                  disabled={busy}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[0.7rem] font-semibold text-rose-300 transition hover:bg-rose-400/10 hover:text-rose-200 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Entfernen
+              </button>
+          )}
+        </div>
+
+        <input
+            ref={inputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/gif,image/webp"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onFileSelect(file);
+              e.target.value = '';
+            }}
+        />
+      </section>
   );
 };
 
@@ -175,48 +208,48 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
   useEffect(() => { setBannerErr(false); }, [bannerUrl]);
 
   return (
-    <div className="rounded-2xl border border-[#2a2f45]/80 bg-[#111326] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.3)]">
-      {/* Banner */}
-      <div className="h-[120px] relative bg-gradient-to-br from-[#4b46c8]/40 to-[#1a1d35]">
-        <img
-          key={(bannerUrl || defaultBanner) + String(bannerErr)}
-          src={bannerErr ? (defaultBanner as string) : (bannerUrl || (defaultBanner as string))}
-          alt="Banner"
-          className="absolute inset-0 w-full h-full object-cover"
-          onError={() => setBannerErr(true)}
-          draggable={false}
-        />
-      </div>
-      {/* Avatar + Info */}
-      <div className="relative px-5 pb-5">
-        <div className="relative -mt-[40px] mb-3">
-          <div className="w-[80px] h-[80px] rounded-full border-[4px] border-[#111326] bg-[#1a1d35] overflow-hidden">
-            <img
-              key={(avatarUrl || defaultAvatar) + String(avatarErr)}
-              src={avatarErr ? (defaultAvatar as string) : (avatarUrl || (defaultAvatar as string))}
-              alt="Avatar"
-              className="w-full h-full object-cover"
-              onError={() => setAvatarErr(true)}
+      <div className="rounded-2xl border border-[#2a2f45]/80 bg-[#111326] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.3)]">
+        {/* Banner */}
+        <div className="h-[120px] relative bg-gradient-to-br from-[#4b46c8]/40 to-[#1a1d35]">
+          <img
+              key={(bannerUrl || defaultBanner) + String(bannerErr)}
+              src={bannerErr ? (defaultBanner as string) : (bannerUrl || (defaultBanner as string))}
+              alt="Banner"
+              className="absolute inset-0 w-full h-full object-cover"
+              onError={() => setBannerErr(true)}
               draggable={false}
-            />
-          </div>
+          />
         </div>
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <h3 className={cn(
-              'font-semibold text-[1.1rem] leading-tight truncate',
-              dimNickname ? 'text-[#9fa8c8]' : 'text-white',
-            )}>{displayName}</h3>
-            {/* Ein einziges kombiniertes Badge wie gefordert: Haken + APP in einer Pill */}
-            <DiscordAppVerifiedAppPill className="h-[20px]" />
+        {/* Avatar + Info */}
+        <div className="relative px-5 pb-5">
+          <div className="relative -mt-[40px] mb-3">
+            <div className="w-[80px] h-[80px] rounded-full border-[4px] border-[#111326] bg-[#1a1d35] overflow-hidden">
+              <img
+                  key={(avatarUrl || defaultAvatar) + String(avatarErr)}
+                  src={avatarErr ? (defaultAvatar as string) : (avatarUrl || (defaultAvatar as string))}
+                  alt="Avatar"
+                  className="w-full h-full object-cover"
+                  onError={() => setAvatarErr(true)}
+                  draggable={false}
+              />
+            </div>
           </div>
-          <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
-            <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
-            <pre className="text-[0.85rem] text-[#c1c7de] leading-relaxed whitespace-pre-wrap font-sans">{aboutText}</pre>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 whitespace-nowrap">
+              <h3 className={cn(
+                  'font-semibold text-[1.1rem] leading-tight truncate',
+                  dimNickname ? 'text-[#9fa8c8]' : 'text-white',
+              )}>{displayName}</h3>
+              {/* Ein einziges kombiniertes Badge wie gefordert: Haken + APP in einer Pill */}
+              <DiscordAppVerifiedAppPill className="h-[20px]" />
+            </div>
+            <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
+              <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
+              <pre className="text-[0.85rem] text-[#c1c7de] leading-relaxed whitespace-pre-wrap font-sans">{aboutText}</pre>
+            </div>
           </div>
         </div>
       </div>
-    </div>
   );
 };
 
@@ -543,16 +576,16 @@ const BotPersonalizationPage: React.FC = () => {
   //    * sonst den festen Standardnamen "Astra"
   const hasCustomNickname = data?.nickname !== null && data?.nickname !== undefined;
   const previewNickname = hasCustomNickname
-    ? (nicknameDirty ? nicknameInput : (data?.nickname || ''))
-    : (nicknameDirty ? nicknameInput : '');
+      ? (nicknameDirty ? nicknameInput : (data?.nickname || ''))
+      : (nicknameDirty ? nicknameInput : '');
   // Profilvorschau: Standardbilder NUR hier als Fallback verwenden
   // Wichtig: Cache-Busting für Proxy-URLs, damit nach Upload/Entfernen sofort das korrekte Bild erscheint
   const serverAvatar = (data && data.avatar_path !== null)
-    ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
-    : null;
+      ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
+      : null;
   const serverBanner = (data && data.banner_path !== null)
-    ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
-    : null;
+      ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
+      : null;
   const previewAvatar = (localAvatarPreview || serverAvatar || (defaultAvatar as string)) as string;
   const previewBanner = (localBannerPreview || serverBanner || (defaultBanner as string)) as string;
   const dimNickname = !hasCustomNickname && nicknameDirty && !!nicknameInput.trim();
@@ -560,170 +593,170 @@ const BotPersonalizationPage: React.FC = () => {
   // --- Loading state ---
   if (loading && !data) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-[#7de3ff]" />
-      </div>
+        <div className="flex items-center justify-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-[#7de3ff]" />
+        </div>
     );
   }
 
   // --- Error state ---
   if (loadError && !data) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <AlertTriangle className="h-8 w-8 text-rose-400" />
-        <p className="text-[#c1c7de] text-center max-w-md">{loadError}</p>
-        <StyledButton variant="secondary" onClick={() => guildId && loadData(guildId)}>
-          Erneut versuchen
-        </StyledButton>
-      </div>
+        <div className="flex flex-col items-center justify-center py-20 gap-4">
+          <AlertTriangle className="h-8 w-8 text-rose-400" />
+          <p className="text-[#c1c7de] text-center max-w-md">{loadError}</p>
+          <StyledButton variant="secondary" onClick={() => guildId && loadData(guildId)}>
+            Erneut versuchen
+          </StyledButton>
+        </div>
     );
   }
 
   return (
-    <div className="space-y-4 pb-8">
-      {/* Page Header */}
-      <div className="flex items-center gap-4">
-        <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">
-          <Paintbrush className="h-6 w-6 text-[#7de3ff]" />
-        </div>
-        <div>
-          <h1 className="text-[1.2rem] font-bold text-white leading-tight">Bot-Personalisierer</h1>
-          <p className="text-[0.82rem] text-[#9fa8c8] mt-0.5">
-            So heißt und so sieht Astra nur auf diesem Server aus – auf anderen bleibt alles, wie es ist.
-          </p>
-        </div>
-      </div>
-
-      {/* Feedback */}
-      {feedback && (
-        <FeedbackBanner
-          type={feedback.type}
-          message={feedback.message}
-          onDismiss={() => setFeedback(null)}
-        />
-      )}
-
-      {/* Two-column layout with compact, equal-height sections (left-aligned) */}
-      <div className="w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
-          {/* Left: Settings */}
-          <div className="space-y-4">
-            {/* Card 1: Nickname */}
-            <SettingsCard title="Server-Nickname" description="Ändere den Anzeigenamen von Astra auf diesem Server.">
-              <div className="space-y-2">
-                <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>
-                <StyledInput
-                  value={nicknameInput}
-                  onChange={(e) => {
-                    setNicknameInput(e.target.value);
-                    setNicknameDirty(true);
-                  }}
-                  placeholder="Astra"
-                  maxLength={32}
-                  disabled={nicknameSaving}
-                />
-                <p className="text-[0.8rem] text-[#6b7194]">Leer = wieder zum Standardnamen Astra.</p>
-              </div>
-            </SettingsCard>
-
-            {/* Card 2: Avatar & Banner */}
-            <SettingsCard title="Profilbild & Banner" description="Lade ein individuelles Profilbild und Banner für diesen Server hoch.">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                <ImageUploadArea
-                  label="Profilbild hochladen"
-                  // Upload-Feld selbst: KEINE Standardbilder anzeigen
-                  currentUrl={(
-                    localAvatarPreview || ((data && data.avatar_path !== null)
-                      ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
-                      : null)
-                  ) as string | null}
-                  localPreview={localAvatarPreview}
-                  uploading={avatarUploading}
-                  aspect="square"
-                  onFileSelect={handleAvatarSelect}
-                  onRemove={handleAvatarRemove}
-                  hasImage={!!(data && data.avatar_path !== null)}
-                  removing={avatarRemoving}
-                />
-                <ImageUploadArea
-                  label="Banner hochladen"
-                  // Upload-Feld selbst: KEINE Standardbilder anzeigen
-                  currentUrl={(
-                    localBannerPreview || ((data && data.banner_path !== null)
-                      ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
-                      : null)
-                  ) as string | null}
-                  localPreview={localBannerPreview}
-                  uploading={bannerUploading}
-                  aspect="banner"
-                  onFileSelect={handleBannerSelect}
-                  onRemove={handleBannerRemove}
-                  hasImage={!!(data && data.banner_path !== null)}
-                  removing={bannerRemoving}
-                />
-              </div>
-            </SettingsCard>
-
-            {/* Card 3: Reset */}
-            <SettingsCard title="Gefahrenzone" description="Setze alle Personalisierungen auf die Standardwerte zurück.">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[0.88rem] font-medium text-[#c1c7de]">Alles zurücksetzen</p>
-                  <p className="text-[0.8rem] text-[#6b7194] mt-0.5">Setzt alles auf das normale Astra-Profil zurück.</p>
-                </div>
-                <StyledButton
-                  variant="danger"
-                  size="sm"
-                  onClick={() => setResetDialogOpen(true)}
-                  leftIcon={<RotateCcw className="h-4 w-4" />}
-                >
-                  Zurücksetzen
-                </StyledButton>
-              </div>
-            </SettingsCard>
+      <div className="space-y-4 pb-8">
+        {/* Page Header */}
+        <div className="flex items-center gap-4">
+          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">
+            <Paintbrush className="h-6 w-6 text-[#7de3ff]" />
           </div>
+          <div>
+            <h1 className="text-[1.2rem] font-bold text-white leading-tight">Bot-Personalisierer</h1>
+            <p className="text-[0.82rem] text-[#9fa8c8] mt-0.5">
+              So heißt und so sieht Astra nur auf diesem Server aus – auf anderen bleibt alles, wie es ist.
+            </p>
+          </div>
+        </div>
 
-          {/* Right: Preview (no outer card) */}
-          <div className="flex flex-col h-full">
-            <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">Live-Vorschau</p>
-            <div className="flex-1 flex flex-col">
-              <ProfilePreview
-                nickname={previewNickname}
-                avatarUrl={previewAvatar}
-                bannerUrl={previewBanner}
-                dimNickname={dimNickname}
-              />
-              <p className="mt-3 text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
-                Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
-                Sie entspricht nicht dem tatsächlichen Discord-Profil.
-              </p>
+        {/* Feedback */}
+        {feedback && (
+            <FeedbackBanner
+                type={feedback.type}
+                message={feedback.message}
+                onDismiss={() => setFeedback(null)}
+            />
+        )}
+
+        {/* Two-column layout with compact, equal-height sections (left-aligned) */}
+        <div className="w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
+            {/* Left: Settings */}
+            <div className="space-y-4">
+              {/* Card 1: Nickname */}
+              <SettingsCard title="Server-Nickname" description="Ändere den Anzeigenamen von Astra auf diesem Server.">
+                <div className="space-y-2">
+                  <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>
+                  <StyledInput
+                      value={nicknameInput}
+                      onChange={(e) => {
+                        setNicknameInput(e.target.value);
+                        setNicknameDirty(true);
+                      }}
+                      placeholder="Astra"
+                      maxLength={32}
+                      disabled={nicknameSaving}
+                  />
+                  <p className="text-[0.8rem] text-[#6b7194]">Leer = wieder zum Standardnamen Astra.</p>
+                </div>
+              </SettingsCard>
+
+              {/* Card 2: Avatar & Banner */}
+              <SettingsCard title="Profilbild & Banner" description="Lade ein individuelles Profilbild und Banner für diesen Server hoch.">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(220px,0.78fr)_minmax(0,1.5fr)] lg:items-stretch">
+                  <ImageUploadArea
+                      label="Profilbild hochladen"
+                      // Upload-Feld selbst: KEINE Standardbilder anzeigen
+                      currentUrl={(
+                          localAvatarPreview || ((data && data.avatar_path !== null)
+                              ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
+                              : null)
+                      ) as string | null}
+                      localPreview={localAvatarPreview}
+                      uploading={avatarUploading}
+                      aspect="square"
+                      onFileSelect={handleAvatarSelect}
+                      onRemove={handleAvatarRemove}
+                      hasImage={!!(data && data.avatar_path !== null)}
+                      removing={avatarRemoving}
+                  />
+                  <ImageUploadArea
+                      label="Banner hochladen"
+                      // Upload-Feld selbst: KEINE Standardbilder anzeigen
+                      currentUrl={(
+                          localBannerPreview || ((data && data.banner_path !== null)
+                              ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
+                              : null)
+                      ) as string | null}
+                      localPreview={localBannerPreview}
+                      uploading={bannerUploading}
+                      aspect="banner"
+                      onFileSelect={handleBannerSelect}
+                      onRemove={handleBannerRemove}
+                      hasImage={!!(data && data.banner_path !== null)}
+                      removing={bannerRemoving}
+                  />
+                </div>
+              </SettingsCard>
+
+              {/* Card 3: Reset */}
+              <SettingsCard title="Gefahrenzone" description="Setze alle Personalisierungen auf die Standardwerte zurück.">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-[0.88rem] font-medium text-[#c1c7de]">Alles zurücksetzen</p>
+                    <p className="text-[0.8rem] text-[#6b7194] mt-0.5">Setzt alles auf das normale Astra-Profil zurück.</p>
+                  </div>
+                  <StyledButton
+                      variant="danger"
+                      size="sm"
+                      onClick={() => setResetDialogOpen(true)}
+                      leftIcon={<RotateCcw className="h-4 w-4" />}
+                  >
+                    Zurücksetzen
+                  </StyledButton>
+                </div>
+              </SettingsCard>
+            </div>
+
+            {/* Right: Preview (no outer card) */}
+            <div className="flex flex-col h-full">
+              <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">Live-Vorschau</p>
+              <div className="flex-1 flex flex-col">
+                <ProfilePreview
+                    nickname={previewNickname}
+                    avatarUrl={previewAvatar}
+                    bannerUrl={previewBanner}
+                    dimNickname={dimNickname}
+                />
+                <p className="mt-3 text-[0.75rem] text-[#6b7194] text-center leading-relaxed">
+                  Diese Vorschau zeigt die interne Astra-Darstellung auf diesem Server.
+                  Sie entspricht nicht dem tatsächlichen Discord-Profil.
+                </p>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Reset Confirm Dialog */}
+        <AstraConfirmDialog
+            open={resetDialogOpen}
+            title="Personalisierung zurücksetzen"
+            description="Möchtest du wirklich alle Personalisierungen für diesen Server entfernen? Nickname, Profilbild und Banner werden auf die Standardwerte zurückgesetzt."
+            confirmLabel="Zurücksetzen"
+            cancelLabel="Abbrechen"
+            loading={resetting}
+            onConfirm={handleResetAll}
+            onCancel={() => !resetting && setResetDialogOpen(false)}
+        />
+
+        <SettingsSaveBar
+            dirty={nicknameDirty}
+            saving={nicknameSaving}
+            onSave={handleNicknameSave}
+            onCancel={() => {
+              setNicknameInput(data?.nickname ?? '');
+              setNicknameDirty(false);
+            }}
+        />
       </div>
-
-      {/* Reset Confirm Dialog */}
-      <AstraConfirmDialog
-        open={resetDialogOpen}
-        title="Personalisierung zurücksetzen"
-        description="Möchtest du wirklich alle Personalisierungen für diesen Server entfernen? Nickname, Profilbild und Banner werden auf die Standardwerte zurückgesetzt."
-        confirmLabel="Zurücksetzen"
-        cancelLabel="Abbrechen"
-        loading={resetting}
-        onConfirm={handleResetAll}
-        onCancel={() => !resetting && setResetDialogOpen(false)}
-      />
-
-      <SettingsSaveBar
-        dirty={nicknameDirty}
-        saving={nicknameSaving}
-        onSave={handleNicknameSave}
-        onCancel={() => {
-          setNicknameInput(data?.nickname ?? '');
-          setNicknameDirty(false);
-        }}
-      />
-    </div>
   );
 };
 
