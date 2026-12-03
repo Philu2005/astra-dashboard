@@ -87,6 +87,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const searchRef = useRef<number | null>(null);
   const [activeCat, setActiveCat] = useState<CategoryKey>('recent');
   const triggerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -190,6 +191,21 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
   // Vollständige Unicode‑Emojis stammen aus der lokalen Metadatei
   const unicodeList = useMemo(() => (unicodeMeta ? unicodeMeta.map(m => m.char) : []), [unicodeMeta]);
 
+  // Map für schnellen Namen-/Meta-Zugriff ohne O(n) .find pro Render
+  const unicodeMap = useMemo(() => {
+    const map = new Map<string, UnicodeEmojiMeta>();
+    if (unicodeMeta) {
+      for (const m of unicodeMeta) map.set(m.char, m);
+    }
+    return map;
+  }, [unicodeMeta]);
+
+  // Normalisierung für Vergleich (insbesondere Flaggen/Text vs. Emoji-Präsentation)
+  const normalizeEmoji = useCallback((ch: string) => {
+    // Entfernt Variation Selector-16 (FE0F)
+    return Array.from(ch).filter((c) => c.charCodeAt(0) !== 0xfe0f).join('');
+  }, []);
+
   // Index für Suche: Unicode (Name+Keywords) + Custom (Name)
   const searchIndex = useMemo(() => {
     const idx: Array<{ key: string; value: string } | { key: string; custom: { name: string; id: string; animated: boolean; url: string } } > = [];
@@ -235,12 +251,12 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
       key={key}
       onClick={() => onPick(label)}
       title={label}
-      className="flex items-center justify-center p-2 rounded-md hover:bg-[#1a1f38] transition-colors"
+      className="flex items-center justify-center p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] outline-none focus:ring-2 focus:ring-astra-purple/40 transition-colors"
     >
       {imgUrl ? (
-        <img src={imgUrl} alt={label} className="w-6 h-6 object-contain" />
+        <img src={imgUrl} alt={label} className="w-6 h-6 object-contain" loading="lazy" />
       ) : (
-        <span className="text-xl leading-none">{label}</span>
+        <span className="text-xl leading-none will-change-transform">{label}</span>
       )}
     </button>
   );
@@ -353,7 +369,11 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
                 <input
                   autoFocus
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (searchRef.current) window.clearTimeout(searchRef.current);
+                    searchRef.current = window.setTimeout(() => setSearch(val), 140);
+                  }}
                   placeholder="Emoji suchen…"
                   className="w-full bg-[#0a0d1a] border border-[#252a40] rounded-lg py-1.5 pl-9 pr-3 text-sm text-white placeholder-[#5c6180] outline-none focus:border-astra-purple/50"
                 />
@@ -363,20 +383,20 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
               )}
             </div>
 
-            <div className="picker-scroll overflow-y-auto max-h-[360px] p-2 space-y-3">
+            <div className="picker-scroll overflow-y-auto max-h-[360px] p-2 space-y-3 will-change-scroll">
               {/* Suchergebnisse */}
               {filtered && (
                 <div>
                   <div className="sticky top-0 z-10 -mx-2 px-2 py-1 text-xs uppercase tracking-wide text-[#8a90b4] bg-[#0d1025]">Suchergebnisse</div>
                   <div className="grid grid-cols-8 gap-1 mt-1">
                     {filtered.custom.map((c) => (
-                      <button key={`c-${c.id}`} onClick={() => onPick(`:${c.name}:${c.id}`)} title={`:${c.name}:`} className="p-2 rounded-md hover:bg-[#1a1f38]">
-                        <img src={c.url} alt={c.name} className="w-6 h-6 object-contain" />
+                      <button key={`c-${c.id}`} onClick={() => onPick(`:${c.name}:${c.id}`)} title={`:${c.name}:`} className="p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] focus:ring-2 focus:ring-astra-purple/40">
+                        <img src={c.url} alt={c.name} className="w-6 h-6 object-contain" loading="lazy" />
                       </button>
                     ))}
                     {filtered.unicode.map((u, i) => (
-                      <button key={`u-${i}-${u}`} onClick={() => onPick(u)} title={unicodeMeta?.find(m => m.char === u)?.name || u} className="p-2 rounded-md hover:bg-[#1a1f38]">
-                        <span className="text-xl">{u}</span>
+                      <button key={`u-${i}-${u}`} onClick={() => onPick(u)} title={unicodeMap.get(u)?.name || u} className="p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] focus:ring-2 focus:ring-astra-purple/40">
+                        <span className="text-xl will-change-transform">{u}</span>
                       </button>
                     ))}
                     {filtered.custom.length === 0 && filtered.unicode.length === 0 && (
@@ -397,11 +417,11 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
                             const [, name, id] = r.split(':');
                             const ce = (serverEmojis || []).find(e => e.id === id);
                             return ce ? (
-                              <button key={`cr-${i}-${id}`} onClick={() => onPick(r)} title={`:${name}:`} className="p-2 rounded-md hover:bg-[#1a1f38]"><img src={ce.url} alt={name} className="w-6 h-6 object-contain" /></button>
+                              <button key={`cr-${i}-${id}`} onClick={() => onPick(r)} title={`:${name}:`} className="p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] focus:ring-2 focus:ring-astra-purple/40"><img src={ce.url} alt={name} className="w-6 h-6 object-contain" loading="lazy" /></button>
                             ) : null;
                           })()
                         : (
-                            <button key={`ur-${i}`} onClick={() => onPick(r)} title={unicodeMeta?.find(m => m.char === r)?.name || r} className="p-2 rounded-md hover:bg-[#1a1f38]"><span className="text-xl">{r}</span></button>
+                            <button key={`ur-${i}`} onClick={() => onPick(r)} title={unicodeMap.get(r)?.name || r} className="p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] focus:ring-2 focus:ring-astra-purple/40"><span className="text-xl will-change-transform">{r}</span></button>
                           )
                     ))}
                   </div>
@@ -414,8 +434,8 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
                   <div className="sticky top-0 z-10 -mx-2 px-2 py-1 text-xs uppercase tracking-wide text-[#8a90b4] bg-[#0d1025]">Custom Emojis</div>
                   <div className="grid grid-cols-8 gap-1 mt-1">
                     {customByServer[0].items.map((c) => (
-                      <button key={`c2-${c.id}`} onClick={() => onPick(`:${c.name}:${c.id}`)} title={`:${c.name}:`} className="p-2 rounded-md hover:bg-[#1a1f38]">
-                        <img src={c.url} alt={c.name} className="w-6 h-6 object-contain" />
+                      <button key={`c2-${c.id}`} onClick={() => onPick(`:${c.name}:${c.id}`)} title={`:${c.name}:`} className="p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] focus:ring-2 focus:ring-astra-purple/40">
+                        <img src={c.url} alt={c.name} className="w-6 h-6 object-contain" loading="lazy" />
                       </button>
                     ))}
                   </div>
@@ -453,10 +473,31 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
                         <div className="grid grid-cols-8 gap-1 mt-1">
                           {(() => {
                             const list = groups[g] || [];
-                            const renderList = g === 'flags' ? Array.from(new Set(list)) : list;
-                            return renderList.map((u, i) => (
-                              <button key={`${g}-${i}`} onClick={() => onPick(u)} title={unicodeMeta.find(m => m.char === u)?.name || u} className="p-2 rounded-md hover:bg-[#1a1f38]"><span className="text-xl">{u}</span></button>
-                            ));
+                            // Flags: Dedup via Normalisierung (ohne FE0F) und Priorisierung der Emoji-Präsentation
+                            let renderList = list;
+                            if (g === 'flags') {
+                              const seen = new Map<string, string>();
+                              for (const ch of list) {
+                                const norm = normalizeEmoji(ch);
+                                if (!seen.has(norm)) seen.set(norm, ch);
+                              }
+                              renderList = Array.from(seen.values());
+                            }
+                            // Einfache Windowing-Heuristik: pro Sektion max. erste 256 sofort rendern, Rest lazy nach Idle
+                            const immediate = renderList.slice(0, 256);
+                            const tail = renderList.slice(256);
+                            return (
+                              <>
+                                {immediate.map((u, i) => (
+                                  <button key={`${g}-${i}`} onClick={() => onPick(u)} title={unicodeMap.get(u)?.name || u} className="p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] focus:ring-2 focus:ring-astra-purple/40"><span className="text-xl will-change-transform">{u}</span></button>
+                                ))}
+                                {tail.length > 0 && tail.map((u, i) => (
+                                  <LazyEmoji key={`${g}-lazy-${i}`} title={unicodeMap.get(u)?.name || u} onPick={() => onPick(u)}>
+                                    {u}
+                                  </LazyEmoji>
+                                ))}
+                              </>
+                            );
                           })()}
                         </div>
                       </div>
@@ -490,3 +531,36 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
 };
 
 export default EmojiPicker;
+
+// Lazy-Emoji Button: rendert erst im Idle-Callback, um Ruckler zu reduzieren
+const LazyEmoji: React.FC<{ title: string; onPick: () => void; children: React.ReactNode }> = ({ title, onPick, children }) => {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let id: number | null = null;
+    const schedule = (cb: () => void) => {
+      const w: any = window as any;
+      if (typeof w.requestIdleCallback === 'function') {
+        id = w.requestIdleCallback(cb, { timeout: 300 });
+      } else {
+        id = w.setTimeout(cb, 0);
+      }
+    };
+    schedule(() => setReady(true));
+    return () => {
+      if (id != null) {
+        const w: any = window as any;
+        if (typeof w.cancelIdleCallback === 'function') {
+          w.cancelIdleCallback(id);
+        } else {
+          w.clearTimeout(id);
+        }
+      }
+    };
+  }, []);
+  if (!ready) return <span className="w-9 h-9 rounded-lg bg-[#0f1328]/60 animate-pulse block" title={title} />;
+  return (
+    <button onClick={onPick} title={title} className="p-2 rounded-lg hover:bg-[#171b31] focus:bg-[#171b31] focus:ring-2 focus:ring-astra-purple/40">
+      <span className="text-xl will-change-transform">{children}</span>
+    </button>
+  );
+};
