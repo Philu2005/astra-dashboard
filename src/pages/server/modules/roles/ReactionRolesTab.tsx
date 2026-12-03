@@ -40,28 +40,46 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   });
 
   useEffect(() => {
+    let active = true;
     async function loadData() {
       try {
         setLoading(true);
-        const [panelsData, rolesData, channelsData, categoriesData, emojisData] = await Promise.all([
+        const [panelsRes, rolesRes, channelsRes, categoriesRes, emojisRes] = await Promise.allSettled([
           rolesApi.getReactionRoles(guildId, userId),
           serversApi.getRoles(guildId),
           serversApi.getChannels(guildId),
           serversApi.getCategories(guildId),
           serversApi.getEmojis(guildId, true) // Mit Standard-Emojis
         ]);
-        setPanels(panelsData.panels);
-        setRoles(rolesData.roles);
-        setChannels(channelsData.channels);
-        setCategories(categoriesData.categories);
-        setEmojis(emojisData.emojis);
+
+        if (!active) return;
+
+        if (panelsRes.status === 'fulfilled') {
+          setPanels(panelsRes.value.panels || []);
+        } else {
+          console.warn('Panels konnten nicht geladen werden:', panelsRes.reason);
+          setPanels([]);
+        }
+
+        if (rolesRes.status === 'fulfilled') setRoles(rolesRes.value.roles || []);
+        else console.warn('Rollen konnten nicht geladen werden:', rolesRes.reason);
+
+        if (channelsRes.status === 'fulfilled') setChannels(channelsRes.value.channels || []);
+        else console.warn('Kanäle konnten nicht geladen werden:', channelsRes.reason);
+
+        if (categoriesRes.status === 'fulfilled') setCategories(categoriesRes.value.categories || []);
+        else console.warn('Kategorien konnten nicht geladen werden:', categoriesRes.reason);
+
+        if (emojisRes.status === 'fulfilled') setEmojis(emojisRes.value.emojis || []);
+        else console.warn('Emojis konnten nicht geladen werden:', emojisRes.reason);
       } catch (err) {
-        console.error('Failed to load reaction roles:', err);
+        console.error('Failed to load reaction roles resources:', err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     loadData();
+    return () => { active = false; };
   }, [guildId, userId]);
 
   const handleDelete = async () => {
