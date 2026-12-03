@@ -94,9 +94,21 @@ class AstraClient:
         """GET /servers?user_id=<user_id>"""
         return await self._request("GET", "/servers", params={"user_id": user_id})
 
+
     async def get_server(self, guild_id: str, user_id: str) -> dict[str, Any]:
         """GET /servers/{guild_id}?user_id=<user_id>"""
         return await self._request("GET", f"/servers/{guild_id}", params={"user_id": user_id})
+
+
+    async def get_server_stats30d(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /servers/{guild_id}/stats30d?user_id=<user_id>"""
+        return await self._request(
+            "GET",
+            f"/servers/{guild_id}/stats30d",
+            params={"user_id": user_id},
+        )
+
+    async def get_server_roles(self, guild_id: str, user_id: str) -> dict[str, Any]:
 
     async def get_server_roles(self, guild_id: str, user_id: str) -> dict[str, Any]:
         """GET /servers/{guild_id}/roles?user_id=<user_id>"""
