@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { rolesApi, type ReactionRolePanel } from '@/services/roles-api';
-import { serversApi, type GuildRole, type GuildChannel } from '@/services/servers-api';
+import { serversApi, type GuildRole, type GuildChannel, type ServerEmoji } from '@/services/servers-api';
 import { Loader2, Plus, Trash2, LayoutPanelTop, AlertTriangle, Send, X, Hash, MessageSquare, List, ChevronDown } from 'lucide-react';
 import { SettingsCard } from '@/components/ui/SettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
@@ -22,6 +22,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   const [roles, setRoles] = useState<GuildRole[]>([]);
   const [channels, setChannels] = useState<GuildChannel[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
+  const [serverEmojis, setServerEmojis] = useState<ServerEmoji[]>([]);
   // Emojis werden direkt im EmojiPicker geladen (vollständiger Katalog)
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -44,11 +45,12 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     async function loadData() {
       try {
         setLoading(true);
-        const [panelsRes, rolesRes, channelsRes, categoriesRes] = await Promise.allSettled([
+        const [panelsRes, rolesRes, channelsRes, categoriesRes, serverEmojisRes] = await Promise.allSettled([
           rolesApi.getReactionRoles(guildId, userId),
           serversApi.getRoles(guildId),
           serversApi.getChannels(guildId),
-          serversApi.getCategories(guildId)
+          serversApi.getCategories(guildId),
+          serversApi.getServerEmojis(guildId)
         ]);
 
         if (!active) return;
@@ -68,6 +70,9 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
         if (categoriesRes.status === 'fulfilled') setCategories(categoriesRes.value.categories || []);
         else console.warn('Kategorien konnten nicht geladen werden:', categoriesRes.reason);
+
+        if (serverEmojisRes.status === 'fulfilled') setServerEmojis(serverEmojisRes.value.server_emojis || []);
+        else console.warn('Server-Emojis konnten nicht geladen werden:', serverEmojisRes.reason);
 
         // Emoji-Katalog wird im EmojiPicker separat geladen (inkl. standard_emojis_full)
       } catch (err) {
@@ -370,12 +375,26 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 <div className="p-4 bg-[#0a0d1a]/50 border-t border-[#2a2f45] space-y-3">
                   {formData.style === 'buttons' ? (
                     <div className="flex flex-wrap gap-2">
-                      {formData.entries.map((e, i) => (
-                        <div key={i} className="px-3 py-1.5 rounded bg-[#2a2f45] text-white text-xs flex items-center gap-2 border border-white/5">
-                          {e.emoji && <span className="text-sm">{e.emoji.includes(':') ? '󰇵' : e.emoji}</span>}
-                          <span>{e.label || 'Rolle'}</span>
-                        </div>
-                      ))}
+                      {formData.entries.map((e, i) => {
+                        const render = () => {
+                          if (!e.emoji) return null;
+                          if (e.emoji.startsWith(':')) {
+                            const [, name, id] = e.emoji.split(':');
+                            const ce = serverEmojis.find(se => se.id === id);
+                            if (ce) {
+                              return <img src={ce.url} alt={name} className="w-5 h-5 object-contain" />;
+                            }
+                            return <span className="text-sm">:{name}:</span>;
+                          }
+                          return <span className="text-base">{e.emoji}</span>;
+                        };
+                        return (
+                          <div key={i} className="px-3 py-1.5 rounded bg-[#2a2f45] text-white text-xs flex items-center gap-2 border border-white/5">
+                            {render()}
+                            <span>{e.label || 'Rolle'}</span>
+                          </div>
+                        );
+                      })}
                     </div>
                   ) : (
                     <div className="w-full p-2 rounded bg-[#0d1025] border border-[#2a2f45] text-[#6b7194] text-sm flex justify-between items-center">
