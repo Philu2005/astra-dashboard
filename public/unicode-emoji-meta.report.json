@@ -1,0 +1,18 @@
+{
+  "unicode_version": "15.1",
+  "total_parsed": 3773,
+  "total_output": 1898,
+  "skin_bases": 306,
+  "groups_present": [
+    "smileys",
+    "people",
+    "animals",
+    "food",
+    "travel",
+    "activities",
+    "objects",
+    "symbols",
+    "flags"
+  ],
+  "issues": []
+}

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { Search, ChevronDown, Hash, Clock, Laugh, Users, PawPrint, Utensils, Trophy, Navigation, Package, Asterisk, Flag } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { serversApi, type EmojiCatalog } from '@/services/servers-api';
+import { serversApi, type ServerEmoji } from '@/services/servers-api';
 
 type PickerValue = string; // Unicode direkt, Custom als ":name:id"
 
@@ -82,7 +82,7 @@ async function loadUnicodeMeta(): Promise<UnicodeEmojiMeta[] | null> {
 
 export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChange, placeholder = 'Emoji wählen…', disabled, className }) => {
   const [open, setOpen] = useState(false);
-  const [catalog, setCatalog] = useState<EmojiCatalog | null>(null);
+  const [serverEmojis, setServerEmojis] = useState<ServerEmoji[] | null>(null);
   const [unicodeMeta, setUnicodeMeta] = useState<UnicodeEmojiMeta[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -148,7 +148,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
     return () => document.removeEventListener('mousedown', handler);
   }, [open]);
 
-  // Laden Emoji-Katalog + Unicode Metadaten
+  // Laden: Custom‑Emojis (Server) + lokale Unicode‑Metadaten
   useEffect(() => {
     if (!open) return;
     let alive = true;
@@ -156,19 +156,16 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
       setLoading(true);
       setError(null);
       try {
-        const [catalogRes, meta] = await Promise.allSettled([
-          serversApi.getEmojiCatalog(guildId),
+        const [serverRes, meta] = await Promise.allSettled([
+          serversApi.getServerEmojis(guildId),
           loadUnicodeMeta(),
         ]);
         if (!alive) return;
 
-        if (catalogRes.status === 'fulfilled') {
-          setCatalog(catalogRes.value);
-          if (!catalogRes.value.standard_emojis_full || catalogRes.value.standard_emojis_full.length === 0) {
-            setError('Standard-Emoji-Datensatz (standard_emojis_full) fehlt oder ist leer.');
-          }
+        if (serverRes.status === 'fulfilled') {
+          setServerEmojis(serverRes.value.server_emojis || []);
         } else {
-          setError('Emoji-Katalog konnte nicht geladen werden.');
+          setError('Server‑Emojis konnten nicht geladen werden.');
         }
 
         if (meta.status === 'fulfilled') {
@@ -186,13 +183,12 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
 
   // Abgeleitete Daten
   const customByServer = useMemo(() => {
-    const list = catalog?.server_emojis || [];
-    // Der Upstream liefert nur die Emojis des aktuellen Servers; gruppieren unter einem Eintrag
+    const list = serverEmojis || [];
     return list.length > 0 ? [{ serverName: 'Dieser Server', items: list }] : [];
-  }, [catalog]);
+  }, [serverEmojis]);
 
-  // Vollständige Unicode-Emojis aus standard_emojis_full
-  const unicodeList = useMemo(() => catalog?.standard_emojis_full || [], [catalog]);
+  // Vollständige Unicode‑Emojis stammen aus der lokalen Metadatei
+  const unicodeList = useMemo(() => (unicodeMeta ? unicodeMeta.map(m => m.char) : []), [unicodeMeta]);
 
   // Index für Suche: Unicode (Name+Keywords) + Custom (Name)
   const searchIndex = useMemo(() => {
@@ -207,11 +203,11 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
       // Fallback: nur Zeichen selbst indexieren
       for (const ch of unicodeList) idx.push({ key: ch, value: ch });
     }
-    for (const ce of catalog?.server_emojis || []) {
+    for (const ce of serverEmojis || []) {
       idx.push({ key: ce.name.toLowerCase(), custom: ce });
     }
     return idx;
-  }, [unicodeMeta, unicodeList, catalog]);
+  }, [unicodeMeta, unicodeList, serverEmojis]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -261,12 +257,12 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
     if (!value) return null;
     if (value.startsWith(':')) {
       const [, name, id] = value.split(':');
-      const ce = (catalog?.server_emojis || []).find(e => e.id === id);
+      const ce = (serverEmojis || []).find(e => e.id === id);
       return ce ? { label: `:${name}:`, img: ce.url } : { label: `:${name}:` };
     }
     const meta = unicodeMeta?.find((m) => m.char === value);
     return { label: meta?.name || value };
-  }, [value, catalog, unicodeMeta]);
+  }, [value, serverEmojis, unicodeMeta]);
 
   // UI
   return (
@@ -286,7 +282,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
             {value.startsWith(':') ? (
               (() => {
                 const [, , id] = value.split(':');
-                const ce = (catalog?.server_emojis || []).find(e => e.id === id);
+                const ce = (serverEmojis || []).find(e => e.id === id);
                 return ce ? <img src={ce.url} alt={selectedLabel} className="w-5 h-5 object-contain" /> : <span className="text-lg">?</span>;
               })()
             ) : (
@@ -375,7 +371,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
                       r.startsWith(':')
                         ? (() => {
                             const [, name, id] = r.split(':');
-                            const ce = (catalog?.server_emojis || []).find(e => e.id === id);
+                            const ce = (serverEmojis || []).find(e => e.id === id);
                             return ce ? (
                               <button key={`cr-${i}-${id}`} onClick={() => onPick(r)} title={`:${name}:`} className="p-2 rounded-md hover:bg-[#1a1f38]"><img src={ce.url} alt={name} className="w-6 h-6 object-contain" /></button>
                             ) : null;
@@ -421,10 +417,8 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
                     }
 
                     const groups: Record<string, string[]> = {};
-                    // Nur jene Unicode-Zeichen anzeigen, die im Katalog vorhanden sind
-                    const set = new Set(unicodeList);
+                    // Vollständiger Unicode‑Satz kommt aus den lokalen Metadaten
                     for (const m of unicodeMeta) {
-                      if (!set.has(m.char)) continue;
                       const g = m.group || 'symbols';
                       (groups[g] ||= []).push(m.char);
                     }

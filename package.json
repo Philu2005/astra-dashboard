@@ -12,6 +12,9 @@
     "lint:xss-guard": "node scripts/ci/xss-guard.mjs",
     "ci:lint-security": "npm run lint:xss-guard",
     "preview": "vite preview",
+    "emoji:generate": "node scripts/generate-unicode-emoji.mjs",
+    "emoji:generate:15.1": "node scripts/generate-unicode-emoji.mjs --version=15.1",
+    "emoji:validate": "node scripts/generate-unicode-emoji.mjs --validate",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots"
   },

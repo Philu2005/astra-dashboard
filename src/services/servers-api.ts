@@ -27,6 +27,19 @@ export interface DiscordEmoji {
   url?: string; // nur für Custom Emojis
 }
 
+// Neue, explizite Typen für Server‑Emojis (Custom‑Emojis)
+export interface ServerEmoji {
+  id: string;
+  name: string;
+  animated: boolean;
+  url: string;
+}
+
+export interface ServerEmojiResponse {
+  success: boolean;
+  server_emojis: ServerEmoji[];
+}
+
 // Vollständiger Emoji-Katalog (für Discord-ähnlichen Picker)
 export interface EmojiCatalog {
   success?: boolean;
@@ -73,6 +86,13 @@ export const serversApi = {
     const res = await apiClient.get(`/servers/${guildId}/emojis?standard=${standard ? 1 : 0}`);
     if (!res.ok) throw new Error(`Emojis konnten nicht geladen werden (${res.status})`);
     return ensureJson(res);
+  },
+
+  // Ausschließlich Custom‑Emojis der aktuellen Guild laden – primär für den neuen Emoji‑Picker
+  async getServerEmojis(guildId: string): Promise<ServerEmojiResponse> {
+    const res = await apiClient.get(`/servers/${guildId}/emojis`);
+    if (!res.ok) throw new Error(`Server‑Emojis konnten nicht geladen werden (${res.status})`);
+    return ensureJson<ServerEmojiResponse>(res);
   },
 
   // Neuer Endpunkt für den vollständigen Katalog inkl. standard_emojis_full
