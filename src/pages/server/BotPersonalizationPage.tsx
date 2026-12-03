@@ -188,6 +188,157 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
   );
 };
 
+// --- Discord Markdown Renderer ---
+interface DiscordMarkdownProps {
+  content: string;
+}
+
+const renderDiscordInline = (value: string, keyPrefix: string): React.ReactNode[] => {
+  // Discord-ähnliche Inline-Formatierung. Inline-Code wird zuerst erkannt,
+  // damit Markdown-Zeichen innerhalb von `...` nicht erneut interpretiert werden.
+  const tokenPattern = /(`[^`\n]+`|\*\*[\s\S]+?\*\*|__[\s\S]+?__|~~[\s\S]+?~~|\|\|[\s\S]+?\|\||\*[^*\n]+\*|_[^_\n]+_|https?:\/\/[^\s<>]+)/g;
+  const result: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let tokenMatch: RegExpExecArray | null;
+  let tokenNumber = 0;
+
+  while ((tokenMatch = tokenPattern.exec(value)) !== null) {
+    if (tokenMatch.index > lastIndex) {
+      result.push(value.slice(lastIndex, tokenMatch.index));
+    }
+
+    const token = tokenMatch[0];
+    const key = `${keyPrefix}-${tokenNumber++}`;
+
+    if (token.startsWith('`') && token.endsWith('`')) {
+      // Emojis bleiben echte Unicode-Emoji – auch innerhalb des Code-Pills.
+      result.push(
+          <code
+              key={key}
+              className="inline rounded-[4px] bg-[#2b2d31] px-[0.32em] py-[0.12em] font-mono text-[0.92em] text-[#dbdee1] box-decoration-clone"
+          >
+            {token.slice(1, -1)}
+          </code>,
+      );
+    } else if (token.startsWith('**')) {
+      result.push(
+          <strong key={key} className="font-bold text-[#f2f3f5]">
+            {renderDiscordInline(token.slice(2, -2), key)}
+          </strong>,
+      );
+    } else if (token.startsWith('__')) {
+      result.push(
+          <span key={key} className="underline decoration-current underline-offset-2">
+          {renderDiscordInline(token.slice(2, -2), key)}
+        </span>,
+      );
+    } else if (token.startsWith('~~')) {
+      result.push(<del key={key}>{renderDiscordInline(token.slice(2, -2), key)}</del>);
+    } else if (token.startsWith('||')) {
+      result.push(
+          <span
+              key={key}
+              className="rounded-[3px] bg-[#202225] px-1 text-transparent transition-colors hover:bg-transparent hover:text-[#dbdee1]"
+              title="Spoiler – zum Anzeigen mit der Maus darüberfahren"
+          >
+          {renderDiscordInline(token.slice(2, -2), key)}
+        </span>,
+      );
+    } else if (token.startsWith('*') || token.startsWith('_')) {
+      result.push(<em key={key}>{renderDiscordInline(token.slice(1, -1), key)}</em>);
+    } else if (/^https?:\/\//i.test(token)) {
+      result.push(
+          <a
+              key={key}
+              href={token}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#00a8fc] hover:underline"
+          >
+            {token}
+          </a>,
+      );
+    }
+
+    lastIndex = tokenMatch.index + token.length;
+  }
+
+  if (lastIndex < value.length) {
+    result.push(value.slice(lastIndex));
+  }
+
+  return result;
+};
+
+const DiscordMarkdown: React.FC<DiscordMarkdownProps> = ({ content }) => {
+  const lines = content.split(/\r?\n/);
+  const rendered: React.ReactNode[] = [];
+  let codeBlock: string[] = [];
+  let inCodeBlock = false;
+
+  lines.forEach((line, index) => {
+    if (line.trimStart().startsWith('```')) {
+      if (inCodeBlock) {
+        rendered.push(
+            <pre
+                key={`code-block-${index}`}
+                className="my-1 overflow-x-auto rounded-md bg-[#2b2d31] px-3 py-2 font-mono text-[0.82em] leading-relaxed text-[#dbdee1]"
+            >
+            <code>{codeBlock.join('\n')}</code>
+          </pre>,
+        );
+        codeBlock = [];
+        inCodeBlock = false;
+      } else {
+        inCodeBlock = true;
+      }
+      return;
+    }
+
+    if (inCodeBlock) {
+      codeBlock.push(line);
+      return;
+    }
+
+    if (!line.trim()) {
+      rendered.push(<div key={`blank-${index}`} className="h-2" />);
+      return;
+    }
+
+    const quoteMatch = line.match(/^>\s?(.*)$/);
+    if (quoteMatch) {
+      rendered.push(
+          <div
+              key={`quote-${index}`}
+              className="my-0.5 border-l-[3px] border-[#4e5058] pl-2 text-[#b5bac1]"
+          >
+            {renderDiscordInline(quoteMatch[1], `quote-${index}`)}
+          </div>,
+      );
+      return;
+    }
+
+    rendered.push(
+        <div key={`line-${index}`} className="min-h-[1.4em]">
+          {renderDiscordInline(line, `line-${index}`)}
+        </div>,
+    );
+  });
+
+  if (inCodeBlock && codeBlock.length > 0) {
+    rendered.push(
+        <pre
+            key="code-block-unclosed"
+            className="my-1 overflow-x-auto rounded-md bg-[#2b2d31] px-3 py-2 font-mono text-[0.82em] leading-relaxed text-[#dbdee1]"
+        >
+        <code>{codeBlock.join('\n')}</code>
+      </pre>,
+    );
+  }
+
+  return <div className="whitespace-pre-wrap break-words">{rendered}</div>;
+};
+
 // --- Discord Profile Preview ---
 interface ProfilePreviewProps {
   nickname: string;
@@ -245,7 +396,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
             </div>
             <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
               <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
-              <pre className="text-[0.85rem] text-[#c1c7de] leading-relaxed whitespace-pre-wrap font-sans">{aboutText}</pre>
+              <div className="text-[0.85rem] text-[#c1c7de] leading-relaxed font-sans"><DiscordMarkdown content={aboutText} /></div>
             </div>
           </div>
         </div>
