@@ -279,88 +279,58 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       {showCreate && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="space-y-4">
-            {/* Card 1: Grundeinstellungen */}
-            <SettingsCard
-              size="sm"
-              header={
-                <div>
-                  <h3 className="text-[#c1c7de] font-medium">Grundeinstellungen</h3>
-                  <p className="text-[#8a90ad] text-sm mt-1">Zielkanal und Darstellungsstil für das Panel.</p>
+            {/* Zeile 1: Grundeinstellungen + Embed-Gestaltung nebeneinander */}
+            <div className="grid gap-4 md:grid-cols-2">
+              {/* Card 1: Grundeinstellungen */}
+              <SettingsCard
+                size="sm"
+                header={
+                  <div>
+                    <h3 className="text-[#c1c7de] font-medium">Grundeinstellungen</h3>
+                    <p className="text-[#8a90ad] text-sm mt-1">Zielkanal und Darstellungsstil.</p>
+                  </div>
+                }
+              >
+                <div className="space-y-3 mt-2.5">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
+                      <Hash className="w-3 h-3" /> Zielkanal
+                    </label>
+                    <DiscordSelect
+                      kind="channel"
+                      items={channelEntities}
+                      value={formData.channel_id}
+                      onChange={(val) => setFormData({ ...formData, channel_id: val })}
+                      placeholder="Kanal auswählen..."
+                      groupByCategory
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
+                      <List className="w-3 h-3" /> Stil
+                    </label>
+                    <StyledSelect
+                      options={[
+                        { value: 'buttons', label: 'Buttons (Knöpfe)' },
+                        { value: 'select', label: 'Auswahlmenü (Select)' }
+                      ]}
+                      value={formData.style}
+                      onChange={(val: any) => setFormData({ ...formData, style: val })}
+                    />
+                  </div>
                 </div>
-              }
-            >
-              <div className="grid gap-2.5 md:grid-cols-2 mt-2.5">
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
-                    <Hash className="w-3 h-3" /> Zielkanal
-                  </label>
-                  <DiscordSelect
-                    kind="channel"
-                    items={channelEntities}
-                    value={formData.channel_id}
-                    onChange={(val) => setFormData({ ...formData, channel_id: val })}
-                    placeholder="Kanal auswählen..."
-                    groupByCategory
-                  />
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
-                    <List className="w-3 h-3" /> Stil
-                  </label>
-                  <StyledSelect
-                    options={[
-                      { value: 'buttons', label: 'Buttons (Knöpfe)' },
-                      { value: 'select', label: 'Auswahlmenü (Select)' }
-                    ]}
-                    value={formData.style}
-                    onChange={(val: any) => setFormData({ ...formData, style: val })}
-                  />
-                </div>
-              </div>
-            </SettingsCard>
+              </SettingsCard>
 
-            {/* Card 2: Embed-Inhalt */}
-            <SettingsCard
-              size="sm"
-              header={
-                <div>
-                  <h3 className="text-[#c1c7de] font-medium">Embed-Inhalt</h3>
-                  <p className="text-[#8a90ad] text-sm mt-1">Titel, Beschreibung und Text des Embed-Panels.</p>
-                </div>
-              }
-            >
-              <div className="space-y-3 mt-2.5">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Titel</label>
-                  <StyledInput
-                    value={formData.embed_title}
-                    onChange={(e) => setFormData({ ...formData, embed_title: e.target.value })}
-                    placeholder="z.B. Wähle deine Rollen"
-                    className="bg-[#0a0d1a]"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Beschreibung (Optional)</label>
-                  <StyledTextarea
-                    value={formData.embed_description}
-                    onChange={(e) => setFormData({ ...formData, embed_description: e.target.value })}
-                    placeholder="Ein erklärender Text für die Benutzer..."
-                    className="bg-[#0a0d1a] min-h-[100px]"
-                  />
-                </div>
-              </div>
-            </SettingsCard>
-
-            {/* Card 3: Embed-Gestaltung */}
-            <SettingsCard
-              size="sm"
-              header={
-                <div>
-                  <h3 className="text-[#c1c7de] font-medium">Embed-Gestaltung</h3>
-                  <p className="text-[#8a90ad] text-sm mt-1">Farbe, Bild und Thumbnail für das Embed.</p>
-                </div>
-              }
-            >
+              {/* Card 3: Embed-Gestaltung */}
+              <SettingsCard
+                size="sm"
+                header={
+                  <div>
+                    <h3 className="text-[#c1c7de] font-medium">Embed-Gestaltung</h3>
+                    <p className="text-[#8a90ad] text-sm mt-1">Farbe, Bild und Thumbnail.</p>
+                  </div>
+                }
+              >
               <div className="space-y-4 mt-2.5">
                 <ColorPicker
                   label="Embed-Farbe"
@@ -408,7 +378,43 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
               </div>
             </SettingsCard>
+            </div>
 
+            {/* Card 2: Embed-Inhalt */}
+            <SettingsCard
+              size="sm"
+              header={
+                <div>
+                  <h3 className="text-[#c1c7de] font-medium">Embed-Inhalt</h3>
+                  <p className="text-[#8a90ad] text-sm mt-1">Titel und Beschreibung des Embed-Panels.</p>
+                </div>
+              }
+            >
+              <div className="space-y-3 mt-2.5">
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Titel</label>
+                    <StyledInput
+                      value={formData.embed_title}
+                      onChange={(e) => setFormData({ ...formData, embed_title: e.target.value })}
+                      placeholder="z.B. Wähle deine Rollen"
+                      className="bg-[#0a0d1a]"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Beschreibung (Optional)</label>
+                    <StyledTextarea
+                      value={formData.embed_description}
+                      onChange={(e) => setFormData({ ...formData, embed_description: e.target.value })}
+                      placeholder="Ein erklärender Text für die Benutzer..."
+                      className="bg-[#0a0d1a] min-h-[80px]"
+                    />
+                  </div>
+                </div>
+              </div>
+            </SettingsCard>
+
+            {/* Card 4: Rollen-Einträge */}
             <SettingsCard
               header={
                 <div>
