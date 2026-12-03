@@ -37,6 +37,7 @@ import { ImageUpload } from '@/components/ui/ImageUpload';
 import { ColorPicker } from '@/components/ui/ColorPicker';
 import { uploadsApi } from '@/services/uploads-api';
 import { cn } from '@/lib/utils';
+import { apiClient } from '@/lib/api-client';
 
 interface ReactionRolesTabProps {
   guildId: string;
@@ -440,7 +441,16 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
     try {
       const response = await uploadsApi.uploadReactionRoleImage(guildId, file, kind);
-      updateForm(field, response.url);
+      // Normalize returned URL so the preview can load it regardless of env (dev/prod)
+      // If backend returns a relative path like "/uploads/...", prefix with API base (e.g. "/api").
+      const normalizedUrl = (() => {
+        const u = response.url || '';
+        if (!u) return '';
+        if (/^https?:\/\//i.test(u)) return u; // already absolute
+        if (u.startsWith('/uploads')) return `${apiClient.getBaseUrl()}${u}`; // prefix API base
+        return u; // unknown form, keep as-is
+      })();
+      updateForm(field, normalizedUrl);
       setLocalImagePreviews((current) => ({ ...current, [kind]: null }));
       URL.revokeObjectURL(localUrl);
       objectUrlsRef.current.delete(localUrl);
