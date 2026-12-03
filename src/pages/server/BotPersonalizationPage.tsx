@@ -4,7 +4,7 @@ import { Paintbrush, Upload, Trash2, RotateCcw, Save, User, Image, AlertTriangle
 import { cn } from '@/lib/utils';
 import { personalizationApi, PersonalizationApiError, type OperationResult } from '@/services/personalization-api';
 import type { PersonalizationData } from '@/types/personalization';
-import { SettingsCard } from '@/components/ui/SettingsCard';
+import SettingsCard from '@/components/settings/SettingsCard';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
@@ -814,7 +814,14 @@ const BotPersonalizationPage: React.FC = () => {
             {/* Left: Settings */}
             <div className="w-full min-w-0 space-y-4">
               {/* Card 1: Nickname */}
-              <SettingsCard title="Server-Nickname" description="Ändere den Anzeigenamen von Astra auf diesem Server.">
+              <SettingsCard
+                header={
+                  <div>
+                    <h3 className="text-[#dbe3ff] font-medium">Server-Nickname</h3>
+                    <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Ändere den Anzeigenamen von Astra auf diesem Server.</p>
+                  </div>
+                }
+              >
                 <div className="space-y-2">
                   <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>
                   <StyledInput
@@ -832,7 +839,14 @@ const BotPersonalizationPage: React.FC = () => {
               </SettingsCard>
 
               {/* Card 2: Avatar & Banner */}
-              <SettingsCard title="Profilbild & Banner" description="Lade ein individuelles Profilbild und Banner für diesen Server hoch.">
+              <SettingsCard
+                header={
+                  <div>
+                    <h3 className="text-[#dbe3ff] font-medium">Profilbild & Banner</h3>
+                    <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Lade ein individuelles Profilbild und Banner für diesen Server hoch.</p>
+                  </div>
+                }
+              >
                 <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
                   <ImageUploadArea
                       label="Profilbild hochladen"
@@ -870,7 +884,14 @@ const BotPersonalizationPage: React.FC = () => {
               </SettingsCard>
 
               {/* Card 3: Reset */}
-              <SettingsCard title="Gefahrenzone" description="Setze alle Personalisierungen auf die Standardwerte zurück.">
+              <SettingsCard
+                header={
+                  <div>
+                    <h3 className="text-[#dbe3ff] font-medium">Gefahrenzone</h3>
+                    <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Setze alle Personalisierungen auf die Standardwerte zurück.</p>
+                  </div>
+                }
+              >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[0.88rem] font-medium text-[#c1c7de]">Alles zurücksetzen</p>
