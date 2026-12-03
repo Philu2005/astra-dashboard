@@ -256,7 +256,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
@@ -277,9 +277,10 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       </div>
 
       {showCreate && (
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-4">
+        <div className="grid gap-3 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-3">
             <SettingsCard
+              size="sm"
               header={
                 <div>
                   <h3 className="text-[#c1c7de] font-medium">Panel Konfiguration</h3>
@@ -287,8 +288,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
               }
             >
-              <div className="space-y-4 mt-4">
-                <div className="grid gap-3 md:grid-cols-2">
+              <div className="space-y-3 mt-2.5">
+                <div className="grid gap-2.5 md:grid-cols-2">
                   <div className="space-y-2">
                     <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
                       <Hash className="w-3 h-3" /> Zielkanal
@@ -336,7 +337,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     className="bg-[#0a0d1a] min-h-[100px]"
                   />
                 </div>
-                <div className="grid gap-4 md:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-3">
                   <div className="space-y-1.5 md:col-span-1">
                     <ColorPicker
                       label="Embed-Farbe"

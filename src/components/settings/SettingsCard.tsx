@@ -4,9 +4,13 @@ import { cn } from '@/lib/utils';
 export interface SettingsCardProps extends React.HTMLAttributes<HTMLDivElement> {
   header?: React.ReactNode;
   footer?: React.ReactNode;
+  size?: 'sm' | 'md';
 }
 
-export const SettingsCard: React.FC<SettingsCardProps> = ({ className, header, footer, children, ...props }) => {
+export const SettingsCard: React.FC<SettingsCardProps> = ({ className, header, footer, children, size = 'md', ...props }) => {
+  const headerPad = size === 'sm' ? 'px-3 py-2 sm:px-4 sm:py-3' : 'px-4 py-3 sm:px-5 sm:py-4';
+  const bodyPad = size === 'sm' ? 'px-3 py-2 sm:px-4 sm:py-3' : 'px-4 py-3 sm:px-5 sm:py-4';
+  const footerPad = headerPad;
   return (
     <div
       className={cn(
@@ -19,13 +23,13 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ className, header, f
     >
       <div className="absolute inset-0 rounded-[1.15rem] bg-[linear-gradient(140deg,rgba(255,255,255,0.03)_0%,rgba(255,255,255,0)_42%)] pointer-events-none" />
       {header && (
-        <div className="relative z-10 border-b border-[#2d3246]/80 px-4 py-3 sm:px-5 sm:py-4 text-[#c1c7de]">
+        <div className={cn('relative z-10 border-b border-[#2d3246]/80 text-[#c1c7de]', headerPad)}>
           {header}
         </div>
       )}
-      <div className="relative z-10 px-4 py-3 sm:px-5 sm:py-4">{children}</div>
+      <div className={cn('relative z-10', bodyPad)}>{children}</div>
       {footer && (
-        <div className="relative z-10 border-t border-[#2d3246]/80 px-4 py-3 sm:px-5 sm:py-4">
+        <div className={cn('relative z-10 border-t border-[#2d3246]/80', footerPad)}>
           {footer}
         </div>
       )}

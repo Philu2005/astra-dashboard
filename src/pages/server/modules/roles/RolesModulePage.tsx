@@ -24,9 +24,10 @@ export const RolesModulePage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 md:grid-cols-2">
+    <div className="space-y-3">
+      <div className="grid gap-3 md:grid-cols-2">
         <SettingsCard
+          size="sm"
           header={
             <div>
               <h3 className="text-[#c1c7de] font-medium">Autorole</h3>
@@ -36,7 +37,7 @@ export const RolesModulePage: React.FC = () => {
             </div>
           }
         >
-          <div className="mt-2">
+          <div className="mt-1.5">
             <StyledButton
               variant="secondary"
               size="sm"
@@ -49,6 +50,7 @@ export const RolesModulePage: React.FC = () => {
         </SettingsCard>
 
         <SettingsCard
+          size="sm"
           header={
             <div>
               <h3 className="text-[#c1c7de] font-medium">Reactionroles</h3>
@@ -58,7 +60,7 @@ export const RolesModulePage: React.FC = () => {
             </div>
           }
         >
-          <div className="mt-2">
+          <div className="mt-1.5">
             <StyledButton
               variant="secondary"
               size="sm"

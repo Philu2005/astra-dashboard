@@ -89,15 +89,16 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         <SettingsCard
+          size="sm"
           header={
             <div>
               <h3 className="text-[#c1c7de] font-medium">Mitglieder-Autorole</h3>
@@ -105,7 +106,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
             </div>
           }
         >
-          <div className="space-y-3 mt-2">
+          <div className="space-y-2 mt-1.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
@@ -134,6 +135,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
         </SettingsCard>
 
         <SettingsCard
+          size="sm"
           header={
             <div>
               <h3 className="text-[#c1c7de] font-medium">Bot-Autorole</h3>
@@ -141,7 +143,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
             </div>
           }
         >
-          <div className="space-y-3 mt-2">
+          <div className="space-y-2 mt-1.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
