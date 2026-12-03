@@ -112,7 +112,7 @@ const ModlogPage: React.FC = () => {
   const currentChannelName = channels.find(c => c.id === current)?.name || current;
 
   return (
-    <div className="space-y-4 max-w-[900px]">
+    <div className="space-y-4 max-w-[1100px]">
       <SettingsPageHeader
         heading="Modlog"
         description="Das Modlog protokolliert automatisch Moderationsereignisse in einem festgelegten Discord-Kanal. So behältst du den Überblick über alle Moderationsaktionen auf deinem Server."

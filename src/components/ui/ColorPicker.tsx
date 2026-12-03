@@ -285,19 +285,14 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
           </button>
 
           {/* Erweiterter Picker (aufklappbar) */}
-          <div
-              className={cn(
-                  'grid transition-all duration-200 ease-out',
-                  expanded ? 'mt-3 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-              )}
-          >
-            <div className="overflow-hidden">
+          {expanded && (
+            <div className="mt-3 space-y-3">
               {/* Saturation/Brightness */}
               <div
                   ref={saturationRef}
                   role="application"
                   aria-label="Farbintensität und Helligkeit auswählen"
-                  className="relative h-36 w-full cursor-crosshair touch-none overflow-hidden rounded-lg border border-white/5"
+                  className="relative h-36 w-full cursor-crosshair touch-none rounded-lg border border-white/5"
                   style={{
                     backgroundColor: hueColor,
                     backgroundImage:
@@ -321,13 +316,13 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
               </div>
 
               {/* Hue slider */}
-              <div className="mt-3">
-                <div className="mb-1 flex items-center justify-between">
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
                   <span className="text-[10px] font-medium text-[#9299b5]">Farbton</span>
                   <span className="font-mono text-[10px] text-[#7de3ff]">{Math.round(hsv.h * 360)}°</span>
                 </div>
 
-                <div className="relative h-2.5 rounded-full" style={{ background: hueBackground }}>
+                <div className="relative h-3 rounded-full" style={{ background: hueBackground }}>
                   <input
                       type="range"
                       min={0}
@@ -342,25 +337,31 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                       }
                       aria-label="Farbton"
                       className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full bg-transparent
-                      [&::-webkit-slider-thumb]:h-4
-                      [&::-webkit-slider-thumb]:w-4
+                      [&::-webkit-slider-runnable-track]:bg-transparent
+                      [&::-webkit-slider-runnable-track]:rounded-full
+                      [&::-webkit-slider-thumb]:h-[18px]
+                      [&::-webkit-slider-thumb]:w-[18px]
                       [&::-webkit-slider-thumb]:appearance-none
                       [&::-webkit-slider-thumb]:rounded-full
                       [&::-webkit-slider-thumb]:border-2
                       [&::-webkit-slider-thumb]:border-white
-                      [&::-webkit-slider-thumb]:bg-transparent
-                      [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.5)]
-                      [&::-moz-range-thumb]:h-3.5
-                      [&::-moz-range-thumb]:w-3.5
+                      [&::-webkit-slider-thumb]:bg-[#111522]
+                      [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.5)]
+                      [&::-webkit-slider-thumb]:cursor-pointer
+                      [&::-moz-range-track]:bg-transparent
+                      [&::-moz-range-thumb]:h-4
+                      [&::-moz-range-thumb]:w-4
                       [&::-moz-range-thumb]:rounded-full
                       [&::-moz-range-thumb]:border-2
                       [&::-moz-range-thumb]:border-white
-                      [&::-moz-range-thumb]:bg-transparent"
+                      [&::-moz-range-thumb]:bg-[#111522]
+                      [&::-moz-range-thumb]:shadow-[0_0_0_1px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.5)]
+                      [&::-moz-range-thumb]:cursor-pointer"
                   />
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
   );
