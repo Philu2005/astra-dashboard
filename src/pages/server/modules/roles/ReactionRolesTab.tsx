@@ -503,13 +503,13 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 leftIcon={<Plus className="h-4 w-4" />}
                 onClick={openCreate}
                 disabled={showCreate}
-                className="shrink-0 self-start lg:self-center"
+                className="w-full shrink-0 self-start sm:w-auto lg:self-center"
             >
               Neues Panel erstellen
             </StyledButton>
           </div>
 
-          <div className="relative grid grid-cols-3 gap-1.5 border-t border-[#292f4a] bg-black/10 p-2 sm:gap-2 sm:px-3 sm:py-2">
+          <div className="relative grid grid-cols-1 gap-1.5 border-t border-[#292f4a] bg-black/10 p-2 min-[420px]:grid-cols-3 sm:gap-2 sm:px-3 sm:py-2">
             <Metric
                 label="Veröffentlichte Panels"
                 value={panels.length}
@@ -560,8 +560,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
         {/* Create panel workspace */}
         {showCreate && (
-            <section className="overflow-hidden rounded-xl border border-[#3b4165] bg-[#101428] shadow-[0_16px_48px_rgba(0,0,0,0.2)]">
-              <div className="flex flex-col gap-3 border-b border-[#2c3250] bg-gradient-to-r from-[#1a1e3b] to-[#14182d] px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-3">
+              <div className="flex flex-col gap-3 rounded-xl border border-[#303653] bg-[#11152a] px-3 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
                     <Plus className="h-4 w-4" />
@@ -577,15 +577,15 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     type="button"
                     onClick={closeCreate}
                     disabled={creating}
-                    className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-lg border border-[#343a59] px-3 text-xs font-medium text-[#a2a9c5] transition hover:border-[#5550a8] hover:bg-white/[0.04] hover:text-white disabled:opacity-40 sm:self-auto"
+                    className="inline-flex h-9 w-full items-center justify-center gap-2 self-start rounded-lg border border-[#343a59] px-3 text-xs font-medium text-[#a2a9c5] transition hover:border-[#5550a8] hover:bg-white/[0.04] hover:text-white disabled:opacity-40 sm:w-auto sm:self-auto"
                 >
                   <X className="h-3.5 w-3.5" />
                   Schließen
                 </button>
               </div>
 
-              <div className="grid items-start gap-2.5 p-2.5 sm:p-3 xl:grid-cols-[minmax(0,1fr)_290px]">
-                <div className="min-w-0 space-y-2">
+              <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_300px]">
+                <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
                   <section className={sectionClass}>
                     <SectionHeading
                         number="01"
@@ -668,7 +668,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     </div>
                   </section>
 
-                  <section className={sectionClass}>
+                  <section className={cn(sectionClass, 'md:col-span-2')}>
                     <SectionHeading
                         number="03"
                         title="Rollenoptionen"
@@ -684,7 +684,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                       {formData.entries.map((entry, index) => (
                           <div
                               key={index}
-                              className="group rounded-lg border border-[#303653] bg-[#0d1122] p-3 transition-colors hover:border-[#4a5075]"
+                              className="group rounded-lg border border-[#303653] bg-[#0d1122] p-2.5 transition-colors hover:border-[#4a5075] sm:p-3"
                           >
                             <div className="mb-2 flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2.5">
@@ -712,7 +712,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                               </button>
                             </div>
 
-                            <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_120px]">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_112px]">
                               <div className="min-w-0">
                                 <label className={fieldLabelClass}>
                                   Discord-Rolle <span className="text-rose-400">*</span>
@@ -773,7 +773,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     </div>
                   </section>
 
-                  <section className={sectionClass}>
+                  <section className={cn(sectionClass, 'md:col-span-2')}>
                     <SectionHeading
                         number="04"
                         title="Visuelles Design"
@@ -814,7 +814,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     </div>
                   </section>
 
-                  <div className="flex flex-col-reverse gap-2 border-t border-[#2b3150] pt-3 sm:flex-row sm:justify-end">
+                  <div className="flex flex-col-reverse gap-2 border-t border-[#2b3150] pt-3 sm:flex-row sm:justify-end md:col-span-2">
                     <StyledButton
                         variant="secondary"
                         size="sm"
@@ -830,7 +830,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                         loading={creating}
                         disabled={creating}
                         leftIcon={<Send className="h-4 w-4" />}
-                        className="px-5"
+                        className="w-full px-5 sm:w-auto"
                     >
                       Panel veröffentlichen
                     </StyledButton>
@@ -838,7 +838,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
 
                 {/* Live preview */}
-                <aside className="min-w-0 space-y-2 xl:sticky xl:top-3">
+                <aside className="min-w-0 space-y-2 xl:sticky xl:top-4">
                   <div className="overflow-hidden rounded-xl border border-[#303653] bg-[#0d1122] shadow-[0_12px_36px_rgba(0,0,0,0.18)]">
                     <div className="flex items-center justify-between gap-3 border-b border-[#292f4a] px-3.5 py-3">
                       <div>
@@ -877,7 +877,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                   </div>
                 </aside>
               </div>
-            </section>
+            </div>
         )}
 
         {/* Existing panels */}
@@ -900,7 +900,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     size="sm"
                     leftIcon={<Plus className="h-4 w-4" />}
                     onClick={openCreate}
-                    className="self-start sm:self-auto"
+                    className="w-full self-start sm:w-auto sm:self-auto"
                 >
                   Panel hinzufügen
                 </StyledButton>
@@ -935,7 +935,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
               </div>
           ) : (
-              <div className="grid gap-2 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 2xl:grid-cols-3">
                 {panels.map((panel) => {
                   const entryCount = Array.isArray((panel as any).entries)
                       ? (panel as any).entries.length
