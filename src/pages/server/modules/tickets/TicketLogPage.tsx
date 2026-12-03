@@ -119,7 +119,7 @@ const TicketLogPage: React.FC = () => {
     : (loading || channelsLoading ? 'Wird geladen...' : (current ? `Unbekannter Kanal (${current})` : 'Nicht konfiguriert'));
 
   return (
-    <div className="space-y-4 max-w-[1100px]">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Ticket-Log"
         description="Konfiguriere einen Kanal, in dem Ticket-Ereignisse automatisch protokolliert werden."

@@ -376,7 +376,7 @@ const TicketPanelsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 max-w-[1200px]">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Ticket-Panels"
         description="Verwalte und veröffentliche Ticket-Panels in Discord-Kanälen."
@@ -391,9 +391,9 @@ const TicketPanelsPage: React.FC = () => {
         </div>
       )}
 
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-[1fr_420px] items-start">
         {/* Linke Seite: Bestehende Panels */}
-        <div className="flex-1 min-w-0 space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-astra-purple/10 text-astra-purple">
               <LayoutGrid className="h-5 w-5" />
@@ -613,7 +613,7 @@ const TicketPanelsPage: React.FC = () => {
         </div>
 
         {/* Rechte Seite: Neues Panel erstellen */}
-        <div className="w-full lg:w-[360px] lg:shrink-0">
+        <div className="min-w-0">
           <div className="sticky top-6">
             <div className="rounded-2xl border border-astra-cyan/20 bg-[#15182b] p-6 shadow-2xl">
               <div className="mb-6 flex items-center gap-2">

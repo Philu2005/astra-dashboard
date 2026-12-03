@@ -89,24 +89,24 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
   }
 
   return (
-    <div className="space-y-4 max-w-[1000px]">
+    <div className="space-y-4">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[1fr_1fr_280px] md:grid-cols-2 items-start">
         <SettingsCard
           size="sm"
           header={
             <div>
-              <h3 className="text-[#c1c7de] font-medium">Mitglieder-Autorole</h3>
+              <h3 className="text-[#c1c7de] font-medium flex items-center gap-2"><User className="w-4 h-4 text-[#7de3ff]" /> Mitglieder-Autorole</h3>
               <p className="text-[#8a90ad] text-sm mt-1">Diese Rolle wird neuen Benutzern automatisch zugewiesen, wenn sie dem Server beitreten.</p>
             </div>
           }
         >
-          <div className="space-y-2 mt-1.5">
+          <div className="space-y-3 mt-1.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
@@ -138,12 +138,12 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
           size="sm"
           header={
             <div>
-              <h3 className="text-[#c1c7de] font-medium">Bot-Autorole</h3>
+              <h3 className="text-[#c1c7de] font-medium flex items-center gap-2"><Bot className="w-4 h-4 text-[#7de3ff]" /> Bot-Autorole</h3>
               <p className="text-[#8a90ad] text-sm mt-1">Diese Rolle wird neuen Bots automatisch zugewiesen.</p>
             </div>
           }
         >
-          <div className="space-y-2 mt-1.5">
+          <div className="space-y-3 mt-1.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
@@ -170,6 +170,18 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
             </div>
           </div>
         </SettingsCard>
+
+        {/* Info-Sidebar */}
+        <div className="rounded-2xl border border-[#292e46] bg-[#111522] p-5 md:col-span-2 lg:col-span-1">
+          <h4 className="text-[0.82rem] font-bold text-[#8b8fad] uppercase tracking-widest mb-3 flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4" /> Hinweise
+          </h4>
+          <div className="space-y-3 text-[0.82rem] text-[#8b8fad] leading-relaxed">
+            <p>Die Autorole wird nur bei <span className="text-[#c1c7de] font-medium">neuen</span> Mitgliedern oder Bots angewendet, die dem Server beitreten.</p>
+            <p>Stelle sicher, dass die Rolle des Bots in der Discord-Rollenhierarchie <span className="text-[#c1c7de] font-medium">über</span> den hier gewählten Rollen liegt.</p>
+            <p>Bereits vorhandene Mitglieder erhalten die Rolle nicht nachträglich.</p>
+          </div>
+        </div>
       </div>
 
       <div className="flex justify-end pt-4">

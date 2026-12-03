@@ -86,7 +86,7 @@ const ServerLogsPlaceholder: React.FC = () => {
     : entries;
 
   return (
-    <div className="space-y-4 max-w-[1100px]">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Server-Logs"
         description="Protokoll aller Änderungen und Aktionen an Modulen und Systemen dieses Servers."
