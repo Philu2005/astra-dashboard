@@ -389,9 +389,10 @@ export const Dashboard = () => {
               ) : activityItems.slice(0, 4).map((activity, idx) => (
                 <div
                   key={idx}
-                  className={`items-center gap-3.5 p-2.5 rounded-xl hover:bg-[#1b1f32]/85 transition-all duration-300 group cursor-pointer border border-transparent hover:border-[#373c53] ${
-                    idx === 3 ? 'hidden md:flex' : idx === 4 ? 'hidden xl:flex' : 'flex'
-                  }`}
+                  className={
+                    // Zeige bis zu 4 Einträge auf allen Breakpoints konsistent
+                    'flex items-center gap-3.5 p-2.5 rounded-xl hover:bg-[#1b1f32]/85 transition-all duration-300 group cursor-pointer border border-transparent hover:border-[#373c53]'
+                  }
                 >
                   <div className="w-10 h-10 rounded-xl bg-[#1f2338] flex items-center justify-center text-[#a18fff] group-hover:text-astra-cyan group-hover:bg-astra-purple/10 transition-all duration-300 border border-[#373c53] shrink-0">
                     <activity.icon className="w-[25px] h-[25px]" />
