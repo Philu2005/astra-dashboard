@@ -1,7 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
-import { History, Clock, FileText, Filter, RefreshCw, Activity, BarChart3, Shield, Ticket, Palette, Users, ChevronRight } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  CalendarDays,
+  Check,
+  ChevronRight,
+  Clock3,
+  FileText,
+  Filter,
+  History,
+  Palette,
+  RefreshCw,
+  Search,
+  Shield,
+  Ticket,
+  Users,
+  X,
+} from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
@@ -22,63 +39,118 @@ const MODULE_ICONS: Record<string, React.ReactNode> = {
   personalization: <Palette className="h-4 w-4" />,
 };
 
-const MODULE_COLORS: Record<string, { bg: string; text: string; border: string; dot: string; glow: string }> = {
-  tickets: { bg: 'bg-blue-500/15', text: 'text-blue-300', border: 'border-blue-500/20', dot: 'bg-blue-400', glow: 'shadow-blue-500/10' },
-  moderation: { bg: 'bg-rose-500/15', text: 'text-rose-300', border: 'border-rose-500/20', dot: 'bg-rose-400', glow: 'shadow-rose-500/10' },
-  roles: { bg: 'bg-violet-500/15', text: 'text-violet-300', border: 'border-violet-500/20', dot: 'bg-violet-400', glow: 'shadow-violet-500/10' },
-  automod: { bg: 'bg-amber-500/15', text: 'text-amber-300', border: 'border-amber-500/20', dot: 'bg-amber-400', glow: 'shadow-amber-500/10' },
-  personalization: { bg: 'bg-emerald-500/15', text: 'text-emerald-300', border: 'border-emerald-500/20', dot: 'bg-emerald-400', glow: 'shadow-emerald-500/10' },
+const MODULE_COLORS: Record<
+    string,
+    { bg: string; text: string; border: string; dot: string; bar: string }
+> = {
+  tickets: {
+    bg: 'bg-sky-400/10',
+    text: 'text-sky-300',
+    border: 'border-sky-400/20',
+    dot: 'bg-sky-300',
+    bar: 'bg-sky-400',
+  },
+  moderation: {
+    bg: 'bg-rose-400/10',
+    text: 'text-rose-300',
+    border: 'border-rose-400/20',
+    dot: 'bg-rose-300',
+    bar: 'bg-rose-400',
+  },
+  roles: {
+    bg: 'bg-violet-400/10',
+    text: 'text-violet-300',
+    border: 'border-violet-400/20',
+    dot: 'bg-violet-300',
+    bar: 'bg-violet-400',
+  },
+  automod: {
+    bg: 'bg-amber-400/10',
+    text: 'text-amber-300',
+    border: 'border-amber-400/20',
+    dot: 'bg-amber-300',
+    bar: 'bg-amber-400',
+  },
+  personalization: {
+    bg: 'bg-emerald-400/10',
+    text: 'text-emerald-300',
+    border: 'border-emerald-400/20',
+    dot: 'bg-emerald-300',
+    bar: 'bg-emerald-400',
+  },
+};
+
+const FALLBACK_STYLE = {
+  bg: 'bg-[#8b90a8]/10',
+  text: 'text-[#a0a6c0]',
+  border: 'border-[#8b90a8]/20',
+  dot: 'bg-[#8b90a8]',
+  bar: 'bg-[#8b90a8]',
 };
 
 const getModuleStyle = (module: string) => {
   const key = module.toLowerCase();
-  for (const [k, v] of Object.entries(MODULE_COLORS)) {
-    if (key.includes(k)) return v;
+  for (const [name, style] of Object.entries(MODULE_COLORS)) {
+    if (key.includes(name)) return style;
   }
-  return { bg: 'bg-[#1a1d35]', text: 'text-[#a0a6c0]', border: 'border-[#2a2f45]', dot: 'bg-[#8b90a8]', glow: '' };
+  return FALLBACK_STYLE;
 };
 
 const getModuleIcon = (module: string) => {
   const key = module.toLowerCase();
-  for (const [k, icon] of Object.entries(MODULE_ICONS)) {
-    if (key.includes(k)) return icon;
+  for (const [name, icon] of Object.entries(MODULE_ICONS)) {
+    if (key.includes(name)) return icon;
   }
   return <Activity className="h-4 w-4" />;
 };
 
 const formatDate = (iso: string) => {
-  try {
-    const d = new Date(iso);
-    const now = new Date();
-    const diffMs = now.getTime() - d.getTime();
-    const diffMin = Math.floor(diffMs / 60000);
-    const diffH = Math.floor(diffMs / 3600000);
-    const diffD = Math.floor(diffMs / 86400000);
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
 
-    if (diffMin < 1) return 'Gerade eben';
-    if (diffMin < 60) return `vor ${diffMin} Min.`;
-    if (diffH < 24) return `vor ${diffH} Std.`;
-    if (diffD < 7) return `vor ${diffD} ${diffD === 1 ? 'Tag' : 'Tagen'}`;
+  const diffMs = Date.now() - date.getTime();
+  const diffMin = Math.floor(diffMs / 60_000);
+  const diffHours = Math.floor(diffMs / 3_600_000);
+  const diffDays = Math.floor(diffMs / 86_400_000);
 
-    return d.toLocaleString('de-DE', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  } catch {
-    return iso;
-  }
+  if (diffMin < 1) return 'Gerade eben';
+  if (diffMin < 60) return `vor ${diffMin} Min.`;
+  if (diffHours < 24) return `vor ${diffHours} Std.`;
+  if (diffDays < 7) return `vor ${diffDays} ${diffDays === 1 ? 'Tag' : 'Tagen'}`;
+
+  return date.toLocaleString('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 };
 
 const formatTime = (iso: string) => {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString('de-DE', { hour: '2-digit', minute: '2-digit' });
-  } catch {
-    return '';
-  }
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString('de-DE', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
+
+const formatDateHeading = (iso: string) => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'Unbekanntes Datum';
+  return date.toLocaleDateString('de-DE', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+};
+
+const getDateKey = (iso: string) => {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'unknown';
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 };
 
 const ServerLogsPlaceholder: React.FC = () => {
@@ -87,293 +159,465 @@ const ServerLogsPlaceholder: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [filterModule, setFilterModule] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   const loadEntries = () => {
     if (!guildId) return;
+
     setLoading(true);
     setError(null);
-    apiClient.get(`/changelog/${guildId}?limit=50`)
-      .then(async (res) => {
-        if (!res.ok) {
-          setError('Logs konnten nicht geladen werden.');
-          setLoading(false);
-          return;
-        }
-        const data = await res.json();
-        if (Array.isArray(data.entries)) {
-          setEntries(data.entries);
-        } else {
-          setEntries([]);
-        }
-      })
-      .catch((e: any) => {
-        setError(e?.message || 'Fehler beim Laden der Logs.');
-      })
-      .finally(() => setLoading(false));
+
+    apiClient
+        .get(`/changelog/${guildId}?limit=50`)
+        .then(async (res) => {
+          if (!res.ok) {
+            setError('Logs konnten nicht geladen werden.');
+            return;
+          }
+
+          const data = await res.json();
+          setEntries(Array.isArray(data.entries) ? data.entries : []);
+        })
+        .catch((e: unknown) => {
+          setError(
+              e instanceof Error ? e.message : 'Fehler beim Laden der Logs.',
+          );
+        })
+        .finally(() => setLoading(false));
   };
 
   useEffect(() => {
     loadEntries();
   }, [guildId]);
 
-  const modules = Array.from(new Set(entries.map(e => e.module))).sort();
-  const filtered = filterModule
-    ? entries.filter(e => e.module === filterModule)
-    : entries;
+  const modules = useMemo(
+      () => Array.from(new Set(entries.map((entry) => entry.module))).sort(),
+      [entries],
+  );
 
-  // Gruppiere Einträge nach Datum
-  const groupedByDate = filtered.reduce<Record<string, LogEntry[]>>((acc, entry) => {
-    const dateKey = new Date(entry.created_at).toLocaleDateString('de-DE', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    return entries.filter((entry) => {
+      const matchesModule = !filterModule || entry.module === filterModule;
+      const matchesSearch =
+          !query ||
+          [
+            entry.module,
+            entry.action,
+            entry.description,
+            entry.user_id,
+          ]
+              .filter(Boolean)
+              .some((value) => value.toLowerCase().includes(query));
+
+      return matchesModule && matchesSearch;
     });
-    if (!acc[dateKey]) acc[dateKey] = [];
-    acc[dateKey].push(entry);
-    return acc;
-  }, {});
+  }, [entries, filterModule, search]);
+
+  const groupedByDate = useMemo(() => {
+    const groups = new Map<string, LogEntry[]>();
+
+    filtered.forEach((entry) => {
+      const key = getDateKey(entry.created_at);
+      const group = groups.get(key) ?? [];
+      group.push(entry);
+      groups.set(key, group);
+    });
+
+    return Array.from(groups.entries()).sort((a, b) => {
+      if (a[0] === 'unknown') return 1;
+      if (b[0] === 'unknown') return -1;
+      return new Date(b[0]).getTime() - new Date(a[0]).getTime();
+    });
+  }, [filtered]);
+
+  const moduleCounts = useMemo(
+      () =>
+          modules
+              .map((module) => ({
+                module,
+                count: entries.filter((entry) => entry.module === module).length,
+              }))
+              .sort((a, b) => b.count - a.count),
+      [entries, modules],
+  );
+
+  const topModules = moduleCounts.slice(0, 3);
+  const activeModuleCount = modules.length;
+  const latestEntry = entries[0];
 
   return (
-    <div className="space-y-5">
-      <SettingsPageHeader
-        heading="Server-Logs"
-        description="Protokoll aller Änderungen und Aktionen an Modulen und Systemen dieses Servers."
-      />
+      <div className="space-y-6">
+        <SettingsPageHeader
+            heading="Server-Logs"
+            description="Alle Änderungen und Aktionen an Modulen und Systemen dieses Servers im Überblick."
+        />
 
-      {/* Statistik-Karten */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#2a2f45] bg-[#111522] p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <BarChart3 className="h-4 w-4 text-[#7de3ff]" />
-            <span className="text-[0.75rem] font-medium text-[#8b8fad] uppercase tracking-wider">Gesamt</span>
+        {/* Overview */}
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <div className="group relative overflow-hidden rounded-2xl border border-[#292e43] bg-[#111522] p-4 transition-colors hover:border-[#414865] sm:p-5">
+            <div className="pointer-events-none absolute -right-7 -top-8 h-24 w-24 rounded-full bg-[#7de3ff]/[0.06] blur-2xl" />
+            <div className="relative flex items-center justify-between gap-2">
+              <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">Einträge</span>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#7de3ff]">
+                <BarChart3 className="h-4 w-4" />
+              </div>
+            </div>
+            <p className="relative mt-4 text-2xl font-bold tracking-tight text-white tabular-nums">{entries.length}</p>
+            <p className="relative mt-1 text-[0.72rem] text-[#68718d]">Geladene Protokolleinträge</p>
           </div>
-          <p className="text-2xl font-bold text-white">{entries.length}</p>
+
+          <div className="rounded-2xl border border-[#292e43] bg-[#111522] p-4 transition-colors hover:border-[#414865] sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">Aktive Module</span>
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/15 bg-violet-400/[0.07] text-violet-300">
+                <Activity className="h-4 w-4" />
+              </div>
+            </div>
+            <p className="mt-4 text-2xl font-bold tracking-tight text-white tabular-nums">{activeModuleCount}</p>
+            <p className="mt-1 text-[0.72rem] text-[#68718d]">Module mit protokollierten Aktionen</p>
+          </div>
+
+          {topModules.map(({ module, count }, index) => {
+            const style = getModuleStyle(module);
+            return (
+                <div key={module} className="rounded-2xl border border-[#292e43] bg-[#111522] p-4 transition-colors hover:border-[#414865] sm:p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">{index === 0 ? 'Top-Modul' : `Modul ${index + 1}`}</span>
+                    <div className={cn('flex h-9 w-9 items-center justify-center rounded-xl border', style.bg, style.border, style.text)}>
+                      {getModuleIcon(module)}
+                    </div>
+                  </div>
+                  <p className="mt-4 truncate text-base font-semibold text-white" title={module}>{module}</p>
+                  <p className="mt-1 text-[0.72rem] text-[#68718d]">{count} {count === 1 ? 'Eintrag' : 'Einträge'}</p>
+                </div>
+            );
+          })}
+
+          {topModules.length === 0 && (
+              <div className="col-span-2 rounded-2xl border border-[#292e43] bg-[#111522] p-5">
+                <p className="text-sm text-[#68718d]">Noch keine Modulaktivität vorhanden.</p>
+              </div>
+          )}
         </div>
-        {modules.slice(0, 3).map(mod => {
-          const style = getModuleStyle(mod);
-          const count = entries.filter(e => e.module === mod).length;
-          return (
-            <div key={mod} className="rounded-xl border border-[#2a2f45] bg-[#111522] p-4">
-              <div className="flex items-center gap-2 mb-2">
-                <div className={cn('h-2 w-2 rounded-full', style.dot)} />
-                <span className="text-[0.75rem] font-medium text-[#8b8fad] uppercase tracking-wider truncate">{mod}</span>
-              </div>
-              <p className="text-2xl font-bold text-white">{count}</p>
-            </div>
-          );
-        })}
-      </div>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px] items-start">
-        {/* Hauptbereich: Log-Einträge */}
-        <div className="space-y-4 min-w-0">
-          {/* Filter-Leiste */}
-          <div className="flex items-center gap-2 flex-wrap rounded-xl border border-[#2a2f45] bg-[#111522] p-3">
-            <Filter className="h-4 w-4 text-[#6b7194] shrink-0" />
-            <button
-              type="button"
-              onClick={() => setFilterModule(null)}
-              className={cn(
-                'px-3 py-1.5 rounded-lg text-[0.8rem] font-medium transition-colors',
-                !filterModule
-                  ? 'bg-astra-purple/15 text-astra-purple'
-                  : 'text-[#8b8fad] hover:text-white hover:bg-white/5'
-              )}
-            >
-              Alle
-            </button>
-            {modules.map(mod => {
-              const style = getModuleStyle(mod);
-              return (
-                <button
-                  key={mod}
-                  type="button"
-                  onClick={() => setFilterModule(mod === filterModule ? null : mod)}
-                  className={cn(
-                    'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.8rem] font-medium transition-colors',
-                    filterModule === mod
-                      ? cn(style.bg, style.text)
-                      : 'text-[#8b8fad] hover:text-white hover:bg-white/5'
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+          {/* Main log panel */}
+          <main className="min-w-0 space-y-4">
+            {/* Toolbar */}
+            <section className="rounded-2xl border border-[#292e43] bg-[#111522] p-3 sm:p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <div className="relative min-w-0 flex-1">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#68718d]" />
+                  <input
+                      value={search}
+                      onChange={(event) => setSearch(event.target.value)}
+                      placeholder="Logs durchsuchen …"
+                      aria-label="Logs durchsuchen"
+                      className="h-10 w-full rounded-xl border border-[#30364d] bg-[#0c0f19] pl-10 pr-10 text-[0.82rem] text-[#e5e9f8] outline-none transition placeholder:text-[#606984] hover:border-[#414865] focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20"
+                  />
+                  {search && (
+                      <button
+                          type="button"
+                          onClick={() => setSearch('')}
+                          aria-label="Suche löschen"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#737b98] transition hover:bg-white/[0.06] hover:text-white"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
                   )}
+                </div>
+
+                <button
+                    type="button"
+                    onClick={loadEntries}
+                    disabled={loading}
+                    className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#343951] bg-[#1a1d2b] px-4 text-[0.8rem] font-semibold text-[#c5cbe0] transition hover:border-[#4b46c8]/60 hover:bg-[#222640] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {getModuleIcon(mod)}
-                  {mod}
+                  <RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')} />
+                  Aktualisieren
                 </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={loadEntries}
-              disabled={loading}
-              className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.8rem] font-medium text-[#8b8fad] hover:text-white hover:bg-white/5 transition-colors disabled:opacity-50"
-            >
-              <RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')} />
-              Aktualisieren
-            </button>
-          </div>
-
-          {/* Log-Liste */}
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#0d1017] overflow-hidden">
-            {/* Header */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#2a2f45]/60 bg-[#111522]/50">
-              <div className="flex items-center gap-2.5">
-                <History className="h-4.5 w-4.5 text-astra-accent" />
-                <span className="font-semibold text-[0.9rem] text-[#dbe3ff]">Ereignisprotokoll</span>
               </div>
-              <span className="text-[0.78rem] text-[#555a73] bg-[#1a1d35] px-2.5 py-1 rounded-md">
-                {filtered.length} {filtered.length === 1 ? 'Eintrag' : 'Einträge'}
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#292e43]/70 pt-3">
+                <div className="mr-1 flex items-center gap-2 text-[#737b98]">
+                  <Filter className="h-3.5 w-3.5" />
+                  <span className="text-[0.72rem] font-semibold uppercase tracking-wider">Modul</span>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={() => setFilterModule(null)}
+                    aria-pressed={!filterModule}
+                    className={cn(
+                        'rounded-lg border px-3 py-1.5 text-[0.75rem] font-semibold transition',
+                        !filterModule
+                            ? 'border-[#625bd8]/35 bg-[#4b46c8]/20 text-[#c2beff]'
+                            : 'border-transparent bg-white/[0.025] text-[#858da8] hover:bg-white/[0.06] hover:text-white',
+                    )}
+                >
+                  Alle
+                </button>
+
+                {modules.map((module) => {
+                  const style = getModuleStyle(module);
+                  const active = filterModule === module;
+                  return (
+                      <button
+                          key={module}
+                          type="button"
+                          onClick={() => setFilterModule(active ? null : module)}
+                          aria-pressed={active}
+                          className={cn(
+                              'inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.75rem] font-semibold transition',
+                              active
+                                  ? cn(style.bg, style.text, style.border)
+                                  : 'border-transparent bg-white/[0.025] text-[#858da8] hover:bg-white/[0.06] hover:text-white',
+                          )}
+                      >
+                        {getModuleIcon(module)}
+                        {module}
+                      </button>
+                  );
+                })}
+
+                {(filterModule || search) && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                          setFilterModule(null);
+                          setSearch('');
+                        }}
+                        className="ml-auto inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[0.72rem] font-medium text-[#8f97b1] transition hover:bg-white/[0.05] hover:text-white"
+                    >
+                      <X className="h-3 w-3" />
+                      Filter zurücksetzen
+                    </button>
+                )}
+              </div>
+            </section>
+
+            {/* Log list */}
+            <section className="overflow-hidden rounded-2xl border border-[#292e43] bg-[#0f121c] shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#292e43] bg-[#111522]/80 px-4 py-4 sm:px-5">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#7de3ff]">
+                    <History className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-[0.88rem] font-semibold text-[#e5e9f8]">Ereignisprotokoll</h3>
+                    <p className="mt-0.5 text-[0.7rem] text-[#68718d]">Chronologische Übersicht der Serveraktionen</p>
+                  </div>
+                </div>
+
+                <span className="rounded-lg border border-[#343951] bg-[#1a1d2b] px-2.5 py-1.5 text-[0.72rem] font-semibold text-[#aeb6d0] tabular-nums">
+                {filtered.length} / {entries.length} Einträge
               </span>
-            </div>
+              </div>
 
-            {/* Content */}
-            <div className="p-2">
-              {loading ? (
-                <div className="flex items-center justify-center gap-3 py-16 text-[#6b7194]">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
-                  <span className="text-[0.85rem]">Logs werden geladen…</span>
-                </div>
-              ) : error ? (
-                <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-[0.85rem] text-red-300 m-2">
-                  {error}
-                </div>
-              ) : filtered.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-4 py-16 text-[#6b7194]">
-                  <div className="h-14 w-14 rounded-2xl bg-[#1a1d35] flex items-center justify-center">
-                    <FileText className="h-7 w-7" />
-                  </div>
-                  <div className="text-center">
-                    <p className="text-[0.9rem] font-medium text-[#8b8fad]">
-                      {filterModule
-                        ? `Keine Einträge für „${filterModule}" gefunden.`
-                        : 'Noch keine Änderungen protokolliert.'}
-                    </p>
-                    <p className="text-[0.8rem] text-[#555a73] mt-1">
-                      Änderungen an Modulen werden hier automatisch erfasst.
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-1">
-                  {Object.entries(groupedByDate).map(([dateLabel, dateEntries]) => (
-                    <div key={dateLabel}>
-                      {/* Datums-Separator */}
-                      <div className="flex items-center gap-3 px-3 py-2">
-                        <span className="text-[0.72rem] font-semibold text-[#555a73] uppercase tracking-wider whitespace-nowrap">
-                          {dateLabel}
-                        </span>
-                        <div className="flex-1 h-px bg-[#2a2f45]/40" />
+              <div className="p-3 sm:p-4">
+                {loading ? (
+                    <div className="flex flex-col items-center justify-center gap-3 py-16 text-[#737b98]">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#4b46c8]/25 bg-[#4b46c8]/10">
+                        <RefreshCw className="h-5 w-5 animate-spin text-[#8d87ff]" />
                       </div>
+                      <span className="text-[0.82rem]">Logs werden geladen …</span>
+                    </div>
+                ) : error ? (
+                    <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-rose-400/15 bg-rose-400/[0.04] px-5 py-12 text-center">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-400/10 text-rose-300">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <p className="text-[0.84rem] font-medium text-rose-200">{error}</p>
+                      <button
+                          type="button"
+                          onClick={loadEntries}
+                          className="mt-1 inline-flex items-center gap-2 rounded-lg border border-[#343951] bg-[#1a1d2b] px-3 py-2 text-[0.76rem] font-semibold text-[#c5cbe0] transition hover:border-[#4b46c8]/60 hover:text-white"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        Erneut versuchen
+                      </button>
+                    </div>
+                ) : filtered.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center gap-3 py-16 text-center">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#343951] bg-[#171b2a] text-[#737b98]">
+                        <FileText className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <p className="text-[0.88rem] font-semibold text-[#c5cbe0]">
+                          {filterModule || search ? 'Keine passenden Einträge' : 'Noch keine Logs vorhanden'}
+                        </p>
+                        <p className="mt-1 max-w-sm text-[0.76rem] leading-relaxed text-[#68718d]">
+                          {filterModule || search
+                              ? 'Passe deine Suche oder den ausgewählten Modulfilter an.'
+                              : 'Änderungen an Modulen werden hier automatisch protokolliert.'}
+                        </p>
+                      </div>
+                      {(filterModule || search) && (
+                          <button
+                              type="button"
+                              onClick={() => {
+                                setFilterModule(null);
+                                setSearch('');
+                              }}
+                              className="mt-1 text-[0.76rem] font-semibold text-[#9b96ff] transition hover:text-white"
+                          >
+                            Filter zurücksetzen
+                          </button>
+                      )}
+                    </div>
+                ) : (
+                    <div className="space-y-5">
+                      {groupedByDate.map(([dateKey, dateEntries]) => (
+                          <div key={dateKey}>
+                            <div className="mb-2 flex items-center gap-3 px-1">
+                        <span className="whitespace-nowrap text-[0.69rem] font-bold uppercase tracking-[0.12em] text-[#77809c]">
+                          {dateKey === 'unknown'
+                              ? 'Unbekanntes Datum'
+                              : formatDateHeading(dateEntries[0].created_at)}
+                        </span>
+                              <div className="h-px flex-1 bg-gradient-to-r from-[#343951]/80 to-transparent" />
+                              <span className="rounded-md bg-[#1a1d2b] px-2 py-0.5 text-[0.66rem] font-semibold text-[#737b98] tabular-nums">
+                          {dateEntries.length}
+                        </span>
+                            </div>
 
-                      {/* Einträge für dieses Datum */}
-                      <div className="space-y-0.5">
-                        {dateEntries.map((entry) => {
-                          const style = getModuleStyle(entry.module);
-                          return (
-                            <div
-                              key={entry.id}
-                              className="group flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#151929] transition-colors cursor-default"
-                            >
-                              {/* Modul-Icon */}
-                              <div className={cn(
-                                'h-9 w-9 rounded-lg flex items-center justify-center shrink-0 shadow-sm',
-                                style.bg, style.text, style.glow
-                              )}>
-                                {getModuleIcon(entry.module)}
-                              </div>
+                            <div className="space-y-1">
+                              {dateEntries.map((entry) => {
+                                const style = getModuleStyle(entry.module);
+                                return (
+                                    <article
+                                        key={entry.id}
+                                        className="group flex min-w-0 items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition duration-150 hover:border-[#343951]/70 hover:bg-[#171b29] sm:items-center sm:px-3.5"
+                                    >
+                                      <div className={cn(
+                                          'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:mt-0',
+                                          style.bg,
+                                          style.border,
+                                          style.text,
+                                      )}>
+                                        {getModuleIcon(entry.module)}
+                                      </div>
 
-                              {/* Inhalt */}
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 mb-0.5">
-                                  <span className={cn(
-                                    'text-[0.7rem] font-semibold uppercase tracking-wider',
-                                    style.text
-                                  )}>
+                                      <div className="min-w-0 flex-1">
+                                        <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                  <span className={cn('text-[0.69rem] font-bold uppercase tracking-[0.09em]', style.text)}>
                                     {entry.module}
                                   </span>
-                                  {entry.action && (
-                                    <>
-                                      <ChevronRight className="h-3 w-3 text-[#555a73]" />
-                                      <span className="text-[0.7rem] font-medium text-[#9298b4]">
+                                          {entry.action && (
+                                              <>
+                                                <ChevronRight className="h-3 w-3 shrink-0 text-[#59617e]" />
+                                                <span className="truncate text-[0.7rem] font-medium text-[#929bb5]">
                                         {entry.action}
                                       </span>
-                                    </>
-                                  )}
-                                </div>
-                                <p className="text-[0.82rem] text-[#d4d8eb] leading-snug truncate">
-                                  {entry.description}
-                                </p>
-                              </div>
+                                              </>
+                                          )}
+                                        </div>
+                                        <p className="break-words text-[0.8rem] leading-relaxed text-[#d3d8e9]">
+                                          {entry.description}
+                                        </p>
+                                      </div>
 
-                              {/* Zeitstempel */}
-                              <div className="shrink-0 text-right">
-                                <span className="text-[0.72rem] text-[#555a73] flex items-center gap-1">
-                                  <Clock className="h-3 w-3" />
+                                      <div className="flex shrink-0 flex-col items-end gap-1 pl-1">
+                                <span className="inline-flex items-center gap-1.5 text-[0.69rem] font-medium text-[#8b94ae]">
+                                  <Clock3 className="h-3 w-3 text-[#626b88]" />
+                                  {formatTime(entry.created_at)}
+                                </span>
+                                        <span className="hidden text-[0.65rem] text-[#626b88] sm:block">
                                   {formatDate(entry.created_at)}
                                 </span>
-                              </div>
+                                      </div>
+                                    </article>
+                                );
+                              })}
                             </div>
-                          );
-                        })}
-                      </div>
+                          </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Sidebar */}
-        <div className="space-y-4">
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#111522] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#2a2f45]/60">
-              <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-[#7de3ff]" />
-                <span className="text-[0.85rem] font-semibold text-[#dbe3ff]">Modul-Aktivität</span>
+                )}
               </div>
-            </div>
-            <div className="p-4 space-y-3.5">
-              {modules.length === 0 && !loading ? (
-                <p className="text-[0.8rem] text-[#6b7194]">Keine Module protokolliert.</p>
-              ) : (
-                modules.map(mod => {
-                  const style = getModuleStyle(mod);
-                  const count = entries.filter(e => e.module === mod).length;
-                  const pct = entries.length > 0 ? Math.round((count / entries.length) * 100) : 0;
-                  return (
-                    <div key={mod}>
-                      <div className="flex items-center justify-between text-[0.82rem] mb-1.5">
-                        <span className={cn('flex items-center gap-1.5 font-medium', style.text)}>
-                          {getModuleIcon(mod)}
-                          {mod}
-                        </span>
-                        <span className="text-[#dbe3ff] font-semibold text-[0.8rem]">{count}</span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-[#1a1d35] overflow-hidden">
-                        <div
-                          className={cn('h-full rounded-full transition-all duration-500', style.dot)}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
+            </section>
+          </main>
 
-          <div className="rounded-2xl border border-astra-purple/20 bg-astra-purple/5 p-4">
-            <div className="flex items-center gap-2 mb-2.5">
-              <History className="h-4 w-4 text-astra-purple" />
-              <h4 className="font-bold text-[0.82rem] text-astra-purple">Über Server-Logs</h4>
-            </div>
-            <p className="text-[0.8rem] leading-relaxed text-[#8fa1c6]">
-              Hier werden alle Konfigurationsänderungen an Modulen automatisch protokolliert. Die Logs helfen dir, Änderungen nachzuvollziehen und bei Bedarf Fehler zu identifizieren.
-            </p>
-          </div>
+          {/* Sidebar */}
+          <aside className="space-y-4">
+            <section className="overflow-hidden rounded-2xl border border-[#292e43] bg-[#111522]">
+              <div className="flex items-center justify-between border-b border-[#292e43]/80 px-4 py-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#7de3ff]">
+                    <Activity className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-[0.82rem] font-semibold text-[#e0e5f5]">Modul-Aktivität</h3>
+                    <p className="text-[0.68rem] text-[#68718d]">Verteilung der Logs</p>
+                  </div>
+                </div>
+                <span className="text-[0.7rem] font-semibold text-[#737b98] tabular-nums">{modules.length}</span>
+              </div>
+
+              <div className="space-y-4 p-4">
+                {moduleCounts.length === 0 ? (
+                    <p className="py-3 text-[0.78rem] text-[#68718d]">Keine Module protokolliert.</p>
+                ) : (
+                    moduleCounts.map(({ module, count }) => {
+                      const style = getModuleStyle(module);
+                      const percentage = entries.length > 0
+                          ? Math.round((count / entries.length) * 100)
+                          : 0;
+
+                      return (
+                          <div key={module}>
+                            <div className="mb-2 flex items-center justify-between gap-3">
+                        <span className={cn('flex min-w-0 items-center gap-2 truncate text-[0.76rem] font-semibold', style.text)}>
+                          {getModuleIcon(module)}
+                          <span className="truncate">{module}</span>
+                        </span>
+                              <span className="shrink-0 text-[0.74rem] font-semibold text-[#c8cee1] tabular-nums">{count}</span>
+                            </div>
+                            <div className="h-1.5 overflow-hidden rounded-full bg-[#202538]">
+                              <div
+                                  className={cn('h-full rounded-full transition-[width] duration-500', style.bar)}
+                                  style={{ width: `${percentage}%` }}
+                              />
+                            </div>
+                            <p className="mt-1 text-right text-[0.65rem] text-[#626b88]">{percentage}%</p>
+                          </div>
+                      );
+                    })
+                )}
+              </div>
+            </section>
+
+            <section className="rounded-2xl border border-[#4b46c8]/25 bg-gradient-to-br from-[#4b46c8]/[0.12] to-[#111522] p-4">
+              <div className="mb-3 flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#8d87ff]/20 bg-[#4b46c8]/20 text-[#a5a1ff]">
+                  <History className="h-4 w-4" />
+                </div>
+                <h3 className="text-[0.82rem] font-semibold text-[#c5c1ff]">Über Server-Logs</h3>
+              </div>
+              <p className="text-[0.76rem] leading-relaxed text-[#929bb8]">
+                Hier werden Konfigurationsänderungen an Modulen automatisch protokolliert. So kannst du nachvollziehen, was auf deinem Server geändert wurde.
+              </p>
+            </section>
+
+            <section className="rounded-2xl border border-[#292e43] bg-[#111522] p-4">
+              <div className="mb-2 flex items-center gap-2 text-[#858da8]">
+                <CalendarDays className="h-3.5 w-3.5" />
+                <span className="text-[0.7rem] font-semibold uppercase tracking-wider">Letzte Aktivität</span>
+              </div>
+              {latestEntry ? (
+                  <>
+                    <p className="text-[0.82rem] font-semibold text-[#e0e5f5]">{latestEntry.module}</p>
+                    <p className="mt-1 text-[0.72rem] text-[#737b98]">{formatDate(latestEntry.created_at)}</p>
+                  </>
+              ) : (
+                  <p className="text-[0.76rem] text-[#68718d]">Noch keine Aktivität vorhanden.</p>
+              )}
+            </section>
+          </aside>
         </div>
       </div>
-    </div>
   );
 };
 
