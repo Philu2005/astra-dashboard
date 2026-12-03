@@ -279,45 +279,57 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       {showCreate && (
         <div className="grid gap-3 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-3">
+            {/* Card 1: Grundeinstellungen */}
             <SettingsCard
               size="sm"
               header={
                 <div>
-                  <h3 className="text-[#c1c7de] font-medium">Panel Konfiguration</h3>
-                  <p className="text-[#8a90ad] text-sm mt-1">Lege die grundlegenden Einstellungen für dein Panel fest.</p>
+                  <h3 className="text-[#c1c7de] font-medium">Grundeinstellungen</h3>
+                  <p className="text-[#8a90ad] text-sm mt-1">Zielkanal und Darstellungsstil für das Panel.</p>
+                </div>
+              }
+            >
+              <div className="grid gap-2.5 md:grid-cols-2 mt-2.5">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
+                    <Hash className="w-3 h-3" /> Zielkanal
+                  </label>
+                  <DiscordSelect
+                    kind="channel"
+                    items={channelEntities}
+                    value={formData.channel_id}
+                    onChange={(val) => setFormData({ ...formData, channel_id: val })}
+                    placeholder="Kanal auswählen..."
+                    groupByCategory
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
+                    <List className="w-3 h-3" /> Stil
+                  </label>
+                  <StyledSelect
+                    options={[
+                      { value: 'buttons', label: 'Buttons (Knöpfe)' },
+                      { value: 'select', label: 'Auswahlmenü (Select)' }
+                    ]}
+                    value={formData.style}
+                    onChange={(val: any) => setFormData({ ...formData, style: val })}
+                  />
+                </div>
+              </div>
+            </SettingsCard>
+
+            {/* Card 2: Embed-Inhalt */}
+            <SettingsCard
+              size="sm"
+              header={
+                <div>
+                  <h3 className="text-[#c1c7de] font-medium">Embed-Inhalt</h3>
+                  <p className="text-[#8a90ad] text-sm mt-1">Titel, Beschreibung und Text des Embed-Panels.</p>
                 </div>
               }
             >
               <div className="space-y-3 mt-2.5">
-                <div className="grid gap-2.5 md:grid-cols-2">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
-                      <Hash className="w-3 h-3" /> Zielkanal
-                    </label>
-                    <DiscordSelect
-                      kind="channel"
-                      items={channelEntities}
-                      value={formData.channel_id}
-                      onChange={(val) => setFormData({ ...formData, channel_id: val })}
-                      placeholder="Kanal auswählen..."
-                      groupByCategory
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
-                      <List className="w-3 h-3" /> Stil
-                    </label>
-                    <StyledSelect
-                      options={[
-                        { value: 'buttons', label: 'Buttons (Knöpfe)' },
-                        { value: 'select', label: 'Auswahlmenü (Select)' }
-                      ]}
-                      value={formData.style}
-                      onChange={(val: any) => setFormData({ ...formData, style: val })}
-                    />
-                  </div>
-                </div>
-
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Titel</label>
                   <StyledInput
@@ -327,7 +339,6 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     className="bg-[#0a0d1a]"
                   />
                 </div>
-
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Beschreibung (Optional)</label>
                   <StyledTextarea
@@ -337,54 +348,62 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     className="bg-[#0a0d1a] min-h-[100px]"
                   />
                 </div>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <div className="space-y-1.5 md:col-span-1">
-                    <ColorPicker
-                      label="Embed-Farbe"
-                      value={typeof formData.embed_color === 'string' ? (formData.embed_color?.toString() || '#3498db') : (typeof formData.embed_color === 'number' ? `#${Number(formData.embed_color).toString(16).padStart(6, '0')}` : '#3498db')}
-                      onChange={(hex) => setFormData({ ...formData, embed_color: (hex || '').replace('#','') })}
-                    />
-                  </div>
-                  <div className="space-y-1.5 md:col-span-1">
-                    <ImageUpload
-                      label="Embed Bild"
-                      value={formData.embed_image || null}
-                      aspect="banner"
-                      hint="PNG, JPG, WEBP, GIF (max 10MB)"
-                      onChange={async (url, file) => {
-                        if (file) {
-                          try {
-                            const res = await uploadsApi.uploadReactionRoleImage(guildId, file, 'image');
-                            setFormData({ ...formData, embed_image: res.url });
-                          } catch (e) {
-                            console.error(e);
-                          }
-                        } else {
-                          setFormData({ ...formData, embed_image: url || '' });
+              </div>
+            </SettingsCard>
+
+            {/* Card 3: Embed-Gestaltung */}
+            <SettingsCard
+              size="sm"
+              header={
+                <div>
+                  <h3 className="text-[#c1c7de] font-medium">Embed-Gestaltung</h3>
+                  <p className="text-[#8a90ad] text-sm mt-1">Farbe, Bild und Thumbnail für das Embed.</p>
+                </div>
+              }
+            >
+              <div className="space-y-3 mt-2.5">
+                <ColorPicker
+                  label="Embed-Farbe"
+                  value={typeof formData.embed_color === 'string' ? (formData.embed_color?.toString() || '#3498db') : (typeof formData.embed_color === 'number' ? `#${Number(formData.embed_color).toString(16).padStart(6, '0')}` : '#3498db')}
+                  onChange={(hex) => setFormData({ ...formData, embed_color: (hex || '').replace('#','') })}
+                />
+                <div className="grid gap-3 md:grid-cols-2">
+                  <ImageUpload
+                    label="Embed Bild"
+                    value={formData.embed_image || null}
+                    aspect="banner"
+                    hint="PNG, JPG, WEBP, GIF (max 10MB)"
+                    onChange={async (url, file) => {
+                      if (file) {
+                        try {
+                          const res = await uploadsApi.uploadReactionRoleImage(guildId, file, 'image');
+                          setFormData({ ...formData, embed_image: res.url });
+                        } catch (e) {
+                          console.error(e);
                         }
-                      }}
-                    />
-                  </div>
-                  <div className="space-y-1.5 md:col-span-1">
-                    <ImageUpload
-                      label="Embed Thumbnail"
-                      value={formData.embed_thumbnail || null}
-                      aspect="square"
-                      hint="PNG, JPG, WEBP, GIF (max 10MB)"
-                      onChange={async (url, file) => {
-                        if (file) {
-                          try {
-                            const res = await uploadsApi.uploadReactionRoleImage(guildId, file, 'thumbnail');
-                            setFormData({ ...formData, embed_thumbnail: res.url });
-                          } catch (e) {
-                            console.error(e);
-                          }
-                        } else {
-                          setFormData({ ...formData, embed_thumbnail: url || '' });
+                      } else {
+                        setFormData({ ...formData, embed_image: url || '' });
+                      }
+                    }}
+                  />
+                  <ImageUpload
+                    label="Embed Thumbnail"
+                    value={formData.embed_thumbnail || null}
+                    aspect="square"
+                    hint="PNG, JPG, WEBP, GIF (max 10MB)"
+                    onChange={async (url, file) => {
+                      if (file) {
+                        try {
+                          const res = await uploadsApi.uploadReactionRoleImage(guildId, file, 'thumbnail');
+                          setFormData({ ...formData, embed_thumbnail: res.url });
+                        } catch (e) {
+                          console.error(e);
                         }
-                      }}
-                    />
-                  </div>
+                      } else {
+                        setFormData({ ...formData, embed_thumbnail: url || '' });
+                      }
+                    }}
+                  />
                 </div>
               </div>
             </SettingsCard>

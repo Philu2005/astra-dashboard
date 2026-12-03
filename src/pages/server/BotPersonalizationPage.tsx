@@ -607,9 +607,8 @@ const BotPersonalizationPage: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
           {/* Left: Settings */}
           <div className="space-y-4">
-            <SettingsCard title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
-              <div className="space-y-4">
-              {/* A. Nickname */}
+            {/* Card 1: Nickname */}
+            <SettingsCard title="Server-Nickname" description="Ändere den Anzeigenamen von Astra auf diesem Server.">
               <div className="space-y-2">
                 <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>
                 <div className="flex gap-3">
@@ -637,70 +636,62 @@ const BotPersonalizationPage: React.FC = () => {
                 </div>
                 <p className="text-[0.8rem] text-[#6b7194]">Leer = wieder zum Standardnamen Astra.</p>
               </div>
+            </SettingsCard>
 
-              {/* Divider */}
-              <hr className="border-[#2a2f45]/60" />
-
-              {/* B. Avatar & Banner */}
-              <div className="space-y-2">
-                <label className="text-[0.88rem] font-medium text-[#c1c7de]">Profilbild & Banner</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                  <ImageUploadArea
-                    label="Profilbild hochladen"
-                    // Upload-Feld selbst: KEINE Standardbilder anzeigen
-                    currentUrl={(
-                      localAvatarPreview || ((data && data.avatar_path !== null)
-                        ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
-                        : null)
-                    ) as string | null}
-                    localPreview={localAvatarPreview}
-                    uploading={avatarUploading}
-                    aspect="square"
-                    onFileSelect={handleAvatarSelect}
-                    onRemove={handleAvatarRemove}
-                    hasImage={!!(data && data.avatar_path !== null)}
-                    removing={avatarRemoving}
-                  />
-                  <ImageUploadArea
-                    label="Banner hochladen"
-                    // Upload-Feld selbst: KEINE Standardbilder anzeigen
-                    currentUrl={(
-                      localBannerPreview || ((data && data.banner_path !== null)
-                        ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
-                        : null)
-                    ) as string | null}
-                    localPreview={localBannerPreview}
-                    uploading={bannerUploading}
-                    aspect="banner"
-                    onFileSelect={handleBannerSelect}
-                    onRemove={handleBannerRemove}
-                    hasImage={!!(data && data.banner_path !== null)}
-                    removing={bannerRemoving}
-                  />
-                </div>
+            {/* Card 2: Avatar & Banner */}
+            <SettingsCard title="Profilbild & Banner" description="Lade ein individuelles Profilbild und Banner für diesen Server hoch.">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                <ImageUploadArea
+                  label="Profilbild hochladen"
+                  // Upload-Feld selbst: KEINE Standardbilder anzeigen
+                  currentUrl={(
+                    localAvatarPreview || ((data && data.avatar_path !== null)
+                      ? `${personalizationApi.imageUrl(guildId!, 'avatar')}?v=${encodeURIComponent(data.avatar_path ?? '')}`
+                      : null)
+                  ) as string | null}
+                  localPreview={localAvatarPreview}
+                  uploading={avatarUploading}
+                  aspect="square"
+                  onFileSelect={handleAvatarSelect}
+                  onRemove={handleAvatarRemove}
+                  hasImage={!!(data && data.avatar_path !== null)}
+                  removing={avatarRemoving}
+                />
+                <ImageUploadArea
+                  label="Banner hochladen"
+                  // Upload-Feld selbst: KEINE Standardbilder anzeigen
+                  currentUrl={(
+                    localBannerPreview || ((data && data.banner_path !== null)
+                      ? `${personalizationApi.imageUrl(guildId!, 'banner')}?v=${encodeURIComponent(data.banner_path ?? '')}`
+                      : null)
+                  ) as string | null}
+                  localPreview={localBannerPreview}
+                  uploading={bannerUploading}
+                  aspect="banner"
+                  onFileSelect={handleBannerSelect}
+                  onRemove={handleBannerRemove}
+                  hasImage={!!(data && data.banner_path !== null)}
+                  removing={bannerRemoving}
+                />
               </div>
+            </SettingsCard>
 
-              {/* Divider */}
-              <hr className="border-[#2a2f45]/60" />
-
-              {/* C. Reset */}
-              <div className="space-y-2">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-[0.88rem] font-medium text-[#c1c7de]">Alles zurücksetzen</p>
-                    <p className="text-[0.8rem] text-[#6b7194] mt-0.5">Setzt alles auf das normale Astra-Profil zurück.</p>
-                  </div>
-                  <StyledButton
-                    variant="danger"
-                    size="sm"
-                    onClick={() => setResetDialogOpen(true)}
-                    leftIcon={<RotateCcw className="h-4 w-4" />}
-                  >
-                    Zurücksetzen
-                  </StyledButton>
+            {/* Card 3: Reset */}
+            <SettingsCard title="Gefahrenzone" description="Setze alle Personalisierungen auf die Standardwerte zurück.">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[0.88rem] font-medium text-[#c1c7de]">Alles zurücksetzen</p>
+                  <p className="text-[0.8rem] text-[#6b7194] mt-0.5">Setzt alles auf das normale Astra-Profil zurück.</p>
                 </div>
+                <StyledButton
+                  variant="danger"
+                  size="sm"
+                  onClick={() => setResetDialogOpen(true)}
+                  leftIcon={<RotateCcw className="h-4 w-4" />}
+                >
+                  Zurücksetzen
+                </StyledButton>
               </div>
-            </div>
             </SettingsCard>
           </div>
 
