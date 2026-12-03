@@ -24,6 +24,7 @@ from app.tickets.router import router as tickets_router
 from app.personalization.router import router as personalization_router
 from app.changelog.router import router as changelog_router
 from app.roles.router import router as roles_router
+from app.uploads.router import router as uploads_router
 
 
 logging.basicConfig(level=logging.INFO)
@@ -91,6 +92,11 @@ ASSETS_DIR = DOCS_DIR / "assets"
 # Statische Assets mounten (CSS/JS/Favicon)
 app.mount("/api/docs/assets", StaticFiles(directory=str(ASSETS_DIR)), name="swagger-assets")
 
+# Öffentliche Uploads (für Reaction-Role-Embed-Bilder etc.)
+UPLOADS_DIR = Path(__file__).parent.parent / "uploads_data"
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+
 
 @app.get("/api/docs", include_in_schema=False)
 async def swagger_docs_page() -> FileResponse:
@@ -141,6 +147,7 @@ app.include_router(tickets_router)
 app.include_router(personalization_router)
 app.include_router(changelog_router)
 app.include_router(roles_router)
+app.include_router(uploads_router)
 
 
 # Health check – available at both /health (direct) and /api/health (via reverse proxy)

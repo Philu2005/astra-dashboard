@@ -12,6 +12,9 @@ import { cn } from '@/lib/utils';
 import { StyledSelect } from '@/components/ui/StyledSelect';
 import { EmojiPicker } from '@/components/ui/EmojiPicker';
 import ReactionRolesEmbedPreview from '@/components/roles/ReactionRolesEmbedPreview';
+import { ImageUpload } from '@/components/ui/ImageUpload';
+import { ColorPicker } from '@/components/ui/ColorPicker';
+import { uploadsApi } from '@/services/uploads-api';
 
 interface ReactionRolesTabProps {
   guildId: string;
@@ -314,7 +317,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Titel</label>
                   <StyledInput
                     value={formData.embed_title}
@@ -324,7 +327,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                   />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Beschreibung (Optional)</label>
                   <StyledTextarea
                     value={formData.embed_description}
@@ -333,32 +336,52 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     className="bg-[#0a0d1a] min-h-[100px]"
                   />
                 </div>
-                <div className="grid gap-3 md:grid-cols-3">
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed-Farbe</label>
-                    <StyledInput
-                      value={String(formData.embed_color ?? '')}
-                      onChange={(e) => setFormData({ ...formData, embed_color: e.target.value })}
-                      placeholder="z.B. ffcc00 oder #3498db"
-                      className="bg-[#0a0d1a]"
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div className="space-y-1.5 md:col-span-1">
+                    <ColorPicker
+                      label="Embed-Farbe"
+                      value={typeof formData.embed_color === 'string' ? (formData.embed_color?.toString() || '#3498db') : (typeof formData.embed_color === 'number' ? `#${Number(formData.embed_color).toString(16).padStart(6, '0')}` : '#3498db')}
+                      onChange={(hex) => setFormData({ ...formData, embed_color: (hex || '').replace('#','') })}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Bild (URL)</label>
-                    <StyledInput
-                      value={formData.embed_image}
-                      onChange={(e) => setFormData({ ...formData, embed_image: e.target.value })}
-                      placeholder="https://…/banner.png"
-                      className="bg-[#0a0d1a]"
+                  <div className="space-y-1.5 md:col-span-1">
+                    <ImageUpload
+                      label="Embed Bild"
+                      value={formData.embed_image || null}
+                      aspect="banner"
+                      hint="PNG, JPG, WEBP, GIF (max 10MB)"
+                      onChange={async (url, file) => {
+                        if (file) {
+                          try {
+                            const res = await uploadsApi.uploadReactionRoleImage(guildId, file, 'image');
+                            setFormData({ ...formData, embed_image: res.url });
+                          } catch (e) {
+                            console.error(e);
+                          }
+                        } else {
+                          setFormData({ ...formData, embed_image: url || '' });
+                        }
+                      }}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Thumbnail (URL)</label>
-                    <StyledInput
-                      value={formData.embed_thumbnail}
-                      onChange={(e) => setFormData({ ...formData, embed_thumbnail: e.target.value })}
-                      placeholder="https://…/thumb.png"
-                      className="bg-[#0a0d1a]"
+                  <div className="space-y-1.5 md:col-span-1">
+                    <ImageUpload
+                      label="Embed Thumbnail"
+                      value={formData.embed_thumbnail || null}
+                      aspect="square"
+                      hint="PNG, JPG, WEBP, GIF (max 10MB)"
+                      onChange={async (url, file) => {
+                        if (file) {
+                          try {
+                            const res = await uploadsApi.uploadReactionRoleImage(guildId, file, 'thumbnail');
+                            setFormData({ ...formData, embed_thumbnail: res.url });
+                          } catch (e) {
+                            console.error(e);
+                          }
+                        } else {
+                          setFormData({ ...formData, embed_thumbnail: url || '' });
+                        }
+                      }}
                     />
                   </div>
                 </div>
