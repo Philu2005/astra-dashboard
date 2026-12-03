@@ -79,15 +79,15 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
   };
 
   return (
-      <section className="group/upload min-w-0 overflow-hidden rounded-2xl border border-[#2b3048] bg-[linear-gradient(145deg,#151a2b_0%,#101423_100%)] p-4 transition-all duration-200 hover:border-[#4b46c8]/45 sm:p-5">
+      <section className="group/upload min-w-0 overflow-hidden rounded-[1.15rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] p-4 transition-all duration-300 hover:border-astra-purple/50 shadow-astra sm:p-5">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#7de3ff]">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#353c56] bg-[#1d2238] text-[#a18fff] group-hover:text-astra-cyan group-hover:bg-astra-purple/10 transition-colors">
               {isSquare ? <User className="h-[17px] w-[17px]" /> : <Image className="h-[17px] w-[17px]" />}
             </div>
             <div className="min-w-0">
-              <h4 className="truncate text-[0.86rem] font-semibold text-[#e2e7f7]">{label}</h4>
-              <p className="mt-0.5 text-[0.7rem] text-[#737d9c]">
+              <h4 className="truncate text-[0.86rem] font-semibold text-white">{label}</h4>
+              <p className="mt-0.5 text-[0.7rem] text-[#8d93b0]">
                 {isSquare ? 'Quadratisches Format' : 'Breites Titelbild'}
               </p>
             </div>
@@ -95,8 +95,8 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
           <span className={cn(
               'shrink-0 rounded-full border px-2.5 py-1 text-[0.64rem] font-semibold',
               previewSrc && !imgError
-                  ? 'border-emerald-400/20 bg-emerald-400/[0.07] text-emerald-300'
-                  : 'border-[#3a4059] bg-[#20253a] text-[#929bb8]',
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300'
+                  : 'border-[#353c56] bg-[#1d2238] text-[#929bb8]',
           )}>
           {previewSrc && !imgError ? 'Vorschau' : 'Nicht gesetzt'}
         </span>
@@ -386,7 +386,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
               <span
                   aria-label="Bot ist online"
                   title="Online"
-                  className="absolute bottom-[2px] right-[2px] h-[15px] w-[15px] rounded-full border-[3px] border-[#111326] bg-[#23a55a] shadow-[0_1px_3px_rgba(0,0,0,0.45)]"
+                  className="absolute -bottom-[1px] -right-[1px] h-[22px] w-[22px] rounded-full border-[4px] border-[#111326] bg-[#23a55a] shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
               />
             </div>
           </div>
