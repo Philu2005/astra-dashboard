@@ -231,50 +231,33 @@ const ChartTooltip: React.FC<ChartTooltipProps> = ({
                                                    }) => {
     if (!active || !payload?.length) return null;
 
-    const value = Number(payload[0]?.value ?? 0);
-    const date = payload[0]?.payload?.date ?? label ?? '';
+    const entry = payload[0];
+    const value = Number(entry?.value ?? 0);
+    const date = entry?.payload?.date ?? label ?? '';
     const isMessages = type === 'messages';
-
-    const color = isMessages
-        ? CHART_COLORS.messages.main
-        : CHART_COLORS.voice.main;
-
+    const color = isMessages ? CHART_COLORS.messages.main : CHART_COLORS.voice.main;
     const formattedValue = isMessages
         ? `${value.toLocaleString('de-DE')} Nachrichten`
         : formatVoiceTime(value);
 
     return (
-        <div className="min-w-[220px] overflow-hidden rounded-xl border border-[#39415c] bg-[#111522]/[0.97] shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-            <div className="border-b border-white/[0.07] px-4 py-3">
-                <div className="flex items-center gap-2 text-[#8992ae]">
+        <div className="pointer-events-none min-w-[190px] overflow-hidden rounded-xl border border-white/[0.12] bg-[#10131f]/[0.98] shadow-[0_16px_48px_rgba(0,0,0,0.55)] ring-1 ring-black/20 backdrop-blur-xl">
+            <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] px-3.5 py-2.5">
+                <div className="flex items-center gap-2 text-[0.7rem] font-medium text-[#a6aec8]">
                     <CalendarDays className="h-3.5 w-3.5" />
-                    <span className="text-[0.72rem] font-medium capitalize">
-            {date ? formatFullDate(date) : ''}
-          </span>
+                    <span>{date ? formatFullDate(date) : ''}</span>
                 </div>
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color, boxShadow: `0 0 10px ${color}` }} />
             </div>
-
-            <div className="flex items-center justify-between gap-5 px-4 py-3.5">
-                <div className="flex items-center gap-2.5">
-          <span
-              className="h-2.5 w-2.5 shrink-0 rounded-full"
-              style={{
-                  backgroundColor: color,
-                  boxShadow: `0 0 10px ${color}`,
-              }}
-          />
-
-                    <span className="text-[0.78rem] text-[#a2aac2]">
-            {isMessages ? 'Nachrichten' : 'Sprachzeit'}
-          </span>
-                </div>
-
-                <span className="text-[0.9rem] font-bold text-white tabular-nums">
-          {formattedValue}
-        </span>
+            <div className="px-3.5 py-3">
+                <p className="text-[0.68rem] font-medium text-[#7f89a7]">
+                    {isMessages ? 'Nachrichten' : 'Sprachzeit'}
+                </p>
+                <p className="mt-1 text-[1.05rem] font-bold tracking-tight text-white tabular-nums">
+                    {formattedValue}
+                </p>
             </div>
-
-            <div className="h-[2px] w-full" style={{ backgroundColor: color }} />
+            <div className="h-[2px] w-full opacity-90" style={{ backgroundColor: color }} />
         </div>
     );
 };
@@ -379,12 +362,12 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
     ];
 
     return (
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-[#292e43] bg-[#11131d] shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-colors duration-200 hover:border-[#343b55]">
+        <section className="min-w-0 overflow-visible rounded-2xl border border-[#292e43] bg-[#11131d] shadow-[0_8px_32px_rgba(0,0,0,0.12)] transition-colors duration-200 hover:border-[#343b55]">
             {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#292e43]/80 px-5 py-5 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#292e43]/80 px-4 py-4">
                 <div className="flex min-w-0 items-center gap-3">
                     <div
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border"
                         style={{
                             color,
                             borderColor: `${color}30`,
@@ -399,13 +382,13 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
                             {title}
                         </h3>
 
-                        <p className="mt-0.5 text-[0.74rem] text-[#747c98]">
+                        <p className="mt-0.5 text-[0.68rem] text-[#747c98]">
                             {description}
                         </p>
                     </div>
                 </div>
 
-                <div className="rounded-lg border border-[#343951]/80 bg-[#1a1d2b] px-3 py-1.5">
+                <div className="rounded-lg border border-[#343951]/80 bg-[#1a1d2b] px-2.5 py-1.5">
           <span className="text-[0.7rem] font-medium text-[#9299b4]">
             Letzte {period} Tage
           </span>
@@ -413,7 +396,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
             </div>
 
             {/* Summary */}
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-4 px-5 pb-2 pt-5 sm:px-6">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 pb-1 pt-4">
                 <div>
                     <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-[#737b98]">
                         Gesamt
@@ -431,7 +414,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
                         Tagesdurchschnitt
                     </p>
 
-                    <p className="mt-1 text-xl font-semibold tracking-tight text-[#c2c9df] tabular-nums">
+                    <p className="mt-1 text-lg font-semibold tracking-tight text-[#c2c9df] tabular-nums">
                         {formatValue(average)}
                     </p>
                 </div>
@@ -452,16 +435,16 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
             </div>
 
             {/* Chart */}
-            <div className="px-3 pb-5 pt-4 sm:px-5">
-                <div className="h-[290px] w-full sm:h-[330px]">
+            <div className="px-2.5 pb-4 pt-3 sm:px-3">
+                <div className="h-[270px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart
                             data={data}
                             margin={{
-                                top: 16,
-                                right: 18,
-                                left: 4,
-                                bottom: 4,
+                                top: 12,
+                                right: 10,
+                                left: -12,
+                                bottom: 0,
                             }}
                         >
                             <defs>
@@ -479,7 +462,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
 
                             <CartesianGrid
                                 stroke={CHART_GRID}
-                                strokeDasharray="3 6"
+                                strokeDasharray="3 7"
                                 vertical={false}
                             />
 
@@ -527,28 +510,29 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
                                 content={<ChartTooltip type={type} />}
                                 cursor={{
                                     stroke: color,
-                                    strokeOpacity: 0.45,
+                                    strokeOpacity: 0.55,
                                     strokeWidth: 1,
-                                    strokeDasharray: '4 5',
+                                    strokeDasharray: '3 5',
                                 }}
-                                animationDuration={120}
-                                isAnimationActive
+                                isAnimationActive={false}
+                                animationDuration={0}
                                 wrapperStyle={{
                                     outline: 'none',
-                                    zIndex: 20,
+                                    zIndex: 100,
+                                    pointerEvents: 'none',
                                 }}
                             />
 
                             <Line
                                 type="monotone"
                                 dataKey={dataKey}
-                                stroke={`url(#${gradientId})`}
-                                strokeWidth={2.8}
+                                stroke={color}
+                                strokeWidth={3.6}
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 dot={false}
                                 activeDot={{
-                                    r: 5.5,
+                                    r: 6,
                                     fill: color,
                                     stroke: '#11131d',
                                     strokeWidth: 3,
@@ -556,9 +540,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
                                         filter: `drop-shadow(0 0 7px ${color})`,
                                     },
                                 }}
-                                isAnimationActive
-                                animationDuration={850}
-                                animationEasing="ease-out"
+                                isAnimationActive={false}
                                 connectNulls={false}
                             />
                         </LineChart>
@@ -726,7 +708,7 @@ const ServerStatsPlaceholder: React.FC = () => {
                     </div>
 
                     {/* Separate activity charts */}
-                    <div className="grid grid-cols-1 gap-5">
+                    <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
                         <ActivityChart
                             title="Nachrichtenaktivität"
                             description="Nachrichten pro Tag im zeitlichen Verlauf"
