@@ -904,19 +904,23 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                         Discord-Nachricht
                         <span className="h-px flex-1 bg-white/[0.07]" />
                       </div>
-                      <ReactionRolesEmbedPreview
-                          title={formData.embed_title || 'Wähle deine Rollen'}
-                          description={formData.embed_description || ''}
-                          style={formData.style}
-                          entries={formData.entries.map((entry) => ({
-                            label: entry.label || 'Rolle',
-                            emoji: entry.emoji || null,
-                          }))}
-                          serverEmojis={serverEmojis}
-                          colorHex={formData.embed_color as any}
-                          imageUrl={localImagePreviews.image || formData.embed_image || null}
-                          thumbnailUrl={localImagePreviews.thumbnail || formData.embed_thumbnail || null}
-                      />
+                      {/* Keep the Discord embed at a realistic message width instead of
+                          stretching it across the entire preview column. */}
+                      <div className="mx-auto w-full max-w-[440px]">
+                        <ReactionRolesEmbedPreview
+                            title={formData.embed_title || 'Wähle deine Rollen'}
+                            description={formData.embed_description || ''}
+                            style={formData.style}
+                            entries={formData.entries.map((entry) => ({
+                              label: entry.label || 'Rolle',
+                              emoji: entry.emoji || null,
+                            }))}
+                            serverEmojis={serverEmojis}
+                            colorHex={formData.embed_color as any}
+                            imageUrl={localImagePreviews.image || formData.embed_image || null}
+                            thumbnailUrl={localImagePreviews.thumbnail || formData.embed_thumbnail || null}
+                        />
+                      </div>
                     </div>
                   </section>
 
@@ -1091,3 +1095,4 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 };
 
 export default ReactionRolesTab;
+
