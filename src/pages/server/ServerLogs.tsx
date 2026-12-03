@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   Clock3,
+  ChevronLeft,
   FileText,
   Filter,
   History,
@@ -193,10 +194,13 @@ const ServerLogs: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [filterModule, setFilterModule] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 8;
 
   const loadEntries = () => {
     if (!guildId) return;
 
+    setCurrentPage(1);
     setLoading(true);
     setError(null);
 
@@ -223,15 +227,31 @@ const ServerLogs: React.FC = () => {
     loadEntries();
   }, [guildId]);
 
-  const modules = useMemo(
-      () => Array.from(new Set(entries.map((entry) => entry.module))).sort(),
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterModule, search]);
+
+  const sortedEntries = useMemo(
+      () => [...entries].sort((a, b) => {
+        const timeA = new Date(a.created_at).getTime();
+        const timeB = new Date(b.created_at).getTime();
+        if (Number.isNaN(timeA) && Number.isNaN(timeB)) return b.id - a.id;
+        if (Number.isNaN(timeA)) return 1;
+        if (Number.isNaN(timeB)) return -1;
+        return timeB - timeA;
+      }),
       [entries],
+  );
+
+  const modules = useMemo(
+      () => Array.from(new Set(sortedEntries.map((entry) => entry.module))).sort(),
+      [sortedEntries],
   );
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    return entries.filter((entry) => {
+    return sortedEntries.filter((entry) => {
       const matchesModule = !filterModule || entry.module === filterModule;
       const matchesSearch =
           !query ||
@@ -246,12 +266,22 @@ const ServerLogs: React.FC = () => {
 
       return matchesModule && matchesSearch;
     });
-  }, [entries, filterModule, search]);
+  }, [sortedEntries, filterModule, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const visibleEntries = useMemo(
+      () => filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+      [filtered, currentPage],
+  );
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
   const groupedByDate = useMemo(() => {
     const groups = new Map<string, LogEntry[]>();
 
-    filtered.forEach((entry) => {
+    visibleEntries.forEach((entry) => {
       const key = getDateKey(entry.created_at);
       const group = groups.get(key) ?? [];
       group.push(entry);
@@ -263,7 +293,7 @@ const ServerLogs: React.FC = () => {
       if (b[0] === 'unknown') return -1;
       return new Date(b[0]).getTime() - new Date(a[0]).getTime();
     });
-  }, [filtered]);
+  }, [visibleEntries]);
 
   const moduleCounts = useMemo(
       () =>
@@ -276,9 +306,9 @@ const ServerLogs: React.FC = () => {
       [entries, modules],
   );
 
-  const topModules = moduleCounts.slice(0, 3);
+  const topModule = moduleCounts[0];
   const activeModuleCount = modules.length;
-  const latestEntry = entries[0];
+  const latestEntry = sortedEntries[0];
 
   return (
       <div className="space-y-6">
@@ -288,7 +318,7 @@ const ServerLogs: React.FC = () => {
         />
 
         {/* Overview */}
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="group relative overflow-hidden rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-4 transition-all duration-300 hover:border-astra-purple/50 shadow-astra sm:p-5">
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)]" />
             <div className="relative flex items-center justify-between gap-2">
@@ -297,7 +327,7 @@ const ServerLogs: React.FC = () => {
                 <BarChart3 className="h-4 w-4" />
               </div>
             </div>
-            <p className="relative mt-4 text-2xl font-bold tracking-tight text-white tabular-nums">{entries.length}</p>
+            <p className="relative mt-4 text-2xl font-bold tracking-tight text-white tabular-nums">{sortedEntries.length}</p>
             <p className="relative mt-1 text-[0.72rem] text-[#68718d]">Geladene Protokolleinträge</p>
           </div>
 
@@ -313,25 +343,20 @@ const ServerLogs: React.FC = () => {
             <p className="mt-1 text-[0.72rem] text-[#68718d]">Module mit protokollierten Aktionen</p>
           </div>
 
-          {topModules.map(({ module, count }, index) => {
-            const style = getModuleStyle(module);
-            return (
-                <div key={module} className="group relative overflow-hidden rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-4 transition-all duration-300 hover:border-astra-purple/50 shadow-astra sm:p-5">
-                  <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)]" />
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">{index === 0 ? 'Top-Modul' : `Modul ${index + 1}`}</span>
-                    <div className={cn('flex h-9 w-9 items-center justify-center rounded-xl border', style.bg, style.border, style.text)}>
-                      {getModuleIcon(module)}
-                    </div>
+          {topModule ? (
+              <div className="group relative min-w-0 overflow-hidden rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-4 transition-all duration-300 hover:border-astra-purple/50 shadow-astra sm:p-5">
+                <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)]" />
+                <div className="relative flex items-center justify-between gap-2">
+                  <span className="truncate text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">Top-Modul</span>
+                  <div className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border', getModuleStyle(topModule.module).bg, getModuleStyle(topModule.module).border, getModuleStyle(topModule.module).text)}>
+                    {getModuleIcon(topModule.module)}
                   </div>
-                  <p className="mt-4 truncate text-base font-semibold text-white" title={module}>{module}</p>
-                  <p className="mt-1 text-[0.72rem] text-[#68718d]">{count} {count === 1 ? 'Eintrag' : 'Einträge'}</p>
                 </div>
-            );
-          })}
-
-          {topModules.length === 0 && (
-              <div className="col-span-2 rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-5 shadow-astra">
+                <p className="relative mt-4 truncate text-base font-semibold text-white" title={topModule.module}>{topModule.module}</p>
+                <p className="relative mt-1 text-[0.72rem] text-[#68718d]">{topModule.count} {topModule.count === 1 ? 'Eintrag' : 'Einträge'}</p>
+              </div>
+          ) : (
+              <div className="rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-5 shadow-astra">
                 <p className="text-sm text-[#68718d]">Noch keine Modulaktivität vorhanden.</p>
               </div>
           )}
@@ -447,7 +472,7 @@ const ServerLogs: React.FC = () => {
                 </div>
 
                 <span className="rounded-lg border border-[#343951] bg-[#1a1d2b] px-2.5 py-1.5 text-[0.72rem] font-semibold text-[#aeb6d0] tabular-nums">
-                {filtered.length} / {entries.length} Einträge
+                {filtered.length} / {sortedEntries.length} Einträge
               </span>
               </div>
 
@@ -503,73 +528,105 @@ const ServerLogs: React.FC = () => {
                       )}
                     </div>
                 ) : (
-                    <div className="space-y-5">
-                      {groupedByDate.map(([dateKey, dateEntries]) => (
-                          <div key={dateKey}>
-                            <div className="mb-2 flex items-center gap-3 px-1">
+                    <>
+                      <div className="space-y-5">
+                        {groupedByDate.map(([dateKey, dateEntries]) => (
+                            <div key={dateKey}>
+                              <div className="mb-2 flex items-center gap-3 px-1">
                         <span className="whitespace-nowrap text-[0.69rem] font-bold uppercase tracking-[0.12em] text-[#77809c]">
                           {dateKey === 'unknown'
                               ? 'Unbekanntes Datum'
                               : formatDateHeading(dateEntries[0].created_at)}
                         </span>
-                              <div className="h-px flex-1 bg-gradient-to-r from-[#343951]/80 to-transparent" />
-                              <span className="rounded-md bg-[#1a1d2b] px-2 py-0.5 text-[0.66rem] font-semibold text-[#737b98] tabular-nums">
+                                <div className="h-px flex-1 bg-gradient-to-r from-[#343951]/80 to-transparent" />
+                                <span className="rounded-md bg-[#1a1d2b] px-2 py-0.5 text-[0.66rem] font-semibold text-[#737b98] tabular-nums">
                           {dateEntries.length}
                         </span>
-                            </div>
+                              </div>
 
-                            <div className="space-y-1">
-                              {dateEntries.map((entry) => {
-                                const style = getModuleStyle(entry.module);
-                                return (
-                                    <article
-                                        key={entry.id}
-                                        className="group flex min-w-0 items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition duration-150 hover:border-[#343951]/70 hover:bg-[#171b29] sm:items-center sm:px-3.5"
-                                    >
-                                      <div className={cn(
-                                          'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:mt-0',
-                                          style.bg,
-                                          style.border,
-                                          style.text,
-                                      )}>
-                                        {getModuleIcon(entry.module)}
-                                      </div>
+                              <div className="space-y-1">
+                                {dateEntries.map((entry) => {
+                                  const style = getModuleStyle(entry.module);
+                                  return (
+                                      <article
+                                          key={entry.id}
+                                          className="group flex min-w-0 items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition duration-150 hover:border-[#343951]/70 hover:bg-[#171b29] sm:items-center sm:px-3.5"
+                                      >
+                                        <div className={cn(
+                                            'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:mt-0',
+                                            style.bg,
+                                            style.border,
+                                            style.text,
+                                        )}>
+                                          {getModuleIcon(entry.module)}
+                                        </div>
 
-                                      <div className="min-w-0 flex-1">
-                                        <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                                        <div className="min-w-0 flex-1">
+                                          <div className="mb-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
                                   <span className={cn('text-[0.69rem] font-bold uppercase tracking-[0.09em]', style.text)}>
                                     {entry.module}
                                   </span>
-                                          {entry.action && (
-                                              <>
-                                                <ChevronRight className="h-3 w-3 shrink-0 text-[#59617e]" />
-                                                <span className="truncate text-[0.7rem] font-medium text-[#929bb5]">
+                                            {entry.action && (
+                                                <>
+                                                  <ChevronRight className="h-3 w-3 shrink-0 text-[#59617e]" />
+                                                  <span className="truncate text-[0.7rem] font-medium text-[#929bb5]">
                                         {formatAction(entry.action)}
                                       </span>
-                                              </>
-                                          )}
+                                                </>
+                                            )}
+                                          </div>
+                                          <p className="break-words text-[0.8rem] leading-relaxed text-[#d3d8e9]">
+                                            {entry.description}
+                                          </p>
                                         </div>
-                                        <p className="break-words text-[0.8rem] leading-relaxed text-[#d3d8e9]">
-                                          {entry.description}
-                                        </p>
-                                      </div>
 
-                                      <div className="flex shrink-0 flex-col items-end gap-1 pl-1">
+                                        <div className="flex shrink-0 flex-col items-end gap-1 pl-1">
                                 <span className="inline-flex items-center gap-1.5 text-[0.69rem] font-medium text-[#8b94ae]">
                                   <Clock3 className="h-3 w-3 text-[#626b88]" />
                                   {formatTime(entry.created_at)}
                                 </span>
-                                        <span className="hidden text-[0.65rem] text-[#626b88] sm:block">
+                                          <span className="hidden text-[0.65rem] text-[#626b88] sm:block">
                                   {formatDate(entry.created_at)}
                                 </span>
-                                      </div>
-                                    </article>
-                                );
-                              })}
+                                        </div>
+                                      </article>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                        ))}
+                      </div>
+                      {filtered.length > pageSize && (
+                          <div className="mt-4 flex flex-col gap-3 border-t border-[#292e43] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-[0.72rem] text-[#737b98] tabular-nums">
+                              Einträge {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filtered.length)} von {filtered.length}
+                            </p>
+                            <div className="flex items-center justify-between gap-2 sm:justify-end">
+                              <button
+                                  type="button"
+                                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                                  disabled={currentPage === 1}
+                                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#343951] bg-[#1a1d2b] px-3 text-[0.74rem] font-semibold text-[#c5cbe0] transition hover:border-[#4b46c8]/60 hover:bg-[#222640] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <ChevronLeft className="h-3.5 w-3.5" />
+                                Neuere
+                              </button>
+                              <span className="min-w-[5.5rem] text-center text-[0.72rem] font-medium text-[#929bb5] tabular-nums">
+                            Seite {currentPage} / {totalPages}
+                          </span>
+                              <button
+                                  type="button"
+                                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                                  disabled={currentPage === totalPages}
+                                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#343951] bg-[#1a1d2b] px-3 text-[0.74rem] font-semibold text-[#c5cbe0] transition hover:border-[#4b46c8]/60 hover:bg-[#222640] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                Ältere
+                                <ChevronRight className="h-3.5 w-3.5" />
+                              </button>
                             </div>
                           </div>
-                      ))}
-                    </div>
+                      )}
+                    </>
                 )}
               </div>
             </section>

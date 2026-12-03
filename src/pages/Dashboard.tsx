@@ -197,7 +197,8 @@ export const Dashboard = () => {
     if (!guildId) return;
     let cancelled = false;
     setActivityLoading(true);
-    apiClient.get(`/changelog/${guildId}?limit=5`)
+    // Maximal die letzten 4 Changelogs laden
+    apiClient.get(`/changelog/${guildId}?limit=4`)
       .then(async (res) => {
         if (!res.ok || cancelled) { setActivityLoading(false); return; }
         const data = await res.json();
@@ -207,7 +208,8 @@ export const Dashboard = () => {
             'Moderation': ShieldAlert,
             'Personalisierung': Star,
           };
-          setActivityItems(data.entries.map((e: any) => {
+          // Sicherheitshalber clientseitig ebenfalls auf 4 Einträge begrenzen
+          setActivityItems(data.entries.slice(0, 4).map((e: any) => {
             const ago = formatTimeAgo(e.created_at);
             return {
               title: e.description,
@@ -384,7 +386,7 @@ export const Dashboard = () => {
                 <div className="flex items-center justify-center py-6 text-[#9d94ff]"><Loader2 className="w-5 h-5 animate-spin" /></div>
               ) : activityItems.length === 0 ? (
                 <div className="text-[#8d93b0] text-[0.9rem] text-center py-6">Noch keine Aktivitäten protokolliert.</div>
-              ) : activityItems.map((activity, idx) => (
+              ) : activityItems.slice(0, 4).map((activity, idx) => (
                 <div
                   key={idx}
                   className={`items-center gap-3.5 p-2.5 rounded-xl hover:bg-[#1b1f32]/85 transition-all duration-300 group cursor-pointer border border-transparent hover:border-[#373c53] ${
