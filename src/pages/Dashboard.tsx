@@ -6,6 +6,9 @@ import { Loader2 } from 'lucide-react';
 import { useBotStatusContext } from '@/contexts/BotStatusContext';
 import { botStatusConfig } from '@/hooks/useBotStatus';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
+import { serverStatsApi, type ServerStats30d } from '@/services/server-stats-api';
+import { useAuth } from '@/contexts/AuthContext';
+import { Mic, MessageSquare } from 'lucide-react';
 import { useCommandStatistics } from '@/hooks/useCommandStatistics';
 import { useParams, Link } from 'react-router-dom';
 import { modulesRegistry } from '@/modules/registry';
@@ -63,6 +66,15 @@ const formatTimeAgo = (isoDate: string): string => {
   return `vor ${days} Tag${days > 1 ? 'en' : ''}`;
 };
 
+// --- Helper: Voice-Minuten formatieren ---
+const formatVoiceTime = (minutes: number): string => {
+  if (minutes < 60) return `${minutes} Min.`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (m === 0) return `${h.toLocaleString('de-DE')} Std.`;
+  return `${h.toLocaleString('de-DE')} Std. ${m} Min.`;
+};
+
 export const Dashboard = () => {
   const mountTime = React.useRef(performance.now());
   React.useEffect(() => {
@@ -71,6 +83,19 @@ export const Dashboard = () => {
   }, []);
   const botStatus = useBotStatusContext();
   const { data: statsData, loading: statsLoading, error: statsError } = useDashboardStats();
+  const { user } = useAuth();
+  const { guildId } = useParams();
+  const [serverStats, setServerStats] = React.useState<ServerStats30d | null>(null);
+  const [serverStatsLoading, setServerStatsLoading] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!guildId || !user) return;
+    setServerStatsLoading(true);
+    serverStatsApi.getStats30d(guildId, user.id)
+      .then(setServerStats)
+      .catch(() => {})
+      .finally(() => setServerStatsLoading(false));
+  }, [guildId, user]);
   const { data: cmdStats, loading: cmdLoading, error: cmdError } = useCommandStatistics();
 
   // Logging für Initialload
@@ -148,7 +173,6 @@ export const Dashboard = () => {
   }, [cmdStats, activeIndex]);
 
   // --- Echte Changelog-Daten aus der DB laden ---
-  const { guildId } = useParams();
   const [activityItems, setActivityItems] = React.useState<{ title: string; subtitle: string; time: string; icon: React.ElementType }[]>([]);
   const [activityLoading, setActivityLoading] = React.useState(false);
 
@@ -287,29 +311,22 @@ export const Dashboard = () => {
       </section>
 
       {/* Stats Grid */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
-          title="Server"
-          value={(statsData === null && statsLoading) ? '…' : (statsError && !statsData) ? '–' : formatNumber(statsData?.stats.guilds ?? 0)}
-          icon={Layout}
-          className={statsData?.stale ? 'opacity-60' : undefined}
-          subtitle={statsData?.last_successful_sync ? `Zuletzt: ${new Date(statsData.last_successful_sync).toLocaleTimeString('de-DE')}` : undefined}
-        />
-        <StatCard
-          title="Nutzer"
-          value={(statsData === null && statsLoading) ? '…' : (statsError && !statsData) ? '–' : formatNumber(statsData?.stats.users ?? 0)}
+          title="Mitglieder"
+          value={serverStatsLoading ? '…' : serverStats ? formatNumber(serverStats.members) : '–'}
           icon={Users}
-          className={statsData?.stale ? 'opacity-60' : undefined}
-          subtitle={statsData?.last_successful_sync ? `Synchronisiert` : undefined}
         />
         <StatCard
-          title="Befehle"
-          value={(statsData === null && statsLoading) ? '…' : (statsError && !statsData) ? '–' : formatNumber(statsData?.stats.commands ?? 0)}
-          icon={Zap}
-          className={statsData?.stale ? 'opacity-60' : undefined}
-          subtitle={statsData?.stale ? 'Veraltet' : 'Live'}
+          title="Nachrichten (30 Tage)"
+          value={serverStatsLoading ? '…' : serverStats ? formatNumber(serverStats.messages_30d) : '–'}
+          icon={MessageSquare}
         />
-        <StatCard title="Aktive Module" value="8 / 10" icon={Shield} />
+        <StatCard
+          title="Voice-Zeit (30 Tage)"
+          value={serverStatsLoading ? '…' : serverStats ? formatVoiceTime(serverStats.voice_minutes_30d) : '–'}
+          icon={Mic}
+        />
       </section>
 
       {/* Main Content Grid */}
