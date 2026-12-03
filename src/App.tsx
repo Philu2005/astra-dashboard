@@ -30,9 +30,9 @@ import AutomodPage from '@/pages/server/modules/moderation/AutomodPage';
 import WarningsPage from '@/pages/server/modules/moderation/WarningsPage';
 import ModlogPage from '@/pages/server/modules/moderation/ModlogPage';
 import AutomodOverviewPage from '@/pages/server/modules/moderation/AutomodOverviewPage';
-import ServerPermissionsPlaceholder from '@/pages/server/ServerPermissionsPlaceholder';
-import ServerLogsPlaceholder from '@/pages/server/ServerLogsPlaceholder';
-import ServerStatsPlaceholder from '@/pages/server/ServerStatsPlaceholder';
+import ServerPermissions from '@/pages/server/ServerPermissions.tsx';
+import ServerLogs from '@/pages/server/ServerLogs.tsx';
+import ServerStats from '@/pages/server/ServerStats.tsx';
 import TicketConfigPage from '@/pages/server/modules/tickets/TicketConfigPage';
 import TicketPanelsPage from '@/pages/server/modules/tickets/TicketPanelsPage';
 import TicketOpenPage from '@/pages/server/modules/tickets/TicketOpenPage';
@@ -323,9 +323,9 @@ const router = createBrowserRouter([
               { path: 'reactionroles', element: <RolesTabWrapper tab="reactionroles" /> },
             ],
           },
-          { path: 'permissions', element: <ServerPermissionsPlaceholder /> },
-          { path: 'logs', element: <ServerLogsPlaceholder /> },
-          { path: 'stats', element: <ServerStatsPlaceholder /> },
+          { path: 'permissions', element: <ServerPermissions /> },
+          { path: 'logs', element: <ServerLogs /> },
+          { path: 'stats', element: <ServerStats /> },
         ],
       },
       {

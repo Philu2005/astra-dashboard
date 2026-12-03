@@ -3,7 +3,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { ShieldCheck } from 'lucide-react';
 
-const ModerationPlaceholder: React.FC = () => {
+const Moderation: React.FC = () => {
   return (
     <div className="space-y-4">
       <SettingsPageHeader
@@ -24,4 +24,4 @@ const ModerationPlaceholder: React.FC = () => {
     </div>
   );
 };
-export default ModerationPlaceholder;
+export default Moderation;

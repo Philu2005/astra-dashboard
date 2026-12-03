@@ -153,7 +153,7 @@ const getDateKey = (iso: string) => {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 };
 
-const ServerLogsPlaceholder: React.FC = () => {
+const ServerLogs: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -256,8 +256,8 @@ const ServerLogsPlaceholder: React.FC = () => {
 
         {/* Overview */}
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <div className="group relative overflow-hidden rounded-2xl border border-[#292e43] bg-[#111522] p-4 transition-colors hover:border-[#414865] sm:p-5">
-            <div className="pointer-events-none absolute -right-7 -top-8 h-24 w-24 rounded-full bg-[#7de3ff]/[0.06] blur-2xl" />
+          <div className="group relative overflow-hidden rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-4 transition-all duration-300 hover:border-astra-purple/50 shadow-astra sm:p-5">
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)]" />
             <div className="relative flex items-center justify-between gap-2">
               <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">Einträge</span>
               <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#7de3ff]">
@@ -268,8 +268,9 @@ const ServerLogsPlaceholder: React.FC = () => {
             <p className="relative mt-1 text-[0.72rem] text-[#68718d]">Geladene Protokolleinträge</p>
           </div>
 
-          <div className="rounded-2xl border border-[#292e43] bg-[#111522] p-4 transition-colors hover:border-[#414865] sm:p-5">
-            <div className="flex items-center justify-between gap-2">
+          <div className="group relative overflow-hidden rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-4 transition-all duration-300 hover:border-astra-purple/50 shadow-astra sm:p-5">
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)]" />
+            <div className="relative flex items-center justify-between gap-2">
               <span className="text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">Aktive Module</span>
               <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/15 bg-violet-400/[0.07] text-violet-300">
                 <Activity className="h-4 w-4" />
@@ -282,7 +283,8 @@ const ServerLogsPlaceholder: React.FC = () => {
           {topModules.map(({ module, count }, index) => {
             const style = getModuleStyle(module);
             return (
-                <div key={module} className="rounded-2xl border border-[#292e43] bg-[#111522] p-4 transition-colors hover:border-[#414865] sm:p-5">
+                <div key={module} className="group relative overflow-hidden rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-4 transition-all duration-300 hover:border-astra-purple/50 shadow-astra sm:p-5">
+                  <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)]" />
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-[0.72rem] font-semibold uppercase tracking-[0.12em] text-[#858da8]">{index === 0 ? 'Top-Modul' : `Modul ${index + 1}`}</span>
                     <div className={cn('flex h-9 w-9 items-center justify-center rounded-xl border', style.bg, style.border, style.text)}>
@@ -296,7 +298,7 @@ const ServerLogsPlaceholder: React.FC = () => {
           })}
 
           {topModules.length === 0 && (
-              <div className="col-span-2 rounded-2xl border border-[#292e43] bg-[#111522] p-5">
+              <div className="col-span-2 rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-5 shadow-astra">
                 <p className="text-sm text-[#68718d]">Noch keine Modulaktivität vorhanden.</p>
               </div>
           )}
@@ -621,4 +623,4 @@ const ServerLogsPlaceholder: React.FC = () => {
   );
 };
 
-export default ServerLogsPlaceholder;
+export default ServerLogs;

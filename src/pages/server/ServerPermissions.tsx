@@ -3,7 +3,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { ShieldCheck, Users, Lock } from 'lucide-react';
 
-const ServerPermissionsPlaceholder: React.FC = () => {
+const ServerPermissions: React.FC = () => {
   return (
     <div className="space-y-5">
       <SettingsPageHeader
@@ -39,4 +39,4 @@ const ServerPermissionsPlaceholder: React.FC = () => {
     </div>
   );
 };
-export default ServerPermissionsPlaceholder;
+export default ServerPermissions;
