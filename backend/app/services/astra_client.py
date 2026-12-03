@@ -109,8 +109,6 @@ class AstraClient:
         )
 
     async def get_server_roles(self, guild_id: str, user_id: str) -> dict[str, Any]:
-
-    async def get_server_roles(self, guild_id: str, user_id: str) -> dict[str, Any]:
         """GET /servers/{guild_id}/roles?user_id=<user_id>"""
         return await self._request("GET", f"/servers/{guild_id}/roles", params={"user_id": user_id})
 
