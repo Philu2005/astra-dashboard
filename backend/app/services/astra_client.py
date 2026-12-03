@@ -373,6 +373,53 @@ class AstraClient:
         """DELETE /guilds/{guild_id}/reactionroles/{message_id}?user_id=<user_id>"""
         return await self._request("DELETE", f"/guilds/{guild_id}/reactionroles/{message_id}", params={"user_id": user_id})
 
+    # --- Reaction Role extended operations ---
+    async def put_reaction_role_meta(self, guild_id: str, message_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """PUT /guilds/{guild_id}/reactionroles/{message_id}?user_id=<user_id>
+
+        Payload: beliebige Teilmenge aus embed_title, embed_description, embed_color (hex/int),
+        embed_image, embed_thumbnail, style ("buttons"|"select").
+        """
+        return await self._request(
+            "PUT",
+            f"/guilds/{guild_id}/reactionroles/{message_id}",
+            params={"user_id": user_id},
+            json=payload,
+        )
+
+    async def put_reaction_role_entries(self, guild_id: str, message_id: str, user_id: str, entries_payload: dict[str, Any]) -> dict[str, Any]:
+        """PUT /guilds/{guild_id}/reactionroles/{message_id}/entries?user_id=<user_id>
+
+        Payload: { entries: [{ role_id, label, emoji? }] }
+        """
+        return await self._request(
+            "PUT",
+            f"/guilds/{guild_id}/reactionroles/{message_id}/entries",
+            params={"user_id": user_id},
+            json=entries_payload,
+        )
+
+    async def refresh_reaction_role(self, guild_id: str, message_id: str, user_id: str) -> dict[str, Any]:
+        """POST /guilds/{guild_id}/reactionroles/{message_id}/refresh?user_id=<user_id>"""
+        return await self._request(
+            "POST",
+            f"/guilds/{guild_id}/reactionroles/{message_id}/refresh",
+            params={"user_id": user_id},
+            json=None,
+        )
+
+    async def republish_reaction_role(self, guild_id: str, message_id: str, user_id: str, channel_id: str) -> dict[str, Any]:
+        """POST /guilds/{guild_id}/reactionroles/{message_id}/republish?user_id=<user_id>
+
+        Payload: { channel_id }
+        """
+        return await self._request(
+            "POST",
+            f"/guilds/{guild_id}/reactionroles/{message_id}/republish",
+            params={"user_id": user_id},
+            json={"channel_id": channel_id},
+        )
+
     # --- Multipart Upload Helper ---
     async def _upload(
         self,

@@ -54,6 +54,20 @@ class CreateReactionRoleRequest(BaseModel):
     style: str # "buttons" | "select"
     embed_title: str
     embed_description: Optional[str] = None
+    embed_color: Optional[Union[str, int]] = None
+    embed_image: Optional[str] = None
+    embed_thumbnail: Optional[str] = None
+    entries: List[ReactionRoleEntry]
+
+class UpdateReactionRoleMeta(BaseModel):
+    embed_title: Optional[str] = None
+    embed_description: Optional[str] = None
+    embed_color: Optional[Union[str, int]] = None
+    embed_image: Optional[str] = None
+    embed_thumbnail: Optional[str] = None
+    style: Optional[str] = None  # "buttons" | "select"
+
+class ReplaceReactionRoleEntries(BaseModel):
     entries: List[ReactionRoleEntry]
 
 # --- Autorole Endpoints ---
@@ -107,6 +121,58 @@ async def create_reaction_role(guild_id: str, payload: CreateReactionRoleRequest
         return result
     except AstraApiError as exc:
         logger.warning("Reaction-Role Panel konnte nicht erstellt werden (guild=%s): %s", guild_id, exc)
+        raise _handle_astra_error(exc)
+
+@router.put("/guilds/{guild_id}/reactionroles/{message_id}", summary="Reaction-Role Metadaten aktualisieren")
+async def update_reaction_role_meta(guild_id: str, message_id: str, payload: UpdateReactionRoleMeta, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    data = payload.dict(exclude_unset=True)
+    if not data:
+        raise HTTPException(status_code=400, detail="Keine updatablen Felder übergeben.")
+    try:
+        result = await astra_client.put_reaction_role_meta(guild_id, message_id, user_id, data)
+        await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_meta_updated", f"Reaction-Role Meta aktualisiert (Message-ID: {message_id})")
+        return result
+    except AstraApiError as exc:
+        logger.warning("Reaction-Role Meta konnte nicht aktualisiert werden (guild=%s, msg=%s): %s", guild_id, message_id, exc)
+        raise _handle_astra_error(exc)
+
+@router.put("/guilds/{guild_id}/reactionroles/{message_id}/entries", summary="Reaction-Role Einträge ersetzen")
+async def replace_reaction_role_entries(guild_id: str, message_id: str, payload: ReplaceReactionRoleEntries, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    if not payload.entries:
+        raise HTTPException(status_code=400, detail="Einträge dürfen nicht leer sein.")
+    try:
+        result = await astra_client.put_reaction_role_entries(guild_id, message_id, user_id, payload.dict())
+        await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_entries_replaced", f"Reaction-Role Einträge ersetzt (Message-ID: {message_id})")
+        return result
+    except AstraApiError as exc:
+        logger.warning("Reaction-Role Einträge konnten nicht ersetzt werden (guild=%s, msg=%s): %s", guild_id, message_id, exc)
+        raise _handle_astra_error(exc)
+
+@router.post("/guilds/{guild_id}/reactionroles/{message_id}/refresh", summary="Reaction-Role neu anwenden (Resync)")
+async def refresh_reaction_role(guild_id: str, message_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        result = await astra_client.refresh_reaction_role(guild_id, message_id, user_id)
+        await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_refreshed", f"Reaction-Role neu angewendet (Message-ID: {message_id})")
+        return result
+    except AstraApiError as exc:
+        logger.warning("Reaction-Role konnte nicht neu angewendet werden (guild=%s, msg=%s): %s", guild_id, message_id, exc)
+        raise _handle_astra_error(exc)
+
+class RepublishBody(BaseModel):
+    channel_id: str
+
+@router.post("/guilds/{guild_id}/reactionroles/{message_id}/republish", summary="Reaction-Role in anderem Kanal neu veröffentlichen")
+async def republish_reaction_role(guild_id: str, message_id: str, body: RepublishBody, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        result = await astra_client.republish_reaction_role(guild_id, message_id, user_id, body.channel_id)
+        await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_republished", f"Reaction-Role neu veröffentlicht in Kanal {body.channel_id} (alt msg: {message_id})")
+        return result
+    except AstraApiError as exc:
+        logger.warning("Reaction-Role konnte nicht neu veröffentlicht werden (guild=%s, msg=%s): %s", guild_id, message_id, exc)
         raise _handle_astra_error(exc)
 
 @router.delete("/guilds/{guild_id}/reactionroles/{message_id}", summary="Reaction-Role Panel löschen")

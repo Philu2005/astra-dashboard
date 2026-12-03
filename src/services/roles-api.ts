@@ -27,6 +27,9 @@ export interface ReactionRolePanel {
   style: 'buttons' | 'select';
   embed_title: string;
   embed_description: string | null;
+  embed_color?: string | number | null;
+  embed_image?: string | null;
+  embed_thumbnail?: string | null;
   created_at: string | null;
 }
 
@@ -47,6 +50,26 @@ export interface CreateReactionRoleRequest {
   style: 'buttons' | 'select';
   embed_title: string;
   embed_description: string | null;
+  embed_color?: string | number | null;
+  embed_image?: string | null;
+  embed_thumbnail?: string | null;
+  entries: {
+    role_id: string;
+    label: string;
+    emoji?: string | null;
+  }[];
+}
+
+export interface UpdateReactionRoleMetaRequest {
+  embed_title?: string;
+  embed_description?: string | null;
+  embed_color?: string | number | null;
+  embed_image?: string | null;
+  embed_thumbnail?: string | null;
+  style?: 'buttons' | 'select';
+}
+
+export interface ReplaceReactionRoleEntriesRequest {
   entries: {
     role_id: string;
     label: string;
@@ -99,6 +122,49 @@ export const rolesApi = {
   async deleteReactionRole(guildId: string, messageId: string, userId: string): Promise<{ success: boolean; deleted: number }> {
     const res = await apiClient.delete(`/guilds/${guildId}/reactionroles/${messageId}?user_id=${userId}`);
     if (!res.ok) throw new Error(`Reaction-Role Panel konnte nicht gelöscht werden (${res.status})`);
+    return ensureJson(res);
+  },
+
+  async updateReactionRoleMeta(
+    guildId: string,
+    messageId: string,
+    userId: string,
+    data: UpdateReactionRoleMetaRequest
+  ): Promise<{ success: boolean }> {
+    const res = await apiClient.put(`/guilds/${guildId}/reactionroles/${messageId}?user_id=${userId}`, data);
+    if (!res.ok) throw new Error(`Reaction-Role Panel konnte nicht aktualisiert werden (${res.status})`);
+    return ensureJson(res);
+  },
+
+  async replaceReactionRoleEntries(
+    guildId: string,
+    messageId: string,
+    userId: string,
+    data: ReplaceReactionRoleEntriesRequest
+  ): Promise<{ success: boolean }> {
+    const res = await apiClient.put(`/guilds/${guildId}/reactionroles/${messageId}/entries?user_id=${userId}`, data);
+    if (!res.ok) throw new Error(`Reaction-Role Einträge konnten nicht ersetzt werden (${res.status})`);
+    return ensureJson(res);
+  },
+
+  async refreshReactionRole(
+    guildId: string,
+    messageId: string,
+    userId: string
+  ): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/guilds/${guildId}/reactionroles/${messageId}/refresh?user_id=${userId}`, {});
+    if (!res.ok) throw new Error(`Reaction-Role Refresh fehlgeschlagen (${res.status})`);
+    return ensureJson(res);
+  },
+
+  async republishReactionRole(
+    guildId: string,
+    messageId: string,
+    userId: string,
+    channelId: string
+  ): Promise<{ success: boolean; message_id: string; channel_id: string }> {
+    const res = await apiClient.post(`/guilds/${guildId}/reactionroles/${messageId}/republish?user_id=${userId}`, { channel_id: channelId });
+    if (!res.ok) throw new Error(`Reaction-Role Republish fehlgeschlagen (${res.status})`);
     return ensureJson(res);
   }
 };

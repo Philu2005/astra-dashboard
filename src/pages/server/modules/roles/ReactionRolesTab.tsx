@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { rolesApi, type ReactionRolePanel } from '@/services/roles-api';
 import { serversApi, type GuildRole, type GuildChannel, type ServerEmoji } from '@/services/servers-api';
-import { Loader2, Plus, Trash2, LayoutPanelTop, AlertTriangle, Send, X, Hash, MessageSquare, List, ChevronDown } from 'lucide-react';
+import { Loader2, Plus, Trash2, LayoutPanelTop, AlertTriangle, Send, X, Hash, MessageSquare, List, ChevronDown, RefreshCw, Share2 } from 'lucide-react';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
@@ -11,6 +11,7 @@ import AstraConfirmDialog from '@/components/ui/AstraConfirmDialog';
 import { cn } from '@/lib/utils';
 import { StyledSelect } from '@/components/ui/StyledSelect';
 import { EmojiPicker } from '@/components/ui/EmojiPicker';
+import ReactionRolesEmbedPreview from '@/components/roles/ReactionRolesEmbedPreview';
 
 interface ReactionRolesTabProps {
   guildId: string;
@@ -30,6 +31,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   const [deleting, setDeleting] = useState(false);
   const [creating, setCreating] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [refreshingId, setRefreshingId] = useState<string | null>(null);
+  const [republishingId, setRepublishingId] = useState<string | null>(null);
 
   // Create Form State
   const [formData, setFormData] = useState({
@@ -37,6 +40,9 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     style: 'buttons' as 'buttons' | 'select',
     embed_title: '',
     embed_description: '',
+    embed_color: '' as string | number | '',
+    embed_image: '' as string,
+    embed_thumbnail: '' as string,
     entries: [{ role_id: '', label: '', emoji: '' }]
   });
 
@@ -108,11 +114,19 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     try {
       setCreating(true);
       setFeedback(null);
-      await rolesApi.createReactionRole(guildId, userId, {
-        ...formData,
+      const payload: any = {
+        channel_id: formData.channel_id,
+        style: formData.style,
+        embed_title: formData.embed_title,
         embed_description: formData.embed_description || null,
-        entries: formData.entries.map(e => ({ ...e, emoji: e.emoji || null }))
-      });
+        entries: formData.entries.map(e => ({ role_id: e.role_id, label: e.label, emoji: e.emoji || null }))
+      };
+      if (formData.embed_color !== '' && formData.embed_color !== null && formData.embed_color !== undefined) {
+        payload.embed_color = formData.embed_color;
+      }
+      if (formData.embed_image) payload.embed_image = formData.embed_image;
+      if (formData.embed_thumbnail) payload.embed_thumbnail = formData.embed_thumbnail;
+      await rolesApi.createReactionRole(guildId, userId, payload);
       // Neu laden
       const res = await rolesApi.getReactionRoles(guildId, userId);
       setPanels(res.panels);
@@ -122,6 +136,9 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         style: 'buttons',
         embed_title: '',
         embed_description: '',
+        embed_color: '',
+        embed_image: '',
+        embed_thumbnail: '',
         entries: [{ role_id: '', label: '', emoji: '' }]
       });
       setFeedback({ type: 'success', message: 'Reaction-Role Panel wurde erstellt und veröffentlicht.' });
@@ -137,6 +154,34 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       ...formData,
       entries: [...formData.entries, { role_id: '', label: '', emoji: '' }]
     });
+  };
+
+  const handleRefreshPanel = async (panel: ReactionRolePanel) => {
+    try {
+      setRefreshingId(panel.message_id);
+      await rolesApi.refreshReactionRole(guildId, panel.message_id, userId);
+      setFeedback({ type: 'success', message: 'Panel erfolgreich neu angewendet (Resync).' });
+    } catch (e) {
+      setFeedback({ type: 'error', message: 'Refresh fehlgeschlagen.' });
+    } finally {
+      setRefreshingId(null);
+    }
+  };
+
+  const handleRepublishPanel = async (panel: ReactionRolePanel) => {
+    const channelId = window.prompt('In welchen Kanal (ID) neu veröffentlichen?');
+    if (!channelId) return;
+    try {
+      setRepublishingId(panel.message_id);
+      await rolesApi.republishReactionRole(guildId, panel.message_id, userId, channelId);
+      const res = await rolesApi.getReactionRoles(guildId, userId);
+      setPanels(res.panels || []);
+      setFeedback({ type: 'success', message: 'Panel wurde neu veröffentlicht.' });
+    } catch (e) {
+      setFeedback({ type: 'error', message: 'Republish fehlgeschlagen.' });
+    } finally {
+      setRepublishingId(null);
+    }
   };
 
   const removeEntry = (index: number) => {
@@ -288,6 +333,35 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     className="bg-[#0a0d1a] min-h-[100px]"
                   />
                 </div>
+                <div className="grid gap-3 md:grid-cols-3">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed-Farbe</label>
+                    <StyledInput
+                      value={String(formData.embed_color ?? '')}
+                      onChange={(e) => setFormData({ ...formData, embed_color: e.target.value })}
+                      placeholder="z.B. ffcc00 oder #3498db"
+                      className="bg-[#0a0d1a]"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Bild (URL)</label>
+                    <StyledInput
+                      value={formData.embed_image}
+                      onChange={(e) => setFormData({ ...formData, embed_image: e.target.value })}
+                      placeholder="https://…/banner.png"
+                      className="bg-[#0a0d1a]"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Thumbnail (URL)</label>
+                    <StyledInput
+                      value={formData.embed_thumbnail}
+                      onChange={(e) => setFormData({ ...formData, embed_thumbnail: e.target.value })}
+                      placeholder="https://…/thumb.png"
+                      className="bg-[#0a0d1a]"
+                    />
+                  </div>
+                </div>
               </div>
             </SettingsCard>
 
@@ -373,48 +447,17 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
           <div className="space-y-4">
             <div className="sticky top-6">
-              <h3 className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest mb-4 flex items-center gap-2">
-                <MessageSquare className="w-3 h-3" /> Vorschau
-              </h3>
-              <div className="rounded-xl border border-[#2a2f45] bg-[#0f1225] overflow-hidden shadow-2xl">
-                <div className="p-4 border-l-4 border-astra-purple">
-                  <h4 className="text-white font-semibold mb-2">{formData.embed_title || 'Panel Titel'}</h4>
-                  <p className="text-sm text-[#9fa8c8] whitespace-pre-wrap">{formData.embed_description || 'Hier wird die Beschreibung deines Panels stehen...'}</p>
-                </div>
-                
-                <div className="p-4 bg-[#0a0d1a]/50 border-t border-[#2a2f45] space-y-3">
-                  {formData.style === 'buttons' ? (
-                    <div className="flex flex-wrap gap-2">
-                      {formData.entries.map((e, i) => {
-                        const render = () => {
-                          if (!e.emoji) return null;
-                          if (e.emoji.startsWith(':')) {
-                            const [, name, id] = e.emoji.split(':');
-                            const ce = serverEmojis.find(se => se.id === id);
-                            if (ce) {
-                              return <img src={ce.url} alt={name} className="w-5 h-5 object-contain" />;
-                            }
-                            return <span className="text-sm">:{name}:</span>;
-                          }
-                          return <span className="text-base">{e.emoji}</span>;
-                        };
-                        return (
-                          <div key={i} className="px-3 py-1.5 rounded bg-[#2a2f45] text-white text-xs flex items-center gap-2 border border-white/5">
-                            {render()}
-                            <span>{e.label || 'Rolle'}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="w-full p-2 rounded bg-[#0d1025] border border-[#2a2f45] text-[#6b7194] text-sm flex justify-between items-center">
-                      Wähle eine Rolle...
-                      <ChevronDown className="w-4 h-4" />
-                    </div>
-                  )}
-                </div>
-              </div>
-              
+              <ReactionRolesEmbedPreview
+                title={formData.embed_title || 'Wähle deine Rollen'}
+                description={formData.embed_description || ''}
+                style={formData.style}
+                entries={formData.entries.map(e => ({ label: e.label || 'Rolle', emoji: e.emoji || null }))}
+                serverEmojis={serverEmojis}
+                colorHex={formData.embed_color as any}
+                imageUrl={formData.embed_image || null}
+                thumbnailUrl={formData.embed_thumbnail || null}
+              />
+
               <div className="mt-6 p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 flex gap-3">
                 <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
                 <p className="text-[0.8rem] text-amber-200/70 leading-relaxed">
@@ -457,12 +500,29 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                   </div>
                 </div>
               </div>
-              <button
-                onClick={() => setDeletePanel(panel)}
-                className="p-2 text-[#6b7194] hover:text-rose-400 transition-colors opacity-0 group-hover:opacity-100"
-              >
-                <Trash2 className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                <button
+                  onClick={() => handleRefreshPanel(panel)}
+                  className={cn('p-2 rounded text-[#6b7194] hover:text-[#7de3ff] hover:bg-white/5', refreshingId === panel.message_id && 'animate-pulse')}
+                  title="Refresh"
+                >
+                  <RefreshCw className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => handleRepublishPanel(panel)}
+                  className={cn('p-2 rounded text-[#6b7194] hover:text-astra-purple hover:bg-white/5', republishingId === panel.message_id && 'animate-pulse')}
+                  title="Republish"
+                >
+                  <Share2 className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setDeletePanel(panel)}
+                  className="p-2 rounded text-[#6b7194] hover:text-rose-400 hover:bg-white/5"
+                  title="Löschen"
+                >
+                  <Trash2 className="w-5 h-5" />
+                </button>
+              </div>
             </div>
           ))}
         </div>
