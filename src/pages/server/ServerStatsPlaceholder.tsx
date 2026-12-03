@@ -52,12 +52,19 @@ const CustomTooltip = ({ active, payload, label, type }: any) => {
   if (!active || !payload?.length) return null;
   const value = payload[0]?.value ?? 0;
   const color = type === 'messages' ? '#a78bfa' : '#34d399';
+  const glowColor = type === 'messages' ? 'rgba(167,139,250,0.25)' : 'rgba(52,211,153,0.25)';
   return (
-    <div className="rounded-xl border border-[#2a2f45]/80 bg-[#0d1017]/95 backdrop-blur-sm px-4 py-3 shadow-2xl shadow-black/40">
-      <p className="text-[0.7rem] text-[#555a73] mb-1.5 uppercase tracking-wider font-medium">{formatDateLabel(label as string)}</p>
-      <div className="flex items-center gap-2">
-        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
-        <p className="text-[0.95rem] font-bold text-white">
+    <div
+      className="rounded-xl border bg-[#0d1017]/95 backdrop-blur-md px-4 py-3"
+      style={{
+        borderColor: `${color}40`,
+        boxShadow: `0 8px 32px ${glowColor}, 0 0 0 1px ${color}15`,
+      }}
+    >
+      <p className="text-[0.7rem] text-[#7a7f9a] mb-1.5 uppercase tracking-wider font-semibold">{formatDateLabel(label as string)}</p>
+      <div className="flex items-center gap-2.5">
+        <div className="w-2.5 h-2.5 rounded-full shadow-lg" style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }} />
+        <p className="text-[1.05rem] font-bold text-white">
           {type === 'messages'
             ? `${(value as number).toLocaleString('de-DE')} Nachrichten`
             : formatVoiceTime(value as number)}
@@ -173,15 +180,22 @@ const ServerStatsPlaceholder: React.FC = () => {
                 <span className="ml-auto text-[0.72rem] text-[#555a73]">Letzte 30 Tage</span>
               </div>
               <div className="p-4 pt-2">
-                <div className="h-[280px]">
+                <div className="h-[340px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={daily} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                    <AreaChart data={daily} margin={{ top: 12, right: 12, left: -10, bottom: 0 }}>
                       <defs>
                         <linearGradient id="msgGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.35} />
-                          <stop offset="60%" stopColor="#a78bfa" stopOpacity={0.08} />
+                          <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.5} />
+                          <stop offset="40%" stopColor="#a78bfa" stopOpacity={0.2} />
                           <stop offset="100%" stopColor="#a78bfa" stopOpacity={0} />
                         </linearGradient>
+                        <filter id="msgGlow">
+                          <feGaussianBlur stdDeviation="3" result="blur" />
+                          <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                          </feMerge>
+                        </filter>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#1e2235" vertical={false} />
                       <XAxis
@@ -200,15 +214,16 @@ const ServerStatsPlaceholder: React.FC = () => {
                         width={45}
                         tickFormatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)}
                       />
-                      <Tooltip content={<CustomTooltip type="messages" />} cursor={{ stroke: '#a78bfa', strokeOpacity: 0.2, strokeWidth: 1 }} />
+                      <Tooltip content={<CustomTooltip type="messages" />} cursor={{ stroke: '#a78bfa', strokeOpacity: 0.15, strokeWidth: 1, strokeDasharray: '4 4' }} />
                       <Area
                         type="monotone"
                         dataKey="messages"
                         stroke="#a78bfa"
-                        strokeWidth={2.5}
+                        strokeWidth={3}
                         fill="url(#msgGrad)"
                         dot={false}
-                        activeDot={{ r: 5, fill: '#a78bfa', stroke: '#0d1017', strokeWidth: 3 }}
+                        activeDot={{ r: 6, fill: '#a78bfa', stroke: '#0d1017', strokeWidth: 3, style: { filter: 'drop-shadow(0 0 6px rgba(167,139,250,0.6))' } }}
+                        style={{ filter: 'drop-shadow(0 0 4px rgba(167,139,250,0.35))' }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -224,15 +239,22 @@ const ServerStatsPlaceholder: React.FC = () => {
                 <span className="ml-auto text-[0.72rem] text-[#555a73]">Letzte 30 Tage</span>
               </div>
               <div className="p-4 pt-2">
-                <div className="h-[280px]">
+                <div className="h-[340px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={daily} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                    <AreaChart data={daily} margin={{ top: 12, right: 12, left: -10, bottom: 0 }}>
                       <defs>
                         <linearGradient id="voiceGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#34d399" stopOpacity={0.35} />
-                          <stop offset="60%" stopColor="#34d399" stopOpacity={0.08} />
+                          <stop offset="0%" stopColor="#34d399" stopOpacity={0.5} />
+                          <stop offset="40%" stopColor="#34d399" stopOpacity={0.2} />
                           <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
                         </linearGradient>
+                        <filter id="voiceGlow">
+                          <feGaussianBlur stdDeviation="3" result="blur" />
+                          <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                          </feMerge>
+                        </filter>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#1e2235" vertical={false} />
                       <XAxis
@@ -251,15 +273,16 @@ const ServerStatsPlaceholder: React.FC = () => {
                         width={45}
                         tickFormatter={(v: number) => v >= 60 ? `${Math.floor(v / 60)}h` : `${v}m`}
                       />
-                      <Tooltip content={<CustomTooltip type="voice" />} cursor={{ stroke: '#34d399', strokeOpacity: 0.2, strokeWidth: 1 }} />
+                      <Tooltip content={<CustomTooltip type="voice" />} cursor={{ stroke: '#34d399', strokeOpacity: 0.15, strokeWidth: 1, strokeDasharray: '4 4' }} />
                       <Area
                         type="monotone"
                         dataKey="voice_minutes"
                         stroke="#34d399"
-                        strokeWidth={2.5}
+                        strokeWidth={3}
                         fill="url(#voiceGrad)"
                         dot={false}
-                        activeDot={{ r: 5, fill: '#34d399', stroke: '#0d1017', strokeWidth: 3 }}
+                        activeDot={{ r: 6, fill: '#34d399', stroke: '#0d1017', strokeWidth: 3, style: { filter: 'drop-shadow(0 0 6px rgba(52,211,153,0.6))' } }}
+                        style={{ filter: 'drop-shadow(0 0 4px rgba(52,211,153,0.35))' }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
