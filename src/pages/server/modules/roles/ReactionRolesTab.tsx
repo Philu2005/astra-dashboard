@@ -208,7 +208,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
@@ -216,9 +216,10 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       )}
 
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-semibold text-white">Bestehende Panels</h2>
+        <h2 className="text-base font-semibold text-white">Bestehende Panels</h2>
         <StyledButton
           variant="primary"
+          size="sm"
           leftIcon={<Plus className="w-4 h-4" />}
           onClick={() => setShowCreate(true)}
           disabled={showCreate}
@@ -228,14 +229,15 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       </div>
 
       {showCreate && (
-        <div className="grid gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-4">
             <SettingsCard
+              size="sm"
               title="Panel Konfiguration"
               description="Lege die grundlegenden Einstellungen für dein Panel fest."
             >
-              <div className="space-y-6 mt-6">
-                <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-4 mt-4">
+                <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-2">
                     <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
                       <Hash className="w-3 h-3" /> Zielkanal
@@ -287,12 +289,13 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
             </SettingsCard>
 
             <SettingsCard
+              size="sm"
               title="Rollen-Einträge"
               description="Füge Rollen hinzu, die Benutzer über dieses Panel wählen können."
             >
-              <div className="space-y-4 mt-6">
+              <div className="space-y-3 mt-4">
                 {formData.entries.map((entry, idx) => (
-                  <div key={idx} className="group p-4 rounded-xl border border-[#2a2f45] bg-[#0a0d1a]/50 hover:border-astra-purple/30 transition-all space-y-4 relative">
+                  <div key={idx} className="group p-3 rounded-xl border border-[#2a2f45] bg-[#0a0d1a]/50 hover:border-astra-purple/30 transition-all space-y-3 relative">
                     <button 
                       onClick={() => removeEntry(idx)} 
                       className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg z-10"
@@ -300,7 +303,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                       <X className="w-3 h-3" />
                     </button>
                     
-                    <div className="grid gap-4 md:grid-cols-12">
+                    <div className="grid gap-3 md:grid-cols-12">
                       <div className="md:col-span-5 space-y-1.5">
                         <label className="text-[0.7rem] font-bold text-[#6b7194] uppercase tracking-wider">Rolle</label>
                         <DiscordSelect
@@ -340,7 +343,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
                 <button
                   onClick={addEntry}
-                  className="w-full py-3 rounded-xl border-2 border-dashed border-[#2a2f45] text-[#6b7194] hover:text-astra-purple hover:border-astra-purple/50 transition-all flex items-center justify-center gap-2 font-medium"
+                  className="w-full py-2.5 rounded-xl border-2 border-dashed border-[#2a2f45] text-[#6b7194] hover:text-astra-purple hover:border-astra-purple/50 transition-all flex items-center justify-center gap-2 font-medium text-sm"
                 >
                   <Plus className="w-4 h-4" /> Weiteren Eintrag hinzufügen
                 </button>
@@ -348,20 +351,21 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
             </SettingsCard>
 
             <div className="flex justify-end gap-3 pt-2">
-              <StyledButton variant="secondary" onClick={() => setShowCreate(false)}>Abbrechen</StyledButton>
+              <StyledButton variant="secondary" size="sm" onClick={() => setShowCreate(false)}>Abbrechen</StyledButton>
               <StyledButton 
                 variant="primary" 
+                size="sm"
                 onClick={handleCreate} 
                 loading={creating} 
                 leftIcon={<Send className="w-4 h-4" />}
-                className="px-8"
+                className="px-6"
               >
                 Panel Veröffentlichen
               </StyledButton>
             </div>
           </div>
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div className="sticky top-6">
               <h3 className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest mb-4 flex items-center gap-2">
                 <MessageSquare className="w-3 h-3" /> Vorschau

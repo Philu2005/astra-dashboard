@@ -24,15 +24,17 @@ export const RolesModulePage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="grid gap-6 md:grid-cols-2">
+    <div className="space-y-4">
+      <div className="grid gap-4 md:grid-cols-2">
         <SettingsCard
+          size="sm"
           title="Autorole"
           description="Weise neuen Mitgliedern oder Bots automatisch Rollen zu, wenn sie dem Server beitreten."
         >
-          <div className="mt-4">
+          <div className="mt-2">
             <StyledButton
               variant="secondary"
+              size="sm"
               className="w-full"
               onClick={() => navigate(`/servers/${guildId}/modules/roles/autorole`)}
             >
@@ -42,12 +44,14 @@ export const RolesModulePage: React.FC = () => {
         </SettingsCard>
 
         <SettingsCard
+          size="sm"
           title="Reactionroles"
           description="Erstelle interaktive Nachrichten mit Buttons oder Auswahlmenüs, über die Nutzer sich selbst Rollen geben können."
         >
-          <div className="mt-4">
+          <div className="mt-2">
             <StyledButton
               variant="secondary"
+              size="sm"
               className="w-full"
               onClick={() => navigate(`/servers/${guildId}/modules/roles/reactionroles`)}
             >

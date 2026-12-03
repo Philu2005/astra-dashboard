@@ -5,6 +5,7 @@ export interface SettingsCardProps extends React.HTMLAttributes<HTMLDivElement> 
   title?: string;
   description?: string;
   headerRight?: React.ReactNode;
+  size?: 'sm' | 'md'; // md = Standard (bestehendes Verhalten), sm = kompakter
 }
 
 // Dunkle Card im Astra-Dashboard-Stil für Einstellungsgruppen.
@@ -15,8 +16,13 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
   headerRight,
   className,
   children,
+  size = 'md',
   ...props
 }) => {
+  const headerPad = size === 'sm' ? 'px-4 py-3' : 'px-6 py-5';
+  const bodyPad = size === 'sm' ? 'px-4 py-4' : 'px-6 py-5';
+  const titleClass = size === 'sm' ? 'text-[0.98rem]' : 'text-[1.05rem]';
+  const descClass = size === 'sm' ? 'text-[0.85rem] leading-5' : 'text-[0.9rem] leading-6';
   return (
     <section
       className={cn(
@@ -29,19 +35,19 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({
       {...props}
     >
       {(title || description || headerRight) && (
-        <div className="flex items-start justify-between gap-4 border-b border-[#2a2f45]/70 px-6 py-5">
+        <div className={cn('flex items-start justify-between gap-4 border-b border-[#2a2f45]/70', headerPad)}>
           <div>
             {title && (
-              <h3 className="text-[1.05rem] font-medium tracking-[-0.01em] text-[#e7e9f6]">{title}</h3>
+              <h3 className={cn(titleClass, 'font-medium tracking-[-0.01em] text-[#e7e9f6]')}>{title}</h3>
             )}
             {description && (
-              <p className="mt-1 text-[0.9rem] leading-6 text-[#9fa8c8]">{description}</p>
+              <p className={cn('mt-1 text-[#9fa8c8]', descClass)}>{description}</p>
             )}
           </div>
           {headerRight && <div className="shrink-0">{headerRight}</div>}
         </div>
       )}
-      <div className="px-6 py-5">{children}</div>
+      <div className={cn(bodyPad)}>{children}</div>
     </section>
   );
 };

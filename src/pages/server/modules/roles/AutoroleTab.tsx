@@ -89,19 +89,20 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
         </div>
       )}
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2">
         <SettingsCard
+          size="sm"
           title="Mitglieder-Autorole"
           description="Diese Rolle wird neuen Benutzern automatisch zugewiesen, wenn sie dem Server beitreten."
         >
-          <div className="space-y-4 mt-4">
+          <div className="space-y-3 mt-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
@@ -130,10 +131,11 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
         </SettingsCard>
 
         <SettingsCard
+          size="sm"
           title="Bot-Autorole"
           description="Diese Rolle wird neuen Bots automatisch zugewiesen."
         >
-          <div className="space-y-4 mt-4">
+          <div className="space-y-3 mt-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
@@ -165,6 +167,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
       <div className="flex justify-end pt-4">
         <StyledButton
           variant="primary"
+          size="sm"
           onClick={handleSave}
           loading={saving}
           leftIcon={<Save className="w-4 h-4" />}
