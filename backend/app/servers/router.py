@@ -187,6 +187,20 @@ async def get_server_categories(guild_id: str, request: Request):
     return data
 
 
+@router.get(
+    "/servers/{guild_id}/emojis",
+    summary="Serveremojis abrufen",
+    description="Gibt die Emojis eines Servers zurück (inkl. Standard-Emojis falls angefordert).",
+)
+async def get_server_emojis(guild_id: str, request: Request, standard: int = 0):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        data = await astra_client.get_emojis(guild_id, user_id, standard=bool(standard))
+    except AstraApiError as exc:
+        raise _handle_astra_error(exc)
+    return data
+
+
 @router.get("/servers/{guild_id}/members/lookup")
 async def get_members_lookup(guild_id: str, request: Request, member_ids: str):
     """

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { rolesApi, type ReactionRolePanel } from '@/services/roles-api';
-import { serversApi, type GuildRole, type GuildChannel } from '@/services/servers-api';
-import { Loader2, Plus, Trash2, LayoutPanelTop, AlertTriangle, Send, X, Hash } from 'lucide-react';
+import { serversApi, type GuildRole, type GuildChannel, type DiscordEmoji } from '@/services/servers-api';
+import { Loader2, Plus, Trash2, LayoutPanelTop, AlertTriangle, Send, X, Hash, MessageSquare, List, ChevronDown } from 'lucide-react';
 import { SettingsCard } from '@/components/ui/SettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
@@ -10,6 +10,7 @@ import DiscordSelect from '@/components/ui/DiscordSelect';
 import AstraConfirmDialog from '@/components/ui/AstraConfirmDialog';
 import { cn } from '@/lib/utils';
 import { StyledSelect } from '@/components/ui/StyledSelect';
+import { EmojiSelect } from '@/components/ui/EmojiSelect';
 
 interface ReactionRolesTabProps {
   guildId: string;
@@ -20,6 +21,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   const [panels, setPanels] = useState<ReactionRolePanel[]>([]);
   const [roles, setRoles] = useState<GuildRole[]>([]);
   const [channels, setChannels] = useState<GuildChannel[]>([]);
+  const [emojis, setEmojis] = useState<DiscordEmoji[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [deletePanel, setDeletePanel] = useState<ReactionRolePanel | null>(null);
@@ -40,14 +42,16 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     async function loadData() {
       try {
         setLoading(true);
-        const [panelsData, rolesData, channelsData] = await Promise.all([
+        const [panelsData, rolesData, channelsData, emojisData] = await Promise.all([
           rolesApi.getReactionRoles(guildId, userId),
           serversApi.getRoles(guildId),
-          serversApi.getChannels(guildId)
+          serversApi.getChannels(guildId),
+          serversApi.getEmojis(guildId, true) // Mit Standard-Emojis
         ]);
         setPanels(panelsData.panels);
         setRoles(rolesData.roles);
         setChannels(channelsData.channels.filter(c => c.type === 0 || c.type === 5)); // Text oder Announcement
+        setEmojis(emojisData.emojis);
       } catch (err) {
         console.error('Failed to load reaction roles:', err);
       } finally {
@@ -136,7 +140,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     .filter(r => r.name !== '@everyone')
     .map(r => ({ id: r.id, name: r.name, type: 0 }));
 
-  const channelEntities = channels.map(c => ({ id: c.id, name: c.name, type: c.type }));
+  const channelEntities = channels.map(c => ({ id: c.id, name: c.name, type: c.type, parent_id: c.parent_id, position: c.position }));
 
   return (
     <div className="space-y-6">
@@ -159,106 +163,178 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       </div>
 
       {showCreate && (
-        <SettingsCard
-          title="Neues Panel erstellen"
-          description="Erstelle eine Nachricht mit Rollen-Zuweisungen."
-        >
-          <div className="space-y-6 mt-6">
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Zielkanal</label>
-                <DiscordSelect
-                  kind="channel"
-                  items={channelEntities}
-                  value={formData.channel_id}
-                  onChange={(val) => setFormData({ ...formData, channel_id: val })}
-                  placeholder="Kanal auswählen..."
-                />
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Stil</label>
-                <StyledSelect
-                  options={[
-                    { value: 'buttons', label: 'Buttons' },
-                    { value: 'select', label: 'Auswahlmenü (Select)' }
-                  ]}
-                  value={formData.style}
-                  onChange={(val: any) => setFormData({ ...formData, style: val })}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Embed Titel</label>
-              <StyledInput
-                value={formData.embed_title}
-                onChange={(e) => setFormData({ ...formData, embed_title: e.target.value })}
-                placeholder="z.B. Wähle deine Rollen"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Beschreibung (Optional)</label>
-              <StyledTextarea
-                value={formData.embed_description}
-                onChange={(e) => setFormData({ ...formData, embed_description: e.target.value })}
-                placeholder="Ein erklärender Text..."
-              />
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex justify-between items-center">
-                <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Einträge</label>
-                <StyledButton variant="secondary" size="sm" onClick={addEntry} leftIcon={<Plus className="w-3 h-3" />}>
-                  Hinzufügen
-                </StyledButton>
-              </div>
-              
-              {formData.entries.map((entry, idx) => (
-                <div key={idx} className="p-4 rounded-xl border border-[#2a2f45] bg-[#0a0d1a] space-y-4 relative">
-                  <button onClick={() => removeEntry(idx)} className="absolute top-2 right-2 text-rose-400 hover:text-rose-300">
-                    <X className="w-4 h-4" />
-                  </button>
-                  <div className="grid gap-3 md:grid-cols-3">
-                    <div className="space-y-1">
-                      <label className="text-[0.7rem] text-[#6b7194]">Rolle</label>
-                      <DiscordSelect
-                        kind="role"
-                        items={roleEntities}
-                        value={entry.role_id}
-                        onChange={(val) => updateEntry(idx, 'role_id', val)}
-                        placeholder="Rolle..."
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[0.7rem] text-[#6b7194]">Label</label>
-                      <StyledInput
-                        value={entry.label}
-                        onChange={(e) => updateEntry(idx, 'label', e.target.value)}
-                        placeholder="Anzeigename..."
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[0.7rem] text-[#6b7194]">Emoji (Optional)</label>
-                      <StyledInput
-                        value={entry.emoji}
-                        onChange={(e) => updateEntry(idx, 'emoji', e.target.value)}
-                        placeholder="😄 oder :name:id"
-                      />
-                    </div>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-6">
+            <SettingsCard
+              title="Panel Konfiguration"
+              description="Lege die grundlegenden Einstellungen für dein Panel fest."
+            >
+              <div className="space-y-6 mt-6">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
+                      <Hash className="w-3 h-3" /> Zielkanal
+                    </label>
+                    <DiscordSelect
+                      kind="channel"
+                      items={channelEntities}
+                      value={formData.channel_id}
+                      onChange={(val) => setFormData({ ...formData, channel_id: val })}
+                      placeholder="Kanal auswählen..."
+                      groupByCategory
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
+                      <List className="w-3 h-3" /> Stil
+                    </label>
+                    <StyledSelect
+                      options={[
+                        { value: 'buttons', label: 'Buttons (Knöpfe)' },
+                        { value: 'select', label: 'Auswahlmenü (Select)' }
+                      ]}
+                      value={formData.style}
+                      onChange={(val: any) => setFormData({ ...formData, style: val })}
+                    />
                   </div>
                 </div>
-              ))}
-            </div>
 
-            <div className="flex justify-end gap-3 pt-4 border-t border-[#2a2f45]">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Titel</label>
+                  <StyledInput
+                    value={formData.embed_title}
+                    onChange={(e) => setFormData({ ...formData, embed_title: e.target.value })}
+                    placeholder="z.B. Wähle deine Rollen"
+                    className="bg-[#0a0d1a]"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Beschreibung (Optional)</label>
+                  <StyledTextarea
+                    value={formData.embed_description}
+                    onChange={(e) => setFormData({ ...formData, embed_description: e.target.value })}
+                    placeholder="Ein erklärender Text für die Benutzer..."
+                    className="bg-[#0a0d1a] min-h-[100px]"
+                  />
+                </div>
+              </div>
+            </SettingsCard>
+
+            <SettingsCard
+              title="Rollen-Einträge"
+              description="Füge Rollen hinzu, die Benutzer über dieses Panel wählen können."
+            >
+              <div className="space-y-4 mt-6">
+                {formData.entries.map((entry, idx) => (
+                  <div key={idx} className="group p-4 rounded-xl border border-[#2a2f45] bg-[#0a0d1a]/50 hover:border-astra-purple/30 transition-all space-y-4 relative">
+                    <button 
+                      onClick={() => removeEntry(idx)} 
+                      className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg z-10"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                    
+                    <div className="grid gap-4 md:grid-cols-12">
+                      <div className="md:col-span-5 space-y-1.5">
+                        <label className="text-[0.7rem] font-bold text-[#6b7194] uppercase tracking-wider">Rolle</label>
+                        <DiscordSelect
+                          kind="role"
+                          items={roleEntities}
+                          value={entry.role_id}
+                          onChange={(val) => {
+                            const role = roles.find(r => r.id === val);
+                            const newEntries = [...formData.entries];
+                            newEntries[idx].role_id = val;
+                            if (!newEntries[idx].label && role) newEntries[idx].label = role.name;
+                            setFormData({ ...formData, entries: newEntries });
+                          }}
+                          placeholder="Rolle wählen..."
+                        />
+                      </div>
+                      <div className="md:col-span-4 space-y-1.5">
+                        <label className="text-[0.7rem] font-bold text-[#6b7194] uppercase tracking-wider">Anzeigename</label>
+                        <StyledInput
+                          value={entry.label}
+                          onChange={(e) => updateEntry(idx, 'label', e.target.value)}
+                          placeholder="Label..."
+                          className="bg-[#0d1025]"
+                        />
+                      </div>
+                      <div className="md:col-span-3 space-y-1.5">
+                        <label className="text-[0.7rem] font-bold text-[#6b7194] uppercase tracking-wider">Emoji</label>
+                        <EmojiSelect
+                          emojis={emojis}
+                          value={entry.emoji}
+                          onChange={(val) => updateEntry(idx, 'emoji', val)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  onClick={addEntry}
+                  className="w-full py-3 rounded-xl border-2 border-dashed border-[#2a2f45] text-[#6b7194] hover:text-astra-purple hover:border-astra-purple/50 transition-all flex items-center justify-center gap-2 font-medium"
+                >
+                  <Plus className="w-4 h-4" /> Weiteren Eintrag hinzufügen
+                </button>
+              </div>
+            </SettingsCard>
+
+            <div className="flex justify-end gap-3 pt-2">
               <StyledButton variant="secondary" onClick={() => setShowCreate(false)}>Abbrechen</StyledButton>
-              <StyledButton variant="primary" onClick={handleCreate} loading={creating} leftIcon={<Send className="w-4 h-4" />}>
-                Veröffentlichen
+              <StyledButton 
+                variant="primary" 
+                onClick={handleCreate} 
+                loading={creating} 
+                leftIcon={<Send className="w-4 h-4" />}
+                className="px-8"
+              >
+                Panel Veröffentlichen
               </StyledButton>
             </div>
           </div>
-        </SettingsCard>
+
+          <div className="space-y-6">
+            <div className="sticky top-6">
+              <h3 className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest mb-4 flex items-center gap-2">
+                <MessageSquare className="w-3 h-3" /> Vorschau
+              </h3>
+              <div className="rounded-xl border border-[#2a2f45] bg-[#0f1225] overflow-hidden shadow-2xl">
+                <div className="p-4 border-l-4 border-astra-purple">
+                  <h4 className="text-white font-semibold mb-2">{formData.embed_title || 'Panel Titel'}</h4>
+                  <p className="text-sm text-[#9fa8c8] whitespace-pre-wrap">{formData.embed_description || 'Hier wird die Beschreibung deines Panels stehen...'}</p>
+                </div>
+                
+                <div className="p-4 bg-[#0a0d1a]/50 border-t border-[#2a2f45] space-y-3">
+                  {formData.style === 'buttons' ? (
+                    <div className="flex flex-wrap gap-2">
+                      {formData.entries.map((e, i) => (
+                        <div key={i} className="px-3 py-1.5 rounded bg-[#2a2f45] text-white text-xs flex items-center gap-2 border border-white/5">
+                          {e.emoji && <span className="text-sm">{e.emoji.includes(':') ? '󰇵' : e.emoji}</span>}
+                          <span>{e.label || 'Rolle'}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="w-full p-2 rounded bg-[#0d1025] border border-[#2a2f45] text-[#6b7194] text-sm flex justify-between items-center">
+                      Wähle eine Rolle...
+                      <ChevronDown className="w-4 h-4" />
+                    </div>
+                  )}
+                </div>
+              </div>
+              
+              <div className="mt-6 p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 flex gap-3">
+                <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
+                <p className="text-[0.8rem] text-amber-200/70 leading-relaxed">
+                  Stelle sicher, dass die Rolle des Bots in der Discord-Rollenhierarchie über den hier gewählten Rollen liegt, damit er sie vergeben kann.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
       {panels.length === 0 ? (

@@ -358,6 +358,13 @@ class AstraClient:
         """GET /guilds/{guild_id}/reactionroles/{message_id}?user_id=<user_id>"""
         return await self._request("GET", f"/guilds/{guild_id}/reactionroles/{message_id}", params={"user_id": user_id})
 
+    async def get_emojis(self, guild_id: str, user_id: str, standard: bool = False) -> dict[str, Any]:
+        """GET /guilds/{guild_id}/emojis?user_id=<user_id>&standard=1/0"""
+        params = {"user_id": user_id}
+        if standard:
+            params["standard"] = "1"
+        return await self._request("GET", f"/guilds/{guild_id}/emojis", params=params)
+
     async def create_reaction_role(self, guild_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         """POST /guilds/{guild_id}/reactionroles?user_id=<user_id>"""
         return await self._request("POST", f"/guilds/{guild_id}/reactionroles", params={"user_id": user_id}, json=payload)

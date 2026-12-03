@@ -20,6 +20,13 @@ export interface GuildCategory {
   position: number;
 }
 
+export interface DiscordEmoji {
+  id: string | null; // null für Standard-Emojis
+  name: string;
+  animated: boolean;
+  url?: string; // nur für Custom Emojis
+}
+
 function ensureJson<T = unknown>(res: Response): Promise<T> {
   const ct = res.headers.get('content-type') || '';
   if (ct.includes('application/json')) return res.json();
@@ -42,9 +49,15 @@ export const serversApi = {
     return ensureJson(res);
   },
 
-  async getCategories(guildId: string): Promise<{ categories: GuildCategory[] }> {
-    const res = await apiClient.get(`/servers/${guildId}/categories`);
+  async getCategories(guild_id: string): Promise<{ categories: GuildCategory[] }> {
+    const res = await apiClient.get(`/servers/${guild_id}/categories`);
     if (!res.ok) throw new Error(`Kategorien konnten nicht geladen werden (${res.status})`);
+    return ensureJson(res);
+  },
+
+  async getEmojis(guildId: string, standard: boolean = false): Promise<{ emojis: DiscordEmoji[] }> {
+    const res = await apiClient.get(`/servers/${guildId}/emojis?standard=${standard ? 1 : 0}`);
+    if (!res.ok) throw new Error(`Emojis konnten nicht geladen werden (${res.status})`);
     return ensureJson(res);
   },
 };
