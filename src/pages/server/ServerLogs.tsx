@@ -8,7 +8,6 @@ import {
   Check,
   ChevronRight,
   Clock3,
-  ChevronLeft,
   FileText,
   Filter,
   History,
@@ -194,13 +193,13 @@ const ServerLogs: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [filterModule, setFilterModule] = useState<string | null>(null);
   const [search, setSearch] = useState('');
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 8;
+  const [visibleCount, setVisibleCount] = useState(6);
+  const pageSize = 6;
 
   const loadEntries = () => {
     if (!guildId) return;
 
-    setCurrentPage(1);
+    setVisibleCount(pageSize);
     setLoading(true);
     setError(null);
 
@@ -228,7 +227,7 @@ const ServerLogs: React.FC = () => {
   }, [guildId]);
 
   useEffect(() => {
-    setCurrentPage(1);
+    setVisibleCount(pageSize);
   }, [filterModule, search]);
 
   const sortedEntries = useMemo(
@@ -268,15 +267,10 @@ const ServerLogs: React.FC = () => {
     });
   }, [sortedEntries, filterModule, search]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visibleEntries = useMemo(
-      () => filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-      [filtered, currentPage],
+      () => filtered.slice(0, visibleCount),
+      [filtered, visibleCount],
   );
-
-  useEffect(() => {
-    if (currentPage > totalPages) setCurrentPage(totalPages);
-  }, [currentPage, totalPages]);
 
   const groupedByDate = useMemo(() => {
     const groups = new Map<string, LogEntry[]>();
@@ -300,10 +294,10 @@ const ServerLogs: React.FC = () => {
           modules
               .map((module) => ({
                 module,
-                count: entries.filter((entry) => entry.module === module).length,
+                count: sortedEntries.filter((entry) => entry.module === module).length,
               }))
               .sort((a, b) => b.count - a.count),
-      [entries, modules],
+      [sortedEntries, modules],
   );
 
   const topModule = moduleCounts[0];
@@ -596,34 +590,41 @@ const ServerLogs: React.FC = () => {
                             </div>
                         ))}
                       </div>
-                      {filtered.length > pageSize && (
-                          <div className="mt-4 flex flex-col gap-3 border-t border-[#292e43] pt-4 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-[0.72rem] text-[#737b98] tabular-nums">
-                              Einträge {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filtered.length)} von {filtered.length}
-                            </p>
-                            <div className="flex items-center justify-between gap-2 sm:justify-end">
-                              <button
-                                  type="button"
-                                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                                  disabled={currentPage === 1}
-                                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#343951] bg-[#1a1d2b] px-3 text-[0.74rem] font-semibold text-[#c5cbe0] transition hover:border-[#4b46c8]/60 hover:bg-[#222640] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                <ChevronLeft className="h-3.5 w-3.5" />
-                                Neuere
-                              </button>
-                              <span className="min-w-[5.5rem] text-center text-[0.72rem] font-medium text-[#929bb5] tabular-nums">
-                            Seite {currentPage} / {totalPages}
-                          </span>
-                              <button
-                                  type="button"
-                                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-                                  disabled={currentPage === totalPages}
-                                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-[#343951] bg-[#1a1d2b] px-3 text-[0.74rem] font-semibold text-[#c5cbe0] transition hover:border-[#4b46c8]/60 hover:bg-[#222640] hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                              >
-                                Ältere
-                                <ChevronRight className="h-3.5 w-3.5" />
-                              </button>
+                      {filtered.length > visibleCount && (
+                          <div className="mt-4 border-t border-[#292e43] pt-4">
+                            <div className="mb-3 flex items-center justify-between gap-3 px-1">
+                            <span className="text-[0.7rem] text-[#737b98] tabular-nums">
+                              {visibleEntries.length} von {filtered.length} Einträgen angezeigt
+                            </span>
+                              <span className="text-[0.68rem] font-medium text-[#626b88]">
+                              Noch {filtered.length - visibleCount} weitere
+                            </span>
                             </div>
+                            <button
+                                type="button"
+                                onClick={() => setVisibleCount((count) => Math.min(count + pageSize, filtered.length))}
+                                className="group flex w-full items-center justify-center gap-2 rounded-xl border border-[#343951] bg-gradient-to-r from-[#171b2a] via-[#1b1d32] to-[#171b2a] px-4 py-3 text-[0.78rem] font-semibold text-[#b8c0da] transition duration-200 hover:border-[#625bd8]/60 hover:bg-[#20243a] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4b46c8]/50"
+                            >
+                              <span>Mehr anzeigen</span>
+                              <span className="rounded-md border border-[#4b46c8]/25 bg-[#4b46c8]/15 px-1.5 py-0.5 text-[0.65rem] font-bold text-[#aaa5ff] transition group-hover:border-[#4b46c8]/40 group-hover:bg-[#4b46c8]/25">
+                              +{Math.min(pageSize, filtered.length - visibleCount)}
+                            </span>
+                              <ChevronRight className="h-3.5 w-3.5 rotate-90 text-[#8d87ff] transition-transform group-hover:translate-y-0.5" />
+                            </button>
+                          </div>
+                      )}
+                      {filtered.length > pageSize && visibleCount >= filtered.length && (
+                          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#292e43] pt-4">
+                          <span className="text-[0.7rem] text-[#737b98]">
+                            Alle {filtered.length} Einträge werden angezeigt
+                          </span>
+                            <button
+                                type="button"
+                                onClick={() => setVisibleCount(pageSize)}
+                                className="text-[0.72rem] font-semibold text-[#929bb5] transition hover:text-white"
+                            >
+                              Weniger anzeigen
+                            </button>
                           </div>
                       )}
                     </>
@@ -654,8 +655,8 @@ const ServerLogs: React.FC = () => {
                 ) : (
                     moduleCounts.map(({ module, count }) => {
                       const style = getModuleStyle(module);
-                      const percentage = entries.length > 0
-                          ? Math.round((count / entries.length) * 100)
+                      const percentage = sortedEntries.length > 0
+                          ? Math.round((count / sortedEntries.length) * 100)
                           : 0;
 
                       return (
