@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { rolesApi, type ReactionRolePanel } from '@/services/roles-api';
 import { serversApi, type GuildRole, type GuildChannel, type ServerEmoji } from '@/services/servers-api';
 import { Loader2, Plus, Trash2, LayoutPanelTop, AlertTriangle, Send, X, Hash, MessageSquare, List, ChevronDown } from 'lucide-react';
-import { SettingsCard } from '@/components/ui/SettingsCard';
+import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledTextarea } from '@/components/ui/StyledTextarea';
@@ -232,9 +232,12 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-4">
             <SettingsCard
-              size="sm"
-              title="Panel Konfiguration"
-              description="Lege die grundlegenden Einstellungen für dein Panel fest."
+              header={
+                <div>
+                  <h3 className="text-[#c1c7de] font-medium">Panel Konfiguration</h3>
+                  <p className="text-[#8a90ad] text-sm mt-1">Lege die grundlegenden Einstellungen für dein Panel fest.</p>
+                </div>
+              }
             >
               <div className="space-y-4 mt-4">
                 <div className="grid gap-3 md:grid-cols-2">
@@ -289,9 +292,12 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
             </SettingsCard>
 
             <SettingsCard
-              size="sm"
-              title="Rollen-Einträge"
-              description="Füge Rollen hinzu, die Benutzer über dieses Panel wählen können."
+              header={
+                <div>
+                  <h3 className="text-[#c1c7de] font-medium">Rollen-Einträge</h3>
+                  <p className="text-[#8a90ad] text-sm mt-1">Füge Rollen hinzu, die Benutzer über dieses Panel wählen können.</p>
+                </div>
+              }
             >
               <div className="space-y-3 mt-4">
                 {formData.entries.map((entry, idx) => (

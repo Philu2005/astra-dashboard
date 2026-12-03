@@ -2,7 +2,26 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { ConsentDecision, ConsentPreferences } from '@/types/consent';
 
 const CONSENT_STORAGE_KEY = 'astra_consent';
+const CONSENT_COOKIE_KEY = 'astra_consent_v';
 const CONSENT_VERSION = '2026-11-13';
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()\[\]\\\/\+^])/g, '\\$1') + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function setCookie(name: string, value: string, days = 365) {
+  if (typeof document === 'undefined') return;
+  const expires = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toUTCString();
+  const secure = location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=${encodeURIComponent(value)}; Expires=${expires}; Path=/; SameSite=Lax${secure}`;
+}
+
+function deleteCookie(name: string) {
+  if (typeof document === 'undefined') return;
+  document.cookie = `${name}=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax`;
+}
 
 const defaultPreferences: ConsentPreferences = {
   necessary: true,
@@ -34,6 +53,13 @@ export const ConsentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
+      const cookieMarker = getCookie(CONSENT_COOKIE_KEY);
+      // Wenn kein Cookie-Marker existiert, Banner anzeigen – unabhängig vom LocalStorage.
+      if (!cookieMarker) {
+        setBannerOpen(true);
+        return;
+      }
+
       if (!raw) {
         setBannerOpen(true);
         return;
@@ -62,6 +88,9 @@ export const ConsentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setBannerOpen(false);
     setSettingsOpen(false);
     window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(nextDecision));
+    // Spiegele die Einwilligung zusätzlich in einem Cookie, damit
+    // „Cookies löschen“ den Banner zuverlässig wieder erscheinen lässt.
+    setCookie(CONSENT_COOKIE_KEY, CONSENT_VERSION, 365);
   }, []);
 
   const acceptAll = useCallback(() => {

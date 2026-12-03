@@ -5,7 +5,7 @@ import { Loader2, Save, User, Bot, AlertTriangle } from 'lucide-react';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import DiscordSelect from '@/components/ui/DiscordSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
-import { SettingsCard } from '@/components/ui/SettingsCard';
+import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 
 interface AutoroleTabProps {
   guildId: string;
@@ -98,9 +98,12 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
 
       <div className="grid gap-4 md:grid-cols-2">
         <SettingsCard
-          size="sm"
-          title="Mitglieder-Autorole"
-          description="Diese Rolle wird neuen Benutzern automatisch zugewiesen, wenn sie dem Server beitreten."
+          header={
+            <div>
+              <h3 className="text-[#c1c7de] font-medium">Mitglieder-Autorole</h3>
+              <p className="text-[#8a90ad] text-sm mt-1">Diese Rolle wird neuen Benutzern automatisch zugewiesen, wenn sie dem Server beitreten.</p>
+            </div>
+          }
         >
           <div className="space-y-3 mt-2">
             <div className="flex items-center justify-between">
@@ -131,9 +134,12 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
         </SettingsCard>
 
         <SettingsCard
-          size="sm"
-          title="Bot-Autorole"
-          description="Diese Rolle wird neuen Bots automatisch zugewiesen."
+          header={
+            <div>
+              <h3 className="text-[#c1c7de] font-medium">Bot-Autorole</h3>
+              <p className="text-[#8a90ad] text-sm mt-1">Diese Rolle wird neuen Bots automatisch zugewiesen.</p>
+            </div>
+          }
         >
           <div className="space-y-3 mt-2">
             <div className="flex items-center justify-between">
