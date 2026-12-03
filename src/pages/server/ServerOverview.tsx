@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useServerContext } from '@/contexts/ServerContext';
-import { Users, ShieldCheck, Activity, ArrowRight, Clock, User, Globe, ChevronRight } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { Users, MessageSquare, Mic, ArrowRight, Clock, User, Globe, ChevronRight } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { modulesRegistry } from '@/modules/registry';
 import { updatesContent } from '@/data/updates';
 import { apiClient } from '@/lib/api-client';
+import { serverStatsApi, type ServerStats30d } from '@/services/server-stats-api';
 
 // --- Info Card ---
 const InfoCard: React.FC<{ title: string; value: React.ReactNode; icon: React.ElementType }> = ({ title, value, icon: Icon }) => (
@@ -137,10 +139,29 @@ const GlobalUpdates: React.FC = () => {
   );
 };
 
+// --- Helper: Voice-Minuten formatieren ---
+const formatVoiceTime = (minutes: number): string => {
+  if (minutes < 60) return `${minutes} Min.`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (m === 0) return `${h.toLocaleString('de-DE')} Std.`;
+  return `${h.toLocaleString('de-DE')} Std. ${m} Min.`;
+};
+
 // --- Main ---
 export const ServerOverview: React.FC = () => {
   const { selectedServer } = useServerContext();
   const { guildId } = useParams();
+  const { user } = useAuth();
+  const [stats, setStats] = useState<ServerStats30d | null>(null);
+
+  useEffect(() => {
+    if (!guildId || !user) return;
+    serverStatsApi.getStats30d(guildId, user.id)
+      .then(setStats)
+      .catch(() => {});
+  }, [guildId, user]);
+
   if (!selectedServer) return null;
 
   return (
@@ -164,9 +185,21 @@ export const ServerOverview: React.FC = () => {
 
       {/* Quick stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <InfoCard title="Mitglieder" value={selectedServer.memberCount.toLocaleString('de-DE')} icon={Users} />
-        <InfoCard title="Astra-Status" value={<span className="text-emerald-300">Aktiv</span>} icon={Activity} />
-        <InfoCard title="Rolle" value={selectedServer.owner ? 'Serverbesitzer' : 'Administrator/Moderator'} icon={ShieldCheck} />
+        <InfoCard
+          title="Mitglieder"
+          value={(stats?.members ?? selectedServer.memberCount).toLocaleString('de-DE')}
+          icon={Users}
+        />
+        <InfoCard
+          title="Nachrichten (30 Tage)"
+          value={stats ? stats.messages_30d.toLocaleString('de-DE') : '–'}
+          icon={MessageSquare}
+        />
+        <InfoCard
+          title="Voice-Zeit (30 Tage)"
+          value={stats ? formatVoiceTime(stats.voice_minutes_30d) : '–'}
+          icon={Mic}
+        />
       </div>
 
       {/* Quick Access – alle Module */}
