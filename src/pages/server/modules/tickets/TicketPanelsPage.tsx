@@ -381,170 +381,170 @@ const TicketPanelsPage: React.FC = () => {
         heading="Ticket-Panels"
         description="Verwalte und veröffentliche Ticket-Panels in Discord-Kanälen."
         backTo={`/servers/${guildId}/modules`}
-        backLabel="Modulübersicht"
-      />
+backLabel="Modulübersicht"
+    />
 
-      {/* Toast */}
-      {toast && (
-        <div className={`rounded-lg border p-3 text-[0.82rem] animate-in fade-in slide-in-from-top-2 duration-300 ${toast.type === 'ok' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-red-500/40 bg-red-500/10 text-red-200'}`}>
-          {toast.msg}
+    {/* Toast */}
+{toast && (
+    <div className={`rounded-lg border p-3 text-[0.82rem] animate-in fade-in slide-in-from-top-2 duration-300 ${toast.type === 'ok' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-red-500/40 bg-red-500/10 text-red-200'}`}>
+      {toast.msg}
+    </div>
+)}
+
+<div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-start">
+  {/* Linke Seite: Bestehende Panels */}
+  <div className="min-w-0 space-y-4">
+    <div className="flex items-center gap-3">
+      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-astra-purple/10 text-astra-purple">
+        <LayoutGrid className="h-5 w-5" />
+      </div>
+      <h2 className="text-base font-semibold text-white">Bestehende Panels</h2>
+    </div>
+
+    {/* Statistik-Leiste */}
+    {!loading && !error && (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            { label: 'Panels', value: panels.length, icon: LayoutPanelTop },
+            { label: 'Aktiv', value: panels.filter(p => getPanelStatus(p).tone === 'ok').length, icon: CheckCircle2 },
+            { label: 'Kanäle', value: new Set(panels.map(p => p.channel_id).filter(Boolean)).size, icon: Hash },
+            { label: 'Rollen', value: new Set(panels.map(p => p.support_role_id).filter(Boolean)).size, icon: Shield },
+          ].map(s => (
+              <div key={s.label} className="rounded-xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] p-3 text-center">
+                <s.icon className="mx-auto mb-2 h-4 w-4 text-astra-accent" />
+                <p className="text-lg font-semibold text-white leading-tight">{s.value}</p>
+                <p className="text-[0.65rem] text-[#8b8fad] uppercase tracking-[0.1em] font-medium">{s.label}</p>
+              </div>
+          ))}
         </div>
-      )}
+    )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-start">
-        {/* Linke Seite: Bestehende Panels */}
-        <div className="min-w-0 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-astra-purple/10 text-astra-purple">
-              <LayoutGrid className="h-5 w-5" />
-            </div>
-            <h2 className="text-base font-semibold text-white">Bestehende Panels</h2>
+    {/* Ladezustand & Fehler */}
+    {loading && (
+        <SettingsCard>
+          <div className="flex items-center gap-2 text-[0.85rem] text-[#c1c7de]">
+            <Loader2 className="h-4 w-4 animate-spin" /> Panels werden geladen…
           </div>
+        </SettingsCard>
+    )}
 
-          {/* Statistik-Leiste */}
-          {!loading && !error && (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-              {[
-                { label: 'Panels', value: panels.length, icon: LayoutPanelTop },
-                { label: 'Aktiv', value: panels.filter(p => getPanelStatus(p).tone === 'ok').length, icon: CheckCircle2 },
-                { label: 'Kanäle', value: new Set(panels.map(p => p.channel_id).filter(Boolean)).size, icon: Hash },
-                { label: 'Rollen', value: new Set(panels.map(p => p.support_role_id).filter(Boolean)).size, icon: Shield },
-              ].map(s => (
-                <div key={s.label} className="rounded-xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] p-3 text-center">
-                  <s.icon className="mx-auto mb-2 h-4 w-4 text-astra-accent" />
-                  <p className="text-lg font-semibold text-white leading-tight">{s.value}</p>
-                  <p className="text-[0.65rem] text-[#8b8fad] uppercase tracking-[0.1em] font-medium">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          )}
+    {error && (
+        <SettingsCard>
+          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
+        </SettingsCard>
+    )}
 
-          {/* Ladezustand & Fehler */}
-          {loading && (
-            <SettingsCard>
-              <div className="flex items-center gap-2 text-[0.85rem] text-[#c1c7de]">
-                <Loader2 className="h-4 w-4 animate-spin" /> Panels werden geladen…
-              </div>
-            </SettingsCard>
-          )}
+    {/* Panel-Liste */}
+    {!loading && !error && panels.length === 0 && (
+        <SettingsCard>
+          <div className="py-5 text-center">
+            <LayoutPanelTop className="mx-auto mb-3 h-8 w-8 text-[#3a3f5c]" />
+            <p className="text-[0.85rem] text-[#8b8fad]">Noch keine Ticket-Panels vorhanden.</p>
+            <p className="mt-1 text-[0.85rem] text-[#6b7094]">Erstelle dein erstes Panel auf der rechten Seite.</p>
+          </div>
+        </SettingsCard>
+    )}
 
-          {error && (
-            <SettingsCard>
-              <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
-            </SettingsCard>
-          )}
+    {!loading && !error && panels.length > 0 && (
+        <div className="space-y-3">
+          {panels.map((panel, i) => {
+            const st = getPanelStatus(panel);
+            const channelId = panel.channel_id || '';
+            const isExpanded = expandedPanel === channelId;
+            const currentForm = editStates[channelId] || editorFromPanel(panel);
+            const isPanelDirty = initialStatesRef.current[channelId] &&
+                JSON.stringify(initialStatesRef.current[channelId]) !== JSON.stringify(editStates[channelId]);
 
-          {/* Panel-Liste */}
-          {!loading && !error && panels.length === 0 && (
-            <SettingsCard>
-              <div className="py-5 text-center">
-                <LayoutPanelTop className="mx-auto mb-3 h-8 w-8 text-[#3a3f5c]" />
-                <p className="text-[0.85rem] text-[#8b8fad]">Noch keine Ticket-Panels vorhanden.</p>
-                <p className="mt-1 text-[0.85rem] text-[#6b7094]">Erstelle dein erstes Panel auf der rechten Seite.</p>
-              </div>
-            </SettingsCard>
-          )}
-
-          {!loading && !error && panels.length > 0 && (
-            <div className="space-y-3">
-              {panels.map((panel, i) => {
-                const st = getPanelStatus(panel);
-                const channelId = panel.channel_id || '';
-                const isExpanded = expandedPanel === channelId;
-                const currentForm = editStates[channelId] || editorFromPanel(panel);
-                const isPanelDirty = initialStatesRef.current[channelId] && 
-                  JSON.stringify(initialStatesRef.current[channelId]) !== JSON.stringify(editStates[channelId]);
-                
-                return (
-                  <div 
+            return (
+                <div
                     key={channelId || i}
                     className={cn(
-                      'rounded-2xl border transition-all duration-300 ease-out group',
-                      isExpanded 
-                        ? 'border-astra-purple/40 bg-[#15182b] shadow-astra-glow ring-1 ring-astra-purple/10' 
-                        : 'border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] hover:border-[#3a4163]'
+                        'rounded-2xl border transition-all duration-300 ease-out group',
+                        isExpanded
+                            ? 'border-astra-purple/40 bg-[#15182b] shadow-astra-glow ring-1 ring-astra-purple/10'
+                            : 'border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] hover:border-[#3a4163]'
                     )}
-                  >
-                    {/* Header: Clickable for toggle */}
-                    <button
+                >
+                  {/* Header: Clickable for toggle */}
+                  <button
                       type="button"
                       className="w-full text-left p-4 focus:outline-none"
                       onClick={() => onExpand(panel)}
-                    >
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0 space-y-1.5 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="text-[0.85rem] font-medium text-white truncate">
-                              {panel.title || 'Ticket-Panel'}
-                            </p>
-                            <StatusBadge tone={st.tone} text={st.text} />
-                            {isPanelDirty && (
+                  >
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0 space-y-1.5 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="text-[0.85rem] font-medium text-white truncate">
+                            {panel.title || 'Ticket-Panel'}
+                          </p>
+                          <StatusBadge tone={st.tone} text={st.text} />
+                          {isPanelDirty && (
                               <span className="flex h-2 w-2 rounded-full bg-astra-purple shadow-[0_0_8px_rgba(75,70,200,0.6)] shrink-0" title="Ungespeicherte Änderungen" />
-                            )}
-                          </div>
-                          {panel.description && !isExpanded && (
-                            <p className="text-[0.83rem] text-[#8b8fad] line-clamp-1">{panel.description as string}</p>
                           )}
-                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8rem] text-[#8b8fad]">
-                            {channelId && (
+                        </div>
+                        {panel.description && !isExpanded && (
+                            <p className="text-[0.83rem] text-[#8b8fad] line-clamp-1">{panel.description as string}</p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8rem] text-[#8b8fad]">
+                          {channelId && (
                               <span className="flex items-center gap-1">
                                 <Hash className="h-3.5 w-3.5" />
                                 {channelName[channelId] || channelId}
                               </span>
-                            )}
-                            {panel.support_role_id && (
+                          )}
+                          {panel.support_role_id && (
                               <span className="flex items-center gap-1">
                                 <Shield className="h-3.5 w-3.5" />
                                 {roleName[panel.support_role_id as string] || panel.support_role_id}
                               </span>
-                            )}
-                            {panel.category_id && (
+                          )}
+                          {panel.category_id && (
                               <span className="flex items-center gap-1">
                                 <FolderTree className="h-3.5 w-3.5" />
                                 {categoryName[panel.category_id as string] || panel.category_id}
                               </span>
-                            )}
-                          </div>
+                          )}
                         </div>
-                        <div className="flex shrink-0 items-center gap-2">
-                          <button
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
                             type="button"
                             onClick={(e) => {
                               e.preventDefault();
                               e.stopPropagation();
                               console.log('[TicketPanel] Delete button clicked for panel:', panel.channel_id);
-                              setDeletePanel(panel); 
-                              setDeleteError(null); 
+                              setDeletePanel(panel);
+                              setDeleteError(null);
                             }}
                             className="rounded-lg border border-[#2a2d4a] bg-[#13152a]/60 p-2 text-[#8b8fad] hover:text-red-400 hover:border-red-500/30 transition-colors"
                             title="Löschen"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                          <div className={cn(
-                            'flex items-center justify-center w-8 h-8 rounded-full border border-[#2a2d4a] bg-[#13152a]/60 text-[#5c6180] transition-all duration-300', 
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                        <div className={cn(
+                            'flex items-center justify-center w-8 h-8 rounded-full border border-[#2a2d4a] bg-[#13152a]/60 text-[#5c6180] transition-all duration-300',
                             isExpanded ? 'rotate-180 border-astra-purple/40 bg-astra-purple/10 text-astra-purple' : 'group-hover:border-[#3a4163]'
-                          )}>
-                            <ChevronDown className="h-4 w-4" />
-                          </div>
+                        )}>
+                          <ChevronDown className="h-4 w-4" />
                         </div>
                       </div>
-                    </button>
+                    </div>
+                  </button>
 
-                    {/* Edit Area (Accordion) */}
-                    <div 
+                  {/* Edit Area (Accordion) */}
+                  <div
                       className={cn(
-                        "grid transition-[grid-template-rows] duration-300 ease-out",
-                        isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                          "grid transition-[grid-template-rows] duration-300 ease-out",
+                          isExpanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
                       )}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="px-5 pb-6 pt-2 border-t border-[#2a2f45]/50">
-                          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6 pt-4">
-                            <div className="flex-1 min-w-0 space-y-4">
-                              <FieldGroup label="Discord-Zuweisung">
-                                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                  <DiscordSelect
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-5 pb-6 pt-2 border-t border-[#2a2f45]/50">
+                        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6 pt-4">
+                          <div className="flex-1 min-w-0 space-y-4">
+                            <FieldGroup label="Discord-Zuweisung">
+                              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <DiscordSelect
                                     label="Support-Rolle"
                                     kind="role"
                                     items={roles.map(r => ({ id: r.id, name: r.name, color: r.color }))}
@@ -552,285 +552,287 @@ const TicketPanelsPage: React.FC = () => {
                                     value={currentForm.support_role_id || null}
                                     onChange={v => setEditStates(prev => ({ ...prev, [channelId]: { ...currentForm, support_role_id: v } }))}
                                     className="w-full"
-                                  />
-                                  <ModuleChannelSelect
+                                />
+                                <ModuleChannelSelect
                                     label="Ziel-Kanal"
                                     items={textChannelResources}
                                     loading={resLoading}
                                     value={currentForm.channel_id || null}
                                     onChange={v => setEditStates(prev => ({ ...prev, [channelId]: { ...currentForm, channel_id: v } }))}
                                     className="w-full"
-                                  />
-                                </div>
-                                <div className="mt-4">
-                                  <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">
-                                    In welcher Kategorie sollen die Tickets erstellt werden?
-                                  </label>
-                                  <DiscordSelect
+                                />
+                              </div>
+                              <div className="mt-4">
+                                <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">
+                                  In welcher Kategorie sollen die Tickets erstellt werden?
+                                </label>
+                                <DiscordSelect
                                     kind="category"
                                     items={categories.map(c => ({ id: c.id, name: c.name }))}
                                     loading={resLoading}
                                     value={currentForm.category_id || null}
                                     onChange={v => setEditStates(prev => ({ ...prev, [channelId]: { ...currentForm, category_id: v } }))}
                                     className="w-full"
+                                />
+                              </div>
+                            </FieldGroup>
+
+                            <FieldGroup label="Panel-Inhalt">
+                              <div className="space-y-4">
+                                <div>
+                                  <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Thema (Ticket-Titel)</label>
+                                  <StyledInput
+                                      placeholder="z. B. Support"
+                                      value={currentForm.ticket_title}
+                                      onChange={e => setEditStates(prev => ({ ...prev, [channelId]: { ...currentForm, ticket_title: e.target.value } }))}
+                                      className="w-full"
                                   />
                                 </div>
-                              </FieldGroup>
-                              
-                              <FieldGroup label="Panel-Inhalt">
-                                <div className="space-y-4">
-                                  <div>
-                                    <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Thema (Ticket-Titel)</label>
-                                    <StyledInput 
-                                      placeholder="z. B. Support" 
-                                      value={currentForm.ticket_title} 
-                                      onChange={e => setEditStates(prev => ({ ...prev, [channelId]: { ...currentForm, ticket_title: e.target.value } }))} 
-                                      className="w-full" 
-                                    />
-                                  </div>
-                                  <div>
-                                    <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Beschreibung</label>
-                                    <StyledTextarea placeholder="Beschreibe kurz den Zweck dieses Panels..." value={currentForm.description} onChange={e => setEditStates(prev => ({ ...prev, [channelId]: { ...currentForm, description: e.target.value } }))} className="w-full min-h-[100px]" />
-                                  </div>
+                                <div>
+                                  <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Beschreibung</label>
+                                  <StyledTextarea placeholder="Beschreibe kurz den Zweck dieses Panels..." value={currentForm.description} onChange={e => setEditStates(prev => ({ ...prev, [channelId]: { ...currentForm, description: e.target.value } }))} className="w-full min-h-[100px]" />
                                 </div>
-                              </FieldGroup>
-                            </div>
-
-                            <div className="w-full lg:w-[360px] lg:shrink-0">
-                              <div className="rounded-xl border border-[#2a2f45] bg-[#0f111d] p-4">
-                                <EmbedPreview title={currentForm.ticket_title} description={currentForm.description} />
                               </div>
+                            </FieldGroup>
+                          </div>
+
+                          <div className="w-full lg:w-[360px] lg:shrink-0">
+                            <div className="w-full max-w-[432px] overflow-hidden rounded-xl border border-[#2a2f45] bg-[#0f111d] p-3">
+                              <EmbedPreview title={currentForm.ticket_title} description={currentForm.description} />
                             </div>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                </div>
+            );
+          })}
+        </div>
+    )}
+  </div>
+
+  {/* Rechte Seite: Neues Panel erstellen */}
+  <div className="min-w-0">
+    <div className="sticky top-6">
+      <div className="rounded-2xl border border-astra-cyan/20 bg-[#15182b] p-5 shadow-2xl">
+        <div className="mb-4 flex items-center gap-2">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-astra-cyan/10 text-astra-cyan">
+            <Plus className="h-5 w-5" />
+          </div>
+          <h3 className="text-lg font-semibold text-white">Neues Panel</h3>
         </div>
 
-        {/* Rechte Seite: Neues Panel erstellen */}
-        <div className="min-w-0">
-          <div className="sticky top-6">
-            <div className="rounded-2xl border border-astra-cyan/20 bg-[#15182b] p-5 shadow-2xl">
-              <div className="mb-4 flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-astra-cyan/10 text-astra-cyan">
-                  <Plus className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-semibold text-white">Neues Panel</h3>
+        <div className="space-y-3">
+          <FieldGroup label="Discord-Zuweisung">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ModuleChannelSelect
+                  label="Zielkanal *"
+                  items={textChannelResources}
+                  loading={resLoading}
+                  value={createForm.channel_id}
+                  onChange={v => {
+                    const channel = channels.find(c => c.id === v);
+                    setCreateForm(f => ({ ...f, channel_id: v, category_id: channel?.parent_id || f.category_id }));
+                  }}
+                  className="w-full"
+              />
+              <DiscordSelect
+                  label="Support-Rolle *"
+                  kind="role"
+                  items={roles.map(r => ({ id: r.id, name: r.name, color: r.color }))}
+                  loading={resLoading}
+                  value={createForm.support_role_id}
+                  onChange={v => setCreateForm(f => ({ ...f, support_role_id: v }))}
+                  className="w-full"
+              />
+              <div>
+                <label className="mb-1.5 block text-[0.8rem] font-medium text-[#c1c7de]">
+                  In welcher Kategorie sollen die Tickets erstellt werden?
+                </label>
+                <DiscordSelect
+                    kind="category"
+                    items={categories.map(c => ({ id: c.id, name: c.name }))}
+                    loading={resLoading}
+                    value={createForm.category_id || null}
+                    onChange={v => setCreateForm(f => ({ ...f, category_id: v }))}
+                    className="w-full"
+                />
               </div>
+            </div>
+          </FieldGroup>
 
-              <div className="space-y-3">
-                <FieldGroup label="Discord-Zuweisung">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <ModuleChannelSelect
-                      label="Zielkanal *"
-                      items={textChannelResources}
-                      loading={resLoading}
-                      value={createForm.channel_id}
-                      onChange={v => {
-                        const channel = channels.find(c => c.id === v);
-                        setCreateForm(f => ({ ...f, channel_id: v, category_id: channel?.parent_id || f.category_id }));
-                      }}
-                      className="w-full"
-                    />
-                    <DiscordSelect
-                      label="Support-Rolle *"
-                      kind="role"
-                      items={roles.map(r => ({ id: r.id, name: r.name, color: r.color }))}
-                      loading={resLoading}
-                      value={createForm.support_role_id}
-                      onChange={v => setCreateForm(f => ({ ...f, support_role_id: v }))}
-                      className="w-full"
-                    />
-                    <div>
-                      <label className="mb-1.5 block text-[0.8rem] font-medium text-[#c1c7de]">
-                        In welcher Kategorie sollen die Tickets erstellt werden?
-                      </label>
-                      <DiscordSelect
-                        kind="category"
-                        items={categories.map(c => ({ id: c.id, name: c.name }))}
-                        loading={resLoading}
-                        value={createForm.category_id || null}
-                        onChange={v => setCreateForm(f => ({ ...f, category_id: v }))}
-                        className="w-full"
-                      />
-                    </div>
-                  </div>
-                </FieldGroup>
+          <FieldGroup label="Embed Inhalt">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1.5 block text-[0.8rem] font-medium text-[#c1c7de]">Thema (Ticket-Titel)</label>
+                <StyledInput
+                    placeholder="z. B. Support"
+                    value={createForm.ticket_title}
+                    onChange={e => setCreateForm(f => ({ ...f, ticket_title: e.target.value }))}
+                    className="w-full h-10"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-[0.8rem] font-medium text-[#c1c7de]">Beschreibung</label>
+                <StyledTextarea
+                    placeholder="Klicke auf den Button um ein Ticket zu erstellen..."
+                    value={createForm.description}
+                    onChange={e => setCreateForm(f => ({ ...f, description: e.target.value }))}
+                    className="min-h-[60px] w-full text-sm"
+                />
+              </div>
+            </div>
+          </FieldGroup>
 
-                <FieldGroup label="Embed Inhalt">
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label className="mb-1.5 block text-[0.8rem] font-medium text-[#c1c7de]">Thema (Ticket-Titel)</label>
-                      <StyledInput
-                        placeholder="z. B. Support"
-                        value={createForm.ticket_title}
-                        onChange={e => setCreateForm(f => ({ ...f, ticket_title: e.target.value }))}
-                        className="w-full h-10"
-                      />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-[0.8rem] font-medium text-[#c1c7de]">Beschreibung</label>
-                      <StyledTextarea
-                        placeholder="Klicke auf den Button um ein Ticket zu erstellen..."
-                        value={createForm.description}
-                        onChange={e => setCreateForm(f => ({ ...f, description: e.target.value }))}
-                        className="min-h-[60px] w-full text-sm"
-                      />
-                    </div>
-                  </div>
-                </FieldGroup>
+          <div className="rounded-xl border border-[#2a2f45] bg-[#0f111d] p-3 overflow-hidden">
+            <button
+                type="button"
+                onClick={() => setShowPreview(!showPreview)}
+                className="flex w-full items-center justify-between px-1"
+            >
+              <p className="text-[0.7rem] font-bold text-[#6b7094] uppercase tracking-widest">Discord Vorschau</p>
+              <ChevronDown className={cn("h-4 w-4 text-[#6b7094] transition-transform duration-200", showPreview && "rotate-180")} />
+            </button>
 
-                <div className="rounded-xl border border-[#2a2f45] bg-[#0f111d] p-3 overflow-hidden">
-                  <button 
-                    type="button"
-                    onClick={() => setShowPreview(!showPreview)}
-                    className="flex w-full items-center justify-between px-1"
-                  >
-                    <p className="text-[0.7rem] font-bold text-[#6b7094] uppercase tracking-widest">Discord Vorschau</p>
-                    <ChevronDown className={cn("h-4 w-4 text-[#6b7094] transition-transform duration-200", showPreview && "rotate-180")} />
-                  </button>
-                  
-                  <div className={cn(
-                    "grid transition-all duration-300 ease-in-out",
-                    showPreview ? "grid-rows-[1fr] opacity-100 mt-3" : "grid-rows-[0fr] opacity-0"
-                  )}>
-                    <div className="overflow-hidden">
-                      <div className="flex flex-col gap-4">
-                        <div className="scale-[0.85] origin-top-left">
-                          <EmbedPreview title={createForm.ticket_title} description={createForm.description} />
-                        </div>
-                      </div>
-                    </div>
+            <div className={cn(
+                "grid transition-all duration-300 ease-in-out",
+                showPreview ? "grid-rows-[1fr] opacity-100 mt-3" : "grid-rows-[0fr] opacity-0"
+            )}>
+              <div className="overflow-hidden">
+                <div className="flex flex-col gap-4">
+                  <div className="w-full max-w-[432px]">
+                    <EmbedPreview title={createForm.ticket_title} description={createForm.description} />
                   </div>
                 </div>
-
-                <StyledButton
-                  variant="primary"
-                  className="w-full py-4 text-base shadow-astra-glow"
-                  onClick={onPublish}
-                  loading={creating}
-                  disabled={!createForm.channel_id || !createForm.support_role_id}
-                  leftIcon={<Send className="h-5 w-5" />}
-                >
-                  Panel veröffentlichen
-                </StyledButton>
               </div>
             </div>
           </div>
+
+          <StyledButton
+              variant="primary"
+              className="w-full py-4 text-base shadow-astra-glow"
+              onClick={onPublish}
+              loading={creating}
+              disabled={!createForm.channel_id || !createForm.support_role_id}
+              leftIcon={<Send className="h-5 w-5" />}
+          >
+            Panel veröffentlichen
+          </StyledButton>
         </div>
       </div>
+    </div>
+  </div>
+</div>
 
-      {/* Save Bar */}
-      <SettingsSaveBar
-        dirty={isDirty}
-        saving={saving}
-        onSave={onSaveAll}
-        onCancel={onCancelAll}
-      />
+{/* Save Bar */}
+<SettingsSaveBar
+    dirty={isDirty}
+    saving={saving}
+    onSave={onSaveAll}
+    onCancel={onCancelAll}
+/>
 
-      {/* Create Dialog (legacy, kept for safety) */}
-      {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-[2vh] sm:pt-[5vh] pb-10 overflow-y-auto">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !creating && setShowCreate(false)} />
-          <div className="relative z-10 w-[95%] max-w-3xl rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-2xl flex flex-col my-auto">
-            <div className="flex items-center justify-between border-b border-[#2a2f45] px-4 sm:px-5 py-3 sm:py-4">
-              <h3 className="text-lg font-semibold text-white">Neues Panel</h3>
-              <button type="button" onClick={() => setShowCreate(false)} className="text-[#8b8fad] hover:text-white p-1"><X className="h-6 w-6" /></button>
-            </div>
-            <div className="grid max-h-[70vh] sm:max-h-[78vh] grid-cols-1 gap-4 overflow-y-auto p-4 sm:p-4 lg:grid-cols-[1fr_280px]">
+{/* Create Dialog (legacy, kept for safety) */}
+{showCreate && (
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-[2vh] sm:pt-[5vh] pb-10 overflow-y-auto">
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={() => !creating && setShowCreate(false)} />
+      <div className="relative z-10 w-[95%] max-w-3xl rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-2xl flex flex-col my-auto">
+        <div className="flex items-center justify-between border-b border-[#2a2f45] px-4 sm:px-5 py-3 sm:py-4">
+          <h3 className="text-lg font-semibold text-white">Neues Panel</h3>
+          <button type="button" onClick={() => setShowCreate(false)} className="text-[#8b8fad] hover:text-white p-1"><X className="h-6 w-6" /></button>
+        </div>
+        <div className="grid max-h-[70vh] sm:max-h-[78vh] grid-cols-1 gap-4 overflow-y-auto p-4 sm:p-4 lg:grid-cols-[1fr_280px]">
+          <div className="space-y-4">
+            <FieldGroup label="Discord‑Zuweisungen">
               <div className="space-y-4">
-                <FieldGroup label="Discord‑Zuweisungen">
-                  <div className="space-y-4">
-                    <ModuleChannelSelect
-                      label="Zielkanal *"
-                      items={textChannelResources}
+                <ModuleChannelSelect
+                    label="Zielkanal *"
+                    items={textChannelResources}
+                    loading={resLoading}
+                    value={createForm.channel_id}
+                    onChange={v => {
+                      const channel = channels.find(c => c.id === v);
+                      setCreateForm(f => ({
+                        ...f,
+                        channel_id: v,
+                        category_id: channel?.parent_id || f.category_id
+                      }));
+                    }}
+                    className="w-full"
+                />
+                <DiscordSelect label="Support-Rolle" kind="role" items={roles.map(r => ({ id: r.id, name: r.name, color: r.color }))} loading={resLoading} value={createForm.support_role_id || null} onChange={v => setCreateForm(f => ({ ...f, support_role_id: v }))} className="w-full" />
+                <div>
+                  <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">
+                    In welcher Kategorie sollen die Tickets erstellt werden?
+                  </label>
+                  <DiscordSelect
+                      kind="category"
+                      items={categories.map(c => ({ id: c.id, name: c.name }))}
                       loading={resLoading}
-                      value={createForm.channel_id}
-                      onChange={v => {
-                        const channel = channels.find(c => c.id === v);
-                        setCreateForm(f => ({ 
-                          ...f, 
-                          channel_id: v,
-                          category_id: channel?.parent_id || f.category_id
-                        }));
-                      }}
+                      value={createForm.category_id || null}
+                      onChange={v => setCreateForm(f => ({ ...f, category_id: v }))}
                       className="w-full"
-                    />
-                    <DiscordSelect label="Support-Rolle" kind="role" items={roles.map(r => ({ id: r.id, name: r.name, color: r.color }))} loading={resLoading} value={createForm.support_role_id || null} onChange={v => setCreateForm(f => ({ ...f, support_role_id: v }))} className="w-full" />
-                    <div>
-                      <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">
-                        In welcher Kategorie sollen die Tickets erstellt werden?
-                      </label>
-                      <DiscordSelect
-                        kind="category"
-                        items={categories.map(c => ({ id: c.id, name: c.name }))}
-                        loading={resLoading}
-                        value={createForm.category_id || null}
-                        onChange={v => setCreateForm(f => ({ ...f, category_id: v }))}
-                        className="w-full"
-                      />
-                    </div>
-                  </div>
-                </FieldGroup>
-                <FieldGroup label="Inhalt">
-                  <div className="space-y-4">
-                    <div>
-                      <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Thema</label>
-                      <StyledInput placeholder="z. B. Allgemeiner Support" value={createForm.ticket_title} onChange={e => setCreateForm(f => ({ ...f, ticket_title: e.target.value }))} className="w-full h-11" />
-                    </div>
-                    <div>
-                      <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Beschreibung</label>
-                      <StyledTextarea placeholder="Panel-Beschreibung" value={createForm.description} onChange={e => setCreateForm(f => ({ ...f, description: e.target.value }))} className="w-full min-h-[100px]" />
-                    </div>
-                  </div>
-                </FieldGroup>
-                
-                <div className="lg:hidden pt-4 border-t border-[#2a2f45]">
-                  <h4 className="text-[0.85rem] font-semibold text-astra-cyan/80 uppercase tracking-wider mb-3">Vorschau</h4>
-                  <EmbedPreview title={createForm.ticket_title} description={createForm.description} />
+                  />
                 </div>
               </div>
-              <div className="hidden lg:block">
-                <div className="sticky top-0">
-                  <EmbedPreview title={createForm.ticket_title} description={createForm.description} />
+            </FieldGroup>
+            <FieldGroup label="Inhalt">
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Thema</label>
+                  <StyledInput placeholder="z. B. Allgemeiner Support" value={createForm.ticket_title} onChange={e => setCreateForm(f => ({ ...f, ticket_title: e.target.value }))} className="w-full h-11" />
                 </div>
+                <div>
+                  <label className="mb-1.5 block text-[0.85rem] font-medium text-[#c1c7de]">Beschreibung</label>
+                  <StyledTextarea placeholder="Panel-Beschreibung" value={createForm.description} onChange={e => setCreateForm(f => ({ ...f, description: e.target.value }))} className="w-full min-h-[100px]" />
+                </div>
+              </div>
+            </FieldGroup>
+
+            <div className="lg:hidden pt-4 border-t border-[#2a2f45]">
+              <h4 className="text-[0.85rem] font-semibold text-astra-cyan/80 uppercase tracking-wider mb-3">Vorschau</h4>
+              <div className="w-full max-w-[432px]">
+                <EmbedPreview title={createForm.ticket_title} description={createForm.description} />
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-[#2a2f45] px-4 sm:px-5 py-3 sm:py-4">
-              <StyledButton variant="ghost" onClick={() => setShowCreate(false)} disabled={creating} className="h-11 sm:h-10 px-4">Abbrechen</StyledButton>
-              <StyledButton onClick={onPublish} disabled={creating || !createForm.channel_id} leftIcon={!creating && <Send className="w-4 h-4" />} className="h-11 sm:h-10 px-6">
-                {creating ? 'Veröffentliche…' : 'Veröffentlichen'}
-              </StyledButton>
+          </div>
+          <div className="hidden min-w-0 lg:block">
+            <div className="sticky top-0 w-full max-w-[432px]">
+              <EmbedPreview title={createForm.ticket_title} description={createForm.description} />
             </div>
           </div>
         </div>
-      )}
-
-      {/* ── Edit Dialog ───────────────────────────────────────────── */}
-      {/* Removed separate Edit Modal in favor of Accordion-Style inline edit */}
-
-      {/* ── Move Dialog ───────────────────────────────────────────── */}
-      {/* Removed in favor of inline channel selection and save-all workflow */}
-
-      {/* ── Delete Dialog ─────────────────────────────────────────── */}
-      <AstraConfirmDialog
-        open={!!deletePanel}
-        title="Panel vollständig löschen?"
-        description={`Das Panel „${deletePanel?.title || 'Ticket-Panel'}" in #${channelName[deletePanel?.channel_id || ''] || deletePanel?.channel_id || '?'} wird unwiderruflich gelöscht.`}
-        warning="Achtung: Dies löscht die Panel-Nachricht, die Konfiguration UND zugehörige Datenbankeinträge (inkl. Auto-Close-Zustände). Bestehende Ticket-Kanäle bleiben physisch in Discord erhalten, sind aber nicht mehr mit diesem Panel verknüpft."
-        confirmLabel="Endgültig löschen"
-        loading={deleting}
-        error={deleteError}
-        onConfirm={onDelete}
-        onCancel={() => { setDeletePanel(null); setDeleteError(null); }}
-      />
+        <div className="flex items-center justify-end gap-3 border-t border-[#2a2f45] px-4 sm:px-5 py-3 sm:py-4">
+          <StyledButton variant="ghost" onClick={() => setShowCreate(false)} disabled={creating} className="h-11 sm:h-10 px-4">Abbrechen</StyledButton>
+          <StyledButton onClick={onPublish} disabled={creating || !createForm.channel_id} leftIcon={!creating && <Send className="w-4 h-4" />} className="h-11 sm:h-10 px-6">
+            {creating ? 'Veröffentliche…' : 'Veröffentlichen'}
+          </StyledButton>
+        </div>
+      </div>
     </div>
-  );
+)}
+
+{/* ── Edit Dialog ───────────────────────────────────────────── */}
+{/* Removed separate Edit Modal in favor of Accordion-Style inline edit */}
+
+{/* ── Move Dialog ───────────────────────────────────────────── */}
+{/* Removed in favor of inline channel selection and save-all workflow */}
+
+{/* ── Delete Dialog ─────────────────────────────────────────── */}
+<AstraConfirmDialog
+    open={!!deletePanel}
+    title="Panel vollständig löschen?"
+    description={`Das Panel „${deletePanel?.title || 'Ticket-Panel'}" in #${channelName[deletePanel?.channel_id || ''] || deletePanel?.channel_id || '?'} wird unwiderruflich gelöscht.`}
+    warning="Achtung: Dies löscht die Panel-Nachricht, die Konfiguration UND zugehörige Datenbankeinträge (inkl. Auto-Close-Zustände). Bestehende Ticket-Kanäle bleiben physisch in Discord erhalten, sind aber nicht mehr mit diesem Panel verknüpft."
+    confirmLabel="Endgültig löschen"
+    loading={deleting}
+    error={deleteError}
+    onConfirm={onDelete}
+    onCancel={() => { setDeletePanel(null); setDeleteError(null); }}
+/>
+</div>
+);
 };
 
 export default TicketPanelsPage;
