@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { rolesApi, type ReactionRolePanel } from '@/services/roles-api';
-import { serversApi, type GuildRole, type GuildChannel, type DiscordEmoji } from '@/services/servers-api';
+import { serversApi, type GuildRole, type GuildChannel } from '@/services/servers-api';
 import { Loader2, Plus, Trash2, LayoutPanelTop, AlertTriangle, Send, X, Hash, MessageSquare, List, ChevronDown } from 'lucide-react';
 import { SettingsCard } from '@/components/ui/SettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
@@ -10,7 +10,7 @@ import DiscordSelect from '@/components/ui/DiscordSelect';
 import AstraConfirmDialog from '@/components/ui/AstraConfirmDialog';
 import { cn } from '@/lib/utils';
 import { StyledSelect } from '@/components/ui/StyledSelect';
-import { EmojiSelect } from '@/components/ui/EmojiSelect';
+import { EmojiPicker } from '@/components/ui/EmojiPicker';
 
 interface ReactionRolesTabProps {
   guildId: string;
@@ -22,7 +22,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   const [roles, setRoles] = useState<GuildRole[]>([]);
   const [channels, setChannels] = useState<GuildChannel[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
-  const [emojis, setEmojis] = useState<DiscordEmoji[]>([]);
+  // Emojis werden direkt im EmojiPicker geladen (vollständiger Katalog)
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [deletePanel, setDeletePanel] = useState<ReactionRolePanel | null>(null);
@@ -44,12 +44,11 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     async function loadData() {
       try {
         setLoading(true);
-        const [panelsRes, rolesRes, channelsRes, categoriesRes, emojisRes] = await Promise.allSettled([
+        const [panelsRes, rolesRes, channelsRes, categoriesRes] = await Promise.allSettled([
           rolesApi.getReactionRoles(guildId, userId),
           serversApi.getRoles(guildId),
           serversApi.getChannels(guildId),
-          serversApi.getCategories(guildId),
-          serversApi.getEmojis(guildId, true) // Mit Standard-Emojis
+          serversApi.getCategories(guildId)
         ]);
 
         if (!active) return;
@@ -70,8 +69,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         if (categoriesRes.status === 'fulfilled') setCategories(categoriesRes.value.categories || []);
         else console.warn('Kategorien konnten nicht geladen werden:', categoriesRes.reason);
 
-        if (emojisRes.status === 'fulfilled') setEmojis(emojisRes.value.emojis || []);
-        else console.warn('Emojis konnten nicht geladen werden:', emojisRes.reason);
+        // Emoji-Katalog wird im EmojiPicker separat geladen (inkl. standard_emojis_full)
       } catch (err) {
         console.error('Failed to load reaction roles resources:', err);
       } finally {
@@ -325,8 +323,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                       </div>
                       <div className="md:col-span-3 space-y-1.5">
                         <label className="text-[0.7rem] font-bold text-[#6b7194] uppercase tracking-wider">Emoji</label>
-                        <EmojiSelect
-                          emojis={emojis}
+                        <EmojiPicker
+                          guildId={guildId}
                           value={entry.emoji}
                           onChange={(val) => updateEntry(idx, 'emoji', val)}
                         />

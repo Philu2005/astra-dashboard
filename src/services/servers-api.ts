@@ -27,6 +27,20 @@ export interface DiscordEmoji {
   url?: string; // nur für Custom Emojis
 }
 
+// Vollständiger Emoji-Katalog (für Discord-ähnlichen Picker)
+export interface EmojiCatalog {
+  success?: boolean;
+  server_emojis: Array<{
+    id: string;
+    name: string;
+    animated: boolean;
+    url: string;
+  }>;
+  standard_emojis_full: string[]; // Primäre Quelle für Unicode-Emojis
+  // optional rückwärtskompatibel vorhanden
+  standard_emojis?: string[];
+}
+
 function ensureJson<T = unknown>(res: Response): Promise<T> {
   const ct = res.headers.get('content-type') || '';
   if (ct.includes('application/json')) return res.json();
@@ -59,6 +73,14 @@ export const serversApi = {
     const res = await apiClient.get(`/servers/${guildId}/emojis?standard=${standard ? 1 : 0}`);
     if (!res.ok) throw new Error(`Emojis konnten nicht geladen werden (${res.status})`);
     return ensureJson(res);
+  },
+
+  // Neuer Endpunkt für den vollständigen Katalog inkl. standard_emojis_full
+  async getEmojiCatalog(guildId: string): Promise<EmojiCatalog> {
+    // standard=1 anfordern, damit server + full unicode vom Backend/Upstream bereitgestellt werden
+    const res = await apiClient.get(`/servers/${guildId}/emojis?standard=1`);
+    if (!res.ok) throw new Error(`Emoji-Katalog konnte nicht geladen werden (${res.status})`);
+    return ensureJson<EmojiCatalog>(res);
   },
 };
 
