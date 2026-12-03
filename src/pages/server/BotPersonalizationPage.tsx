@@ -386,7 +386,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
               <span
                   aria-label="Bot ist online"
                   title="Online"
-                  className="absolute -bottom-[2px] -right-[2px] z-10 h-6 w-6 rounded-full border-[4px] border-[#141728] bg-[#23a55a]"
+                  className="absolute bottom-[4px] right-[4px] z-10 h-6 w-6 rounded-full border-[4px] border-[#141728] bg-[#23a55a]"
               />
             </div>
           </div>
