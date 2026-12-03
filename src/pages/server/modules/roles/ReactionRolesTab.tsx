@@ -76,10 +76,10 @@ const fieldLabelClass =
     'mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#9299b8]';
 
 const panelActionClass =
-    'inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#303653] bg-[#171b31] text-[#9299b8] transition duration-200 hover:border-[#5550a8] hover:bg-[#242747] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#7de3ff]/40 disabled:cursor-not-allowed disabled:opacity-40';
+    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#303653] bg-[#171b31] text-[#9299b8] transition duration-200 hover:border-[#5550a8] hover:bg-[#242747] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#7de3ff]/40 disabled:cursor-not-allowed disabled:opacity-40';
 
 const sectionClass =
-    'overflow-visible rounded-2xl border border-[#2a304d] bg-[#12162a] shadow-[0_8px_28px_rgba(0,0,0,0.12)]';
+    'overflow-visible rounded-xl border border-[#2a304d] bg-[#12162a] shadow-[0_8px_28px_rgba(0,0,0,0.12)]';
 
 interface SectionHeadingProps {
   number: string;
@@ -96,9 +96,9 @@ const SectionHeading: React.FC<SectionHeadingProps> = ({
                                                          icon,
                                                          trailing,
                                                        }) => (
-    <div className="flex items-start justify-between gap-3 border-b border-[#292f4a] px-4 py-4 sm:px-5">
+    <div className="flex items-start justify-between gap-3 border-b border-[#292f4a] px-3.5 py-3 sm:px-4">
       <div className="flex min-w-0 items-start gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#b3afff]">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#b3afff]">
           {icon}
         </div>
         <div className="min-w-0">
@@ -126,7 +126,7 @@ const Metric: React.FC<MetricProps> = ({ label, value, icon, accent }) => (
     <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#2b3150] bg-[#11152a]/80 px-3.5 py-3">
       <div
           className={cn(
-              'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-xl',
               accent === 'cyan' && 'bg-[#7de3ff]/10 text-[#7de3ff]',
               accent === 'purple' && 'bg-[#a99cff]/10 text-[#b6a9ff]',
               accent === 'green' && 'bg-emerald-400/10 text-emerald-300',
@@ -136,7 +136,7 @@ const Metric: React.FC<MetricProps> = ({ label, value, icon, accent }) => (
       </div>
       <div className="min-w-0">
         <p className="truncate text-[11px] font-medium text-[#858baa]">{label}</p>
-        <p className="mt-0.5 text-xl font-semibold tabular-nums text-white">{value}</p>
+        <p className="mt-0.5 text-lg font-semibold tabular-nums text-white">{value}</p>
       </div>
     </div>
 );
@@ -463,7 +463,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     return (
         <div className="flex min-h-[320px] items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07]">
               <Loader2 className="h-5 w-5 animate-spin text-[#7de3ff]" />
             </div>
             <p className="text-xs font-medium text-[#858baa]">Reaction Roles werden geladen…</p>
@@ -473,25 +473,25 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   }
 
   return (
-      <div className="space-y-5 pb-8">
+      <div className="space-y-4 pb-6">
         {/* Page heading */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#303653] bg-[#11152a]">
+        <section className="relative overflow-hidden rounded-xl border border-[#303653] bg-[#11152a]">
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(75,70,200,0.20),transparent_48%),radial-gradient(ellipse_at_bottom_left,rgba(125,227,255,0.06),transparent_42%)]" />
-          <div className="relative flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative flex flex-col gap-3 p-3.5 sm:p-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#a99cff]/20 bg-[#4b46c8]/15 text-[#b8b2ff] shadow-[0_0_28px_rgba(75,70,200,0.16)]">
-                <Sparkles className="h-6 w-6" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#a99cff]/20 bg-[#4b46c8]/15 text-[#b8b2ff] shadow-[0_0_28px_rgba(75,70,200,0.16)]">
+                <Sparkles className="h-5 w-5" />
               </div>
               <div className="min-w-0">
                 <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+                  <h2 className="text-lg font-semibold tracking-tight text-white sm:text-xl">
                     Reaction Roles
                   </h2>
                   <span className="rounded-md border border-[#7de3ff]/15 bg-[#7de3ff]/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8de7fa]">
                   Rollenverwaltung
                 </span>
                 </div>
-                <p className="max-w-2xl text-sm leading-6 text-[#969dbb]">
+                <p className="max-w-2xl text-xs leading-5 text-[#969dbb]">
                   Erstelle interaktive Rollen-Panels, über die Mitglieder ihre Serverrollen direkt in Discord selbst auswählen können.
                 </p>
               </div>
@@ -509,7 +509,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
             </StyledButton>
           </div>
 
-          <div className="relative grid grid-cols-1 gap-2 border-t border-[#292f4a] bg-black/10 p-3 sm:grid-cols-3 sm:gap-3 sm:px-5 sm:py-4">
+          <div className="relative grid grid-cols-1 gap-2 border-t border-[#292f4a] bg-black/10 p-2.5 sm:grid-cols-3 sm:gap-2.5 sm:px-4 sm:py-3">
             <Metric
                 label="Veröffentlichte Panels"
                 value={panels.length}
@@ -560,10 +560,10 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
         {/* Create panel workspace */}
         {showCreate && (
-            <section className="overflow-hidden rounded-2xl border border-[#3b4165] bg-[#101428] shadow-[0_16px_48px_rgba(0,0,0,0.2)]">
-              <div className="flex flex-col gap-3 border-b border-[#2c3250] bg-gradient-to-r from-[#1a1e3b] to-[#14182d] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+            <section className="overflow-hidden rounded-xl border border-[#3b4165] bg-[#101428] shadow-[0_16px_48px_rgba(0,0,0,0.2)]">
+              <div className="flex flex-col gap-3 border-b border-[#2c3250] bg-gradient-to-r from-[#1a1e3b] to-[#14182d] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
                     <Plus className="h-4 w-4" />
                   </div>
                   <div>
@@ -584,8 +584,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </button>
               </div>
 
-              <div className="grid items-start gap-4 p-3 sm:p-5 xl:grid-cols-[minmax(0,1fr)_350px]">
-                <div className="min-w-0 space-y-4">
+              <div className="grid items-start gap-3 p-3 sm:p-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+                <div className="min-w-0 space-y-3">
                   <section className={sectionClass}>
                     <SectionHeading
                         number="01"
@@ -593,7 +593,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                         description="Lege fest, wo das Panel erscheint und wie Mitglieder Rollen auswählen."
                         icon={<Send className="h-4 w-4" />}
                     />
-                    <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                    <div className="grid gap-3 p-3.5 sm:grid-cols-2 sm:p-4">
                       <div className="min-w-0">
                         <label className={fieldLabelClass}>
                           <Hash className="h-3.5 w-3.5" />
@@ -639,7 +639,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                         description="Gestalte die Überschrift und den erklärenden Text deines Discord-Embeds."
                         icon={<LayoutPanelTop className="h-4 w-4" />}
                     />
-                    <div className="grid gap-4 p-4 sm:p-5">
+                    <div className="grid gap-3 p-3.5 sm:p-4">
                       <div>
                         <label className={fieldLabelClass}>
                           Titel <span className="text-rose-400">*</span>
@@ -662,7 +662,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                             value={formData.embed_description}
                             onChange={(event) => updateForm('embed_description', event.target.value)}
                             placeholder="Erkläre kurz, welche Rollen ausgewählt werden können…"
-                            className="min-h-[96px] bg-[#0b0e1d]"
+                            className="min-h-[80px] bg-[#0b0e1d]"
                         />
                       </div>
                     </div>
@@ -680,13 +680,13 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     </span>
                         }
                     />
-                    <div className="space-y-3 p-4 sm:p-5">
+                    <div className="space-y-2.5 p-3.5 sm:p-4">
                       {formData.entries.map((entry, index) => (
                           <div
                               key={index}
-                              className="group rounded-xl border border-[#303653] bg-[#0d1122] p-3.5 transition-colors hover:border-[#4a5075] sm:p-4"
+                              className="group rounded-lg border border-[#303653] bg-[#0d1122] p-3 transition-colors hover:border-[#4a5075]"
                           >
-                            <div className="mb-3 flex items-center justify-between gap-3">
+                            <div className="mb-2.5 flex items-center justify-between gap-3">
                               <div className="flex items-center gap-2.5">
                           <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#4b46c8]/30 bg-[#4b46c8]/15 font-mono text-[10px] font-bold text-[#b8b4ff]">
                             {String(index + 1).padStart(2, '0')}
@@ -712,7 +712,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                               </button>
                             </div>
 
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="grid gap-2.5 sm:grid-cols-2">
                               <div className="min-w-0 sm:col-span-2">
                                 <label className={fieldLabelClass}>
                                   Discord-Rolle <span className="text-rose-400">*</span>
@@ -765,7 +765,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                       <button
                           type="button"
                           onClick={addEntry}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#505783] bg-[#171b31]/55 px-4 py-3.5 text-xs font-semibold text-[#b8b4ff] transition duration-200 hover:border-[#817bf0] hover:bg-[#4b46c8]/10 hover:text-white"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#505783] bg-[#171b31]/55 px-3 py-2 text-xs font-semibold text-[#b8b4ff] transition duration-200 hover:border-[#817bf0] hover:bg-[#4b46c8]/10 hover:text-white"
                       >
                         <Plus className="h-4 w-4" />
                         Weitere Rollenoption hinzufügen
@@ -780,7 +780,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                         description="Passe Akzentfarbe und Medien für dein Discord-Embed an."
                         icon={<ImageIcon className="h-4 w-4" />}
                     />
-                    <div className="space-y-5 p-4 sm:p-5">
+                    <div className="space-y-4 p-3.5 sm:p-4">
                       <ColorPicker
                           label="Embed-Farbe"
                           value={
@@ -839,8 +839,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
                 {/* Live preview */}
                 <aside className="min-w-0 space-y-3 xl:sticky xl:top-5">
-                  <div className="overflow-hidden rounded-2xl border border-[#303653] bg-[#0d1122] shadow-[0_12px_36px_rgba(0,0,0,0.18)]">
-                    <div className="flex items-center justify-between gap-3 border-b border-[#292f4a] px-4 py-3.5">
+                  <div className="overflow-hidden rounded-xl border border-[#303653] bg-[#0d1122] shadow-[0_12px_36px_rgba(0,0,0,0.18)]">
+                    <div className="flex items-center justify-between gap-3 border-b border-[#292f4a] px-3.5 py-3">
                       <div>
                         <h4 className="text-sm font-semibold text-white">Live-Vorschau</h4>
                         <p className="mt-0.5 text-[11px] text-[#858baa]">
@@ -869,7 +869,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     </div>
                   </div>
 
-                  <div className="flex gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3.5">
+                  <div className="flex gap-3 rounded-lg border border-amber-500/20 bg-amber-500/[0.05] p-3">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
                     <p className="text-xs leading-5 text-amber-100/75">
                       <span className="font-semibold text-amber-200">Wichtig:</span> Die Bot-Rolle muss in der Discord-Rollenhierarchie über allen Rollen liegen, die Mitglieder auswählen können.
@@ -908,9 +908,9 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
           </div>
 
           {panels.length === 0 ? (
-              <div className="relative overflow-hidden rounded-2xl border border-dashed border-[#3a4060] bg-[#11152a]/75 px-5 py-12 text-center">
+              <div className="relative overflow-hidden rounded-xl border border-dashed border-[#3a4060] bg-[#11152a]/75 px-5 py-12 text-center">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(75,70,200,0.10),transparent_60%)]" />
-                <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
+                <div className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
                   <LayoutPanelTop className="h-7 w-7" />
                 </div>
                 <div className="relative">
@@ -935,7 +935,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
               </div>
           ) : (
-              <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid gap-2.5 md:grid-cols-2 2xl:grid-cols-3">
                 {panels.map((panel) => {
                   const entryCount = Array.isArray((panel as any).entries)
                       ? (panel as any).entries.length
@@ -947,11 +947,11 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                   return (
                       <article
                           key={panel.message_id}
-                          className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-[#2d3452] bg-[#12162a] transition duration-200 hover:-translate-y-0.5 hover:border-[#5550a8]/70 hover:shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
+                          className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#2d3452] bg-[#12162a] transition duration-200 hover:-translate-y-0.5 hover:border-[#5550a8]/70 hover:shadow-[0_12px_32px_rgba(0,0,0,0.18)]"
                       >
                         <div className="h-[2px] bg-gradient-to-r from-[#4b46c8] via-[#7de3ff]/70 to-transparent opacity-80" />
-                        <div className="flex items-start gap-3 p-4">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/25 bg-[#4b46c8]/10 text-[#aaa5ff]">
+                        <div className="flex items-start gap-2.5 p-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/25 bg-[#4b46c8]/10 text-[#aaa5ff]">
                             <LayoutPanelTop className="h-5 w-5" />
                           </div>
                           <div className="min-w-0 flex-1">
@@ -981,7 +981,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                           )}
                         </div>
 
-                        <div className="mt-4 flex flex-wrap gap-2 px-4">
+                        <div className="mt-3 flex flex-wrap gap-1.5 px-3">
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#343a59] bg-[#1a1e36] px-2.5 py-1.5 text-[10px] font-medium text-[#b4bad3]">
                       <List className="h-3 w-3 text-[#aaa5ff]" />
                       {panel.style === 'buttons' ? 'Buttons' : 'Select-Menü'}
@@ -998,7 +998,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                           )}
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-[#2a304b] bg-[#0d1122]/55 px-3 py-2.5">
+                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#2a304b] bg-[#0d1122]/55 px-3 py-2">
                     <span
                         className="min-w-0 truncate px-1 font-mono text-[9px] text-[#626987]"
                         title={panel.message_id}
