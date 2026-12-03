@@ -168,11 +168,11 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
               <div className="space-y-2">
                 <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Zielkanal</label>
                 <DiscordSelect
-                  entities={channelEntities}
+                  kind="channel"
+                  items={channelEntities}
                   value={formData.channel_id}
                   onChange={(val) => setFormData({ ...formData, channel_id: val })}
                   placeholder="Kanal auswählen..."
-                  variant="channel"
                 />
               </div>
               <div className="space-y-2">
@@ -223,7 +223,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     <div className="space-y-1">
                       <label className="text-[0.7rem] text-[#6b7194]">Rolle</label>
                       <DiscordSelect
-                        entities={roleEntities}
+                        kind="role"
+                        items={roleEntities}
                         value={entry.role_id}
                         onChange={(val) => updateEntry(idx, 'role_id', val)}
                         placeholder="Rolle..."
@@ -309,7 +310,6 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         title="Panel löschen?"
         description="Dies löscht die Nachricht in Discord und alle zugehörigen Daten in der Datenbank. Dieser Vorgang kann nicht rückgängig gemacht werden."
         confirmLabel="Löschen"
-        confirmVariant="danger"
         loading={deleting}
       />
     </div>

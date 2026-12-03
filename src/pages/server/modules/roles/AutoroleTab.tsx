@@ -105,7 +105,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
                 checked={config.join_role.enabled}
-                onCheckedChange={(checked) => setConfig({
+                onChange={(checked) => setConfig({
                   ...config,
                   join_role: { ...config.join_role, enabled: checked }
                 })}
@@ -114,7 +114,8 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Rolle auswählen</label>
               <DiscordSelect
-                entities={roleEntities}
+                kind="role"
+                items={roleEntities}
                 value={config.join_role.role_id || ''}
                 onChange={(val) => setConfig({
                   ...config,
@@ -136,7 +137,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
               <span className="text-sm font-medium text-[#c1c7de]">Aktiviert</span>
               <StyledSwitch
                 checked={config.bot_role.enabled}
-                onCheckedChange={(checked) => setConfig({
+                onChange={(checked) => setConfig({
                   ...config,
                   bot_role: { ...config.bot_role, enabled: checked }
                 })}
@@ -145,7 +146,8 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
             <div className="space-y-2">
               <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Rolle auswählen</label>
               <DiscordSelect
-                entities={roleEntities}
+                kind="role"
+                items={roleEntities}
                 value={config.bot_role.role_id || ''}
                 onChange={(val) => setConfig({
                   ...config,
