@@ -3,7 +3,9 @@ import { useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { Users, MessageSquare, Mic, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useServerContext } from '@/contexts/ServerContext';
 import { serverStatsApi, type ServerStats30d, type DailyStats } from '@/services/server-stats-api';
+import { apiClient } from '@/lib/api-client';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -49,14 +51,18 @@ const formatVoiceTime = (minutes: number): string => {
 const CustomTooltip = ({ active, payload, label, type }: any) => {
   if (!active || !payload?.length) return null;
   const value = payload[0]?.value ?? 0;
+  const color = type === 'messages' ? '#a78bfa' : '#34d399';
   return (
-    <div className="rounded-lg border border-[#2a2f45] bg-[#111522] px-3 py-2 shadow-lg">
-      <p className="text-[0.72rem] text-[#6b7194] mb-1">{formatDateLabel(label as string)}</p>
-      <p className="text-[0.85rem] font-semibold text-white">
-        {type === 'messages'
-          ? `${(value as number).toLocaleString('de-DE')} Nachrichten`
-          : formatVoiceTime(value as number)}
-      </p>
+    <div className="rounded-xl border border-[#2a2f45]/80 bg-[#0d1017]/95 backdrop-blur-sm px-4 py-3 shadow-2xl shadow-black/40">
+      <p className="text-[0.7rem] text-[#555a73] mb-1.5 uppercase tracking-wider font-medium">{formatDateLabel(label as string)}</p>
+      <div className="flex items-center gap-2">
+        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+        <p className="text-[0.95rem] font-bold text-white">
+          {type === 'messages'
+            ? `${(value as number).toLocaleString('de-DE')} Nachrichten`
+            : formatVoiceTime(value as number)}
+        </p>
+      </div>
     </div>
   );
 };
@@ -75,9 +81,11 @@ const StatCard: React.FC<{ title: string; value: React.ReactNode; icon: React.El
 const ServerStatsPlaceholder: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const { user } = useAuth();
+  const { selectedServer } = useServerContext();
   const [stats, setStats] = useState<ServerStats30d | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [serverMemberCount, setServerMemberCount] = useState<number | null>(null);
 
   const load = () => {
     if (!guildId || !user) return;
@@ -90,6 +98,20 @@ const ServerStatsPlaceholder: React.FC = () => {
   };
 
   useEffect(() => { load(); }, [guildId, user]);
+
+  // Membercount vom Server-Endpoint laden
+  useEffect(() => {
+    if (!guildId) return;
+    apiClient.get(`/servers/${guildId}`)
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.server?.memberCount != null) {
+          setServerMemberCount(data.server.memberCount);
+        }
+      })
+      .catch(() => {});
+  }, [guildId]);
 
   const daily = stats ? fillDailyData(stats.daily) : [];
 
@@ -123,7 +145,7 @@ const ServerStatsPlaceholder: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <StatCard
               title="Mitglieder"
-              value={(stats?.members ?? 0).toLocaleString('de-DE')}
+              value={(serverMemberCount ?? selectedServer?.memberCount ?? stats?.members ?? 0).toLocaleString('de-DE')}
               icon={Users}
               color="text-[#7de3ff]"
             />
@@ -150,22 +172,23 @@ const ServerStatsPlaceholder: React.FC = () => {
                 <span className="font-semibold text-[0.9rem] text-[#dbe3ff]">Nachrichten</span>
                 <span className="ml-auto text-[0.72rem] text-[#555a73]">Letzte 30 Tage</span>
               </div>
-              <div className="p-4">
-                <div className="h-[220px]">
+              <div className="p-4 pt-2">
+                <div className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={daily} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                    <AreaChart data={daily} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                       <defs>
                         <linearGradient id="msgGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.3} />
+                          <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.35} />
+                          <stop offset="60%" stopColor="#a78bfa" stopOpacity={0.08} />
                           <stop offset="100%" stopColor="#a78bfa" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#2a2f45" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e2235" vertical={false} />
                       <XAxis
                         dataKey="date"
                         tickFormatter={formatDateLabel}
                         tick={{ fontSize: 11, fill: '#555a73' }}
-                        axisLine={{ stroke: '#2a2f45' }}
+                        axisLine={{ stroke: '#1e2235' }}
                         tickLine={false}
                         interval="preserveStartEnd"
                         minTickGap={40}
@@ -174,17 +197,18 @@ const ServerStatsPlaceholder: React.FC = () => {
                         tick={{ fontSize: 11, fill: '#555a73' }}
                         axisLine={false}
                         tickLine={false}
+                        width={45}
                         tickFormatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)}
                       />
-                      <Tooltip content={<CustomTooltip type="messages" />} cursor={{ stroke: '#3a3f55', strokeDasharray: '4 4' }} />
+                      <Tooltip content={<CustomTooltip type="messages" />} cursor={{ stroke: '#a78bfa', strokeOpacity: 0.2, strokeWidth: 1 }} />
                       <Area
                         type="monotone"
                         dataKey="messages"
                         stroke="#a78bfa"
-                        strokeWidth={2}
+                        strokeWidth={2.5}
                         fill="url(#msgGrad)"
                         dot={false}
-                        activeDot={{ r: 4, fill: '#a78bfa', stroke: '#111522', strokeWidth: 2 }}
+                        activeDot={{ r: 5, fill: '#a78bfa', stroke: '#0d1017', strokeWidth: 3 }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
@@ -199,22 +223,23 @@ const ServerStatsPlaceholder: React.FC = () => {
                 <span className="font-semibold text-[0.9rem] text-[#dbe3ff]">Voice-Aktivität</span>
                 <span className="ml-auto text-[0.72rem] text-[#555a73]">Letzte 30 Tage</span>
               </div>
-              <div className="p-4">
-                <div className="h-[220px]">
+              <div className="p-4 pt-2">
+                <div className="h-[280px]">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={daily} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+                    <AreaChart data={daily} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                       <defs>
                         <linearGradient id="voiceGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#34d399" stopOpacity={0.3} />
+                          <stop offset="0%" stopColor="#34d399" stopOpacity={0.35} />
+                          <stop offset="60%" stopColor="#34d399" stopOpacity={0.08} />
                           <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#2a2f45" vertical={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e2235" vertical={false} />
                       <XAxis
                         dataKey="date"
                         tickFormatter={formatDateLabel}
                         tick={{ fontSize: 11, fill: '#555a73' }}
-                        axisLine={{ stroke: '#2a2f45' }}
+                        axisLine={{ stroke: '#1e2235' }}
                         tickLine={false}
                         interval="preserveStartEnd"
                         minTickGap={40}
@@ -223,17 +248,18 @@ const ServerStatsPlaceholder: React.FC = () => {
                         tick={{ fontSize: 11, fill: '#555a73' }}
                         axisLine={false}
                         tickLine={false}
+                        width={45}
                         tickFormatter={(v: number) => v >= 60 ? `${Math.floor(v / 60)}h` : `${v}m`}
                       />
-                      <Tooltip content={<CustomTooltip type="voice" />} cursor={{ stroke: '#3a3f55', strokeDasharray: '4 4' }} />
+                      <Tooltip content={<CustomTooltip type="voice" />} cursor={{ stroke: '#34d399', strokeOpacity: 0.2, strokeWidth: 1 }} />
                       <Area
                         type="monotone"
                         dataKey="voice_minutes"
                         stroke="#34d399"
-                        strokeWidth={2}
+                        strokeWidth={2.5}
                         fill="url(#voiceGrad)"
                         dot={false}
-                        activeDot={{ r: 4, fill: '#34d399', stroke: '#111522', strokeWidth: 2 }}
+                        activeDot={{ r: 5, fill: '#34d399', stroke: '#0d1017', strokeWidth: 3 }}
                       />
                     </AreaChart>
                   </ResponsiveContainer>

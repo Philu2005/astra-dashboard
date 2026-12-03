@@ -23,11 +23,11 @@ const MODULE_ICONS: Record<string, React.ReactNode> = {
 };
 
 const MODULE_COLORS: Record<string, { bg: string; text: string; border: string; dot: string; glow: string }> = {
-  tickets: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20', dot: 'bg-blue-400', glow: 'shadow-blue-500/5' },
-  moderation: { bg: 'bg-rose-500/10', text: 'text-rose-400', border: 'border-rose-500/20', dot: 'bg-rose-400', glow: 'shadow-rose-500/5' },
-  roles: { bg: 'bg-violet-500/10', text: 'text-violet-400', border: 'border-violet-500/20', dot: 'bg-violet-400', glow: 'shadow-violet-500/5' },
-  automod: { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/20', dot: 'bg-amber-400', glow: 'shadow-amber-500/5' },
-  personalization: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/20', dot: 'bg-emerald-400', glow: 'shadow-emerald-500/5' },
+  tickets: { bg: 'bg-blue-500/15', text: 'text-blue-300', border: 'border-blue-500/20', dot: 'bg-blue-400', glow: 'shadow-blue-500/10' },
+  moderation: { bg: 'bg-rose-500/15', text: 'text-rose-300', border: 'border-rose-500/20', dot: 'bg-rose-400', glow: 'shadow-rose-500/10' },
+  roles: { bg: 'bg-violet-500/15', text: 'text-violet-300', border: 'border-violet-500/20', dot: 'bg-violet-400', glow: 'shadow-violet-500/10' },
+  automod: { bg: 'bg-amber-500/15', text: 'text-amber-300', border: 'border-amber-500/20', dot: 'bg-amber-400', glow: 'shadow-amber-500/10' },
+  personalization: { bg: 'bg-emerald-500/15', text: 'text-emerald-300', border: 'border-emerald-500/20', dot: 'bg-emerald-400', glow: 'shadow-emerald-500/10' },
 };
 
 const getModuleStyle = (module: string) => {
@@ -35,7 +35,7 @@ const getModuleStyle = (module: string) => {
   for (const [k, v] of Object.entries(MODULE_COLORS)) {
     if (key.includes(k)) return v;
   }
-  return { bg: 'bg-[#1a1d35]', text: 'text-[#8288a5]', border: 'border-[#2a2f45]', dot: 'bg-[#6b7194]', glow: '' };
+  return { bg: 'bg-[#1a1d35]', text: 'text-[#a0a6c0]', border: 'border-[#2a2f45]', dot: 'bg-[#8b90a8]', glow: '' };
 };
 
 const getModuleIcon = (module: string) => {
@@ -292,14 +292,14 @@ const ServerLogsPlaceholder: React.FC = () => {
                                   </span>
                                   {entry.action && (
                                     <>
-                                      <ChevronRight className="h-3 w-3 text-[#3a3f55]" />
-                                      <span className="text-[0.7rem] font-medium text-[#6b7194]">
+                                      <ChevronRight className="h-3 w-3 text-[#555a73]" />
+                                      <span className="text-[0.7rem] font-medium text-[#9298b4]">
                                         {entry.action}
                                       </span>
                                     </>
                                   )}
                                 </div>
-                                <p className="text-[0.82rem] text-[#b8bdd4] leading-snug truncate">
+                                <p className="text-[0.82rem] text-[#d4d8eb] leading-snug truncate">
                                   {entry.description}
                                 </p>
                               </div>
