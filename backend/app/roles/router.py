@@ -94,11 +94,29 @@ async def put_autorole(guild_id: str, payload: AutoroleUpdate, request: Request)
 
 # --- Reaction Role Endpoints ---
 
+# Discord-Snowflake-IDs können als JSON-Number von der internen API kommen.
+# JavaScript verliert bei Zahlen > 2^53 Präzision, daher hier explizit zu str casten.
+_SNOWFLAKE_FIELDS = ("message_id", "channel_id", "guild_id")
+
+def _stringify_snowflakes(data: dict) -> dict:
+    """Stellt sicher, dass bekannte Snowflake-Felder als Strings serialisiert werden."""
+    for key in _SNOWFLAKE_FIELDS:
+        if key in data and data[key] is not None:
+            data[key] = str(data[key])
+    # Entries können role_id enthalten
+    for entry in data.get("entries", []):
+        if isinstance(entry, dict) and "role_id" in entry:
+            entry["role_id"] = str(entry["role_id"])
+    return data
+
 @router.get("/guilds/{guild_id}/reactionroles", summary="Alle Reaction-Role Panels auflisten")
 async def get_reaction_roles(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.get_reaction_roles(guild_id, user_id)
+        data = await astra_client.get_reaction_roles(guild_id, user_id)
+        for panel in data.get("panels", []):
+            _stringify_snowflakes(panel)
+        return data
     except AstraApiError as exc:
         logger.warning("Reaction-Roles konnten nicht geladen werden (guild=%s): %s", guild_id, exc)
         raise _handle_astra_error(exc)
@@ -107,7 +125,10 @@ async def get_reaction_roles(guild_id: str, request: Request):
 async def get_reaction_role_detail(guild_id: str, message_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
     try:
-        return await astra_client.get_reaction_role_detail(guild_id, message_id, user_id)
+        data = await astra_client.get_reaction_role_detail(guild_id, message_id, user_id)
+        if "panel" in data and isinstance(data["panel"], dict):
+            _stringify_snowflakes(data["panel"])
+        return data
     except AstraApiError as exc:
         logger.warning("Reaction-Role Details konnten nicht geladen werden (guild=%s, msg=%s): %s", guild_id, message_id, exc)
         raise _handle_astra_error(exc)
@@ -117,6 +138,7 @@ async def create_reaction_role(guild_id: str, payload: CreateReactionRoleRequest
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.create_reaction_role(guild_id, user_id, payload.dict())
+        _stringify_snowflakes(result)
         await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_created", f"Reaction-Role Panel erstellt in Kanal {payload.channel_id}")
         return result
     except AstraApiError as exc:
@@ -169,6 +191,7 @@ async def republish_reaction_role(guild_id: str, message_id: str, body: Republis
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.republish_reaction_role(guild_id, message_id, user_id, body.channel_id)
+        _stringify_snowflakes(result)
         await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_republished", f"Reaction-Role neu veröffentlicht in Kanal {body.channel_id} (alt msg: {message_id})")
         return result
     except AstraApiError as exc:
