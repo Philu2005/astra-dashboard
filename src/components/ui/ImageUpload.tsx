@@ -52,11 +52,19 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
     if (f) handleFile(f);
   }, [disabled, handleFile]);
 
+  // Aspect classes: banner = wide ratio, square = constrained square, free = fixed height
   const aspectClass = aspect === 'banner'
     ? 'aspect-[3/1]'
     : aspect === 'square'
-      ? 'aspect-square max-h-[160px]'
-      : 'h-[120px]';
+      ? 'aspect-square'
+      : '';
+
+  // Default max-heights per aspect to prevent oversized dropzones
+  const defaultMaxHeight = aspect === 'square' ? '160px' : aspect === 'free' ? '120px' : undefined;
+  const effectiveMaxHeight = maxHeight || defaultMaxHeight;
+
+  // For 'free' aspect without aspect-ratio, use a min-height instead
+  const freeStyle = aspect === 'free' ? { minHeight: '100px' } : {};
 
   const previewSrc = localPreview || value;
 
@@ -65,11 +73,14 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
       {label && <p className="text-[0.88rem] font-medium text-[#c1c7de] mb-2">{label}</p>}
       <div
         className={cn(
-          'relative w-full rounded-xl border-2 border-dashed border-[#2a2f45] bg-[#0a0d1a] overflow-hidden',
+          'relative w-full rounded-xl border-2 border-dashed border-[#2a2f45] bg-[#0a0d1a]',
           'hover:border-astra-purple/50 transition-colors duration-200 cursor-pointer',
           aspectClass,
         )}
-        style={maxHeight ? { maxHeight } : undefined}
+        style={{ 
+          ...(effectiveMaxHeight ? { maxHeight: effectiveMaxHeight } : {}),
+          ...freeStyle,
+        }}
         onClick={pick}
         onDragOver={(e) => e.preventDefault()}
         onDrop={onDrop}
@@ -79,15 +90,21 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
             key={previewSrc}
             src={previewSrc}
             alt={label || 'Bild'}
-            className="absolute inset-0 w-full h-full object-contain bg-[#0a0d1a]"
+            className="w-full h-full object-contain bg-[#0a0d1a]"
+            style={aspect !== 'free' ? { position: 'absolute', inset: 0 } : {}}
             onError={() => setImgError(true)}
             draggable={false}
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[#7d84a8]">
-            <Upload className="h-5 w-5" />
-            <span className="text-[0.75rem]">Datei auswählen oder hierher ziehen</span>
-            {hint && <span className="text-[0.72rem] text-[#99a0c0]">{hint}</span>}
+          <div className={cn(
+            'flex flex-col items-center justify-center gap-1.5 text-[#7d84a8] p-3',
+            aspect !== 'free' ? 'absolute inset-0' : 'w-full h-full min-h-[80px]',
+          )}>
+            <Upload className="h-5 w-5 shrink-0" />
+            <span className="text-[0.75rem] text-center leading-snug">
+              Datei auswählen oder hierher ziehen
+            </span>
+            {hint && <span className="text-[0.68rem] text-[#99a0c0] text-center leading-snug">{hint}</span>}
           </div>
         )}
         <input

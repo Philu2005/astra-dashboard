@@ -68,7 +68,7 @@ const TicketOverviewPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-4 max-w-[900px]">
+    <div className="space-y-4 max-w-[1200px]">
       <SettingsPageHeader
         heading="Ticket-System"
         description="Zentrale Verwaltung und Statusübersicht deines Ticket-Systems."

@@ -247,7 +247,7 @@ const AutomodPage: React.FC = () => {
   const sortedRules = useMemo(() => [...rules].sort((a, b) => a.warns - b.warns), [rules]);
 
   return (
-    <div className="space-y-4 max-w-[900px]">
+    <div className="space-y-4 max-w-[1200px]">
       <SettingsPageHeader
         heading="AutoMod"
         description="Konfiguriere die automatischen Moderationsfunktionen für deinen Server. Regeln legen fest, welche Aktion bei einer bestimmten Anzahl von Verwarnungen ausgeführt wird."
