@@ -80,7 +80,7 @@ export const GlobalDashboardLayout: React.FC<GlobalDashboardLayoutProps> = ({ ch
           <Topbar />
         </div>
 
-        <main className="flex-1 min-h-0 overflow-y-auto px-4 py-5 sm:px-6 lg:px-8 xl:px-10 lg:pt-6 lg:pb-8 lg:ml-[278px]">
+        <main className="flex-1 min-h-0 overflow-y-auto px-4 pt-5 pb-20 sm:px-6 sm:pb-20 lg:px-8 lg:pb-12 xl:px-10 lg:pt-6 lg:ml-[278px]">
           <div className="w-full h-full">{children}</div>
         </main>
       </div>

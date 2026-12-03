@@ -8,6 +8,7 @@ import { SettingsCard } from '@/components/ui/SettingsCard';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
+import SettingsSaveBar from '@/components/settings/SettingsSaveBar';
 import defaultAvatar from '@/assets/Idee_2_blau.jpg';
 import defaultBanner from '@/assets/profile-banner.gif';
 // Kombiniertes APP-Badge (Haken + APP in EINER Pill)
@@ -611,29 +612,16 @@ const BotPersonalizationPage: React.FC = () => {
             <SettingsCard title="Server-Nickname" description="Ändere den Anzeigenamen von Astra auf diesem Server.">
               <div className="space-y-2">
                 <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>
-                <div className="flex gap-3">
-                  <div className="flex-1">
-                    <StyledInput
-                      value={nicknameInput}
-                      onChange={(e) => {
-                        setNicknameInput(e.target.value);
-                        setNicknameDirty(true);
-                      }}
-                      placeholder="Astra"
-                      maxLength={32}
-                      disabled={nicknameSaving}
-                    />
-                  </div>
-                  <StyledButton
-                    variant="primary"
-                    onClick={handleNicknameSave}
-                    loading={nicknameSaving}
-                    disabled={!nicknameDirty}
-                    leftIcon={<Save className="h-4 w-4" />}
-                  >
-                    Speichern
-                  </StyledButton>
-                </div>
+                <StyledInput
+                  value={nicknameInput}
+                  onChange={(e) => {
+                    setNicknameInput(e.target.value);
+                    setNicknameDirty(true);
+                  }}
+                  placeholder="Astra"
+                  maxLength={32}
+                  disabled={nicknameSaving}
+                />
                 <p className="text-[0.8rem] text-[#6b7194]">Leer = wieder zum Standardnamen Astra.</p>
               </div>
             </SettingsCard>
@@ -724,6 +712,16 @@ const BotPersonalizationPage: React.FC = () => {
         loading={resetting}
         onConfirm={handleResetAll}
         onCancel={() => !resetting && setResetDialogOpen(false)}
+      />
+
+      <SettingsSaveBar
+        dirty={nicknameDirty}
+        saving={nicknameSaving}
+        onSave={handleNicknameSave}
+        onCancel={() => {
+          setNicknameInput(data?.nickname ?? '');
+          setNicknameDirty(false);
+        }}
       />
     </div>
   );
