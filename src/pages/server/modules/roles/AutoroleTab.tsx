@@ -89,14 +89,14 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4 max-w-[720px]">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
         </div>
       )}
 
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         <SettingsCard
           size="sm"
           header={

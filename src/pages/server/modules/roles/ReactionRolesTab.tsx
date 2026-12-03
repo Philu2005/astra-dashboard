@@ -256,7 +256,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4 max-w-[1100px]">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
@@ -277,8 +277,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       </div>
 
       {showCreate && (
-        <div className="grid gap-3 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-3">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="space-y-4">
             {/* Card 1: Grundeinstellungen */}
             <SettingsCard
               size="sm"
@@ -361,13 +361,13 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
               }
             >
-              <div className="space-y-3 mt-2.5">
+              <div className="space-y-4 mt-2.5">
                 <ColorPicker
                   label="Embed-Farbe"
                   value={typeof formData.embed_color === 'string' ? (formData.embed_color?.toString() || '#3498db') : (typeof formData.embed_color === 'number' ? `#${Number(formData.embed_color).toString(16).padStart(6, '0')}` : '#3498db')}
                   onChange={(hex) => setFormData({ ...formData, embed_color: (hex || '').replace('#','') })}
                 />
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
                   <ImageUpload
                     label="Embed Bild"
                     value={formData.embed_image || null}
@@ -390,7 +390,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                     label="Embed Thumbnail"
                     value={formData.embed_thumbnail || null}
                     aspect="square"
-                    hint="PNG, JPG, WEBP, GIF (max 10MB)"
+                    maxHeight="140px"
+                    hint="Quadratisch"
                     onChange={async (url, file) => {
                       if (file) {
                         try {

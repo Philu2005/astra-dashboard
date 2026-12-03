@@ -11,6 +11,8 @@ export interface ImageUploadProps {
   className?: string;
   hint?: string;
   aspect?: 'free' | 'banner' | 'square';
+  /** Maximum height for the dropzone (useful for square aspect to prevent oversized areas) */
+  maxHeight?: string;
 }
 
 export const ImageUpload: React.FC<ImageUploadProps> = ({
@@ -22,6 +24,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   className,
   hint,
   aspect = 'free',
+  maxHeight,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -52,7 +55,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
   const aspectClass = aspect === 'banner'
     ? 'aspect-[3/1]'
     : aspect === 'square'
-      ? 'aspect-square'
+      ? 'aspect-square max-h-[160px]'
       : 'h-[120px]';
 
   const previewSrc = localPreview || value;
@@ -66,6 +69,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
           'hover:border-astra-purple/50 transition-colors duration-200 cursor-pointer',
           aspectClass,
         )}
+        style={maxHeight ? { maxHeight } : undefined}
         onClick={pick}
         onDragOver={(e) => e.preventDefault()}
         onDrop={onDrop}

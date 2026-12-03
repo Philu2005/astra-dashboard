@@ -199,7 +199,7 @@ const WarningsPage: React.FC = () => {
   }, [warns, members]);
 
   return (
-    <div className="space-y-4 max-w-[960px]">
+    <div className="space-y-4 max-w-[900px]">
       <SettingsPageHeader
         heading="Verwarnungs-Management"
         description="Überblicken und verwalten Sie alle aktiven Verwarnungen auf Ihrem Server. Hier können Sie einzelne Fehltritte korrigieren oder die Historie ganzer Benutzer bereinigen."

@@ -24,8 +24,8 @@ export const RolesModulePage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-3 max-w-[700px]">
-      <div className="grid gap-3 md:grid-cols-2">
+    <div className="space-y-4 max-w-[720px]">
+      <div className="grid gap-4 sm:grid-cols-2">
         <SettingsCard
           size="sm"
           header={
