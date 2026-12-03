@@ -131,24 +131,6 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     setFormData({ ...formData, entries: newEntries });
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-[#7de3ff]" />
-      </div>
-    );
-  }
-
-  const roleEntities = roles
-    .filter(r => r.name !== '@everyone')
-    .map(r => ({ 
-      id: r.id, 
-      name: r.name, 
-      type: 0,
-      color: r.color
-    }));
-
-  // Verwende den Hook für eine saubere Kanal-Aufbereitung (inkl. Kategorien)
   const categoryMap = React.useMemo(() => {
     const map = new Map();
     categories.forEach(cat => map.set(cat.id, cat));
@@ -172,6 +154,23 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       };
     });
   }, [channels, categoryMap]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-8 h-8 animate-spin text-[#7de3ff]" />
+      </div>
+    );
+  }
+
+  const roleEntities = roles
+    .filter(r => r.name !== '@everyone')
+    .map(r => ({ 
+      id: r.id, 
+      name: r.name, 
+      type: 0,
+      color: r.color
+    }));
 
   return (
     <div className="space-y-6">
