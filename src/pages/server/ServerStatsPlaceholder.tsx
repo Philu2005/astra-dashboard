@@ -12,7 +12,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  type TooltipProps,
 } from 'recharts';
 
 // Lückenlose 30-Tage-Reihe erzeugen
