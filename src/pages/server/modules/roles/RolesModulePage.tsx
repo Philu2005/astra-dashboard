@@ -2,7 +2,7 @@ import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { SettingsCard } from '@/components/ui/SettingsCard';
+import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { cn } from '@/lib/utils';
 
@@ -27,9 +27,14 @@ export const RolesModulePage: React.FC = () => {
     <div className="space-y-4">
       <div className="grid gap-4 md:grid-cols-2">
         <SettingsCard
-          size="sm"
-          title="Autorole"
-          description="Weise neuen Mitgliedern oder Bots automatisch Rollen zu, wenn sie dem Server beitreten."
+          header={
+            <div>
+              <h3 className="text-[#c1c7de] font-medium">Autorole</h3>
+              <p className="text-[#8a90ad] text-sm mt-1">
+                Weise neuen Mitgliedern oder Bots automatisch Rollen zu, wenn sie dem Server beitreten.
+              </p>
+            </div>
+          }
         >
           <div className="mt-2">
             <StyledButton
@@ -44,9 +49,14 @@ export const RolesModulePage: React.FC = () => {
         </SettingsCard>
 
         <SettingsCard
-          size="sm"
-          title="Reactionroles"
-          description="Erstelle interaktive Nachrichten mit Buttons oder Auswahlmenüs, über die Nutzer sich selbst Rollen geben können."
+          header={
+            <div>
+              <h3 className="text-[#c1c7de] font-medium">Reactionroles</h3>
+              <p className="text-[#8a90ad] text-sm mt-1">
+                Erstelle interaktive Nachrichten mit Buttons oder Auswahlmenüs, über die Nutzer sich selbst Rollen geben können.
+              </p>
+            </div>
+          }
         >
           <div className="mt-2">
             <StyledButton
