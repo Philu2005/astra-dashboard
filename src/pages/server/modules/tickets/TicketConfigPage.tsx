@@ -164,7 +164,7 @@ const TicketConfigPage: React.FC = () => {
   const allGroupIds = [...orderedGroupIds.filter(g => fieldsByGroup[g]), ...extraGroups];
 
   return (
-    <div className="w-full max-w-[1100px] space-y-5">
+    <div className="w-full space-y-5">
       <SettingsPageHeader
         heading="Ticket-Konfiguration"
         description="Verwalte die allgemeinen Einstellungen des Ticket-Systems für diesen Server."

@@ -256,7 +256,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   }
 
   return (
-    <div className="space-y-4 max-w-[1200px]">
+    <div className="space-y-4">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
@@ -277,7 +277,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       </div>
 
       {showCreate && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-4">
             {/* Zeile 1: Grundeinstellungen + Embed-Gestaltung nebeneinander */}
             <div className="grid gap-4 md:grid-cols-2">
@@ -287,7 +287,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 header={
                   <div>
                     <h3 className="text-[#c1c7de] font-medium">Grundeinstellungen</h3>
-                    <p className="text-[#8a90ad] text-sm mt-1">Zielkanal und Darstellungsstil.</p>
+                    <p className="text-[#8a90ad] text-sm mt-1">Zielkanal und Darstellungsstil für das Panel.</p>
                   </div>
                 }
               >
@@ -327,7 +327,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 header={
                   <div>
                     <h3 className="text-[#c1c7de] font-medium">Embed-Gestaltung</h3>
-                    <p className="text-[#8a90ad] text-sm mt-1">Farbe, Bild und Thumbnail.</p>
+                    <p className="text-[#8a90ad] text-sm mt-1">Farbe, Bild und Thumbnail für das Embed.</p>
                   </div>
                 }
               >

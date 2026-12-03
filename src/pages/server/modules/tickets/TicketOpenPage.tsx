@@ -69,7 +69,7 @@ const TicketOpenPage: React.FC = () => {
   }, [guildId]);
 
   return (
-    <div className="space-y-4 max-w-[900px]">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Offene Tickets"
         description="Übersicht über alle aktuell offenen Tickets auf diesem Server."
