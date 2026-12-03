@@ -704,7 +704,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                               </div>
                               <div className="min-w-0 sm:col-span-2">
                                 <label className={fieldLabelClass}>Emoji <span className="font-normal normal-case tracking-normal text-[#626987]">(optional)</span></label>
-                                <div className="max-w-full rounded-lg border border-[#303653] bg-[#0b0e1d] p-1.5">
+                                <div className="relative z-20 w-full max-w-[300px]">
                                   <EmojiPicker
                                       guildId={guildId}
                                       value={entry.emoji}
