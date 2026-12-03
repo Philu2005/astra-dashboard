@@ -8,6 +8,7 @@ import { botStatusConfig } from '@/hooks/useBotStatus';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { serverStatsApi, type ServerStats30d } from '@/services/server-stats-api';
 import { useAuth } from '@/contexts/AuthContext';
+import { useServerContext } from '@/contexts/ServerContext';
 import { Mic, MessageSquare } from 'lucide-react';
 import { useCommandStatistics } from '@/hooks/useCommandStatistics';
 import { useParams, Link } from 'react-router-dom';
@@ -85,8 +86,10 @@ export const Dashboard = () => {
   const { data: statsData, loading: statsLoading, error: statsError } = useDashboardStats();
   const { user } = useAuth();
   const { guildId } = useParams();
+  const { selectedServer } = useServerContext();
   const [serverStats, setServerStats] = React.useState<ServerStats30d | null>(null);
   const [serverStatsLoading, setServerStatsLoading] = React.useState(false);
+  const [serverMemberCount, setServerMemberCount] = React.useState<number | null>(null);
 
   React.useEffect(() => {
     if (!guildId || !user) return;
@@ -95,6 +98,20 @@ export const Dashboard = () => {
       .then(setServerStats)
       .catch(() => {})
       .finally(() => setServerStatsLoading(false));
+  }, [guildId, user]);
+
+  // Membercount vom Server-Endpoint laden
+  React.useEffect(() => {
+    if (!guildId || !user) return;
+    apiClient.get(`/servers/${guildId}?user_id=${user.id}`)
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.server?.memberCount != null) {
+          setServerMemberCount(data.server.memberCount);
+        }
+      })
+      .catch(() => {});
   }, [guildId, user]);
   const { data: cmdStats, loading: cmdLoading, error: cmdError } = useCommandStatistics();
 
@@ -314,7 +331,7 @@ export const Dashboard = () => {
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard
           title="Mitglieder"
-          value={serverStatsLoading ? '…' : serverStats ? formatNumber(serverStats.members) : '–'}
+          value={serverStatsLoading && serverMemberCount == null ? '…' : formatNumber(serverMemberCount ?? selectedServer?.memberCount ?? serverStats?.members ?? 0)}
           icon={Users}
         />
         <StatCard
