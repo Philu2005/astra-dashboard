@@ -386,7 +386,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
               <span
                   aria-label="Bot ist online"
                   title="Online"
-                  className="absolute -bottom-[1px] -right-[1px] h-[22px] w-[22px] rounded-full border-[4px] border-[#141728] bg-[#23a55a] shadow-[0_1px_4px_rgba(0,0,0,0.5)]"
+                  className="absolute -bottom-[2px] -right-[2px] z-10 h-6 w-6 rounded-full border-[4px] border-[#141728] bg-[#23a55a]"
               />
             </div>
           </div>
@@ -815,12 +815,12 @@ const BotPersonalizationPage: React.FC = () => {
             <div className="w-full min-w-0 space-y-4">
               {/* Card 1: Nickname */}
               <SettingsCard
-                header={
-                  <div>
-                    <h3 className="text-[#dbe3ff] font-medium">Server-Nickname</h3>
-                    <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Ändere den Anzeigenamen von Astra auf diesem Server.</p>
-                  </div>
-                }
+                  header={
+                    <div>
+                      <h3 className="text-[#dbe3ff] font-medium">Server-Nickname</h3>
+                      <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Ändere den Anzeigenamen von Astra auf diesem Server.</p>
+                    </div>
+                  }
               >
                 <div className="space-y-2">
                   <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>
@@ -840,12 +840,12 @@ const BotPersonalizationPage: React.FC = () => {
 
               {/* Card 2: Avatar & Banner */}
               <SettingsCard
-                header={
-                  <div>
-                    <h3 className="text-[#dbe3ff] font-medium">Profilbild & Banner</h3>
-                    <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Lade ein individuelles Profilbild und Banner für diesen Server hoch.</p>
-                  </div>
-                }
+                  header={
+                    <div>
+                      <h3 className="text-[#dbe3ff] font-medium">Profilbild & Banner</h3>
+                      <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Lade ein individuelles Profilbild und Banner für diesen Server hoch.</p>
+                    </div>
+                  }
               >
                 <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
                   <ImageUploadArea
@@ -885,12 +885,12 @@ const BotPersonalizationPage: React.FC = () => {
 
               {/* Card 3: Reset */}
               <SettingsCard
-                header={
-                  <div>
-                    <h3 className="text-[#dbe3ff] font-medium">Gefahrenzone</h3>
-                    <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Setze alle Personalisierungen auf die Standardwerte zurück.</p>
-                  </div>
-                }
+                  header={
+                    <div>
+                      <h3 className="text-[#dbe3ff] font-medium">Gefahrenzone</h3>
+                      <p className="text-[#9fa8c8] mt-1 text-[0.82rem] leading-5">Setze alle Personalisierungen auf die Standardwerte zurück.</p>
+                    </div>
+                  }
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -954,3 +954,4 @@ const BotPersonalizationPage: React.FC = () => {
 };
 
 export default BotPersonalizationPage;
+
