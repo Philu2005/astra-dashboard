@@ -256,7 +256,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-8">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
@@ -277,10 +277,10 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       </div>
 
       {showCreate && (
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div className="space-y-4">
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="space-y-3">
             {/* Zeile 1: Grundeinstellungen + Embed-Gestaltung nebeneinander */}
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 md:grid-cols-2">
               {/* Card 1: Grundeinstellungen */}
               <SettingsCard
                 size="sm"
@@ -291,8 +291,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                   </div>
                 }
               >
-                <div className="space-y-3 mt-2.5">
-                  <div className="space-y-2">
+                <div className="space-y-2.5 mt-2">
+                  <div className="space-y-1.5">
                     <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
                       <Hash className="w-3 h-3" /> Zielkanal
                     </label>
@@ -305,7 +305,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                       groupByCategory
                     />
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest flex items-center gap-2">
                       <List className="w-3 h-3" /> Stil
                     </label>
@@ -331,13 +331,13 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                   </div>
                 }
               >
-              <div className="space-y-4 mt-2.5">
+              <div className="space-y-3 mt-2">
                 <ColorPicker
                   label="Embed-Farbe"
                   value={typeof formData.embed_color === 'string' ? (formData.embed_color?.toString() || '#3498db') : (typeof formData.embed_color === 'number' ? `#${Number(formData.embed_color).toString(16).padStart(6, '0')}` : '#3498db')}
                   onChange={(hex) => setFormData({ ...formData, embed_color: (hex || '').replace('#','') })}
                 />
-                <div className="grid gap-4 sm:grid-cols-[1fr_140px]">
+                <div className="grid gap-3 sm:grid-cols-[1fr_120px]">
                   <ImageUpload
                     label="Embed Bild"
                     value={formData.embed_image || null}
@@ -390,7 +390,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
               }
             >
-              <div className="space-y-3 mt-2.5">
+              <div className="space-y-2.5 mt-2">
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-[#8a90ad] uppercase tracking-widest">Embed Titel</label>
@@ -523,51 +523,65 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         <div className="text-center py-12 border-2 border-dashed border-[#2a2f45] rounded-2xl">
           <LayoutPanelTop className="w-12 h-12 text-[#6b7194] mx-auto mb-4" />
           <p className="text-[#9fa8c8]">Noch keine Panels vorhanden.</p>
+          <p className="text-[0.8rem] text-[#6b7194] mt-1">Erstelle dein erstes Reaction-Role-Panel über den Button oben.</p>
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {panels.map(panel => (
-            <div key={panel.message_id} className="p-4 rounded-xl border border-[#2a2f45] bg-[#111326] flex items-center justify-between group hover:border-[#4b46c8]/40 transition-colors">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-lg bg-[#4b46c8]/10 flex items-center justify-center">
-                  <LayoutPanelTop className="w-5 h-5 text-[#7de3ff]" />
-                </div>
-                <div>
-                  <h3 className="font-medium text-white">{panel.embed_title}</h3>
-                  <div className="flex items-center gap-3 text-[0.8rem] text-[#6b7194] mt-1">
-                    <span className="flex items-center gap-1">
+            <div key={panel.message_id} className="rounded-2xl border border-[#2a2f45] bg-[#111326] p-5 group hover:border-[#4b46c8]/40 transition-colors flex flex-col">
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#4b46c8]/10 flex items-center justify-center shrink-0">
+                    <LayoutPanelTop className="w-5 h-5 text-[#7de3ff]" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-semibold text-white truncate">{panel.embed_title || 'Unbenanntes Panel'}</h3>
+                    <span className="flex items-center gap-1 text-[0.78rem] text-[#6b7194]">
                       <Hash className="w-3 h-3" />
                       {channels.find(c => c.id === panel.channel_id)?.name || panel.channel_id}
                     </span>
-                    <span>•</span>
-                    <span>{panel.style === 'buttons' ? 'Buttons' : 'Select'}</span>
-                    {panel.created_at && (
-                      <>
-                        <span>•</span>
-                        <span>{new Date(panel.created_at).toLocaleDateString()}</span>
-                      </>
-                    )}
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+
+              {panel.embed_description && (
+                <p className="text-[0.8rem] text-[#8b8fad] leading-relaxed mb-3 line-clamp-2">{panel.embed_description}</p>
+              )}
+
+              <div className="flex flex-wrap gap-2 mb-4">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[0.72rem] font-medium bg-[#1a1d35] text-[#8b8fad] border border-[#2a2f45]">
+                  {panel.style === 'buttons' ? 'Buttons' : 'Select-Menü'}
+                </span>
+                {(panel as any).entries?.length > 0 && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[0.72rem] font-medium bg-violet-500/10 text-violet-400 border border-violet-500/20">
+                    {(panel as any).entries.length} {(panel as any).entries.length === 1 ? 'Rolle' : 'Rollen'}
+                  </span>
+                )}
+                {panel.created_at && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[0.72rem] font-medium bg-[#1a1d35] text-[#6b7194] border border-[#2a2f45]">
+                    {new Date(panel.created_at).toLocaleDateString('de-DE')}
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-auto pt-3 border-t border-[#2a2f45]/50 flex items-center justify-end gap-1">
                 <button
                   onClick={() => handleRefreshPanel(panel)}
-                  className={cn('p-2 rounded text-[#6b7194] hover:text-[#7de3ff] hover:bg-white/5', refreshingId === panel.message_id && 'animate-pulse')}
-                  title="Refresh"
+                  className={cn('p-2 rounded-lg text-[#6b7194] hover:text-[#7de3ff] hover:bg-white/5 transition-colors', refreshingId === panel.message_id && 'animate-pulse')}
+                  title="Aktualisieren"
                 >
-                  <RefreshCw className="w-5 h-5" />
+                  <RefreshCw className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleRepublishPanel(panel)}
-                  className={cn('p-2 rounded text-[#6b7194] hover:text-astra-purple hover:bg-white/5', republishingId === panel.message_id && 'animate-pulse')}
-                  title="Republish"
+                  className={cn('p-2 rounded-lg text-[#6b7194] hover:text-astra-purple hover:bg-white/5 transition-colors', republishingId === panel.message_id && 'animate-pulse')}
+                  title="Erneut veröffentlichen"
                 >
-                  <Share2 className="w-5 h-5" />
+                  <Share2 className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => setDeletePanel(panel)}
-                  className="p-2 rounded text-[#6b7194] hover:text-rose-400 hover:bg-white/5"
+                  className="p-2 rounded-lg text-[#6b7194] hover:text-rose-400 hover:bg-white/5 transition-colors"
                   title="Löschen"
                 >
                   <Trash2 className="w-5 h-5" />

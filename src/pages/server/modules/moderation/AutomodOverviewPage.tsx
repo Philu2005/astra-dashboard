@@ -49,7 +49,7 @@ const AutomodOverviewPage: React.FC = () => {
   const profanityEnabled = config?.blacklist?.enabled || false;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-8">
       <SettingsPageHeader
         heading="AutoMod-System"
         description="Zentrale Statusübersicht deiner automatischen Moderationsfunktionen."
