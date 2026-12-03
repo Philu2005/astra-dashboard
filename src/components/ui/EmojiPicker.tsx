@@ -253,6 +253,30 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
     }
   };
 
+  // Aktive Kategorie anhand der Scrollposition bestimmen (flüssige, Discord-ähnliche Navigation)
+  useEffect(() => {
+    if (!open) return;
+    const scroller = dropdownRef.current?.querySelector('.picker-scroll') as HTMLDivElement | null;
+    if (!scroller) return;
+    const order: CategoryKey[] = ['recent','custom','smileys','people','animals','food','activities','travel','objects','symbols','flags'];
+
+    const onScroll = () => {
+      const top = scroller.scrollTop + 12; // kleiner Puffer wegen sticky Header
+      let current: CategoryKey | null = null;
+      for (const k of order) {
+        const el = sectionsRef.current[k as string];
+        if (!el) continue;
+        if (el.offsetTop <= top) current = k as CategoryKey;
+        else break;
+      }
+      if (current && current !== activeCat) setActiveCat(current);
+    };
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    // Initial setzen
+    onScroll();
+    return () => scroller.removeEventListener('scroll', onScroll as any);
+  }, [open, activeCat]);
+
   const selectedPreview = useMemo(() => {
     if (!value) return null;
     if (value.startsWith(':')) {
@@ -427,9 +451,13 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({ guildId, value, onChan
                       <div key={g} ref={(el) => { sectionsRef.current[g] = el; }}>
                         <div className="sticky top-0 z-10 -mx-2 px-2 py-1 text-xs uppercase tracking-wide text-[#8a90b4] bg-[#0d1025]">{CATEGORY_ORDER_MAP[g].label}</div>
                         <div className="grid grid-cols-8 gap-1 mt-1">
-                          {(groups[g] || []).map((u, i) => (
-                            <button key={`${g}-${i}`} onClick={() => onPick(u)} title={unicodeMeta.find(m => m.char === u)?.name || u} className="p-2 rounded-md hover:bg-[#1a1f38]"><span className="text-xl">{u}</span></button>
-                          ))}
+                          {(() => {
+                            const list = groups[g] || [];
+                            const renderList = g === 'flags' ? Array.from(new Set(list)) : list;
+                            return renderList.map((u, i) => (
+                              <button key={`${g}-${i}`} onClick={() => onPick(u)} title={unicodeMeta.find(m => m.char === u)?.name || u} className="p-2 rounded-md hover:bg-[#1a1f38]"><span className="text-xl">{u}</span></button>
+                            ));
+                          })()}
                         </div>
                       </div>
                     ));

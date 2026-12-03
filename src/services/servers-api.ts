@@ -92,7 +92,27 @@ export const serversApi = {
   async getServerEmojis(guildId: string): Promise<ServerEmojiResponse> {
     const res = await apiClient.get(`/servers/${guildId}/emojis`);
     if (!res.ok) throw new Error(`Server‑Emojis konnten nicht geladen werden (${res.status})`);
-    return ensureJson<ServerEmojiResponse>(res);
+    const raw = await ensureJson<any>(res);
+    // Der Upstream kann unterschiedliche Formen liefern:
+    // 1) { server_emojis: [...] }
+    // 2) { emojis: [...] } (gemischt: standard + custom) → wir filtern auf Custom (mit id & url)
+    const fromServer: any[] = Array.isArray(raw?.server_emojis)
+      ? raw.server_emojis
+      : Array.isArray(raw?.emojis)
+        ? raw.emojis.filter((e: any) => e && typeof e.id === 'string' && !!e.url)
+        : [];
+
+    const normalized: ServerEmoji[] = fromServer.map((e: any) => ({
+      id: String(e.id),
+      name: String(e.name || ''),
+      animated: Boolean(e.animated),
+      url: String(e.url || ''),
+    })).filter(e => e.id && e.name && e.url);
+
+    return {
+      success: raw?.success !== false,
+      server_emojis: normalized,
+    } as ServerEmojiResponse;
   },
 
   // Neuer Endpunkt für den vollständigen Katalog inkl. standard_emojis_full
