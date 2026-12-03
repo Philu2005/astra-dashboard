@@ -131,6 +131,15 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     setFormData({ ...formData, entries: newEntries });
   };
 
+  const roleEntities = React.useMemo(() => roles
+    .filter(r => r.name !== '@everyone')
+    .map(r => ({ 
+      id: r.id, 
+      name: r.name, 
+      type: 0,
+      color: r.color
+    })), [roles]);
+
   const categoryMap = React.useMemo(() => {
     const map = new Map();
     categories.forEach(cat => map.set(cat.id, cat));
@@ -141,7 +150,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     // Filtere zuerst die relevanten Kanäle (Text & Announcement)
     const filteredChannels = channels.filter(c => c.type === 0 || c.type === 5);
     
-    return filteredChannels.map(ch => {
+    const transformed = filteredChannels.map(ch => {
       const category = ch.parent_id ? categoryMap.get(ch.parent_id) : undefined;
       return {
         id: ch.id,
@@ -153,7 +162,21 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         categoryPosition: category ? category.position : 1000000,
       };
     });
-  }, [channels, categoryMap]);
+
+    // Füge Kategorie-Platzhalter hinzu, damit DiscordSelect alle Kategorien kennt
+    const catPlaceholders = categories.map(cat => ({
+      id: `cat-${cat.id}`,
+      name: cat.name,
+      type: 4,
+      parent_id: cat.id,
+      parent_name: cat.name,
+      position: -1,
+      categoryPosition: cat.position,
+      isCategoryOnly: true
+    }));
+
+    return [...transformed, ...catPlaceholders];
+  }, [channels, categories, categoryMap]);
 
   if (loading) {
     return (
@@ -162,15 +185,6 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       </div>
     );
   }
-
-  const roleEntities = roles
-    .filter(r => r.name !== '@everyone')
-    .map(r => ({ 
-      id: r.id, 
-      name: r.name, 
-      type: 0,
-      color: r.color
-    }));
 
   return (
     <div className="space-y-6">

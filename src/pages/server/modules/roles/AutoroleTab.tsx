@@ -62,6 +62,15 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
     }
   };
 
+  const roleEntities = React.useMemo(() => roles
+    .filter(r => r.name !== '@everyone')
+    .map(r => ({
+      id: r.id,
+      name: r.name,
+      type: 0,
+      color: r.color
+    })), [roles]);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -78,15 +87,6 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
       </div>
     );
   }
-
-  const roleEntities = roles
-    .filter(r => r.name !== '@everyone')
-    .map(r => ({
-      id: r.id,
-      name: r.name,
-      type: 0,
-      color: r.color
-    }));
 
   return (
     <div className="space-y-6">
