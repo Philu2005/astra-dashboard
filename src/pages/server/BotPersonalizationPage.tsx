@@ -579,7 +579,7 @@ const BotPersonalizationPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-8">
       {/* Page Header */}
       <div className="flex items-center gap-4">
         <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">

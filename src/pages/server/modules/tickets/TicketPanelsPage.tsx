@@ -376,7 +376,7 @@ const TicketPanelsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-8">
       <SettingsPageHeader
         heading="Ticket-Panels"
         description="Verwalte und veröffentliche Ticket-Panels in Discord-Kanälen."
@@ -391,7 +391,7 @@ const TicketPanelsPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_420px] items-start">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-start">
         {/* Linke Seite: Bestehende Panels */}
         <div className="min-w-0 space-y-4">
           <div className="flex items-center gap-3">
@@ -615,17 +615,17 @@ const TicketPanelsPage: React.FC = () => {
         {/* Rechte Seite: Neues Panel erstellen */}
         <div className="min-w-0">
           <div className="sticky top-6">
-            <div className="rounded-2xl border border-astra-cyan/20 bg-[#15182b] p-6 shadow-2xl">
-              <div className="mb-6 flex items-center gap-2">
+            <div className="rounded-2xl border border-astra-cyan/20 bg-[#15182b] p-5 shadow-2xl">
+              <div className="mb-4 flex items-center gap-2">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-astra-cyan/10 text-astra-cyan">
                   <Plus className="h-5 w-5" />
                 </div>
                 <h3 className="text-lg font-semibold text-white">Neues Panel</h3>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <FieldGroup label="Discord-Zuweisung">
-                  <div className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <ModuleChannelSelect
                       label="Zielkanal *"
                       items={textChannelResources}
@@ -663,7 +663,7 @@ const TicketPanelsPage: React.FC = () => {
                 </FieldGroup>
 
                 <FieldGroup label="Embed Inhalt">
-                  <div className="space-y-3">
+                  <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                       <label className="mb-1.5 block text-[0.8rem] font-medium text-[#c1c7de]">Thema (Ticket-Titel)</label>
                       <StyledInput
@@ -679,7 +679,7 @@ const TicketPanelsPage: React.FC = () => {
                         placeholder="Klicke auf den Button um ein Ticket zu erstellen..."
                         value={createForm.description}
                         onChange={e => setCreateForm(f => ({ ...f, description: e.target.value }))}
-                        className="min-h-[80px] w-full text-sm"
+                        className="min-h-[60px] w-full text-sm"
                       />
                     </div>
                   </div>
@@ -711,7 +711,7 @@ const TicketPanelsPage: React.FC = () => {
 
                 <StyledButton
                   variant="primary"
-                  className="w-full py-6 text-base shadow-astra-glow"
+                  className="w-full py-4 text-base shadow-astra-glow"
                   onClick={onPublish}
                   loading={creating}
                   disabled={!createForm.channel_id || !createForm.support_role_id}

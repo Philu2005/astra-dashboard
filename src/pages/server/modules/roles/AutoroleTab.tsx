@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { rolesApi, type AutoroleConfig } from '@/services/roles-api';
 import { serversApi, type GuildRole } from '@/services/servers-api';
-import { Loader2, Save, User, Bot, AlertTriangle } from 'lucide-react';
+import { Loader2, User, Bot, AlertTriangle } from 'lucide-react';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import DiscordSelect from '@/components/ui/DiscordSelect';
-import { StyledButton } from '@/components/ui/StyledButton';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
+import SettingsSaveBar from '@/components/settings/SettingsSaveBar';
 
 interface AutoroleTabProps {
   guildId: string;
@@ -19,6 +19,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const initialConfigRef = useRef<string | null>(null);
 
   useEffect(() => {
     async function loadData() {
@@ -29,6 +30,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
           serversApi.getRoles(guildId)
         ]);
         setConfig(configData);
+        initialConfigRef.current = JSON.stringify(configData);
         setRoles(rolesData.roles);
         setError(null);
       } catch (err) {
@@ -53,6 +55,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
         bot_role_id: config.bot_role.role_id
       });
       setConfig(updated);
+      initialConfigRef.current = JSON.stringify(updated);
       setFeedback({ type: 'success', message: 'Die Autorole-Konfiguration wurde aktualisiert.' });
     } catch (err) {
       console.error('Failed to save autorole:', err);
@@ -88,8 +91,16 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
     );
   }
 
+  const dirty = config !== null && initialConfigRef.current !== null && JSON.stringify(config) !== initialConfigRef.current;
+
+  const handleCancel = () => {
+    if (initialConfigRef.current) {
+      setConfig(JSON.parse(initialConfigRef.current));
+    }
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-8">
       {feedback && (
         <div className={`p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
           {feedback.message}
@@ -184,17 +195,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
         </div>
       </div>
 
-      <div className="flex justify-end pt-4">
-        <StyledButton
-          variant="primary"
-          size="sm"
-          onClick={handleSave}
-          loading={saving}
-          leftIcon={<Save className="w-4 h-4" />}
-        >
-          Änderungen speichern
-        </StyledButton>
-      </div>
+      <SettingsSaveBar dirty={dirty} saving={saving} onSave={handleSave} onCancel={handleCancel} />
     </div>
   );
 };
