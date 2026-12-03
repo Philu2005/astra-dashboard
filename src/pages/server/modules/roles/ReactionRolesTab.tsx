@@ -21,6 +21,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   const [panels, setPanels] = useState<ReactionRolePanel[]>([]);
   const [roles, setRoles] = useState<GuildRole[]>([]);
   const [channels, setChannels] = useState<GuildChannel[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [emojis, setEmojis] = useState<DiscordEmoji[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -42,15 +43,17 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     async function loadData() {
       try {
         setLoading(true);
-        const [panelsData, rolesData, channelsData, emojisData] = await Promise.all([
+        const [panelsData, rolesData, channelsData, categoriesData, emojisData] = await Promise.all([
           rolesApi.getReactionRoles(guildId, userId),
           serversApi.getRoles(guildId),
           serversApi.getChannels(guildId),
+          serversApi.getCategories(guildId),
           serversApi.getEmojis(guildId, true) // Mit Standard-Emojis
         ]);
         setPanels(panelsData.panels);
         setRoles(rolesData.roles);
-        setChannels(channelsData.channels.filter(c => c.type === 0 || c.type === 5)); // Text oder Announcement
+        setChannels(channelsData.channels);
+        setCategories(categoriesData.categories);
         setEmojis(emojisData.emojis);
       } catch (err) {
         console.error('Failed to load reaction roles:', err);
@@ -138,9 +141,37 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
   const roleEntities = roles
     .filter(r => r.name !== '@everyone')
-    .map(r => ({ id: r.id, name: r.name, type: 0 }));
+    .map(r => ({ 
+      id: r.id, 
+      name: r.name, 
+      type: 0,
+      color: r.color
+    }));
 
-  const channelEntities = channels.map(c => ({ id: c.id, name: c.name, type: c.type, parent_id: c.parent_id, position: c.position }));
+  // Verwende den Hook für eine saubere Kanal-Aufbereitung (inkl. Kategorien)
+  const categoryMap = React.useMemo(() => {
+    const map = new Map();
+    categories.forEach(cat => map.set(cat.id, cat));
+    return map;
+  }, [categories]);
+
+  const channelEntities = React.useMemo(() => {
+    // Filtere zuerst die relevanten Kanäle (Text & Announcement)
+    const filteredChannels = channels.filter(c => c.type === 0 || c.type === 5);
+    
+    return filteredChannels.map(ch => {
+      const category = ch.parent_id ? categoryMap.get(ch.parent_id) : undefined;
+      return {
+        id: ch.id,
+        name: ch.name || ch.id,
+        type: ch.type,
+        parent_id: ch.parent_id ?? null,
+        parent_name: category ? category.name : (ch.parent_id ? `Kategorie ${ch.parent_id}` : null),
+        position: ch.position,
+        categoryPosition: category ? category.position : 1000000,
+      };
+    });
+  }, [channels, categoryMap]);
 
   return (
     <div className="space-y-6">

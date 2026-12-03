@@ -84,7 +84,8 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
     .map(r => ({
       id: r.id,
       name: r.name,
-      type: 0
+      type: 0,
+      color: r.color
     }));
 
   return (
