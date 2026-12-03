@@ -113,7 +113,7 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
                 'relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#3a4059] bg-[#0b0f1c] text-center transition-all duration-200',
                 'hover:border-[#7770ed]/70 hover:bg-[#11162a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4b46c8]/60',
                 'disabled:cursor-wait disabled:opacity-70',
-                isSquare ? 'mx-auto aspect-square w-full max-w-[240px]' : 'aspect-[5/2] min-h-[148px]',
+                isSquare ? 'mx-auto aspect-square w-full max-w-[220px]' : 'h-[clamp(140px,16vw,180px)] max-h-[180px]',
             )}
         >
           {previewSrc && !imgError ? (
@@ -386,7 +386,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
               <span
                   aria-label="Bot ist online"
                   title="Online"
-                  className="absolute bottom-[8px] right-[8px] h-[11px] w-[11px] rounded-full border-[2px] border-[#111326] bg-[#23a55a]"
+                  className="absolute bottom-[2px] right-[2px] h-[15px] w-[15px] rounded-full border-[3px] border-[#111326] bg-[#23a55a] shadow-[0_1px_3px_rgba(0,0,0,0.45)]"
               />
             </div>
           </div>
@@ -810,7 +810,7 @@ const BotPersonalizationPage: React.FC = () => {
 
         {/* Two-column layout with compact, equal-height sections (left-aligned) */}
         <div className="w-full">
-          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,0.9fr)] xl:gap-5 2xl:grid-cols-[minmax(0,1.6fr)_minmax(340px,0.9fr)]">
+          <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.9fr)] xl:gap-5 2xl:grid-cols-[minmax(0,1.52fr)_minmax(340px,0.9fr)]">
             {/* Left: Settings */}
             <div className="w-full min-w-0 space-y-4">
               {/* Card 1: Nickname */}
@@ -833,7 +833,7 @@ const BotPersonalizationPage: React.FC = () => {
 
               {/* Card 2: Avatar & Banner */}
               <SettingsCard title="Profilbild & Banner" description="Lade ein individuelles Profilbild und Banner für diesen Server hoch.">
-                <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[240px_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[220px_minmax(0,1fr)]">
                   <ImageUploadArea
                       label="Profilbild hochladen"
                       // Upload-Feld selbst: KEINE Standardbilder anzeigen
