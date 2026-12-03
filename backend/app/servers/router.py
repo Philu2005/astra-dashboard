@@ -96,6 +96,25 @@ async def get_server(guild_id: str, request: Request):
 
     return data
 
+@router.get(
+    "/servers/{guild_id}/stats30d",
+    summary="Serverstatistiken der letzten 30 Tage abrufen",
+)
+async def get_server_stats30d(guild_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+
+    try:
+        data = await astra_client.get_server_stats30d(guild_id, user_id)
+    except AstraApiError as exc:
+        logger.warning(
+            "Serverstatistiken konnten nicht geladen werden (guild=%s): %s",
+            guild_id,
+            exc,
+        )
+        raise _handle_astra_error(exc)
+
+    return data
+
 
 @router.get(
     "/servers/{guild_id}/roles",
