@@ -80,6 +80,39 @@ const MODULE_COLORS: Record<
   },
 };
 
+const ACTION_LABELS: Record<string, string> = {
+  automod_config_updated: 'AutoMod aktualisiert',
+  blacklist_status_changed: 'Blacklist-Status geändert',
+  blacklist_words_added: 'Wörter hinzugefügt',
+  blacklist_words_removed: 'Wörter entfernt',
+  modlog_channel_set: 'Modlog-Kanal gesetzt',
+  modlog_channel_removed: 'Modlog-Kanal entfernt',
+  warns_cleared: 'Verwarnungen gelöscht',
+  warn_deleted: 'Verwarnung entfernt',
+  autorole_updated: 'Autorole aktualisiert',
+  reactionrole_created: 'Reaction-Role erstellt',
+  reactionrole_meta_updated: 'Reaction-Role bearbeitet',
+  reactionrole_entries_replaced: 'Reaction-Role Einträge ersetzt',
+  reactionrole_refreshed: 'Reaction-Role aktualisiert',
+  reactionrole_republished: 'Reaction-Role veröffentlicht',
+  reactionrole_deleted: 'Reaction-Role gelöscht',
+  config_updated: 'Konfiguration aktualisiert',
+  panel_published: 'Panel veröffentlicht',
+  panel_updated: 'Panel aktualisiert',
+  panel_config_updated: 'Panel-Konfiguration aktualisiert',
+  panel_deleted: 'Panel gelöscht',
+  log_channel_set: 'Log-Kanal gesetzt',
+  log_channel_removed: 'Log-Kanal entfernt',
+  nickname_changed: 'Nickname geändert',
+  avatar_uploaded: 'Avatar hochgeladen',
+  banner_uploaded: 'Banner hochgeladen',
+  avatar_deleted: 'Avatar entfernt',
+  banner_deleted: 'Banner entfernt',
+  reset: 'Zurückgesetzt',
+};
+
+const formatAction = (action: string): string => ACTION_LABELS[action] ?? action.replace(/_/g, ' ');
+
 const FALLBACK_STYLE = {
   bg: 'bg-[#8b90a8]/10',
   text: 'text-[#a0a6c0]',
@@ -511,7 +544,7 @@ const ServerLogs: React.FC = () => {
                                               <>
                                                 <ChevronRight className="h-3 w-3 shrink-0 text-[#59617e]" />
                                                 <span className="truncate text-[0.7rem] font-medium text-[#929bb5]">
-                                        {entry.action}
+                                        {formatAction(entry.action)}
                                       </span>
                                               </>
                                           )}
