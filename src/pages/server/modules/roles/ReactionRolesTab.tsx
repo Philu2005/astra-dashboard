@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CalendarDays,
@@ -25,7 +25,6 @@ import {
   type GuildChannel,
   type ServerEmoji,
 } from '@/services/servers-api';
-import { StatCard } from '@/components/StatCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledTextarea } from '@/components/ui/StyledTextarea';
@@ -61,6 +60,9 @@ interface ReactionRoleForm {
   entries: ReactionRoleEntryForm[];
 }
 
+type ImageKind = 'image' | 'thumbnail';
+type ImageField = 'embed_image' | 'embed_thumbnail';
+
 const createInitialForm = (): ReactionRoleForm => ({
   channel_id: '',
   style: 'buttons',
@@ -72,46 +74,53 @@ const createInitialForm = (): ReactionRoleForm => ({
   entries: [{ role_id: '', label: '', emoji: '' }],
 });
 
+const panelCardClass =
+    'group flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-astra transition duration-200 hover:-translate-y-0.5 hover:border-[#5550a8]/70';
+
+const sectionCardClass =
+    'min-w-0 rounded-xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-astra';
+
 const fieldLabelClass =
-    'mb-2 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.11em] text-[#9299b8]';
+    'mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.09em] text-[#9299b8]';
 
-const panelActionClass =
-    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#303653] bg-[#171b31] text-[#9299b8] transition duration-200 hover:border-[#5550a8] hover:bg-[#242747] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#7de3ff]/40 disabled:cursor-not-allowed disabled:opacity-40';
+const inputClass = 'h-9 bg-[#0b0e1d] text-xs';
 
-const sectionClass =
-    'min-w-0 overflow-visible rounded-[1.15rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-astra';
+const actionButtonClass =
+    'inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#303653] bg-[#171b31] text-[#9299b8] transition hover:border-[#5550a8] hover:bg-[#242747] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#7de3ff]/40 disabled:cursor-not-allowed disabled:opacity-40';
 
-interface SectionHeadingProps {
-  number: string;
-  title: string;
-  description: string;
+const SectionTitle: React.FC<{
   icon: React.ReactNode;
+  title: string;
+  subtitle?: string;
   trailing?: React.ReactNode;
-}
-
-const SectionHeading: React.FC<SectionHeadingProps> = ({
-                                                         number,
-                                                         title,
-                                                         description,
-                                                         icon,
-                                                         trailing,
-                                                       }) => (
-    <div className="flex items-center justify-between gap-2 border-b border-[#292f4a] px-3 py-2">
-      <div className="flex min-w-0 items-start gap-3">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#b3afff]">
-          {icon}
-        </div>
+}> = ({ icon, title, subtitle, trailing }) => (
+    <div className="flex min-w-0 items-center justify-between gap-3 border-b border-[#292f4a] px-3 py-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#b3afff]">
+        {icon}
+      </span>
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] font-semibold tracking-wider text-[#777e9f]">
-            {number}
-          </span>
-            <h4 className="text-[13px] font-semibold text-[#eef0fa]">{title}</h4>
-          </div>
-          <p className="mt-0.5 text-[11px] leading-4 text-[#858baa]">{description}</p>
+          <h3 className="text-xs font-semibold text-[#eef0fa]">{title}</h3>
+          {subtitle && <p className="mt-0.5 text-[10px] leading-4 text-[#858baa]">{subtitle}</p>}
         </div>
       </div>
       {trailing}
+    </div>
+);
+
+const Metric: React.FC<{ label: string; value: number; icon: React.ReactNode }> = ({
+                                                                                     label,
+                                                                                     value,
+                                                                                     icon,
+                                                                                   }) => (
+    <div className="flex min-w-0 items-center gap-2 rounded-lg border border-[#2d3246] bg-[#111525]/80 px-3 py-2">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#4b46c8]/15 text-[#aaa5ff]">
+      {icon}
+    </span>
+      <div className="min-w-0">
+        <p className="text-base font-semibold leading-5 tabular-nums text-white">{value.toLocaleString('de-DE')}</p>
+        <p className="truncate text-[10px] text-[#858baa]">{label}</p>
+      </div>
     </div>
 );
 
@@ -129,26 +138,30 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   const [creating, setCreating] = useState(false);
   const [refreshingId, setRefreshingId] = useState<string | null>(null);
   const [republishingId, setRepublishingId] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [formData, setFormData] = useState<ReactionRoleForm>(createInitialForm);
+  const [localImagePreviews, setLocalImagePreviews] = useState<Record<ImageKind, string | null>>({
+    image: null,
+    thumbnail: null,
+  });
+  const [uploadingImages, setUploadingImages] = useState<Record<ImageKind, boolean>>({
+    image: false,
+    thumbnail: false,
+  });
+  const objectUrlsRef = useRef(new Set<string>());
 
   useEffect(() => {
     let active = true;
 
     const loadData = async () => {
       setLoading(true);
-
-      const [panelsRes, rolesRes, channelsRes, categoriesRes, emojisRes] =
-          await Promise.allSettled([
-            rolesApi.getReactionRoles(guildId, userId),
-            serversApi.getRoles(guildId),
-            serversApi.getChannels(guildId),
-            serversApi.getCategories(guildId),
-            serversApi.getServerEmojis(guildId),
-          ]);
+      const [panelsRes, rolesRes, channelsRes, categoriesRes, emojisRes] = await Promise.allSettled([
+        rolesApi.getReactionRoles(guildId, userId),
+        serversApi.getRoles(guildId),
+        serversApi.getChannels(guildId),
+        serversApi.getCategories(guildId),
+        serversApi.getServerEmojis(guildId),
+      ]);
 
       if (!active) return;
 
@@ -157,10 +170,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       } else {
         console.warn('Reaction-Role-Panels konnten nicht geladen werden:', panelsRes.reason);
         setPanels([]);
-        setFeedback({
-          type: 'error',
-          message: 'Die vorhandenen Reaction-Role-Panels konnten nicht geladen werden.',
-        });
+        setFeedback({ type: 'error', message: 'Die vorhandenen Reaction-Role-Panels konnten nicht geladen werden.' });
       }
 
       if (rolesRes.status === 'fulfilled') setRoles(rolesRes.value.roles || []);
@@ -181,10 +191,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     loadData().catch((error) => {
       console.error('Fehler beim Laden der Reaction-Role-Daten:', error);
       if (active) {
-        setFeedback({
-          type: 'error',
-          message: 'Die Reaction-Role-Daten konnten nicht vollständig geladen werden.',
-        });
+        setFeedback({ type: 'error', message: 'Die Reaction-Role-Daten konnten nicht vollständig geladen werden.' });
         setLoading(false);
       }
     });
@@ -193,6 +200,13 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       active = false;
     };
   }, [guildId, userId]);
+
+  useEffect(() => {
+    return () => {
+      objectUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      objectUrlsRef.current.clear();
+    };
+  }, []);
 
   const roleEntities = useMemo(
       () =>
@@ -217,7 +231,6 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         .filter((channel) => channel.type === 0 || channel.type === 5)
         .map((channel) => {
           const category = channel.parent_id ? categoryMap.get(channel.parent_id) : undefined;
-
           return {
             id: channel.id,
             name: channel.name || channel.id,
@@ -261,6 +274,8 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       [panels],
   );
 
+  const pendingUploads = uploadingImages.image || uploadingImages.thumbnail;
+
   const updateForm = <K extends keyof ReactionRoleForm>(key: K, value: ReactionRoleForm[K]) => {
     setFormData((current) => ({ ...current, [key]: value }));
   };
@@ -294,23 +309,24 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
   };
 
   const closeCreate = () => {
-    if (creating) return;
+    if (creating || pendingUploads) return;
     setShowCreate(false);
+    setFormData(createInitialForm());
+    setLocalImagePreviews({ image: null, thumbnail: null });
   };
 
   const handleCreate = async () => {
     const hasInvalidEntry = formData.entries.some((entry) => !entry.role_id || !entry.label.trim());
 
-    if (
-        !formData.channel_id ||
-        !formData.embed_title.trim() ||
-        formData.entries.length === 0 ||
-        hasInvalidEntry
-    ) {
+    if (pendingUploads) {
+      setFeedback({ type: 'error', message: 'Bitte warte, bis alle Bilder vollständig hochgeladen wurden.' });
+      return;
+    }
+
+    if (!formData.channel_id || !formData.embed_title.trim() || formData.entries.length === 0 || hasInvalidEntry) {
       setFeedback({
         type: 'error',
-        message:
-            'Bitte wähle einen Zielkanal, gib einen Titel an und vervollständige alle Rollen-Einträge.',
+        message: 'Bitte wähle einen Zielkanal, gib einen Titel an und vervollständige alle Rollen-Einträge.',
       });
       return;
     }
@@ -331,11 +347,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
         })),
       };
 
-      if (
-          formData.embed_color !== '' &&
-          formData.embed_color !== null &&
-          formData.embed_color !== undefined
-      ) {
+      if (formData.embed_color !== '' && formData.embed_color !== null && formData.embed_color !== undefined) {
         payload.embed_color = formData.embed_color;
       }
       if (formData.embed_image) payload.embed_image = formData.embed_image;
@@ -347,16 +359,11 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
       setPanels(response.panels || []);
       setShowCreate(false);
       setFormData(createInitialForm());
-      setFeedback({
-        type: 'success',
-        message: 'Das Reaction-Role-Panel wurde erstellt und veröffentlicht.',
-      });
+      setLocalImagePreviews({ image: null, thumbnail: null });
+      setFeedback({ type: 'success', message: 'Das Reaction-Role-Panel wurde erstellt und veröffentlicht.' });
     } catch (error) {
       console.error('Reaction-Role-Panel konnte nicht erstellt werden:', error);
-      setFeedback({
-        type: 'error',
-        message: 'Das Panel konnte nicht erstellt werden. Bitte versuche es erneut.',
-      });
+      setFeedback({ type: 'error', message: 'Das Panel konnte nicht erstellt werden. Bitte versuche es erneut.' });
     } finally {
       setCreating(false);
     }
@@ -368,9 +375,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     try {
       setDeleting(true);
       await rolesApi.deleteReactionRole(guildId, deletePanel.message_id, userId);
-      setPanels((current) =>
-          current.filter((panel) => panel.message_id !== deletePanel.message_id),
-      );
+      setPanels((current) => current.filter((panel) => panel.message_id !== deletePanel.message_id));
       setDeletePanel(null);
       setFeedback({ type: 'success', message: 'Das Panel wurde erfolgreich gelöscht.' });
     } catch (error) {
@@ -412,152 +417,165 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
     }
   };
 
-  const handleImageChange = async (
-      kind: 'image' | 'thumbnail',
-      url: string | null,
-      file?: File,
-  ) => {
-    const field = kind === 'image' ? 'embed_image' : 'embed_thumbnail';
+  const handleImageChange = async (kind: ImageKind, url: string | null, file?: File) => {
+    const field: ImageField = kind === 'image' ? 'embed_image' : 'embed_thumbnail';
+    const previousPreview = localImagePreviews[kind];
+
+    if (previousPreview) {
+      URL.revokeObjectURL(previousPreview);
+      objectUrlsRef.current.delete(previousPreview);
+    }
 
     if (!file) {
       updateForm(field, url || '');
+      setLocalImagePreviews((current) => ({ ...current, [kind]: null }));
       return;
     }
+
+    const localUrl = URL.createObjectURL(file);
+    objectUrlsRef.current.add(localUrl);
+    setLocalImagePreviews((current) => ({ ...current, [kind]: localUrl }));
+    setUploadingImages((current) => ({ ...current, [kind]: true }));
+    setFeedback(null);
 
     try {
       const response = await uploadsApi.uploadReactionRoleImage(guildId, file, kind);
       updateForm(field, response.url);
+      setLocalImagePreviews((current) => ({ ...current, [kind]: null }));
+      URL.revokeObjectURL(localUrl);
+      objectUrlsRef.current.delete(localUrl);
     } catch (error) {
       console.error('Reaction-Role-Bild konnte nicht hochgeladen werden:', error);
+      setLocalImagePreviews((current) => ({ ...current, [kind]: null }));
+      URL.revokeObjectURL(localUrl);
+      objectUrlsRef.current.delete(localUrl);
       setFeedback({ type: 'error', message: 'Das Bild konnte nicht hochgeladen werden.' });
+    } finally {
+      setUploadingImages((current) => ({ ...current, [kind]: false }));
     }
+  };
+
+  const resetForm = () => {
+    if (creating || pendingUploads) return;
+    setFormData(createInitialForm());
+    setLocalImagePreviews({ image: null, thumbnail: null });
   };
 
   if (loading) {
     return (
-        <div className="flex min-h-[320px] items-center justify-center">
-          <div className="flex flex-col items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07]">
-              <Loader2 className="h-5 w-5 animate-spin text-[#7de3ff]" />
-            </div>
-            <p className="text-xs font-medium text-[#858baa]">Reaction Roles werden geladen…</p>
+        <div className="flex min-h-[240px] items-center justify-center">
+          <div className="flex items-center gap-3 text-xs text-[#858baa]">
+            <Loader2 className="h-5 w-5 animate-spin text-[#7de3ff]" />
+            Reaction Roles werden geladen…
           </div>
         </div>
     );
   }
 
+  const embedColor =
+      typeof formData.embed_color === 'string'
+          ? formData.embed_color
+              ? `#${formData.embed_color.replace(/^#/, '')}`
+              : '#3498db'
+          : typeof formData.embed_color === 'number'
+              ? `#${Number(formData.embed_color).toString(16).padStart(6, '0')}`
+              : '#3498db';
+
   return (
-      <div className="w-full min-w-0 space-y-4 pb-6">
-        {/* Page heading */}
-        <section className="relative overflow-hidden rounded-[1.15rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-astra">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(75,70,200,0.20),transparent_48%),radial-gradient(ellipse_at_bottom_left,rgba(125,227,255,0.06),transparent_42%)]" />
-          <div className="relative flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <div className="flex min-w-0 items-start gap-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#a99cff]/20 bg-[#4b46c8]/15 text-[#b8b2ff]">
-                <Sparkles className="h-5 w-5" />
-              </div>
+      <div className="w-full min-w-0 space-y-3 pb-5">
+        {/* Compact page header */}
+        <header className="relative overflow-hidden rounded-xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-astra">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(75,70,200,0.18),transparent_48%)]" />
+          <div className="relative flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#a99cff]/20 bg-[#4b46c8]/15 text-[#b8b2ff]">
+              <Sparkles className="h-4 w-4" />
+            </span>
               <div className="min-w-0">
-                <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-semibold tracking-tight text-white">
-                    Reaction Roles
-                  </h2>
-                  <span className="rounded-md border border-[#7de3ff]/15 bg-[#7de3ff]/[0.06] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#8de7fa]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-semibold tracking-tight text-white">Reaction Roles</h2>
+                  <span className="rounded-md border border-[#7de3ff]/15 bg-[#7de3ff]/[0.06] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[#8de7fa]">
                   Rollenverwaltung
                 </span>
                 </div>
-                <p className="max-w-2xl text-sm leading-5 text-[#989fbb]">
-                  Erstelle interaktive Rollen-Panels, über die Mitglieder ihre Serverrollen direkt in Discord selbst auswählen können.
+                <p className="mt-0.5 text-[11px] leading-4 text-[#989fbb]">
+                  Interaktive Rollen-Panels für deinen Discord-Server verwalten.
                 </p>
               </div>
             </div>
-
             <StyledButton
                 variant="primary"
                 size="sm"
-                leftIcon={<Plus className="h-4 w-4" />}
+                leftIcon={<Plus className="h-3.5 w-3.5" />}
                 onClick={openCreate}
                 disabled={showCreate}
-                className="w-full shrink-0 self-start sm:w-auto lg:self-center"
+                className="w-full shrink-0 sm:w-auto"
             >
-              Neues Panel erstellen
+              Neues Panel
             </StyledButton>
           </div>
 
-          <div className="relative grid grid-cols-1 gap-3 border-t border-[#2d3246] bg-black/10 p-3 min-[420px]:grid-cols-3 sm:p-4">
-            <StatCard title="Veröffentlichte Panels" value={panels.length.toLocaleString('de-DE')} icon={LayoutPanelTop} />
-            <StatCard title="Verknüpfte Rollen" value={totalRoleEntries.toLocaleString('de-DE')} icon={Users} />
-            <StatCard title="Verfügbare Serverrollen" value={roleEntities.length.toLocaleString('de-DE')} icon={Hash} />
+          <div className="relative grid grid-cols-1 gap-2 border-t border-[#2d3246] bg-black/10 p-2 min-[440px]:grid-cols-3">
+            <Metric label="Veröffentlichte Panels" value={panels.length} icon={<LayoutPanelTop className="h-3.5 w-3.5" />} />
+            <Metric label="Verknüpfte Rollen" value={totalRoleEntries} icon={<Users className="h-3.5 w-3.5" />} />
+            <Metric label="Serverrollen" value={roleEntities.length} icon={<Hash className="h-3.5 w-3.5" />} />
           </div>
-        </section>
+        </header>
 
         {feedback && (
             <div
                 role="status"
                 className={cn(
-                    'flex items-start gap-3 rounded-lg border px-3 py-2 text-xs shadow-sm',
+                    'flex items-start gap-2 rounded-lg border px-3 py-2 text-xs',
                     feedback.type === 'success'
                         ? 'border-emerald-500/25 bg-emerald-500/[0.07] text-emerald-300'
                         : 'border-rose-500/25 bg-rose-500/[0.07] text-rose-300',
                 )}
             >
               {feedback.type === 'success' ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               ) : (
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               )}
-              <span className="flex-1 leading-5">{feedback.message}</span>
-              <button
-                  type="button"
-                  onClick={() => setFeedback(null)}
-                  className="rounded-md p-0.5 opacity-70 transition hover:opacity-100"
-                  aria-label="Meldung schließen"
-              >
-                <X className="h-4 w-4" />
+              <span className="min-w-0 flex-1 leading-5">{feedback.message}</span>
+              <button type="button" onClick={() => setFeedback(null)} className="rounded p-0.5 opacity-70 hover:opacity-100" aria-label="Meldung schließen">
+                <X className="h-3.5 w-3.5" />
               </button>
             </div>
         )}
 
-        {/* Create panel workspace */}
+        {/* New panel builder */}
         {showCreate && (
-            <div className="min-w-0 space-y-3">
-              <div className="flex flex-col gap-3 rounded-[1.15rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] p-4 shadow-astra sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
-                    <Plus className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Neues Panel erstellen</h3>
-                    <p className="mt-0.5 text-xs text-[#8b92b1]">
-                      Konfiguriere Nachricht, Rollen und Darstellung.
-                    </p>
+            <section className="min-w-0 space-y-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#2d3246] bg-[#141728] px-3 py-2.5">
+                <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#4b46c8]/15 text-[#aaa5ff]">
+                <Plus className="h-4 w-4" />
+              </span>
+                  <div className="min-w-0">
+                    <h3 className="text-xs font-semibold text-white">Panel konfigurieren</h3>
+                    <p className="text-[10px] text-[#858baa]">Nachricht, Rollen und Darstellung festlegen</p>
                   </div>
                 </div>
                 <button
                     type="button"
                     onClick={closeCreate}
-                    disabled={creating}
-                    className="inline-flex h-9 w-full items-center justify-center gap-2 self-start rounded-lg border border-[#343a59] px-3 text-xs font-medium text-[#a2a9c5] transition hover:border-[#5550a8] hover:bg-white/[0.04] hover:text-white disabled:opacity-40 sm:w-auto sm:self-auto"
+                    disabled={creating || pendingUploads}
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-[#343a59] px-2.5 text-[11px] font-medium text-[#a2a9c5] transition hover:border-[#5550a8] hover:bg-white/[0.04] hover:text-white disabled:opacity-40"
                 >
                   <X className="h-3.5 w-3.5" />
                   Schließen
                 </button>
               </div>
 
-              <div className="grid min-w-0 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(260px,320px)]">
-                <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2">
-                  <section className={sectionClass}>
-                    <SectionHeading
-                        number="01"
-                        title="Veröffentlichung"
-                        description="Lege fest, wo das Panel erscheint und wie Mitglieder Rollen auswählen."
-                        icon={<Send className="h-4 w-4" />}
-                    />
-                    <div className="grid gap-3 p-4 sm:grid-cols-2">
+              <div className="grid min-w-0 items-start gap-2.5 2xl:grid-cols-[minmax(0,1.35fr)_minmax(390px,0.9fr)]">
+                <div className="grid min-w-0 gap-2.5 md:grid-cols-2">
+                  {/* Destination and interaction */}
+                  <section className={sectionCardClass}>
+                    <SectionTitle icon={<Send className="h-3.5 w-3.5" />} title="Veröffentlichung" subtitle="Kanal und Interaktionsart" />
+                    <div className="grid gap-3 p-3">
                       <div className="min-w-0">
-                        <label className={fieldLabelClass}>
-                          <Hash className="h-3.5 w-3.5" />
-                          Zielkanal <span className="text-rose-400">*</span>
-                        </label>
+                        <label className={fieldLabelClass}>Zielkanal <span className="text-rose-400">*</span></label>
                         <DiscordSelect
                             kind="channel"
                             items={channelEntities}
@@ -568,10 +586,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                         />
                       </div>
                       <div className="min-w-0">
-                        <label className={fieldLabelClass}>
-                          <List className="h-3.5 w-3.5" />
-                          Auswahltyp
-                        </label>
+                        <label className={fieldLabelClass}>Auswahltyp</label>
                         <StyledSelect
                             options={[
                               { value: 'buttons', label: 'Buttons · Schaltflächen' },
@@ -581,101 +596,81 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                             onChange={(value: any) => updateForm('style', value)}
                         />
                       </div>
-                      <div className="sm:col-span-2 rounded-xl border border-[#7de3ff]/10 bg-[#7de3ff]/[0.035] px-3.5 py-3">
-                        <p className="text-xs leading-5 text-[#8e9ab5]">
+                      <div className="rounded-lg border border-[#7de3ff]/10 bg-[#7de3ff]/[0.035] px-2.5 py-2">
+                        <p className="text-[11px] leading-4 text-[#8e9ab5]">
                           {formData.style === 'buttons'
-                              ? 'Mitglieder erhalten einzelne Schaltflächen für jede Rollenoption.'
-                              : 'Mitglieder wählen eine oder mehrere Rollen über ein kompaktes Auswahlmenü.'}
+                              ? 'Jede Rollenoption wird als eigene Schaltfläche angezeigt.'
+                              : 'Mitglieder wählen Rollen über ein kompaktes Dropdown-Menü.'}
                         </p>
                       </div>
                     </div>
                   </section>
 
-                  <section className={sectionClass}>
-                    <SectionHeading
-                        number="02"
-                        title="Nachrichteninhalt"
-                        description="Gestalte die Überschrift und den erklärenden Text deines Discord-Embeds."
-                        icon={<LayoutPanelTop className="h-4 w-4" />}
-                    />
-                    <div className="grid gap-3 p-4">
+                  {/* Message content */}
+                  <section className={sectionCardClass}>
+                    <SectionTitle icon={<LayoutPanelTop className="h-3.5 w-3.5" />} title="Nachrichteninhalt" subtitle="Titel und Beschreibung" />
+                    <div className="space-y-3 p-3">
                       <div>
-                        <label className={fieldLabelClass}>
-                          Titel <span className="text-rose-400">*</span>
-                        </label>
+                        <label className={fieldLabelClass}>Titel <span className="text-rose-400">*</span></label>
                         <StyledInput
                             value={formData.embed_title}
                             onChange={(event) => updateForm('embed_title', event.target.value)}
                             placeholder="z. B. Wähle deine Rollen"
-                            className="bg-[#0b0e1d]"
+                            className={inputClass}
                         />
                       </div>
                       <div>
-                        <label className={fieldLabelClass}>
-                          Beschreibung
-                          <span className="font-normal normal-case tracking-normal text-[#626987]">
-                        (optional)
-                      </span>
-                        </label>
+                        <label className={fieldLabelClass}>Beschreibung <span className="font-normal normal-case tracking-normal text-[#626987]">(optional)</span></label>
                         <StyledTextarea
                             value={formData.embed_description}
                             onChange={(event) => updateForm('embed_description', event.target.value)}
                             placeholder="Erkläre kurz, welche Rollen ausgewählt werden können…"
-                            className="min-h-[72px] bg-[#0b0e1d]"
+                            className="min-h-[76px] bg-[#0b0e1d] text-xs"
                         />
                       </div>
                     </div>
                   </section>
 
-                  <section className={cn(sectionClass, 'md:col-span-2')}>
-                    <SectionHeading
-                        number="03"
+                  {/* Role entries */}
+                  <section className={cn(sectionCardClass, 'md:col-span-2')}>
+                    <SectionTitle
+                        icon={<Users className="h-3.5 w-3.5" />}
                         title="Rollenoptionen"
-                        description="Füge die Rollen hinzu, die Mitglieder über dieses Panel erhalten können."
-                        icon={<Users className="h-4 w-4" />}
+                        subtitle="Rollen hinzufügen und deren Darstellung festlegen"
                         trailing={
-                          <span className="rounded-lg border border-[#343a59] bg-[#1a1e36] px-2.5 py-1 text-[10px] font-semibold tabular-nums text-[#b8b4ff]">
+                          <span className="shrink-0 rounded-md border border-[#343a59] bg-[#1a1e36] px-2 py-1 text-[10px] font-semibold tabular-nums text-[#b8b4ff]">
                       {formData.entries.length} {formData.entries.length === 1 ? 'Eintrag' : 'Einträge'}
                     </span>
                         }
                     />
-                    <div className="space-y-2.5 p-4">
+                    <div className="space-y-2 p-3">
                       {formData.entries.map((entry, index) => (
                           <div
                               key={index}
-                              className="group min-w-0 rounded-xl border border-[#2d3246] bg-[#111524]/80 p-3 transition-colors hover:border-[#5550a8]/70"
+                              className="min-w-0 rounded-lg border border-[#2d3246] bg-[#101424]/80 p-2.5 transition-colors hover:border-[#5550a8]/60"
                           >
                             <div className="mb-2 flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2.5">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-md border border-[#4b46c8]/30 bg-[#4b46c8]/15 font-mono text-[9px] font-bold text-[#b8b4ff]">
+                              <div className="flex min-w-0 items-center gap-2">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[#4b46c8]/30 bg-[#4b46c8]/15 font-mono text-[9px] font-bold text-[#b8b4ff]">
                             {String(index + 1).padStart(2, '0')}
                           </span>
-                                <div>
-                                  <p className="text-xs font-semibold text-[#e1e4f2]">Rollenoption</p>
-                                  <p className="text-[10px] text-[#747c9c]">Rolle und Anzeigename festlegen</p>
-                                </div>
+                                <span className="text-[11px] font-semibold text-[#e1e4f2]">Rollenoption {index + 1}</span>
                               </div>
                               <button
                                   type="button"
                                   onClick={() => removeEntry(index)}
                                   disabled={formData.entries.length === 1}
-                                  className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-medium text-[#858baa] transition hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-25"
-                                  title={
-                                    formData.entries.length === 1
-                                        ? 'Mindestens eine Rollenoption ist erforderlich'
-                                        : 'Eintrag entfernen'
-                                  }
+                                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[10px] font-medium text-[#858baa] transition hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-25"
+                                  title={formData.entries.length === 1 ? 'Mindestens eine Rollenoption ist erforderlich' : 'Eintrag entfernen'}
                               >
-                                <Trash2 className="h-3.5 w-3.5" />
+                                <Trash2 className="h-3 w-3" />
                                 Entfernen
                               </button>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_112px]">
+                            <div className="grid min-w-0 gap-2 sm:grid-cols-2">
                               <div className="min-w-0">
-                                <label className={fieldLabelClass}>
-                                  Discord-Rolle <span className="text-rose-400">*</span>
-                                </label>
+                                <label className={fieldLabelClass}>Discord-Rolle <span className="text-rose-400">*</span></label>
                                 <DiscordSelect
                                     kind="role"
                                     items={roleEntities}
@@ -699,23 +694,23 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                                 />
                               </div>
                               <div className="min-w-0">
-                                <label className={fieldLabelClass}>
-                                  Anzeigename <span className="text-rose-400">*</span>
-                                </label>
+                                <label className={fieldLabelClass}>Anzeigename <span className="text-rose-400">*</span></label>
                                 <StyledInput
                                     value={entry.label}
                                     onChange={(event) => updateEntry(index, 'label', event.target.value)}
                                     placeholder="z. B. Ankündigungen"
-                                    className="bg-[#090d1b]"
+                                    className={inputClass}
                                 />
                               </div>
-                              <div className="min-w-0">
-                                <label className={fieldLabelClass}>Emoji (optional)</label>
-                                <EmojiPicker
-                                    guildId={guildId}
-                                    value={entry.emoji}
-                                    onChange={(value) => updateEntry(index, 'emoji', value)}
-                                />
+                              <div className="min-w-0 sm:col-span-2">
+                                <label className={fieldLabelClass}>Emoji <span className="font-normal normal-case tracking-normal text-[#626987]">(optional)</span></label>
+                                <div className="max-w-full rounded-lg border border-[#303653] bg-[#0b0e1d] p-1.5">
+                                  <EmojiPicker
+                                      guildId={guildId}
+                                      value={entry.emoji}
+                                      onChange={(value) => updateEntry(index, 'emoji', value)}
+                                  />
+                                </div>
                               </div>
                             </div>
                           </div>
@@ -724,94 +719,98 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                       <button
                           type="button"
                           onClick={addEntry}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#505783] bg-[#171b31]/55 px-3 py-2 text-xs font-semibold text-[#b8b4ff] transition duration-200 hover:border-[#817bf0] hover:bg-[#4b46c8]/10 hover:text-white"
+                          className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#505783] bg-[#171b31]/45 px-3 py-2 text-[11px] font-semibold text-[#b8b4ff] transition hover:border-[#817bf0] hover:bg-[#4b46c8]/10 hover:text-white"
                       >
-                        <Plus className="h-4 w-4" />
-                        Weitere Rollenoption hinzufügen
+                        <Plus className="h-3.5 w-3.5" />
+                        Rollenoption hinzufügen
                       </button>
                     </div>
                   </section>
 
-                  <section className={cn(sectionClass, 'md:col-span-2')}>
-                    <SectionHeading
-                        number="04"
-                        title="Visuelles Design"
-                        description="Passe Akzentfarbe und Medien für dein Discord-Embed an."
-                        icon={<ImageIcon className="h-4 w-4" />}
-                    />
-                    <div className="space-y-3 p-4">
+                  {/* Visual appearance */}
+                  <section className={cn(sectionCardClass, 'md:col-span-2')}>
+                    <SectionTitle icon={<ImageIcon className="h-3.5 w-3.5" />} title="Visuelles Design" subtitle="Farbe und Medien für dein Embed" />
+                    <div className="space-y-3 p-3">
                       <ColorPicker
                           label="Embed-Farbe"
-                          value={
-                            typeof formData.embed_color === 'string'
-                                ? formData.embed_color
-                                    ? `#${formData.embed_color.replace(/^#/, '')}`
-                                    : '#3498db'
-                                : typeof formData.embed_color === 'number'
-                                    ? `#${Number(formData.embed_color).toString(16).padStart(6, '0')}`
-                                    : '#3498db'
-                          }
+                          value={embedColor}
                           onChange={(hex) => updateForm('embed_color', (hex || '').replace('#', ''))}
                       />
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <ImageUpload
-                            label="Embed-Bild"
-                            value={formData.embed_image || null}
-                            aspect="banner"
-                            hint="PNG, JPG, WEBP oder GIF · max. 10 MB"
-                            onChange={(url, file) => handleImageChange('image', url, file)}
-                        />
-                        <ImageUpload
-                            label="Thumbnail"
-                            value={formData.embed_thumbnail || null}
-                            aspect="square"
-                            maxHeight="140px"
-                            hint="Quadratisches Bild"
-                            onChange={(url, file) => handleImageChange('thumbnail', url, file)}
-                        />
+                      <div className="grid min-w-0 gap-3 md:grid-cols-2">
+                        <div className="min-w-0">
+                          <ImageUpload
+                              label="Embed-Bild"
+                              value={formData.embed_image || null}
+                              aspect="banner"
+                              hint="PNG, JPG, WEBP oder GIF · max. 10 MB"
+                              onChange={(url, file) => handleImageChange('image', url, file)}
+                          />
+                          {localImagePreviews.image && (
+                              <p className="mt-1 text-[10px] text-[#7de3ff]">Lokale Vorschau wird angezeigt · Upload läuft…</p>
+                          )}
+                          {uploadingImages.image && <p className="mt-1 text-[10px] text-[#858baa]">Bild wird hochgeladen…</p>}
+                        </div>
+                        <div className="min-w-0">
+                          <ImageUpload
+                              label="Thumbnail"
+                              value={formData.embed_thumbnail || null}
+                              aspect="square"
+                              maxHeight="140px"
+                              hint="Quadratisches Bild"
+                              onChange={(url, file) => handleImageChange('thumbnail', url, file)}
+                          />
+                          {localImagePreviews.thumbnail && (
+                              <p className="mt-1 text-[10px] text-[#7de3ff]">Lokale Vorschau wird angezeigt · Upload läuft…</p>
+                          )}
+                          {uploadingImages.thumbnail && <p className="mt-1 text-[10px] text-[#858baa]">Bild wird hochgeladen…</p>}
+                        </div>
                       </div>
                     </div>
                   </section>
 
-                  <div className="flex flex-col-reverse gap-2 border-t border-[#2b3150] pt-3 sm:flex-row sm:justify-end md:col-span-2">
-                    <StyledButton
-                        variant="secondary"
-                        size="sm"
-                        onClick={closeCreate}
-                        disabled={creating}
+                  {/* Form actions */}
+                  <div className="flex flex-col-reverse gap-2 border-t border-[#2b3150] pt-2 md:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+                    <button
+                        type="button"
+                        onClick={resetForm}
+                        disabled={creating || pendingUploads}
+                        className="inline-flex h-9 items-center justify-center rounded-lg px-3 text-[11px] font-medium text-[#858baa] transition hover:bg-white/[0.04] hover:text-white disabled:opacity-40"
                     >
-                      Abbrechen
-                    </StyledButton>
-                    <StyledButton
-                        variant="primary"
-                        size="sm"
-                        onClick={handleCreate}
-                        loading={creating}
-                        disabled={creating}
-                        leftIcon={<Send className="h-4 w-4" />}
-                        className="w-full px-5 sm:w-auto"
-                    >
-                      Panel veröffentlichen
-                    </StyledButton>
+                      Zurücksetzen
+                    </button>
+                    <div className="flex flex-col-reverse gap-2 sm:flex-row">
+                      <StyledButton variant="secondary" size="sm" onClick={closeCreate} disabled={creating || pendingUploads}>
+                        Abbrechen
+                      </StyledButton>
+                      <StyledButton
+                          variant="primary"
+                          size="sm"
+                          onClick={handleCreate}
+                          loading={creating}
+                          disabled={creating || pendingUploads}
+                          leftIcon={<Send className="h-3.5 w-3.5" />}
+                          className="w-full sm:w-auto"
+                      >
+                        {pendingUploads ? 'Bilder werden hochgeladen…' : 'Panel veröffentlichen'}
+                      </StyledButton>
+                    </div>
                   </div>
                 </div>
 
                 {/* Live preview */}
-                <aside className="min-w-0 space-y-3 lg:sticky lg:top-4">
-                  <div className="overflow-hidden rounded-[1.15rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-astra">
-                    <div className="flex items-center justify-between gap-3 border-b border-[#292f4a] px-3.5 py-3">
+                <aside className="min-w-0 space-y-2.5 2xl:sticky 2xl:top-4">
+                  <section className={sectionCardClass}>
+                    <div className="flex items-center justify-between gap-3 border-b border-[#292f4a] px-3 py-2.5">
                       <div>
-                        <h4 className="text-sm font-semibold text-white">Live-Vorschau</h4>
-                        <p className="mt-0.5 text-[11px] text-[#858baa]">
-                          Vorschau der Discord-Nachricht
-                        </p>
+                        <h3 className="text-xs font-semibold text-white">Live-Vorschau</h3>
+                        <p className="mt-0.5 text-[10px] text-[#858baa]">So erscheint die Nachricht in Discord</p>
                       </div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-2.5 py-1 text-[10px] font-semibold text-emerald-300">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/[0.06] px-2 py-1 text-[9px] font-semibold text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                     Live
                   </span>
                     </div>
-                    <div className="p-2.5">
+                    <div className="p-3">
                       <ReactionRolesEmbedPreview
                           title={formData.embed_title || 'Wähle deine Rollen'}
                           description={formData.embed_description || ''}
@@ -822,44 +821,42 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                           }))}
                           serverEmojis={serverEmojis}
                           colorHex={formData.embed_color as any}
-                          imageUrl={formData.embed_image || null}
-                          thumbnailUrl={formData.embed_thumbnail || null}
+                          imageUrl={localImagePreviews.image || formData.embed_image || null}
+                          thumbnailUrl={localImagePreviews.thumbnail || formData.embed_thumbnail || null}
                       />
                     </div>
-                  </div>
+                  </section>
 
-                  <div className="flex gap-3 rounded-xl border border-amber-500/20 bg-amber-500/[0.05] p-3">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                    <p className="text-xs leading-5 text-amber-100/75">
-                      <span className="font-semibold text-amber-200">Wichtig:</span> Die Bot-Rolle muss in der Discord-Rollenhierarchie über allen Rollen liegen, die Mitglieder auswählen können.
+                  <div className="flex gap-2 rounded-lg border border-amber-500/20 bg-amber-500/[0.05] p-2.5">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                    <p className="text-[10px] leading-4 text-amber-100/75">
+                      <span className="font-semibold text-amber-200">Hinweis:</span> Die Bot-Rolle muss in der Discord-Rollenhierarchie über allen Rollen liegen, die Mitglieder auswählen können.
                     </p>
                   </div>
                 </aside>
               </div>
-            </div>
+            </section>
         )}
 
-        {/* Existing panels */}
-        <section className="min-w-0 space-y-3">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        {/* Published panels — preserve the existing card visual language */}
+        <section className="min-w-0 space-y-2.5">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h3 className="text-base font-semibold text-white">Veröffentlichte Panels</h3>
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm font-semibold text-white">Veröffentlichte Panels</h3>
                 <span className="rounded-md border border-[#3a4060] bg-[#1a1e36] px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#b8b4ff]">
                 {panels.length}
               </span>
               </div>
-              <p className="mt-1 text-xs leading-5 text-[#858baa]">
-                Alle aktiven Rollenmenüs und die zugehörigen Discord-Nachrichten.
-              </p>
+              <p className="mt-0.5 text-[11px] text-[#858baa]">Aktive Rollenmenüs und zugehörige Discord-Nachrichten.</p>
             </div>
             {!showCreate && panels.length > 0 && (
                 <StyledButton
                     variant="secondary"
                     size="sm"
-                    leftIcon={<Plus className="h-4 w-4" />}
+                    leftIcon={<Plus className="h-3.5 w-3.5" />}
                     onClick={openCreate}
-                    className="w-full self-start sm:w-auto sm:self-auto"
+                    className="w-full sm:w-auto"
                 >
                   Panel hinzufügen
                 </StyledButton>
@@ -867,26 +864,19 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
           </div>
 
           {panels.length === 0 ? (
-              <div className="relative overflow-hidden rounded-[1.15rem] border border-dashed border-[#3a4060] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] px-4 py-8 text-center shadow-astra">
+              <div className="relative overflow-hidden rounded-xl border border-dashed border-[#3a4060] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] px-4 py-8 text-center shadow-astra">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(75,70,200,0.10),transparent_60%)]" />
-                <div className="relative mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
-                  <LayoutPanelTop className="h-7 w-7" />
+                <div className="relative mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
+                  <LayoutPanelTop className="h-5 w-5" />
                 </div>
                 <div className="relative">
-                  <h4 className="mt-3 text-sm font-semibold text-white">
-                    Noch keine Reaction-Role-Panels
-                  </h4>
-                  <p className="mx-auto mt-1.5 max-w-md text-xs leading-5 text-[#858baa]">
-                    Erstelle dein erstes Panel und gib deinen Mitgliedern eine einfache Möglichkeit, ihre Rollen selbst auszuwählen.
+                  <h4 className="mt-3 text-xs font-semibold text-white">Noch keine Reaction-Role-Panels</h4>
+                  <p className="mx-auto mt-1 max-w-md text-[11px] leading-4 text-[#858baa]">
+                    Erstelle dein erstes Panel, damit Mitglieder ihre Rollen selbst auswählen können.
                   </p>
                   {!showCreate && (
                       <div className="mt-3">
-                        <StyledButton
-                            variant="primary"
-                            size="sm"
-                            leftIcon={<Plus className="h-4 w-4" />}
-                            onClick={openCreate}
-                        >
+                        <StyledButton variant="primary" size="sm" leftIcon={<Plus className="h-3.5 w-3.5" />} onClick={openCreate}>
                           Erstes Panel erstellen
                         </StyledButton>
                       </div>
@@ -894,30 +884,22 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                 </div>
               </div>
           ) : (
-              <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3">
+              <div className="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2 2xl:grid-cols-3">
                 {panels.map((panel) => {
-                  const entryCount = Array.isArray((panel as any).entries)
-                      ? (panel as any).entries.length
-                      : 0;
+                  const entryCount = Array.isArray((panel as any).entries) ? (panel as any).entries.length : 0;
                   const channelName = channelNameById.get(panel.channel_id) || panel.channel_id;
-                  const isBusy =
-                      refreshingId === panel.message_id || republishingId === panel.message_id;
+                  const isBusy = refreshingId === panel.message_id || republishingId === panel.message_id;
 
                   return (
-                      <article
-                          key={panel.message_id}
-                          className="group flex min-w-0 flex-col overflow-hidden rounded-[1.15rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] shadow-astra transition duration-200 hover:-translate-y-0.5 hover:border-[#5550a8]/70"
-                      >
+                      <article key={panel.message_id} className={panelCardClass}>
                         <div className="h-[2px] bg-gradient-to-r from-[#4b46c8] via-[#7de3ff]/70 to-transparent opacity-80" />
-                        <div className="flex min-w-0 items-start gap-2.5 p-3.5">
+                        <div className="flex min-w-0 items-start gap-2.5 p-2.5">
                           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/25 bg-[#4b46c8]/10 text-[#aaa5ff]">
                             <LayoutPanelTop className="h-5 w-5" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h4 className="truncate text-sm font-semibold text-white">
-                              {panel.embed_title || 'Unbenanntes Panel'}
-                            </h4>
-                            <div className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-[#858baa]">
+                            <h4 className="truncate text-sm font-semibold text-white">{panel.embed_title || 'Unbenanntes Panel'}</h4>
+                            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-[#858baa]">
                               <Hash className="h-3 w-3 shrink-0 text-[#7de3ff]" />
                               <span className="truncate">{channelName}</span>
                             </div>
@@ -930,13 +912,9 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
 
                         <div className="min-h-0 px-3.5">
                           {panel.embed_description ? (
-                              <p className="line-clamp-2 text-xs leading-5 text-[#969dbb]">
-                                {panel.embed_description}
-                              </p>
+                              <p className="line-clamp-2 text-xs leading-5 text-[#969dbb]">{panel.embed_description}</p>
                           ) : (
-                              <p className="text-xs italic text-[#626987]">
-                                Keine Beschreibung hinterlegt.
-                              </p>
+                              <p className="text-xs italic text-[#626987]">Keine Beschreibung hinterlegt.</p>
                           )}
                         </div>
 
@@ -958,10 +936,7 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                         </div>
 
                         <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#2d3246] bg-black/10 px-3.5 py-2">
-                    <span
-                        className="min-w-0 truncate px-1 font-mono text-[9px] text-[#626987]"
-                        title={panel.message_id}
-                    >
+                    <span className="min-w-0 truncate px-1 font-mono text-[9px] text-[#626987]" title={panel.message_id}>
                       ID: {panel.message_id}
                     </span>
                           <div className="flex shrink-0 items-center gap-1">
@@ -969,46 +944,27 @@ export const ReactionRolesTab: React.FC<ReactionRolesTabProps> = ({ guildId, use
                                 type="button"
                                 onClick={() => handleRefreshPanel(panel)}
                                 disabled={isBusy}
-                                className={cn(
-                                    panelActionClass,
-                                    'h-8 w-8 hover:border-[#7de3ff]/30 hover:text-[#7de3ff]',
-                                )}
+                                className={cn(actionButtonClass, 'hover:border-[#7de3ff]/30 hover:text-[#7de3ff]')}
                                 title="Panel synchronisieren"
                                 aria-label="Panel synchronisieren"
                             >
-                              <RefreshCw
-                                  className={cn(
-                                      'h-3.5 w-3.5',
-                                      refreshingId === panel.message_id && 'animate-spin',
-                                  )}
-                              />
+                              <RefreshCw className={cn('h-3.5 w-3.5', refreshingId === panel.message_id && 'animate-spin')} />
                             </button>
                             <button
                                 type="button"
                                 onClick={() => handleRepublishPanel(panel)}
                                 disabled={isBusy}
-                                className={cn(
-                                    panelActionClass,
-                                    'h-8 w-8 hover:border-[#a99cff]/30 hover:text-[#b8b2ff]',
-                                )}
+                                className={cn(actionButtonClass, 'hover:border-[#a99cff]/30 hover:text-[#b8b2ff]')}
                                 title="Panel erneut veröffentlichen"
                                 aria-label="Panel erneut veröffentlichen"
                             >
-                              <Share2
-                                  className={cn(
-                                      'h-3.5 w-3.5',
-                                      republishingId === panel.message_id && 'animate-pulse',
-                                  )}
-                              />
+                              <Share2 className={cn('h-3.5 w-3.5', republishingId === panel.message_id && 'animate-pulse')} />
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setDeletePanel(panel)}
                                 disabled={isBusy}
-                                className={cn(
-                                    panelActionClass,
-                                    'h-8 w-8 hover:border-rose-500/30 hover:bg-rose-500/[0.08] hover:text-rose-300',
-                                )}
+                                className={cn(actionButtonClass, 'hover:border-rose-500/30 hover:bg-rose-500/[0.08] hover:text-rose-300')}
                                 title="Panel löschen"
                                 aria-label="Panel löschen"
                             >
