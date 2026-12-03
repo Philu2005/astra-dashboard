@@ -340,6 +340,32 @@ class AstraClient:
         }
         return await self._request("GET", f"/moderation/members/lookup/{guild_id}", params=params)
 
+    # --- Autoroles & Reactionroles ---
+
+    async def get_autorole(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /guilds/{guild_id}/autorole?user_id=<user_id>"""
+        return await self._request("GET", f"/guilds/{guild_id}/autorole", params={"user_id": user_id})
+
+    async def put_autorole(self, guild_id: str, user_id: str, config: dict[str, Any]) -> dict[str, Any]:
+        """PUT /guilds/{guild_id}/autorole?user_id=<user_id>"""
+        return await self._request("PUT", f"/guilds/{guild_id}/autorole", params={"user_id": user_id}, json=config)
+
+    async def get_reaction_roles(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /guilds/{guild_id}/reactionroles?user_id=<user_id>"""
+        return await self._request("GET", f"/guilds/{guild_id}/reactionroles", params={"user_id": user_id})
+
+    async def get_reaction_role_detail(self, guild_id: str, message_id: str, user_id: str) -> dict[str, Any]:
+        """GET /guilds/{guild_id}/reactionroles/{message_id}?user_id=<user_id>"""
+        return await self._request("GET", f"/guilds/{guild_id}/reactionroles/{message_id}", params={"user_id": user_id})
+
+    async def create_reaction_role(self, guild_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """POST /guilds/{guild_id}/reactionroles?user_id=<user_id>"""
+        return await self._request("POST", f"/guilds/{guild_id}/reactionroles", params={"user_id": user_id}, json=payload)
+
+    async def delete_reaction_role(self, guild_id: str, message_id: str, user_id: str) -> dict[str, Any]:
+        """DELETE /guilds/{guild_id}/reactionroles/{message_id}?user_id=<user_id>"""
+        return await self._request("DELETE", f"/guilds/{guild_id}/reactionroles/{message_id}", params={"user_id": user_id})
+
     # --- Multipart Upload Helper ---
     async def _upload(
         self,

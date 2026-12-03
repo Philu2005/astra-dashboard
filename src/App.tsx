@@ -18,7 +18,7 @@ import { CookieConsentBanner } from '@/components/consent/CookieConsentBanner';
 import { CookieSettingsModal } from '@/components/consent/CookieSettingsModal';
 import { apiClient } from '@/lib/api-client';
 import { appConfig } from '@/lib/app-config';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createBrowserRouter, RouterProvider, Outlet, useLocation, useParams, Navigate } from 'react-router-dom';
 import GlobalDashboardLayout from '@/layouts/GlobalDashboardLayout';
 import ServerLayout from '@/layouts/ServerLayout';
@@ -39,6 +39,9 @@ import TicketOpenPage from '@/pages/server/modules/tickets/TicketOpenPage';
 import TicketLogPage from '@/pages/server/modules/tickets/TicketLogPage';
 import TicketOverviewPage from '@/pages/server/modules/tickets/TicketOverviewPage';
 import RolesModulePage from '@/pages/server/modules/roles/RolesModulePage';
+import { AutoroleTab } from '@/pages/server/modules/roles/AutoroleTab';
+import { ReactionRolesTab } from '@/pages/server/modules/roles/ReactionRolesTab';
+import { Loader2 } from 'lucide-react';
 // Dev-only preview page for module UI (guarded by import.meta.env.DEV in routes)
 // Dev-Modulvorschau wurde entfernt – keine Import mehr
 
@@ -173,6 +176,25 @@ const GlobalLayoutOutlet: React.FC = () => (
 
 import { SidebarProvider } from '@/contexts/SidebarContext';
 
+const RolesTabWrapper: React.FC<{ tab: 'autorole' | 'reactionroles' }> = ({ tab }) => {
+  const { guildId } = useParams<{ guildId: string }>();
+  const { user } = useAuth();
+
+  if (!guildId || !user) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="w-8 h-8 animate-spin text-[#7de3ff]" />
+      </div>
+    );
+  }
+
+  if (tab === 'autorole') {
+    return <AutoroleTab guildId={guildId} userId={user.id} />;
+  }
+
+  return <ReactionRolesTab guildId={guildId} userId={user.id} />;
+};
+
 const router = createBrowserRouter([
   {
     path: '/',
@@ -297,8 +319,8 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <RolesModulePage /> },
-              { path: 'autorole', element: <RolesModulePage /> },
-              { path: 'reactionroles', element: <RolesModulePage /> },
+              { path: 'autorole', element: <RolesTabWrapper tab="autorole" /> },
+              { path: 'reactionroles', element: <RolesTabWrapper tab="reactionroles" /> },
             ],
           },
           { path: 'permissions', element: <ServerPermissionsPlaceholder /> },

@@ -1,0 +1,121 @@
+import logging
+from typing import Optional, List, Union
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel
+
+from app.config import settings
+from app.auth.sessions import session_manager
+from app.services.astra_client import astra_client, AstraApiError
+from app.changelog.service import log_change
+
+router = APIRouter(prefix="/api", tags=["Roles"])
+logger = logging.getLogger("astra.roles")
+
+async def _get_user_id_from_session(request: Request) -> str:
+    session_id = request.cookies.get("session_id")
+    if not session_id:
+        raise HTTPException(status_code=401, detail="Nicht angemeldet.")
+
+    session = await session_manager.get_session(
+        session_id,
+        inactivity_timeout=settings.SESSION_INACTIVITY_TIMEOUT,
+    )
+    if not session:
+        raise HTTPException(status_code=401, detail="Sitzung abgelaufen oder ungültig.")
+
+    return session.user_id
+
+def _handle_astra_error(exc: AstraApiError) -> HTTPException:
+    status_map = {
+        401: 502,
+        403: 403,
+        404: 404,
+        503: 503,
+        504: 504,
+    }
+    status = status_map.get(exc.status_code or 502, 502)
+    return HTTPException(status_code=status, detail=str(exc))
+
+# Autorole Models
+class AutoroleUpdate(BaseModel):
+    join_enabled: Optional[bool] = None
+    join_role_id: Optional[Union[str, int]] = None
+    bot_enabled: Optional[bool] = None
+    bot_role_id: Optional[Union[str, int]] = None
+
+# Reaction Role Models
+class ReactionRoleEntry(BaseModel):
+    role_id: str
+    label: str
+    emoji: Optional[str] = None
+
+class CreateReactionRoleRequest(BaseModel):
+    channel_id: str
+    style: str # "buttons" | "select"
+    embed_title: str
+    embed_description: Optional[str] = None
+    entries: List[ReactionRoleEntry]
+
+# --- Autorole Endpoints ---
+
+@router.get("/guilds/{guild_id}/autorole", summary="Autorole-Konfiguration abrufen")
+async def get_autorole(guild_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        return await astra_client.get_autorole(guild_id, user_id)
+    except AstraApiError as exc:
+        logger.warning("Autorole konnte nicht geladen werden (guild=%s): %s", guild_id, exc)
+        raise _handle_astra_error(exc)
+
+@router.put("/guilds/{guild_id}/autorole", summary="Autorole-Konfiguration aktualisieren")
+async def put_autorole(guild_id: str, payload: AutoroleUpdate, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        result = await astra_client.put_autorole(guild_id, user_id, payload.dict(exclude_unset=True))
+        await log_change(guild_id, user_id, "Rollen-Management", "autorole_updated", "Autorole-Konfiguration aktualisiert")
+        return result
+    except AstraApiError as exc:
+        logger.warning("Autorole konnte nicht gespeichert werden (guild=%s): %s", guild_id, exc)
+        raise _handle_astra_error(exc)
+
+# --- Reaction Role Endpoints ---
+
+@router.get("/guilds/{guild_id}/reactionroles", summary="Alle Reaction-Role Panels auflisten")
+async def get_reaction_roles(guild_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        return await astra_client.get_reaction_roles(guild_id, user_id)
+    except AstraApiError as exc:
+        logger.warning("Reaction-Roles konnten nicht geladen werden (guild=%s): %s", guild_id, exc)
+        raise _handle_astra_error(exc)
+
+@router.get("/guilds/{guild_id}/reactionroles/{message_id}", summary="Details eines Reaction-Role Panels")
+async def get_reaction_role_detail(guild_id: str, message_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        return await astra_client.get_reaction_role_detail(guild_id, message_id, user_id)
+    except AstraApiError as exc:
+        logger.warning("Reaction-Role Details konnten nicht geladen werden (guild=%s, msg=%s): %s", guild_id, message_id, exc)
+        raise _handle_astra_error(exc)
+
+@router.post("/guilds/{guild_id}/reactionroles", summary="Neues Reaction-Role Panel erstellen")
+async def create_reaction_role(guild_id: str, payload: CreateReactionRoleRequest, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        result = await astra_client.create_reaction_role(guild_id, user_id, payload.dict())
+        await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_created", f"Reaction-Role Panel erstellt in Kanal {payload.channel_id}")
+        return result
+    except AstraApiError as exc:
+        logger.warning("Reaction-Role Panel konnte nicht erstellt werden (guild=%s): %s", guild_id, exc)
+        raise _handle_astra_error(exc)
+
+@router.delete("/guilds/{guild_id}/reactionroles/{message_id}", summary="Reaction-Role Panel löschen")
+async def delete_reaction_role(guild_id: str, message_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        result = await astra_client.delete_reaction_role(guild_id, message_id, user_id)
+        await log_change(guild_id, user_id, "Rollen-Management", "reactionrole_deleted", f"Reaction-Role Panel gelöscht (Message-ID: {message_id})")
+        return result
+    except AstraApiError as exc:
+        logger.warning("Reaction-Role Panel konnte nicht gelöscht werden (guild=%s, msg=%s): %s", guild_id, message_id, exc)
+        raise _handle_astra_error(exc)
