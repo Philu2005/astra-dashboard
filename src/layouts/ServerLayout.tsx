@@ -87,12 +87,12 @@ const ServerLayout: React.FC = () => {
             <Topbar />
           </div>
           {/* Content with spacing and left margin on desktop */}
-          <main className="flex-1 min-h-0 overflow-y-auto px-3 py-4 sm:px-6 sm:py-5 lg:px-8 xl:px-10 lg:ml-[278px]">
+          <main className="flex-1 min-h-0 overflow-y-auto px-3 pt-4 pb-20 sm:px-6 sm:pt-5 sm:pb-20 lg:px-8 lg:pb-12 xl:px-10 lg:ml-[278px]">
             {/* Globale Breadcrumbs für alle Server-Unterseiten */}
             <div className="mb-3">
               <Breadcrumbs />
             </div>
-            <div className="w-full h-full">
+            <div className="w-full">
               <Outlet />
             </div>
           </main>
