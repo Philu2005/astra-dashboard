@@ -370,7 +370,7 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
           />
         </div>
         {/* Avatar + Info */}
-        <div className="relative px-5 pb-5">
+        <div className="relative px-5 pb-8">
           <div className="relative -mt-[42px] mb-3">
             <div className="relative h-[84px] w-[84px]">
               <div className="h-[84px] w-[84px] overflow-hidden rounded-full border-[4px] border-[#141728] bg-[#1a1d35]">
@@ -396,24 +396,30 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
                   'font-semibold text-[1.1rem] leading-tight truncate',
                   dimNickname ? 'text-[#9fa8c8]' : 'text-white',
               )}>{displayName}</h3>
-              {/* Ein einziges kombiniertes Badge wie gefordert: Haken + APP in einer Pill */}
-              <svg
+              {/* Discord App Verified: kompakte, sauber ausgerichtete Blurple-Pill */}
+              <span
                   role="img"
                   aria-label="Verifizierte Discord-App"
-                  viewBox="0 0 62 22"
-                  className="h-[21px] w-[59px] shrink-0 drop-shadow-[0_2px_5px_rgba(79,91,255,0.28)]"
+                  title="Discord App verifiziert"
+                  className="inline-flex h-[20px] shrink-0 select-none items-center rounded-full border border-white/10 bg-[#5865F2] px-2 text-white shadow-[0_1px_3px_rgba(0,0,0,0.22)]"
               >
-                <defs>
-                  <linearGradient id="astra-app-badge-gradient" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#7187ff" />
-                    <stop offset="100%" stopColor="#5865f2" />
-                  </linearGradient>
-                </defs>
-                <rect x="0.5" y="0.5" width="61" height="21" rx="10.5" fill="url(#astra-app-badge-gradient)" />
-                <rect x="0.5" y="0.5" width="61" height="21" rx="10.5" fill="none" stroke="#aab5ff" strokeOpacity="0.45" />
-                <path d="M8 11.2l2.2 2.2 4.3-4.7" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <text x="37" y="14.1" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="700" letterSpacing=".35">APP</text>
-              </svg>
+                <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="mr-1.5 h-[12px] w-[12px] shrink-0"
+                >
+                  <path
+                      d="M6 12.5l3.8 3.8L18.5 7.8"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="text-[11px] font-semibold leading-none tracking-[0.02em]">APP</span>
+              </span>
             </div>
             <div className="mt-3 rounded-xl bg-[#1d2238] border border-[#353c56] px-3 py-2.5">
               <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
@@ -910,7 +916,7 @@ const BotPersonalizationPage: React.FC = () => {
             </div>
 
             {/* Right: Preview (no outer card) */}
-            <div className="flex w-full min-w-0 max-w-[460px] flex-col justify-self-start">
+            <div className="flex w-full min-w-0 max-w-[420px] flex-col justify-self-start">
               <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">Live-Vorschau</p>
               <div className="w-full min-w-0">
                 <ProfilePreview
