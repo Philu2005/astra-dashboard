@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
-import SettingsCard from '@/components/settings/SettingsCard';
-import { History, Clock, FileText, Filter, RefreshCw, Activity, BarChart3, Shield, Ticket, Palette, Users } from 'lucide-react';
+import { History, Clock, FileText, Filter, RefreshCw, Activity, BarChart3, Shield, Ticket, Palette, Users, ChevronRight } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 
@@ -16,19 +15,19 @@ interface LogEntry {
 }
 
 const MODULE_ICONS: Record<string, React.ReactNode> = {
-  tickets: <Ticket className="h-3.5 w-3.5" />,
-  moderation: <Shield className="h-3.5 w-3.5" />,
-  roles: <Users className="h-3.5 w-3.5" />,
-  automod: <Shield className="h-3.5 w-3.5" />,
-  personalization: <Palette className="h-3.5 w-3.5" />,
+  tickets: <Ticket className="h-4 w-4" />,
+  moderation: <Shield className="h-4 w-4" />,
+  roles: <Users className="h-4 w-4" />,
+  automod: <Shield className="h-4 w-4" />,
+  personalization: <Palette className="h-4 w-4" />,
 };
 
-const MODULE_COLORS: Record<string, { bg: string; text: string; border: string; dot: string }> = {
-  tickets: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20', dot: 'bg-blue-400' },
-  moderation: { bg: 'bg-rose-500/10', text: 'text-rose-400', border: 'border-rose-500/20', dot: 'bg-rose-400' },
-  roles: { bg: 'bg-violet-500/10', text: 'text-violet-400', border: 'border-violet-500/20', dot: 'bg-violet-400' },
-  automod: { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/20', dot: 'bg-amber-400' },
-  personalization: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/20', dot: 'bg-emerald-400' },
+const MODULE_COLORS: Record<string, { bg: string; text: string; border: string; dot: string; glow: string }> = {
+  tickets: { bg: 'bg-blue-500/10', text: 'text-blue-400', border: 'border-blue-500/20', dot: 'bg-blue-400', glow: 'shadow-blue-500/5' },
+  moderation: { bg: 'bg-rose-500/10', text: 'text-rose-400', border: 'border-rose-500/20', dot: 'bg-rose-400', glow: 'shadow-rose-500/5' },
+  roles: { bg: 'bg-violet-500/10', text: 'text-violet-400', border: 'border-violet-500/20', dot: 'bg-violet-400', glow: 'shadow-violet-500/5' },
+  automod: { bg: 'bg-amber-500/10', text: 'text-amber-400', border: 'border-amber-500/20', dot: 'bg-amber-400', glow: 'shadow-amber-500/5' },
+  personalization: { bg: 'bg-emerald-500/10', text: 'text-emerald-400', border: 'border-emerald-500/20', dot: 'bg-emerald-400', glow: 'shadow-emerald-500/5' },
 };
 
 const getModuleStyle = (module: string) => {
@@ -36,7 +35,7 @@ const getModuleStyle = (module: string) => {
   for (const [k, v] of Object.entries(MODULE_COLORS)) {
     if (key.includes(k)) return v;
   }
-  return { bg: 'bg-[#1a1d35]', text: 'text-[#8288a5]', border: 'border-[#2a2f45]', dot: 'bg-[#6b7194]' };
+  return { bg: 'bg-[#1a1d35]', text: 'text-[#8288a5]', border: 'border-[#2a2f45]', dot: 'bg-[#6b7194]', glow: '' };
 };
 
 const getModuleIcon = (module: string) => {
@@ -44,7 +43,7 @@ const getModuleIcon = (module: string) => {
   for (const [k, icon] of Object.entries(MODULE_ICONS)) {
     if (key.includes(k)) return icon;
   }
-  return <Activity className="h-3.5 w-3.5" />;
+  return <Activity className="h-4 w-4" />;
 };
 
 const formatDate = (iso: string) => {
@@ -70,6 +69,15 @@ const formatDate = (iso: string) => {
     });
   } catch {
     return iso;
+  }
+};
+
+const formatTime = (iso: string) => {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return '';
   }
 };
 
@@ -113,8 +121,20 @@ const ServerLogsPlaceholder: React.FC = () => {
     ? entries.filter(e => e.module === filterModule)
     : entries;
 
+  // Gruppiere Einträge nach Datum
+  const groupedByDate = filtered.reduce<Record<string, LogEntry[]>>((acc, entry) => {
+    const dateKey = new Date(entry.created_at).toLocaleDateString('de-DE', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    if (!acc[dateKey]) acc[dateKey] = [];
+    acc[dateKey].push(entry);
+    return acc;
+  }, {});
+
   return (
-    <div className="space-y-5 pb-8">
+    <div className="space-y-5">
       <SettingsPageHeader
         heading="Server-Logs"
         description="Protokoll aller Änderungen und Aktionen an Modulen und Systemen dieses Servers."
@@ -193,94 +213,126 @@ const ServerLogsPlaceholder: React.FC = () => {
           </div>
 
           {/* Log-Liste */}
-          <SettingsCard header={
-            <div className="flex items-center justify-between w-full">
-              <div className="flex items-center gap-2">
-                <History className="h-5 w-5 text-astra-accent" />
-                <span className="font-medium text-[#dbe3ff]">Ereignisprotokoll</span>
+          <div className="rounded-2xl border border-[#2a2f45] bg-[#0d1017] overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#2a2f45]/60 bg-[#111522]/50">
+              <div className="flex items-center gap-2.5">
+                <History className="h-4.5 w-4.5 text-astra-accent" />
+                <span className="font-semibold text-[0.9rem] text-[#dbe3ff]">Ereignisprotokoll</span>
               </div>
-              <span className="text-[0.8rem] text-[#6b7194]">
+              <span className="text-[0.78rem] text-[#555a73] bg-[#1a1d35] px-2.5 py-1 rounded-md">
                 {filtered.length} {filtered.length === 1 ? 'Eintrag' : 'Einträge'}
               </span>
             </div>
-          }>
-            {loading ? (
-              <div className="flex items-center justify-center gap-3 py-16 text-[#6b7194]">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
-                <span className="text-[0.85rem]">Logs werden geladen…</span>
-              </div>
-            ) : error ? (
-              <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-[0.85rem] text-red-300">
-                {error}
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-4 py-16 text-[#6b7194]">
-                <div className="h-14 w-14 rounded-2xl bg-[#1a1d35] flex items-center justify-center">
-                  <FileText className="h-7 w-7" />
+
+            {/* Content */}
+            <div className="p-2">
+              {loading ? (
+                <div className="flex items-center justify-center gap-3 py-16 text-[#6b7194]">
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
+                  <span className="text-[0.85rem]">Logs werden geladen…</span>
                 </div>
-                <div className="text-center">
-                  <p className="text-[0.9rem] font-medium text-[#8b8fad]">
-                    {filterModule
-                      ? `Keine Einträge für „${filterModule}" gefunden.`
-                      : 'Noch keine Änderungen protokolliert.'}
-                  </p>
-                  <p className="text-[0.8rem] text-[#555a73] mt-1">
-                    Änderungen an Modulen werden hier automatisch erfasst.
-                  </p>
+              ) : error ? (
+                <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-[0.85rem] text-red-300 m-2">
+                  {error}
                 </div>
-              </div>
-            ) : (
-              <div className="divide-y divide-[#2a2f45]/40">
-                {filtered.map((entry) => {
-                  const style = getModuleStyle(entry.module);
-                  return (
-                    <div
-                      key={entry.id}
-                      className="flex items-start gap-3 px-1 py-3.5 first:pt-0 last:pb-0"
-                    >
-                      <div className={cn(
-                        'mt-0.5 h-8 w-8 rounded-lg flex items-center justify-center shrink-0',
-                        style.bg, style.text
-                      )}>
-                        {getModuleIcon(entry.module)}
+              ) : filtered.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-4 py-16 text-[#6b7194]">
+                  <div className="h-14 w-14 rounded-2xl bg-[#1a1d35] flex items-center justify-center">
+                    <FileText className="h-7 w-7" />
+                  </div>
+                  <div className="text-center">
+                    <p className="text-[0.9rem] font-medium text-[#8b8fad]">
+                      {filterModule
+                        ? `Keine Einträge für „${filterModule}" gefunden.`
+                        : 'Noch keine Änderungen protokolliert.'}
+                    </p>
+                    <p className="text-[0.8rem] text-[#555a73] mt-1">
+                      Änderungen an Modulen werden hier automatisch erfasst.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  {Object.entries(groupedByDate).map(([dateLabel, dateEntries]) => (
+                    <div key={dateLabel}>
+                      {/* Datums-Separator */}
+                      <div className="flex items-center gap-3 px-3 py-2">
+                        <span className="text-[0.72rem] font-semibold text-[#555a73] uppercase tracking-wider whitespace-nowrap">
+                          {dateLabel}
+                        </span>
+                        <div className="flex-1 h-px bg-[#2a2f45]/40" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[0.85rem] text-[#c1c7de] leading-relaxed">{entry.description}</p>
-                        <div className="flex items-center gap-2.5 mt-1.5 flex-wrap">
-                          <span className={cn(
-                            'inline-flex items-center gap-1 px-2 py-0.5 rounded text-[0.72rem] font-medium border',
-                            style.bg, style.text, style.border
-                          )}>
-                            {entry.module}
-                          </span>
-                          {entry.action && (
-                            <span className="text-[0.72rem] text-[#6b7194] bg-[#1a1d35] px-1.5 py-0.5 rounded border border-[#2a2f45]">
-                              {entry.action}
-                            </span>
-                          )}
-                          <span className="text-[0.75rem] text-[#555a73] flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            {formatDate(entry.created_at)}
-                          </span>
-                        </div>
+
+                      {/* Einträge für dieses Datum */}
+                      <div className="space-y-0.5">
+                        {dateEntries.map((entry) => {
+                          const style = getModuleStyle(entry.module);
+                          return (
+                            <div
+                              key={entry.id}
+                              className="group flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-[#151929] transition-colors cursor-default"
+                            >
+                              {/* Modul-Icon */}
+                              <div className={cn(
+                                'h-9 w-9 rounded-lg flex items-center justify-center shrink-0 shadow-sm',
+                                style.bg, style.text, style.glow
+                              )}>
+                                {getModuleIcon(entry.module)}
+                              </div>
+
+                              {/* Inhalt */}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 mb-0.5">
+                                  <span className={cn(
+                                    'text-[0.7rem] font-semibold uppercase tracking-wider',
+                                    style.text
+                                  )}>
+                                    {entry.module}
+                                  </span>
+                                  {entry.action && (
+                                    <>
+                                      <ChevronRight className="h-3 w-3 text-[#3a3f55]" />
+                                      <span className="text-[0.7rem] font-medium text-[#6b7194]">
+                                        {entry.action}
+                                      </span>
+                                    </>
+                                  )}
+                                </div>
+                                <p className="text-[0.82rem] text-[#b8bdd4] leading-snug truncate">
+                                  {entry.description}
+                                </p>
+                              </div>
+
+                              {/* Zeitstempel */}
+                              <div className="shrink-0 text-right">
+                                <span className="text-[0.72rem] text-[#555a73] flex items-center gap-1">
+                                  <Clock className="h-3 w-3" />
+                                  {formatDate(entry.created_at)}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </SettingsCard>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Sidebar */}
         <div className="space-y-4">
-          <SettingsCard header={
-            <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-[#7de3ff]" />
-              <span className="text-[0.85rem] font-medium text-[#dbe3ff]">Modul-Aktivität</span>
+          <div className="rounded-2xl border border-[#2a2f45] bg-[#111522] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#2a2f45]/60">
+              <div className="flex items-center gap-2">
+                <Activity className="h-4 w-4 text-[#7de3ff]" />
+                <span className="text-[0.85rem] font-semibold text-[#dbe3ff]">Modul-Aktivität</span>
+              </div>
             </div>
-          }>
-            <div className="space-y-3">
+            <div className="p-4 space-y-3.5">
               {modules.length === 0 && !loading ? (
                 <p className="text-[0.8rem] text-[#6b7194]">Keine Module protokolliert.</p>
               ) : (
@@ -295,7 +347,7 @@ const ServerLogsPlaceholder: React.FC = () => {
                           {getModuleIcon(mod)}
                           {mod}
                         </span>
-                        <span className="text-[#dbe3ff] font-medium">{count}</span>
+                        <span className="text-[#dbe3ff] font-semibold text-[0.8rem]">{count}</span>
                       </div>
                       <div className="h-1.5 rounded-full bg-[#1a1d35] overflow-hidden">
                         <div
@@ -308,7 +360,7 @@ const ServerLogsPlaceholder: React.FC = () => {
                 })
               )}
             </div>
-          </SettingsCard>
+          </div>
 
           <div className="rounded-2xl border border-astra-purple/20 bg-astra-purple/5 p-4">
             <div className="flex items-center gap-2 mb-2.5">
