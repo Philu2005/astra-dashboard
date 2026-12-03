@@ -112,7 +112,7 @@ const ModlogPage: React.FC = () => {
   const currentChannelName = channels.find(c => c.id === current)?.name || current;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-[960px]">
       <SettingsPageHeader
         heading="Modlog"
         description="Das Modlog protokolliert automatisch Moderationsereignisse in einem festgelegten Discord-Kanal. So behältst du den Überblick über alle Moderationsaktionen auf deinem Server."
@@ -137,7 +137,7 @@ const ModlogPage: React.FC = () => {
       )}
 
       {!loading && (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,60%)_1fr]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
           {/* Linke Spalte: Status + Konfiguration */}
           <div className="space-y-4">
             {/* Status-Card */}

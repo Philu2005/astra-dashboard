@@ -23,7 +23,7 @@ export const ModuleSettingsRow: React.FC<ModuleSettingsRowProps> = ({
   ...rest
 }) => {
   return (
-    <div className={cn('grid grid-cols-1 gap-3 sm:grid-cols-[1fr_2fr] sm:gap-4', className)} {...rest}>
+    <div className={cn('grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1.2fr] sm:gap-4', className)} {...rest}>
       <div className="min-w-0">
         {label && <div className="text-[0.95rem] font-medium text-[#dbe3ff] leading-5">{label}</div>}
         {description && <div className="mt-0.5 text-[0.85rem] text-[#8fa1c6] leading-relaxed">{description}</div>}

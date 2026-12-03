@@ -376,7 +376,7 @@ const TicketPanelsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-[960px]">
       <SettingsPageHeader
         heading="Ticket-Panels"
         description="Verwalte und veröffentliche Ticket-Panels in Discord-Kanälen."
@@ -613,7 +613,7 @@ const TicketPanelsPage: React.FC = () => {
         </div>
 
         {/* Rechte Seite: Neues Panel erstellen */}
-        <div className="w-full lg:w-[420px] lg:shrink-0">
+        <div className="w-full lg:w-[360px] lg:shrink-0">
           <div className="sticky top-6">
             <div className="rounded-2xl border border-astra-cyan/20 bg-[#15182b] p-6 shadow-2xl">
               <div className="mb-6 flex items-center gap-2">

@@ -119,7 +119,7 @@ const TicketLogPage: React.FC = () => {
     : (loading || channelsLoading ? 'Wird geladen...' : (current ? `Unbekannter Kanal (${current})` : 'Nicht konfiguriert'));
 
   return (
-    <div className="space-y-5 lg:space-y-4">
+    <div className="space-y-4 max-w-[960px]">
       <SettingsPageHeader
         heading="Ticket-Log"
         description="Konfiguriere einen Kanal, in dem Ticket-Ereignisse automatisch protokolliert werden."
@@ -147,8 +147,8 @@ const TicketLogPage: React.FC = () => {
       )}
 
       {!loading && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-4 items-start">
-          <div className="lg:col-span-8 space-y-5 lg:space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-4 items-start">
+          <div className="space-y-4 min-w-0">
             {/* Status & Konfiguration in einer Card für Kompaktheit oder eng zusammen */}
             <SettingsCard 
               header={
@@ -206,7 +206,7 @@ const TicketLogPage: React.FC = () => {
           </div>
 
           {/* Info-Card */}
-          <div className="lg:col-span-4">
+          <div>
             <SettingsCard 
               header={
                 <div className="flex items-center gap-2 text-[#8b8fad]">

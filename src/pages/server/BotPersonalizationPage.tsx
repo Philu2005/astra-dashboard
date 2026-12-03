@@ -579,7 +579,7 @@ const BotPersonalizationPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-[960px]">
       {/* Page Header */}
       <div className="flex items-center gap-4">
         <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">
@@ -604,10 +604,10 @@ const BotPersonalizationPage: React.FC = () => {
 
       {/* Two-column layout with compact, equal-height sections (left-aligned) */}
       <div className="w-full">
-        <div className="grid grid-cols-1 lg:grid-cols-[700px_380px] gap-5 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
           {/* Left: Settings */}
           <div className="space-y-4">
-            <SettingsCard className="h-full" title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
+            <SettingsCard title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
               <div className="space-y-4">
               {/* A. Nickname */}
               <div className="space-y-2">

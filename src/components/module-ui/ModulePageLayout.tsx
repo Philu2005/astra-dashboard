@@ -21,7 +21,7 @@ export const ModulePageLayout: React.FC<ModulePageLayoutProps> = ({
   className,
   children,
   twoColumns,
-  maxWidthClassName = 'max-w-[1200px]',
+  maxWidthClassName = 'max-w-[960px]',
   ...rest
 }) => {
   return (

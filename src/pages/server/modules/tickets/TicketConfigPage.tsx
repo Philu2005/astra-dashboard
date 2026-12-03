@@ -164,7 +164,7 @@ const TicketConfigPage: React.FC = () => {
   const allGroupIds = [...orderedGroupIds.filter(g => fieldsByGroup[g]), ...extraGroups];
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full max-w-[900px] space-y-5">
       <SettingsPageHeader
         heading="Ticket-Konfiguration"
         description="Verwalte die allgemeinen Einstellungen des Ticket-Systems für diesen Server."
@@ -189,9 +189,9 @@ const TicketConfigPage: React.FC = () => {
       )}
 
       {!loading && !error && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 lg:gap-4 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
           {Object.keys(config).length === 0 ? (
-            <div className="xl:col-span-2">
+            <div className="lg:col-span-2">
               <SettingsCard>
                 <div className="flex items-start gap-3 rounded-lg border border-[#2a2d4a] bg-[#13152a]/60 p-4">
                   <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#8b8fad]" />
@@ -225,7 +225,7 @@ const TicketConfigPage: React.FC = () => {
                     </p>
                   )}
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-3">
                     {fields.map(([key, value]) => {
                       const meta = getMeta(key);
                       return (

@@ -68,7 +68,7 @@ const TicketOverviewPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-[960px]">
       <SettingsPageHeader
         heading="Ticket-System"
         description="Zentrale Verwaltung und Statusübersicht deines Ticket-Systems."
@@ -92,7 +92,7 @@ const TicketOverviewPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <StatCard 
               label="Offene Tickets" 
               value={tickets.length} 
@@ -119,9 +119,9 @@ const TicketOverviewPage: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
             {/* Main Content Area */}
-            <div className="lg:col-span-8 space-y-4">
+            <div className="space-y-4 min-w-0">
               {/* Status Section */}
               <SettingsCard header={
                 <div className="flex items-center gap-2">
@@ -198,7 +198,7 @@ const TicketOverviewPage: React.FC = () => {
             </div>
 
             {/* Sidebar Info Area */}
-            <div className="lg:col-span-4 space-y-4">
+            <div className="space-y-4">
               <SettingsCard header={<span className="text-[0.85rem] font-bold uppercase tracking-widest text-[#8b8fad]">System-Info</span>}>
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
