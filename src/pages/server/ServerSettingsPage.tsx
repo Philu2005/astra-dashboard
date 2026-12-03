@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Cog, Paintbrush } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import ServerSettingsPlaceholder from './ServerSettingsPlaceholder';
+import ServerSettings from './ServerSettings.tsx';
 import BotPersonalizationPage from './BotPersonalizationPage';
 
 type SettingsTab = 'general' | 'personalization';
@@ -40,7 +40,7 @@ const ServerSettingsPage: React.FC = () => {
       </div>
 
       {/* Tab Content */}
-      {activeTab === 'general' && <ServerSettingsPlaceholder />}
+      {activeTab === 'general' && <ServerSettings />}
       {activeTab === 'personalization' && <BotPersonalizationPage />}
     </div>
   );

@@ -163,7 +163,7 @@ const PeriodSwitch: React.FC<PeriodSwitchProps> = ({
                                                        value,
                                                        onChange,
                                                    }) => (
-    <div className="flex flex-col gap-3 rounded-2xl border border-[#292e43] bg-[#111522] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <div className="flex flex-col gap-3 rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-4 shadow-astra sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#4b46c8]/25 bg-[#4b46c8]/10 text-[#a5a1ff]">
                 <CalendarDays className="h-[17px] w-[17px]" />
@@ -281,14 +281,14 @@ const StatCard: React.FC<StatCardProps> = ({
                                                color,
                                                description,
                                            }) => (
-    <div className="group relative overflow-hidden rounded-2xl border border-[#292e43] bg-[#111522] p-5 transition-all duration-200 hover:border-[#414865]">
-        <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/[0.025] blur-2xl" />
+    <div className="group relative overflow-hidden rounded-[1.05rem] border border-[#2e334a] bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] p-5 transition-all duration-300 hover:border-astra-purple/50 shadow-astra">
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)]" />
 
         <div className="relative flex items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
                 <div
                     className={cn(
-                        'flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.045]',
+                        'flex h-9 w-9 items-center justify-center rounded-xl bg-[#1d2238] border border-[#353c56] shadow-[0_12px_26px_-20px_rgba(75,70,200,0.95)] group-hover:text-astra-cyan group-hover:bg-astra-purple/18 transition-all duration-300',
                         color,
                     )}
                 >
@@ -575,7 +575,7 @@ const ActivityChart: React.FC<ActivityChartProps> = ({
 // Main page
 // -----------------------------------------------------------------------------
 
-const ServerStatsPlaceholder: React.FC = () => {
+const ServerStats: React.FC = () => {
     const { guildId } = useParams<{ guildId: string }>();
     const { user } = useAuth();
     const { selectedServer } = useServerContext();
@@ -747,4 +747,4 @@ const ServerStatsPlaceholder: React.FC = () => {
     );
 };
 
-export default ServerStatsPlaceholder;
+export default ServerStats;

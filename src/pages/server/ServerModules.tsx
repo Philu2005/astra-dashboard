@@ -3,7 +3,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { Blocks } from 'lucide-react';
 
-const ServerModulesPlaceholder: React.FC = () => {
+const ServerModules: React.FC = () => {
   return (
     <div className="space-y-5">
       <SettingsPageHeader
@@ -29,4 +29,4 @@ const ServerModulesPlaceholder: React.FC = () => {
     </div>
   );
 };
-export default ServerModulesPlaceholder;
+export default ServerModules;

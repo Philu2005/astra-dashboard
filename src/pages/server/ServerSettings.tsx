@@ -10,7 +10,7 @@ import { StyledSelect } from '@/components/ui/StyledSelect';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { StyledButton } from '@/components/ui/StyledButton';
 
-const ServerSettingsPlaceholder: React.FC = () => {
+const ServerSettings: React.FC = () => {
   // Beispielzustände (später via API verbinden)
   const [values, setValues] = useState({
     maintenance: false,
@@ -116,4 +116,4 @@ const ServerSettingsPlaceholder: React.FC = () => {
   );
 };
 
-export default ServerSettingsPlaceholder;
+export default ServerSettings;
