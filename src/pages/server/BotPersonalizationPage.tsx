@@ -789,9 +789,9 @@ const BotPersonalizationPage: React.FC = () => {
 
         {/* Two-column layout with compact, equal-height sections (left-aligned) */}
         <div className="w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-5 items-start">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,560px)_minmax(0,320px)] lg:gap-5">
             {/* Left: Settings */}
-            <div className="space-y-4">
+            <div className="w-full min-w-0 max-w-[560px] space-y-3">
               {/* Card 1: Nickname */}
               <SettingsCard title="Server-Nickname" description="Ändere den Anzeigenamen von Astra auf diesem Server.">
                 <div className="space-y-2">
@@ -812,7 +812,7 @@ const BotPersonalizationPage: React.FC = () => {
 
               {/* Card 2: Avatar & Banner */}
               <SettingsCard title="Profilbild & Banner" description="Lade ein individuelles Profilbild und Banner für diesen Server hoch.">
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(220px,0.78fr)_minmax(0,1.5fr)] lg:items-stretch">
+                <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[148px_minmax(0,1fr)]">
                   <ImageUploadArea
                       label="Profilbild hochladen"
                       // Upload-Feld selbst: KEINE Standardbilder anzeigen
@@ -850,8 +850,8 @@ const BotPersonalizationPage: React.FC = () => {
 
               {/* Card 3: Reset */}
               <SettingsCard title="Gefahrenzone" description="Setze alle Personalisierungen auf die Standardwerte zurück.">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <p className="text-[0.88rem] font-medium text-[#c1c7de]">Alles zurücksetzen</p>
                     <p className="text-[0.8rem] text-[#6b7194] mt-0.5">Setzt alles auf das normale Astra-Profil zurück.</p>
                   </div>
