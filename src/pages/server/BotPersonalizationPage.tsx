@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import { Paintbrush, Upload, Trash2, RotateCcw, Save, User, Image, AlertTriangle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { DiscordAppVerifiedAppPill } from '@/components/icons/DiscordAppVerifiedAppPill';
 import { personalizationApi, PersonalizationApiError, type OperationResult } from '@/services/personalization-api';
 import type { PersonalizationData } from '@/types/personalization';
 import { SettingsCard } from '@/components/ui/SettingsCard';
@@ -114,7 +113,7 @@ const ImageUploadArea: React.FC<ImageUploadAreaProps> = ({
                 'relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#3a4059] bg-[#0b0f1c] text-center transition-all duration-200',
                 'hover:border-[#7770ed]/70 hover:bg-[#11162a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4b46c8]/60',
                 'disabled:cursor-wait disabled:opacity-70',
-                isSquare ? 'mx-auto aspect-square w-full max-w-[280px]' : 'aspect-[5/2] min-h-[180px]',
+                isSquare ? 'mx-auto aspect-square w-full max-w-[220px]' : 'aspect-[5/2] min-h-[130px]',
             )}
         >
           {previewSrc && !imgError ? (
@@ -358,9 +357,9 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
   useEffect(() => { setBannerErr(false); }, [bannerUrl]);
 
   return (
-      <div className="w-full overflow-hidden rounded-[22px] border border-[#2a2f45]/80 bg-[#111326] shadow-[0_10px_34px_rgba(0,0,0,0.32)]">
+      <div className="rounded-2xl border border-[#2a2f45]/80 bg-[#111326] overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.3)]">
         {/* Banner */}
-        <div className="relative h-[160px] bg-gradient-to-br from-[#4b46c8]/40 to-[#1a1d35] sm:h-[172px]">
+        <div className="h-[120px] relative bg-gradient-to-br from-[#4b46c8]/40 to-[#1a1d35]">
           <img
               key={(bannerUrl || defaultBanner) + String(bannerErr)}
               src={bannerErr ? (defaultBanner as string) : (bannerUrl || (defaultBanner as string))}
@@ -371,10 +370,10 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
           />
         </div>
         {/* Avatar + Info */}
-        <div className="relative px-6 pb-6 sm:px-7">
-          <div className="relative -mt-[52px] mb-4">
-            <div className="relative h-[104px] w-[104px]">
-              <div className="h-[104px] w-[104px] overflow-hidden rounded-full border-[5px] border-[#111326] bg-[#1a1d35] shadow-[0_4px_16px_rgba(0,0,0,0.28)]">
+        <div className="relative px-5 pb-5">
+          <div className="relative -mt-[40px] mb-3">
+            <div className="relative h-[80px] w-[80px]">
+              <div className="h-[80px] w-[80px] overflow-hidden rounded-full border-[4px] border-[#111326] bg-[#1a1d35]">
                 <img
                     key={(avatarUrl || defaultAvatar) + String(avatarErr)}
                     src={avatarErr ? (defaultAvatar as string) : (avatarUrl || (defaultAvatar as string))}
@@ -385,25 +384,40 @@ const ProfilePreview: React.FC<ProfilePreviewProps> = ({ nickname, avatarUrl, ba
                 />
               </div>
               <span
-                  role="img"
-                  aria-label="Online"
+                  aria-label="Bot ist online"
                   title="Online"
-                  className="absolute bottom-[1px] right-[1px] h-[12px] w-[12px] rounded-full border-[3px] border-[#111326] bg-[#23a55a]"
+                  className="absolute bottom-0.5 right-0.5 h-[17px] w-[17px] rounded-full border-[3px] border-[#111326] bg-[#23a55a] shadow-[0_0_0_2px_rgba(35,165,90,0.16),0_0_10px_rgba(35,165,90,0.38)]"
               />
             </div>
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 whitespace-nowrap">
               <h3 className={cn(
-                  'font-semibold text-[1.2rem] leading-tight truncate',
+                  'font-semibold text-[1.1rem] leading-tight truncate',
                   dimNickname ? 'text-[#9fa8c8]' : 'text-white',
               )}>{displayName}</h3>
               {/* Ein einziges kombiniertes Badge wie gefordert: Haken + APP in einer Pill */}
-              <DiscordAppVerifiedAppPill className="h-[22px] shrink-0" />
+              <svg
+                  role="img"
+                  aria-label="Verifizierte Discord-App"
+                  viewBox="0 0 62 22"
+                  className="h-[21px] w-[59px] shrink-0 drop-shadow-[0_2px_5px_rgba(79,91,255,0.28)]"
+              >
+                <defs>
+                  <linearGradient id="astra-app-badge-gradient" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#7187ff" />
+                    <stop offset="100%" stopColor="#5865f2" />
+                  </linearGradient>
+                </defs>
+                <rect x="0.5" y="0.5" width="61" height="21" rx="10.5" fill="url(#astra-app-badge-gradient)" />
+                <rect x="0.5" y="0.5" width="61" height="21" rx="10.5" fill="none" stroke="#aab5ff" strokeOpacity="0.45" />
+                <path d="M8 11.2l2.2 2.2 4.3-4.7" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                <text x="37" y="14.1" textAnchor="middle" fill="#fff" fontSize="9.5" fontWeight="700" letterSpacing=".35">APP</text>
+              </svg>
             </div>
-            <div className="mt-4 rounded-xl border border-[#2a2f45]/60 bg-[#0a0d1a]/60 px-4 py-3.5">
-              <p className="mb-1.5 text-[0.78rem] font-semibold uppercase tracking-wide text-[#8a90ad]">Über mich</p>
-              <div className="font-sans text-[0.9rem] leading-[1.65] text-[#c1c7de]"><DiscordMarkdown content={aboutText} /></div>
+            <div className="mt-3 rounded-lg bg-[#0a0d1a]/60 border border-[#2a2f45]/50 px-3 py-2.5">
+              <p className="text-[0.78rem] font-semibold text-[#8a90ad] uppercase tracking-wide mb-1">Über mich</p>
+              <div className="text-[0.85rem] text-[#c1c7de] leading-relaxed font-sans"><DiscordMarkdown content={aboutText} /></div>
             </div>
           </div>
         </div>
@@ -771,7 +785,7 @@ const BotPersonalizationPage: React.FC = () => {
   }
 
   return (
-      <div className="mx-auto w-full max-w-[1560px] space-y-5 pb-8">
+      <div className="space-y-4 pb-8">
         {/* Page Header */}
         <div className="flex items-center gap-4">
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">
@@ -794,11 +808,11 @@ const BotPersonalizationPage: React.FC = () => {
             />
         )}
 
-        {/* Ausgewogenes Desktop-Layout: breite Einstellungen + ausreichend große Vorschau */}
+        {/* Two-column layout with compact, equal-height sections (left-aligned) */}
         <div className="w-full">
-          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(380px,440px)] lg:gap-6 xl:gap-7">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,590px)_minmax(0,340px)] lg:gap-5">
             {/* Left: Settings */}
-            <div className="w-full min-w-0 space-y-5">
+            <div className="w-full min-w-0 max-w-[590px] space-y-3">
               {/* Card 1: Nickname */}
               <SettingsCard title="Server-Nickname" description="Ändere den Anzeigenamen von Astra auf diesem Server.">
                 <div className="space-y-2">
@@ -819,7 +833,7 @@ const BotPersonalizationPage: React.FC = () => {
 
               {/* Card 2: Avatar & Banner */}
               <SettingsCard title="Profilbild & Banner" description="Lade ein individuelles Profilbild und Banner für diesen Server hoch.">
-                <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-[280px_minmax(0,1fr)]">
+                <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-[184px_minmax(0,1fr)]">
                   <ImageUploadArea
                       label="Profilbild hochladen"
                       // Upload-Feld selbst: KEINE Standardbilder anzeigen
@@ -875,9 +889,9 @@ const BotPersonalizationPage: React.FC = () => {
             </div>
 
             {/* Right: Preview (no outer card) */}
-            <div className="flex h-full min-w-0 flex-col">
+            <div className="flex flex-col h-full">
               <p className="text-[0.82rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">Live-Vorschau</p>
-              <div className="flex min-w-0 flex-1 flex-col">
+              <div className="flex-1 flex flex-col">
                 <ProfilePreview
                     nickname={previewNickname}
                     avatarUrl={previewAvatar}
