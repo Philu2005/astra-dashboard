@@ -82,7 +82,7 @@ export const AutoroleTab: React.FC<AutoroleTabProps> = ({ guildId, userId }) => 
   if (error || !config) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <AlertTriangle className="h-10 w-10 text-rose-400" />
+        <AlertTriangle className="h-8 w-8 text-rose-400" />
         <p className="text-[#c1c7de] text-center max-w-md">{error || 'Ein unbekannter Fehler ist aufgetreten.'}</p>
       </div>
     );

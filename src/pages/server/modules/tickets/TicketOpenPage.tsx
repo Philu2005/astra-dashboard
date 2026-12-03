@@ -69,7 +69,7 @@ const TicketOpenPage: React.FC = () => {
   }, [guildId]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Offene Tickets"
         description="Übersicht über alle aktuell offenen Tickets auf diesem Server."
@@ -79,12 +79,12 @@ const TicketOpenPage: React.FC = () => {
 
       {loading && (
         <SettingsCard>
-          <div className="text-[0.95rem] text-[#c1c7de]">Wird geladen…</div>
+          <div className="text-[0.85rem] text-[#c1c7de]">Wird geladen…</div>
         </SettingsCard>
       )}
       {error && (
         <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.95rem] text-red-200">{error}</div>
+          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
         </SettingsCard>
       )}
 
@@ -98,7 +98,7 @@ const TicketOpenPage: React.FC = () => {
           {tickets.length === 0 ? (
             <div className="flex items-start gap-3 rounded-lg border border-[#2a2d4a] bg-[#13152a]/60 p-4">
               <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#8b8fad]" />
-              <p className="text-[0.9rem] leading-relaxed text-[#8b8fad]">
+              <p className="text-[0.82rem] leading-relaxed text-[#8b8fad]">
                 Keine offenen Tickets vorhanden.
               </p>
             </div>
@@ -109,7 +109,7 @@ const TicketOpenPage: React.FC = () => {
                   key={ticket.channel_id || i}
                   className="flex flex-col gap-2 rounded-lg border border-[#2a2d4a] bg-[#13152a]/60 p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
-                  <div className="flex flex-wrap items-center gap-3 text-[0.9rem]">
+                  <div className="flex flex-wrap items-center gap-3 text-[0.82rem]">
                     {ticket.channel_id && (
                       <span className="flex items-center gap-1 text-[#c1c7de]">
                         <Hash className="h-4 w-4 text-[#8b8fad]" />

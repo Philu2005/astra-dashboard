@@ -247,7 +247,7 @@ const AutomodPage: React.FC = () => {
   const sortedRules = useMemo(() => [...rules].sort((a, b) => a.warns - b.warns), [rules]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="AutoMod"
         description="Konfiguriere die automatischen Moderationsfunktionen für deinen Server. Regeln legen fest, welche Aktion bei einer bestimmten Anzahl von Verwarnungen ausgeführt wird."
@@ -260,12 +260,12 @@ const AutomodPage: React.FC = () => {
 
       {loading && (
         <SettingsCard>
-          <div className="text-[0.95rem] text-[#c1c7de]">Wird geladen…</div>
+          <div className="text-[0.85rem] text-[#c1c7de]">Wird geladen…</div>
         </SettingsCard>
       )}
       {error && (
         <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.95rem] text-red-200">{error}</div>
+          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
         </SettingsCard>
       )}
 
@@ -303,7 +303,7 @@ const AutomodPage: React.FC = () => {
               >
                 <div className="space-y-2">
                   {sortedRules.length === 0 && (
-                    <div className="rounded-md border border-dashed border-border bg-secondary p-4 text-[0.95rem] text-muted-foreground text-center">
+                    <div className="rounded-md border border-dashed border-border bg-secondary p-4 text-[0.85rem] text-muted-foreground text-center">
                       Noch keine Regeln vorhanden. Füge oben deine erste Regel hinzu, um automatische Moderationsaktionen zu aktivieren.
                     </div>
                   )}
@@ -540,7 +540,7 @@ const AutomodPage: React.FC = () => {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between min-w-0">
                   <div className="flex items-center gap-3 shrink-0">
                     <StyledSwitch checked={capsEnabled} onChange={(v) => setCapsEnabled(v)} />
-                    <span className="text-[0.9rem] text-muted-foreground">Erkennung aktivieren</span>
+                    <span className="text-[0.82rem] text-muted-foreground">Erkennung aktivieren</span>
                   </div>
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="text-[0.85rem] text-muted-foreground truncate flex-shrink">Schwelle (%)</span>

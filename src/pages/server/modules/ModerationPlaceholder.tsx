@@ -5,7 +5,7 @@ import { ShieldCheck } from 'lucide-react';
 
 const ModerationPlaceholder: React.FC = () => {
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Moderation"
         description="Die Moderationskonfiguration (AutoMod, Verwarnungen, Modlog) wird in Phase 4 implementiert. Diese Seite ist ein vorbereiteter Zielort aus der Modulübersicht."
@@ -18,7 +18,7 @@ const ModerationPlaceholder: React.FC = () => {
         </div>
       }>
         <div className="h-24 rounded-lg border border-dashed border-[#2a2f45] bg-[#0f1220]/60 flex items-center justify-center">
-          <p className="text-[0.95rem] text-[#6b7194]">Nutze die Unternavigation, um AutoMod, Verwarnungen oder Modlog zu konfigurieren.</p>
+          <p className="text-[0.85rem] text-[#6b7194]">Nutze die Unternavigation, um AutoMod, Verwarnungen oder Modlog zu konfigurieren.</p>
         </div>
       </SettingsCard>
     </div>

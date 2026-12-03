@@ -174,28 +174,28 @@ const TicketConfigPage: React.FC = () => {
 
       {loading && (
         <SettingsCard>
-          <div className="text-[0.95rem] text-[#c1c7de]">Wird geladen…</div>
+          <div className="text-[0.85rem] text-[#c1c7de]">Wird geladen…</div>
         </SettingsCard>
       )}
       {error && (
         <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.95rem] text-red-200">{error}</div>
+          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
         </SettingsCard>
       )}
       {info && !dirty && (
         <SettingsCard>
-          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-[0.95rem] text-emerald-200">{info}</div>
+          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-[0.85rem] text-emerald-200">{info}</div>
         </SettingsCard>
       )}
 
       {!loading && !error && (
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 lg:gap-6 items-start">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 lg:gap-4 items-start">
           {Object.keys(config).length === 0 ? (
             <div className="xl:col-span-2">
               <SettingsCard>
                 <div className="flex items-start gap-3 rounded-lg border border-[#2a2d4a] bg-[#13152a]/60 p-4">
                   <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#8b8fad]" />
-                  <p className="text-[0.9rem] leading-relaxed text-[#8b8fad]">
+                  <p className="text-[0.82rem] leading-relaxed text-[#8b8fad]">
                     Keine Konfigurationsfelder verfügbar. Die Konfiguration wird von der Astra-API bereitgestellt.
                   </p>
                 </div>
@@ -234,7 +234,7 @@ const TicketConfigPage: React.FC = () => {
                           className="rounded-lg border border-[#2a2d4a]/60 bg-[#13152a]/40 p-4 space-y-2 flex flex-col justify-between"
                         >
                           <div>
-                            <label className="block text-[0.9rem] font-medium text-[#dbe3ff]">
+                            <label className="block text-[0.82rem] font-medium text-[#dbe3ff]">
                               {meta.label}
                             </label>
                             {meta.description && (

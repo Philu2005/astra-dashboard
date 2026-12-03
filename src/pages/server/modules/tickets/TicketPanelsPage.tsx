@@ -376,7 +376,7 @@ const TicketPanelsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Ticket-Panels"
         description="Verwalte und veröffentliche Ticket-Panels in Discord-Kanälen."
@@ -386,19 +386,19 @@ const TicketPanelsPage: React.FC = () => {
 
       {/* Toast */}
       {toast && (
-        <div className={`rounded-lg border p-3 text-[0.9rem] animate-in fade-in slide-in-from-top-2 duration-300 ${toast.type === 'ok' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-red-500/40 bg-red-500/10 text-red-200'}`}>
+        <div className={`rounded-lg border p-3 text-[0.82rem] animate-in fade-in slide-in-from-top-2 duration-300 ${toast.type === 'ok' ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200' : 'border-red-500/40 bg-red-500/10 text-red-200'}`}>
           {toast.msg}
         </div>
       )}
 
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         {/* Linke Seite: Bestehende Panels */}
-        <div className="flex-1 min-w-0 space-y-6">
+        <div className="flex-1 min-w-0 space-y-4">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-astra-purple/10 text-astra-purple">
               <LayoutGrid className="h-5 w-5" />
             </div>
-            <h2 className="text-xl font-bold text-white">Bestehende Panels</h2>
+            <h2 className="text-base font-semibold text-white">Bestehende Panels</h2>
           </div>
 
           {/* Statistik-Leiste */}
@@ -410,9 +410,9 @@ const TicketPanelsPage: React.FC = () => {
                 { label: 'Kanäle', value: new Set(panels.map(p => p.channel_id).filter(Boolean)).size, icon: Hash },
                 { label: 'Rollen', value: new Set(panels.map(p => p.support_role_id).filter(Boolean)).size, icon: Shield },
               ].map(s => (
-                <div key={s.label} className="rounded-xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] p-4 text-center">
+                <div key={s.label} className="rounded-xl border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] p-3 text-center">
                   <s.icon className="mx-auto mb-2 h-4 w-4 text-astra-accent" />
-                  <p className="text-2xl font-bold text-white leading-tight">{s.value}</p>
+                  <p className="text-lg font-semibold text-white leading-tight">{s.value}</p>
                   <p className="text-[0.65rem] text-[#8b8fad] uppercase tracking-[0.1em] font-medium">{s.label}</p>
                 </div>
               ))}
@@ -422,7 +422,7 @@ const TicketPanelsPage: React.FC = () => {
           {/* Ladezustand & Fehler */}
           {loading && (
             <SettingsCard>
-              <div className="flex items-center gap-2 text-[0.95rem] text-[#c1c7de]">
+              <div className="flex items-center gap-2 text-[0.85rem] text-[#c1c7de]">
                 <Loader2 className="h-4 w-4 animate-spin" /> Panels werden geladen…
               </div>
             </SettingsCard>
@@ -430,16 +430,16 @@ const TicketPanelsPage: React.FC = () => {
 
           {error && (
             <SettingsCard>
-              <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.95rem] text-red-200">{error}</div>
+              <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
             </SettingsCard>
           )}
 
           {/* Panel-Liste */}
           {!loading && !error && panels.length === 0 && (
             <SettingsCard>
-              <div className="py-8 text-center">
-                <LayoutPanelTop className="mx-auto mb-3 h-10 w-10 text-[#3a3f5c]" />
-                <p className="text-[0.95rem] text-[#8b8fad]">Noch keine Ticket-Panels vorhanden.</p>
+              <div className="py-5 text-center">
+                <LayoutPanelTop className="mx-auto mb-3 h-8 w-8 text-[#3a3f5c]" />
+                <p className="text-[0.85rem] text-[#8b8fad]">Noch keine Ticket-Panels vorhanden.</p>
                 <p className="mt-1 text-[0.85rem] text-[#6b7094]">Erstelle dein erstes Panel auf der rechten Seite.</p>
               </div>
             </SettingsCard>
@@ -474,7 +474,7 @@ const TicketPanelsPage: React.FC = () => {
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 space-y-1.5 flex-1">
                           <div className="flex items-center gap-2">
-                            <p className="text-[0.95rem] font-medium text-white truncate">
+                            <p className="text-[0.85rem] font-medium text-white truncate">
                               {panel.title || 'Ticket-Panel'}
                             </p>
                             <StatusBadge tone={st.tone} text={st.text} />
@@ -540,8 +540,8 @@ const TicketPanelsPage: React.FC = () => {
                     >
                       <div className="overflow-hidden">
                         <div className="px-5 pb-6 pt-2 border-t border-[#2a2f45]/50">
-                          <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10 pt-4">
-                            <div className="flex-1 min-w-0 space-y-6">
+                          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6 pt-4">
+                            <div className="flex-1 min-w-0 space-y-4">
                               <FieldGroup label="Discord-Zuweisung">
                                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                                   <DiscordSelect
@@ -623,7 +623,7 @@ const TicketPanelsPage: React.FC = () => {
                 <h3 className="text-lg font-semibold text-white">Neues Panel</h3>
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-4">
                 <FieldGroup label="Discord-Zuweisung">
                   <div className="space-y-3">
                     <ModuleChannelSelect
@@ -742,8 +742,8 @@ const TicketPanelsPage: React.FC = () => {
               <h3 className="text-lg font-semibold text-white">Neues Panel</h3>
               <button type="button" onClick={() => setShowCreate(false)} className="text-[#8b8fad] hover:text-white p-1"><X className="h-6 w-6" /></button>
             </div>
-            <div className="grid max-h-[70vh] sm:max-h-[78vh] grid-cols-1 gap-6 overflow-y-auto p-4 sm:p-5 lg:grid-cols-[1fr_280px]">
-              <div className="space-y-6">
+            <div className="grid max-h-[70vh] sm:max-h-[78vh] grid-cols-1 gap-4 overflow-y-auto p-4 sm:p-4 lg:grid-cols-[1fr_280px]">
+              <div className="space-y-4">
                 <FieldGroup label="Discord‑Zuweisungen">
                   <div className="space-y-4">
                     <ModuleChannelSelect

@@ -1,6 +1,6 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Pipette, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, Pipette, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type HSV = {
@@ -119,6 +119,7 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
 
   const [hsv, setHsv] = useState<HSV>(() => colorToHsv(currentColor));
   const [hexInput, setHexInput] = useState(currentColor.slice(1));
+  const [expanded, setExpanded] = useState(false);
 
   const saturationRef = useRef<HTMLDivElement>(null);
 
@@ -132,7 +133,6 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       [hsv.h]
   );
 
-  // External value changes must update the picker.
   useEffect(() => {
     const normalized = normalizeHex(value ?? '');
 
@@ -198,111 +198,35 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
       'linear-gradient(90deg, #ff0000 0%, #ffff00 16.66%, #00ff00 33.33%, #00ffff 50%, #0000ff 66.66%, #ff00ff 83.33%, #ff0000 100%)';
 
   return (
-      <div className={cn('w-full space-y-4', className)}>
+      <div className={cn('w-full space-y-3', className)}>
         {label && (
             <div className="flex items-center justify-between">
-              <label className="text-sm font-semibold text-[#dce0f5]">
+              <label className="text-xs font-semibold text-[#dce0f5]">
                 {label}
               </label>
 
               <button
                   type="button"
                   onClick={handleReset}
-                  className="flex items-center gap-1.5 text-xs text-[#858ca8] transition-colors hover:text-white"
+                  className="flex items-center gap-1 text-[11px] text-[#858ca8] transition-colors hover:text-white"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
+                <RotateCcw className="h-3 w-3" />
                 Zurücksetzen
               </button>
             </div>
         )}
 
-        <div className="rounded-xl border border-[#292e46] bg-[#111522] p-4 shadow-lg shadow-black/10">
-          {/* Saturation and brightness */}
-          <div
-              ref={saturationRef}
-              role="application"
-              aria-label="Farbintensität und Helligkeit auswählen"
-              className="relative h-44 w-full cursor-crosshair touch-none overflow-hidden rounded-lg border border-white/5"
-              style={{
-                backgroundColor: hueColor,
-                backgroundImage:
-                    'linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)',
-              }}
-              onPointerDown={(event) => {
-                event.currentTarget.setPointerCapture(event.pointerId);
-                updateSaturation(event);
-              }}
-              onPointerMove={(event) => {
-                if (event.buttons === 1) updateSaturation(event);
-              }}
-          >
+        <div className="rounded-xl border border-[#292e46] bg-[#111522] p-3 shadow-lg shadow-black/10">
+          {/* Aktuelle Farbe + Hex-Eingabe (kompakt, immer sichtbar) */}
+          <div className="flex items-center gap-2.5">
             <div
-                className="pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[2.5px] border-white shadow-[0_0_0_2px_rgba(0,0,0,0.25),0_2px_8px_rgba(0,0,0,0.5)]"
-                style={{
-                  left: `${hsv.s * 100}%`,
-                  top: `${(1 - hsv.v) * 100}%`,
-                }}
-            />
-          </div>
-
-          {/* Hue slider */}
-          <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs font-medium text-[#9299b5]">
-              Farbton
-            </span>
-              <span className="font-mono text-xs text-[#7de3ff]">
-              {Math.round(hsv.h * 360)}°
-            </span>
-            </div>
-
-            <div className="relative h-3 rounded-full" style={{ background: hueBackground }}>
-              <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.001}
-                  value={hsv.h}
-                  onChange={(event) =>
-                      updateColor({
-                        ...hsv,
-                        h: Number(event.target.value),
-                      })
-                  }
-                  aria-label="Farbton"
-                  className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full bg-transparent
-                [&::-webkit-slider-thumb]:h-5
-                [&::-webkit-slider-thumb]:w-5
-                [&::-webkit-slider-thumb]:appearance-none
-                [&::-webkit-slider-thumb]:rounded-full
-                [&::-webkit-slider-thumb]:border-[2.5px
-                [&::-webkit-slider-thumb]:border-white
-                [&::-webkit-slider-thumb]:bg-transparent
-                [&::-webkit-slider-thumb]:shadow-[0_1px_5px_rgba(0,0,0,0.5)]
-                [&::-moz-range-thumb]:h-4
-                [&::-moz-range-thumb]:w-4
-                [&::-moz-range-thumb]:rounded-full
-                [&::-moz-range-thumb]:border-2
-                [&::-moz-range-thumb]:border-white
-                [&::-moz-range-thumb]:bg-transparent"
-              />
-            </div>
-          </div>
-
-          {/* Color value */}
-          <div className="mt-5 flex items-center gap-3">
-            <div
-                className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-white/10 shadow-[0_0_18px_rgba(75,70,200,0.15)]"
+                className="h-9 w-9 shrink-0 rounded-lg border border-white/10 shadow-sm"
                 style={{ backgroundColor: hex }}
             />
 
             <div className="min-w-0 flex-1">
-              <label className="mb-1 block text-[11px] font-medium uppercase tracking-wider text-[#7e86a5]">
-                HEX-Farbcode
-              </label>
-
-              <div className="flex h-9 items-center rounded-lg border border-[#30364f] bg-[#0b0e18] px-3 transition-colors focus-within:border-[#4b46c8] focus-within:ring-2 focus-within:ring-[#4b46c8]/20">
-                <span className="mr-1 text-sm text-[#747c9c]">#</span>
+              <div className="flex h-8 items-center rounded-lg border border-[#30364f] bg-[#0b0e18] px-2.5 transition-colors focus-within:border-[#4b46c8] focus-within:ring-1 focus-within:ring-[#4b46c8]/20">
+                <span className="mr-1 text-xs text-[#747c9c]">#</span>
                 <input
                     value={hexInput}
                     onChange={(event) => handleHexChange(event.target.value)}
@@ -310,61 +234,131 @@ export const ColorPicker: React.FC<ColorPickerProps> = ({
                     maxLength={6}
                     spellCheck={false}
                     aria-label="HEX-Farbcode eingeben"
-                    className="w-full bg-transparent font-mono text-sm font-medium uppercase text-[#e1e5f7] outline-none placeholder:text-[#535b79]"
+                    className="w-full bg-transparent font-mono text-xs font-medium uppercase text-[#e1e5f7] outline-none placeholder:text-[#535b79]"
                     placeholder="4B46C8"
                 />
-
                 {hexInput.length === 6 && normalizeHex(hexInput) && (
-                    <Check className="h-4 w-4 shrink-0 text-[#7de3ff]" />
+                    <Check className="h-3.5 w-3.5 shrink-0 text-[#7de3ff]" />
                 )}
               </div>
             </div>
-
-            <div className="hidden text-right sm:block">
-            <span className="block text-[10px] uppercase tracking-wider text-[#7e86a5]">
-              Vorschau
-            </span>
-              <span className="font-mono text-xs font-medium uppercase text-[#c5cbe2]">
-              {hex}
-            </span>
-            </div>
           </div>
 
-          {/* Presets */}
-          <div className="mt-5 border-t border-[#292e46] pt-4">
-            <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-medium text-[#9299b5]">
-              Schnellfarben
-            </span>
-              <Pipette className="h-3.5 w-3.5 text-[#737b9b]" />
-            </div>
+          {/* Schnellfarben (immer sichtbar) */}
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {PRESETS.map((preset) => {
+              const selected = hex.toLowerCase() === preset.toLowerCase();
 
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((preset) => {
-                const selected = hex.toLowerCase() === preset.toLowerCase();
-
-                return (
-                    <button
-                        key={preset}
-                        type="button"
-                        onClick={() => updateColor(colorToHsv(preset))}
-                        aria-label={`Farbe ${preset} auswählen`}
-                        aria-pressed={selected}
-                        className={cn(
-                            'flex h-8 w-8 items-center justify-center rounded-full border transition-all duration-150',
-                            'hover:scale-110 hover:border-white/70',
-                            selected
-                                ? 'scale-110 border-[#7de3ff] ring-2 ring-[#7de3ff]/25'
-                                : 'border-white/10'
-                        )}
-                        style={{ backgroundColor: preset }}
-                    >
-                      {selected && (
-                          <Check className="h-4 w-4 text-white drop-shadow-md" />
+              return (
+                  <button
+                      key={preset}
+                      type="button"
+                      onClick={() => updateColor(colorToHsv(preset))}
+                      aria-label={`Farbe ${preset} auswählen`}
+                      aria-pressed={selected}
+                      className={cn(
+                          'flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-150',
+                          'hover:scale-110 hover:border-white/60',
+                          selected
+                              ? 'scale-110 border-[#7de3ff] ring-2 ring-[#7de3ff]/25'
+                              : 'border-white/10'
                       )}
-                    </button>
-                );
-              })}
+                      style={{ backgroundColor: preset }}
+                  >
+                    {selected && (
+                        <Check className="h-3 w-3 text-white drop-shadow-md" />
+                    )}
+                  </button>
+              );
+            })}
+          </div>
+
+          {/* Aufklapp-Button für erweiterten Picker */}
+          <button
+              type="button"
+              onClick={() => setExpanded(!expanded)}
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#292e46] bg-[#0d1020] py-1.5 text-[11px] font-medium text-[#858ca8] transition-colors hover:border-[#3a4060] hover:text-[#c1c7de]"
+          >
+            <Pipette className="h-3 w-3" />
+            Eigene Farbe wählen
+            <ChevronDown className={cn('h-3 w-3 transition-transform duration-200', expanded && 'rotate-180')} />
+          </button>
+
+          {/* Erweiterter Picker (aufklappbar) */}
+          <div
+              className={cn(
+                  'grid transition-all duration-200 ease-out',
+                  expanded ? 'mt-3 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+              )}
+          >
+            <div className="overflow-hidden">
+              {/* Saturation/Brightness */}
+              <div
+                  ref={saturationRef}
+                  role="application"
+                  aria-label="Farbintensität und Helligkeit auswählen"
+                  className="relative h-36 w-full cursor-crosshair touch-none overflow-hidden rounded-lg border border-white/5"
+                  style={{
+                    backgroundColor: hueColor,
+                    backgroundImage:
+                        'linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)',
+                  }}
+                  onPointerDown={(event) => {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    updateSaturation(event);
+                  }}
+                  onPointerMove={(event) => {
+                    if (event.buttons === 1) updateSaturation(event);
+                  }}
+              >
+                <div
+                    className="pointer-events-none absolute h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1.5px_rgba(0,0,0,0.3),0_1px_4px_rgba(0,0,0,0.5)]"
+                    style={{
+                      left: `${hsv.s * 100}%`,
+                      top: `${(1 - hsv.v) * 100}%`,
+                    }}
+                />
+              </div>
+
+              {/* Hue slider */}
+              <div className="mt-3">
+                <div className="mb-1 flex items-center justify-between">
+                  <span className="text-[10px] font-medium text-[#9299b5]">Farbton</span>
+                  <span className="font-mono text-[10px] text-[#7de3ff]">{Math.round(hsv.h * 360)}°</span>
+                </div>
+
+                <div className="relative h-2.5 rounded-full" style={{ background: hueBackground }}>
+                  <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.001}
+                      value={hsv.h}
+                      onChange={(event) =>
+                          updateColor({
+                            ...hsv,
+                            h: Number(event.target.value),
+                          })
+                      }
+                      aria-label="Farbton"
+                      className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-full bg-transparent
+                      [&::-webkit-slider-thumb]:h-4
+                      [&::-webkit-slider-thumb]:w-4
+                      [&::-webkit-slider-thumb]:appearance-none
+                      [&::-webkit-slider-thumb]:rounded-full
+                      [&::-webkit-slider-thumb]:border-2
+                      [&::-webkit-slider-thumb]:border-white
+                      [&::-webkit-slider-thumb]:bg-transparent
+                      [&::-webkit-slider-thumb]:shadow-[0_1px_4px_rgba(0,0,0,0.5)]
+                      [&::-moz-range-thumb]:h-3.5
+                      [&::-moz-range-thumb]:w-3.5
+                      [&::-moz-range-thumb]:rounded-full
+                      [&::-moz-range-thumb]:border-2
+                      [&::-moz-range-thumb]:border-white
+                      [&::-moz-range-thumb]:bg-transparent"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -199,7 +199,7 @@ const WarningsPage: React.FC = () => {
   }, [warns, members]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Verwarnungs-Management"
         description="Überblicken und verwalten Sie alle aktiven Verwarnungen auf Ihrem Server. Hier können Sie einzelne Fehltritte korrigieren oder die Historie ganzer Benutzer bereinigen."
@@ -216,8 +216,8 @@ const WarningsPage: React.FC = () => {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2 space-y-4">
           <SettingsCard>
             <div className="flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -349,10 +349,10 @@ const WarningsPage: React.FC = () => {
                           <img 
                             src={members[userId].avatar_url!} 
                             alt="" 
-                            className="h-10 w-10 rounded-full border border-[#2a2f45] object-cover"
+                            className="h-8 w-8 rounded-full border border-[#2a2f45] object-cover"
                           />
                         ) : (
-                          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#1a1e33] border border-[#2a2f45] text-[#cbd4ff]">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1a1e33] border border-[#2a2f45] text-[#cbd4ff]">
                             <User className="h-5 w-5" />
                           </div>
                         )}
@@ -401,7 +401,7 @@ const WarningsPage: React.FC = () => {
                               <div className="flex flex-wrap items-center gap-2 text-[0.8rem] text-[#9ca2be]">
                                 <span className="font-mono text-[0.7rem] bg-[#1a1e33] px-1 rounded border border-[#2a2f45] shrink-0">ID: {String(w.warnId).slice(-8)}</span>
                               </div>
-                              <p className="text-[0.95rem] leading-relaxed text-[#dbe3ff] break-words">
+                              <p className="text-[0.85rem] leading-relaxed text-[#dbe3ff] break-words">
                                 {w.reason || <span className="italic opacity-30 text-[#9ca2be]">Kein Grund angegeben</span>}
                               </p>
                             </div>
@@ -440,12 +440,12 @@ const WarningsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-4">
           <SettingsCard header={<div className="flex items-center gap-2"><Shield className="h-4 w-4 text-[#7c83ac]" /><span>Moderations-Status</span></div>}>
              <div className="space-y-4">
                <div className="rounded-lg bg-[#14182d] border border-[#2a2f45] p-4">
                  <div className="text-sm text-[#9ca2be] mb-1">Auslastung</div>
-                 <div className="text-2xl font-bold text-[#dbe3ff]">{count}</div>
+                 <div className="text-lg font-semibold text-[#dbe3ff]">{count}</div>
                  <div className="mt-2 h-1.5 w-full rounded-full bg-[#0a0c14] overflow-hidden">
                     <div 
                       className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-1000" 

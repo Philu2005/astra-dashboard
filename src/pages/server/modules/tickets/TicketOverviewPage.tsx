@@ -68,7 +68,7 @@ const TicketOverviewPage: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Ticket-System"
         description="Zentrale Verwaltung und Statusübersicht deines Ticket-Systems."
@@ -80,17 +80,17 @@ const TicketOverviewPage: React.FC = () => {
         <div className="flex h-64 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
           <div className="flex flex-col items-center gap-3">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
-            <span className="text-[#8b8fad] text-[0.9rem]">Übersicht wird geladen...</span>
+            <span className="text-[#8b8fad] text-[0.82rem]">Übersicht wird geladen...</span>
           </div>
         </div>
       ) : error ? (
         <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-[0.95rem] text-red-200">
+          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-[0.85rem] text-red-200">
             {error}
           </div>
         </SettingsCard>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Quick Stats */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard 
@@ -119,9 +119,9 @@ const TicketOverviewPage: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Main Content Area */}
-            <div className="lg:col-span-8 space-y-6">
+            <div className="lg:col-span-8 space-y-4">
               {/* Status Section */}
               <SettingsCard header={
                 <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ const TicketOverviewPage: React.FC = () => {
                         tickets.length > 0 ? "bg-emerald-400 shadow-emerald-400/50" : "bg-[#3a3d5a] shadow-transparent"
                       )} />
                       <div>
-                        <p className="text-[0.95rem] font-medium text-white">Ticket-Aufkommen</p>
+                        <p className="text-[0.85rem] font-medium text-white">Ticket-Aufkommen</p>
                         <p className="text-[0.85rem] text-[#8b8fad]">
                           {tickets.length === 0 ? "Momentan sind keine Tickets offen." : `${tickets.length} Ticket(s) erfordern Aufmerksamkeit.`}
                         </p>
@@ -155,7 +155,7 @@ const TicketOverviewPage: React.FC = () => {
                         activePanels.length > 0 ? "bg-emerald-400 shadow-emerald-400/50" : "bg-amber-400 shadow-amber-400/50"
                       )} />
                       <div>
-                        <p className="text-[0.95rem] font-medium text-white">Panel-Verfügbarkeit</p>
+                        <p className="text-[0.85rem] font-medium text-white">Panel-Verfügbarkeit</p>
                         <p className="text-[0.85rem] text-[#8b8fad]">
                           {activePanels.length} von {panels.length} Panels sind in Discord aktiv.
                         </p>
@@ -198,26 +198,26 @@ const TicketOverviewPage: React.FC = () => {
             </div>
 
             {/* Sidebar Info Area */}
-            <div className="lg:col-span-4 space-y-6">
+            <div className="lg:col-span-4 space-y-4">
               <SettingsCard header={<span className="text-[0.85rem] font-bold uppercase tracking-widest text-[#8b8fad]">System-Info</span>}>
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-astra-purple/10 text-astra-purple border border-astra-purple/20">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-astra-purple/10 text-astra-purple border border-astra-purple/20">
                       <Shield className="h-5 w-5" />
                     </div>
                     <div>
                       <p className="text-[0.75rem] uppercase tracking-wider text-[#8b8fad] font-bold">Support-Bereitschaft</p>
-                      <p className="text-[0.9rem] text-[#dbe3ff]">{activePanels.length > 0 ? 'Bereit für Anfragen' : 'Keine Panels aktiv'}</p>
+                      <p className="text-[0.82rem] text-[#dbe3ff]">{activePanels.length > 0 ? 'Bereit für Anfragen' : 'Keine Panels aktiv'}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-astra-cyan/10 text-astra-cyan border border-astra-cyan/20">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-astra-cyan/10 text-astra-cyan border border-astra-cyan/20">
                       <Hash className="h-5 w-5" />
                     </div>
                     <div>
                       <p className="text-[0.75rem] uppercase tracking-wider text-[#8b8fad] font-bold">Logging-Kanal</p>
-                      <p className="text-[0.9rem] text-[#dbe3ff] truncate max-w-[180px]">{logChannel ? `Kanal: ${logChannel}` : 'Nicht konfiguriert'}</p>
+                      <p className="text-[0.82rem] text-[#dbe3ff] truncate max-w-[180px]">{logChannel ? `Kanal: ${logChannel}` : 'Nicht konfiguriert'}</p>
                     </div>
                   </div>
                 </div>
@@ -226,7 +226,7 @@ const TicketOverviewPage: React.FC = () => {
               <div className="rounded-2xl border border-astra-purple/20 bg-astra-purple/5 p-5">
                 <div className="flex items-center gap-2 mb-3 text-astra-purple">
                   <LayoutDashboard className="h-5 w-5" />
-                  <h4 className="font-bold text-[0.95rem]">Tipp</h4>
+                  <h4 className="font-bold text-[0.85rem]">Tipp</h4>
                 </div>
                 <p className="text-[0.85rem] leading-relaxed text-[#8fa1c6]">
                   Nutze das Ticket-Logging, um alle Transkripte und Aktionen für später zu sichern. Dies erhöht die Transparenz in deinem Team.
@@ -253,7 +253,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, icon, trend }) => (
   <div className="relative overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-5 shadow-sm transition-all hover:border-[#3a4060]">
     <div className="flex items-start justify-between">
       <div className={cn(
-        "flex h-10 w-10 items-center justify-center rounded-xl border",
+        "flex h-8 w-8 items-center justify-center rounded-xl border",
         trend === 'active' ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" :
         trend === 'warning' ? "bg-amber-500/10 border-amber-500/20 text-amber-400" :
         "bg-[#1a1f33] border-[#2a2f45] text-[#8b8fad]"
@@ -262,7 +262,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, icon, trend }) => (
       </div>
     </div>
     <div className="mt-4">
-      <p className="text-2xl font-bold text-white leading-tight">{value}</p>
+      <p className="text-lg font-semibold text-white leading-tight">{value}</p>
       <p className="text-[0.75rem] font-medium uppercase tracking-wider text-[#8b8fad] mt-1">{label}</p>
     </div>
     {/* Decorative element */}

@@ -112,7 +112,7 @@ const ModlogPage: React.FC = () => {
   const currentChannelName = channels.find(c => c.id === current)?.name || current;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <SettingsPageHeader
         heading="Modlog"
         description="Das Modlog protokolliert automatisch Moderationsereignisse in einem festgelegten Discord-Kanal. So behältst du den Überblick über alle Moderationsaktionen auf deinem Server."
@@ -122,17 +122,17 @@ const ModlogPage: React.FC = () => {
 
       {loading && (
         <SettingsCard>
-          <div className="text-[0.95rem] text-[#c1c7de]">Wird geladen…</div>
+          <div className="text-[0.85rem] text-[#c1c7de]">Wird geladen…</div>
         </SettingsCard>
       )}
       {error && (
         <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.95rem] text-red-200">{error}</div>
+          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
         </SettingsCard>
       )}
       {info && (
         <SettingsCard>
-          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-[0.95rem] text-emerald-200">{info}</div>
+          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-[0.85rem] text-emerald-200">{info}</div>
         </SettingsCard>
       )}
 
@@ -210,7 +210,7 @@ const ModlogPage: React.FC = () => {
             }>
               <div className="space-y-4">
                 <div>
-                  <h4 className="text-[0.9rem] font-medium text-white mb-1">Was wird protokolliert?</h4>
+                  <h4 className="text-[0.82rem] font-medium text-white mb-1">Was wird protokolliert?</h4>
                   <p className="text-[0.85rem] text-muted-foreground">
                     Das Modlog zeichnet Moderationsereignisse auf, die durch Astra oder Moderatoren ausgelöst werden. Dazu gehören insbesondere:
                   </p>

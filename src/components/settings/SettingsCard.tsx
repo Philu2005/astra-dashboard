@@ -7,9 +7,9 @@ export interface SettingsCardProps extends React.HTMLAttributes<HTMLDivElement> 
   size?: 'sm' | 'md';
 }
 
-export const SettingsCard: React.FC<SettingsCardProps> = ({ className, header, footer, children, size = 'md', ...props }) => {
-  const headerPad = size === 'sm' ? 'px-3 py-2 sm:px-4 sm:py-3' : 'px-4 py-3 sm:px-5 sm:py-4';
-  const bodyPad = size === 'sm' ? 'px-3 py-2 sm:px-4 sm:py-3' : 'px-4 py-3 sm:px-5 sm:py-4';
+export const SettingsCard: React.FC<SettingsCardProps> = ({ className, header, footer, children, size = 'sm', ...props }) => {
+  const headerPad = size === 'sm' ? 'px-3 py-1.5 sm:px-3.5 sm:py-2' : 'px-4 py-3 sm:px-5 sm:py-4';
+  const bodyPad = size === 'sm' ? 'px-3 py-2 sm:px-3.5 sm:py-2.5' : 'px-4 py-3 sm:px-5 sm:py-4';
   const footerPad = headerPad;
   return (
     <div

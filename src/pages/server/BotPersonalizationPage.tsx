@@ -569,7 +569,7 @@ const BotPersonalizationPage: React.FC = () => {
   if (loadError && !data) {
     return (
       <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <AlertTriangle className="h-10 w-10 text-rose-400" />
+        <AlertTriangle className="h-8 w-8 text-rose-400" />
         <p className="text-[#c1c7de] text-center max-w-md">{loadError}</p>
         <StyledButton variant="secondary" onClick={() => guildId && loadData(guildId)}>
           Erneut versuchen
@@ -579,7 +579,7 @@ const BotPersonalizationPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Page Header */}
       <div className="flex items-center gap-4">
         <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-[#4b46c8]/15 border border-[#4b46c8]/30">
@@ -587,7 +587,7 @@ const BotPersonalizationPage: React.FC = () => {
         </div>
         <div>
           <h1 className="text-[1.4rem] font-bold text-white leading-tight">Bot-Personalisierer</h1>
-          <p className="text-[0.9rem] text-[#9fa8c8] mt-0.5">
+          <p className="text-[0.82rem] text-[#9fa8c8] mt-0.5">
             So heißt und so sieht Astra nur auf diesem Server aus – auf anderen bleibt alles, wie es ist.
           </p>
         </div>
@@ -606,9 +606,9 @@ const BotPersonalizationPage: React.FC = () => {
       <div className="w-full">
         <div className="grid grid-cols-1 lg:grid-cols-[700px_380px] gap-5 items-stretch">
           {/* Left: Settings */}
-          <div className="space-y-6">
+          <div className="space-y-4">
             <SettingsCard className="h-full" title="Einstellungen" description="Passe den Bot-Auftritt auf diesem Server an.">
-              <div className="space-y-6">
+              <div className="space-y-4">
               {/* A. Nickname */}
               <div className="space-y-2">
                 <label className="text-[0.88rem] font-medium text-[#c1c7de]">Name auf diesem Server</label>

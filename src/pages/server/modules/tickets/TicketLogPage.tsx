@@ -119,7 +119,7 @@ const TicketLogPage: React.FC = () => {
     : (loading || channelsLoading ? 'Wird geladen...' : (current ? `Unbekannter Kanal (${current})` : 'Nicht konfiguriert'));
 
   return (
-    <div className="space-y-5 lg:space-y-6">
+    <div className="space-y-5 lg:space-y-4">
       <SettingsPageHeader
         heading="Ticket-Log"
         description="Konfiguriere einen Kanal, in dem Ticket-Ereignisse automatisch protokolliert werden."
@@ -129,7 +129,7 @@ const TicketLogPage: React.FC = () => {
 
       {loading && (
         <SettingsCard>
-          <div className="flex items-center gap-3 text-[0.95rem] text-[#c1c7de]">
+          <div className="flex items-center gap-3 text-[0.85rem] text-[#c1c7de]">
             <div className="h-4 w-4 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
             Lade Konfiguration...
           </div>
@@ -137,18 +137,18 @@ const TicketLogPage: React.FC = () => {
       )}
       {error && (
         <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.95rem] text-red-200">{error}</div>
+          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-[0.85rem] text-red-200">{error}</div>
         </SettingsCard>
       )}
       {info && !dirty && (
         <SettingsCard>
-          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-[0.95rem] text-emerald-200">{info}</div>
+          <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 p-3 text-[0.85rem] text-emerald-200">{info}</div>
         </SettingsCard>
       )}
 
       {!loading && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-          <div className="lg:col-span-8 space-y-5 lg:space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-4 items-start">
+          <div className="lg:col-span-8 space-y-5 lg:space-y-4">
             {/* Status & Konfiguration in einer Card für Kompaktheit oder eng zusammen */}
             <SettingsCard 
               header={
@@ -166,9 +166,9 @@ const TicketLogPage: React.FC = () => {
                 </div>
               }
             >
-              <div className="space-y-6">
+              <div className="space-y-4">
                 {isActive && current && (
-                  <div className="flex items-center gap-2 rounded-lg border border-[#2a2d4a] bg-[#13152a]/60 px-4 py-3 text-[0.9rem]">
+                  <div className="flex items-center gap-2 rounded-lg border border-[#2a2d4a] bg-[#13152a]/60 px-4 py-3 text-[0.82rem]">
                     <Hash className="h-4 w-4 text-astra-accent" />
                     <span className="text-[#8b8fad]">Aktuell konfiguriert: <span className="text-[#dbe3ff] font-medium">{currentChannelName}</span></span>
                   </div>
@@ -215,7 +215,7 @@ const TicketLogPage: React.FC = () => {
                 </div>
               }
             >
-              <div className="space-y-4 text-[0.9rem] leading-relaxed text-[#8b8fad]">
+              <div className="space-y-4 text-[0.82rem] leading-relaxed text-[#8b8fad]">
                 <p>
                   Der Ticket-Log protokolliert automatisch wichtige Ereignisse für maximale Transparenz:
                 </p>
