@@ -1,4 +1,4 @@
-import { ShieldCheck, Settings2, FileWarning, NotebookPen, Ticket, LayoutPanelTop, Inbox, BookOpen, LayoutDashboard } from 'lucide-react';
+import { ShieldCheck, Settings2, FileWarning, NotebookPen, Ticket, LayoutPanelTop, Inbox, BookOpen, LayoutDashboard, UserPlus } from 'lucide-react';
 
 // Module categories are derived from actually available functionality.
 // Per project constraints, only "Moderation" is guaranteed and verified.
@@ -67,6 +67,35 @@ export const modulesRegistry: ModuleMeta[] = [
         name: 'Ticket-Log',
         path: 'log',
         icon: BookOpen,
+      },
+    ],
+  },
+  {
+    key: 'roles',
+    name: 'Rollen-Management',
+    description:
+      'Verwalte automatische Rollenzuweisungen und erstelle Reaction-Role Panels.',
+    category: 'Verwaltung',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/roles`,
+    icon: UserPlus,
+    subpages: [
+      {
+        id: 'overview',
+        name: 'Übersicht',
+        path: 'overview',
+        icon: LayoutDashboard,
+      },
+      {
+        id: 'autorole',
+        name: 'Autorole',
+        path: 'autorole',
+        icon: UserPlus,
+      },
+      {
+        id: 'reactionroles',
+        name: 'Reactionroles',
+        path: 'reactionroles',
+        icon: LayoutPanelTop,
       },
     ],
   },

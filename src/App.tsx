@@ -38,6 +38,7 @@ import TicketPanelsPage from '@/pages/server/modules/tickets/TicketPanelsPage';
 import TicketOpenPage from '@/pages/server/modules/tickets/TicketOpenPage';
 import TicketLogPage from '@/pages/server/modules/tickets/TicketLogPage';
 import TicketOverviewPage from '@/pages/server/modules/tickets/TicketOverviewPage';
+import RolesModulePage from '@/pages/server/modules/roles/RolesModulePage';
 // Dev-only preview page for module UI (guarded by import.meta.env.DEV in routes)
 // Dev-Modulvorschau wurde entfernt – keine Import mehr
 
@@ -288,6 +289,16 @@ const router = createBrowserRouter([
               { path: 'panels', element: <TicketPanelsPage /> },
               { path: 'open', element: <TicketOpenPage /> },
               { path: 'log', element: <TicketLogPage /> },
+            ],
+          },
+          {
+            path: 'modules/roles',
+            element: <ModuleLayout moduleKey="roles" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <RolesModulePage /> },
+              { path: 'autorole', element: <RolesModulePage /> },
+              { path: 'reactionroles', element: <RolesModulePage /> },
             ],
           },
           { path: 'permissions', element: <ServerPermissionsPlaceholder /> },
