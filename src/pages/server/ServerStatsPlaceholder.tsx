@@ -1,11 +1,25 @@
+
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
-import { Users, MessageSquare, Mic, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
+import {
+  Users,
+  MessageSquare,
+  Mic,
+  Loader2,
+  AlertTriangle,
+  RefreshCw,
+  TrendingUp,
+} from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useServerContext } from '@/contexts/ServerContext';
-import { serverStatsApi, type ServerStats30d, type DailyStats } from '@/services/server-stats-api';
+import {
+  serverStatsApi,
+  type ServerStats30d,
+  type DailyStats,
+} from '@/services/server-stats-api';
 import { apiClient } from '@/lib/api-client';
+import { cn } from '@/lib/utils';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -16,79 +30,436 @@ import {
   Tooltip,
 } from 'recharts';
 
-// Lückenlose 30-Tage-Reihe erzeugen
+// -----------------------------------------------------------------------------
+// Configuration
+// -----------------------------------------------------------------------------
+
+const CHART_COLORS = {
+  messages: {
+    main: '#7de3ff',
+    secondary: '#4b46c8',
+    glow: 'rgba(125, 227, 255, 0.22)',
+    fill: 'url(#messagesGradient)',
+  },
+  voice: {
+    main: '#a78bfa',
+    secondary: '#4b46c8',
+    glow: 'rgba(167, 139, 250, 0.22)',
+    fill: 'url(#voiceGradient)',
+  },
+};
+
+const CHART_TEXT = '#777e9b';
+const CHART_GRID = 'rgba(139, 148, 180, 0.10)';
+
+// -----------------------------------------------------------------------------
+// Date and number helpers
+// -----------------------------------------------------------------------------
+
+const getLocalDateKey = (date: Date): string => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+};
+
 const fillDailyData = (daily: DailyStats[]): DailyStats[] => {
-  const map = new Map(daily.map(d => [d.date, d]));
+  const map = new Map(daily.map((entry) => [entry.date, entry]));
   const result: DailyStats[] = [];
   const now = new Date();
+
   for (let i = 29; i >= 0; i--) {
-    const d = new Date(now);
-    d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
-    result.push(map.get(key) ?? { date: key, messages: 0, voice_minutes: 0 });
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+
+    const key = getLocalDateKey(date);
+
+    result.push(
+        map.get(key) ?? {
+          date: key,
+          messages: 0,
+          voice_minutes: 0,
+        },
+    );
   }
+
   return result;
 };
 
-const formatDateLabel = (date: string) => {
-  try {
-    const d = new Date(date + 'T00:00:00');
-    return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
-  } catch {
-    return date;
-  }
+const formatDateLabel = (date: string): string => {
+  const parsed = new Date(`${date}T00:00:00`);
+
+  if (Number.isNaN(parsed.getTime())) return date;
+
+  return parsed.toLocaleDateString('de-DE', {
+    day: '2-digit',
+    month: '2-digit',
+  });
 };
 
 const formatVoiceTime = (minutes: number): string => {
-  if (minutes < 60) return `${minutes} Min.`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (m === 0) return `${h.toLocaleString('de-DE')} Std.`;
-  return `${h.toLocaleString('de-DE')} Std. ${m} Min.`;
+  if (minutes < 60) return `${minutes.toLocaleString('de-DE')} Min.`;
+
+  const hours = Math.floor(minutes / 60);
+  const remainingMinutes = minutes % 60;
+
+  if (remainingMinutes === 0) {
+    return `${hours.toLocaleString('de-DE')} Std.`;
+  }
+
+  return `${hours.toLocaleString('de-DE')} Std. ${remainingMinutes} Min.`;
 };
 
-// Custom Tooltip
-const CustomTooltip = ({ active, payload, label, type }: any) => {
+const formatCompactNumber = (value: number): string => {
+  if (value >= 1000000) {
+    return `${(value / 1000000).toLocaleString('de-DE', {
+      maximumFractionDigits: 1,
+    })} Mio.`;
+  }
+
+  if (value >= 1000) {
+    return `${(value / 1000).toLocaleString('de-DE', {
+      maximumFractionDigits: 1,
+    })}k`;
+  }
+
+  return value.toLocaleString('de-DE');
+};
+
+// -----------------------------------------------------------------------------
+// Custom chart tooltip
+// -----------------------------------------------------------------------------
+
+interface ChartTooltipProps {
+  active?: boolean;
+  payload?: Array<{
+    value?: number;
+  }>;
+  label?: string;
+  type: 'messages' | 'voice';
+}
+
+const ChartTooltip: React.FC<ChartTooltipProps> = ({
+                                                     active,
+                                                     payload,
+                                                     label,
+                                                     type,
+                                                   }) => {
   if (!active || !payload?.length) return null;
-  const value = payload[0]?.value ?? 0;
-  const color = type === 'messages' ? '#a78bfa' : '#34d399';
-  const glowColor = type === 'messages' ? 'rgba(167,139,250,0.25)' : 'rgba(52,211,153,0.25)';
+
+  const value = Number(payload[0]?.value ?? 0);
+  const isMessages = type === 'messages';
+  const color = isMessages
+      ? CHART_COLORS.messages.main
+      : CHART_COLORS.voice.main;
+
   return (
-    <div
-      className="rounded-xl border bg-[#0d1017]/95 backdrop-blur-md px-4 py-3"
-      style={{
-        borderColor: `${color}40`,
-        boxShadow: `0 8px 32px ${glowColor}, 0 0 0 1px ${color}15`,
-      }}
-    >
-      <p className="text-[0.7rem] text-[#7a7f9a] mb-1.5 uppercase tracking-wider font-semibold">{formatDateLabel(label as string)}</p>
-      <div className="flex items-center gap-2.5">
-        <div className="w-2.5 h-2.5 rounded-full shadow-lg" style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }} />
-        <p className="text-[1.05rem] font-bold text-white">
-          {type === 'messages'
-            ? `${(value as number).toLocaleString('de-DE')} Nachrichten`
-            : formatVoiceTime(value as number)}
+      <div className="min-w-[180px] rounded-xl border border-[#343951] bg-[#111522]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
+        <p className="mb-2 text-[0.7rem] font-semibold uppercase tracking-wider text-[#7d849f]">
+          {label ? formatDateLabel(label) : ''}
         </p>
+
+        <div className="flex items-center gap-2.5">
+        <span
+            className="h-2.5 w-2.5 shrink-0 rounded-full"
+            style={{
+              backgroundColor: color,
+              boxShadow: `0 0 10px ${color}`,
+            }}
+        />
+
+          <span className="text-sm font-semibold text-white">
+          {isMessages
+              ? `${value.toLocaleString('de-DE')} Nachrichten`
+              : formatVoiceTime(value)}
+        </span>
+        </div>
       </div>
-    </div>
   );
 };
 
-// Stat Card
-const StatCard: React.FC<{ title: string; value: React.ReactNode; icon: React.ElementType; color: string }> = ({ title, value, icon: Icon, color }) => (
-  <div className="rounded-xl border border-[#2a2f45] bg-[#111522] p-4">
-    <div className="flex items-center gap-2 mb-2">
-      <Icon className={`h-4 w-4 ${color}`} />
-      <span className="text-[0.75rem] font-medium text-[#8b8fad] uppercase tracking-wider">{title}</span>
+// -----------------------------------------------------------------------------
+// Statistic card
+// -----------------------------------------------------------------------------
+
+interface StatCardProps {
+  title: string;
+  value: React.ReactNode;
+  icon: React.ElementType;
+  color: string;
+  description: string;
+}
+
+const StatCard: React.FC<StatCardProps> = ({
+                                             title,
+                                             value,
+                                             icon: Icon,
+                                             color,
+                                             description,
+                                           }) => (
+    <div className="group relative overflow-hidden rounded-2xl border border-[#292e43] bg-[#111522] p-5 transition-all duration-200 hover:border-[#414865]">
+      <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/[0.025] blur-2xl transition-opacity group-hover:opacity-100" />
+
+      <div className="relative flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className={cn('flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.045]', color)}>
+            <Icon className="h-[18px] w-[18px]" />
+          </div>
+
+          <span className="truncate text-[0.78rem] font-medium text-[#9299b4]">
+          {title}
+        </span>
+        </div>
+
+        <TrendingUp className="h-4 w-4 shrink-0 text-[#59617e]" />
+      </div>
+
+      <div className="relative mt-4">
+        <p className="text-[1.65rem] font-bold tracking-tight text-white">
+          {value}
+        </p>
+        <p className="mt-1 text-[0.73rem] text-[#666e8a]">
+          {description}
+        </p>
+      </div>
     </div>
-    <p className="text-2xl font-bold text-white">{value}</p>
-  </div>
 );
+
+// -----------------------------------------------------------------------------
+// Reusable chart card
+// -----------------------------------------------------------------------------
+
+interface ActivityChartProps {
+  title: string;
+  description: string;
+  data: DailyStats[];
+  dataKey: 'messages' | 'voice_minutes';
+  type: 'messages' | 'voice';
+  icon: React.ElementType;
+  gradientId: string;
+  color: string;
+  glow: string;
+  formatValue: (value: number) => string;
+}
+
+const ActivityChart: React.FC<ActivityChartProps> = ({
+                                                       title,
+                                                       description,
+                                                       data,
+                                                       dataKey,
+                                                       type,
+                                                       icon: Icon,
+                                                       gradientId,
+                                                       color,
+                                                       glow,
+                                                       formatValue,
+                                                     }) => {
+  const total = data.reduce((sum, entry) => sum + entry[dataKey], 0);
+  const average = data.length > 0 ? total / data.length : 0;
+  const hasActivity = total > 0;
+
+  return (
+      <section className="min-w-0 overflow-hidden rounded-2xl border border-[#292e43] bg-[#11131d] shadow-[0_8px_32px_rgba(0,0,0,0.12)]">
+        {/* Chart header */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#292e43]/80 px-5 py-5 sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                style={{
+                  color,
+                  borderColor: `${color}25`,
+                  backgroundColor: `${color}10`,
+                }}
+            >
+              <Icon className="h-[19px] w-[19px]" />
+            </div>
+
+            <div className="min-w-0">
+              <h3 className="truncate text-[0.95rem] font-semibold text-[#e5e9f8]">
+                {title}
+              </h3>
+              <p className="mt-0.5 text-[0.74rem] text-[#747c98]">
+                {description}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#343951]/80 bg-[#1a1d2b] px-3 py-1.5">
+          <span className="text-[0.7rem] font-medium text-[#9299b4]">
+            Letzte 30 Tage
+          </span>
+          </div>
+        </div>
+
+        {/* Chart summary */}
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 px-5 pb-1 pt-5 sm:px-6">
+          <div>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-[#737b98]">
+              Gesamt
+            </p>
+            <p className="mt-1 text-xl font-bold tracking-tight text-white">
+              {formatValue(total)}
+            </p>
+          </div>
+
+          <div className="h-9 w-px bg-[#343951]/70" />
+
+          <div>
+            <p className="text-[0.68rem] font-semibold uppercase tracking-wider text-[#737b98]">
+              Tagesdurchschnitt
+            </p>
+            <p className="mt-1 text-xl font-semibold tracking-tight text-[#c2c9df]">
+              {formatValue(average)}
+            </p>
+          </div>
+
+          <div className="ml-auto flex items-center gap-2">
+          <span
+              className="h-2 w-2 rounded-full"
+              style={{
+                backgroundColor: color,
+                boxShadow: `0 0 8px ${glow}`,
+              }}
+          />
+            <span className="text-[0.73rem] text-[#8d95af]">
+            {type === 'messages' ? 'Nachrichten' : 'Sprachzeit'}
+          </span>
+          </div>
+        </div>
+
+        {/* Chart */}
+        <div className="px-3 pb-5 pt-4 sm:px-5">
+          <div className="h-[290px] w-full sm:h-[320px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart
+                  data={data}
+                  margin={{
+                    top: 12,
+                    right: 12,
+                    left: 0,
+                    bottom: 0,
+                  }}
+              >
+                <defs>
+                  <linearGradient
+                      id={gradientId}
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                  >
+                    <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+                    <stop offset="55%" stopColor={color} stopOpacity={0.10} />
+                    <stop offset="100%" stopColor={color} stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+
+                <CartesianGrid
+                    stroke={CHART_GRID}
+                    strokeDasharray="3 5"
+                    vertical={false}
+                />
+
+                <XAxis
+                    dataKey="date"
+                    tickFormatter={formatDateLabel}
+                    tick={{
+                      fontSize: 10,
+                      fill: CHART_TEXT,
+                    }}
+                    axisLine={{
+                      stroke: '#343951',
+                      strokeOpacity: 0.65,
+                    }}
+                    tickLine={false}
+                    tickMargin={12}
+                    interval="preserveStartEnd"
+                    minTickGap={30}
+                />
+
+                <YAxis
+                    tick={{
+                      fontSize: 10,
+                      fill: CHART_TEXT,
+                    }}
+                    axisLine={false}
+                    tickLine={false}
+                    tickMargin={10}
+                    width={48}
+                    allowDecimals={false}
+                    domain={[
+                      0,
+                      (max: number) => Math.max(max, type === 'messages' ? 4 : 5),
+                    ]}
+                    tickFormatter={(value: number) =>
+                        type === 'messages'
+                            ? formatCompactNumber(value)
+                            : value >= 60
+                                ? `${Math.floor(value / 60)}h`
+                                : `${value}m`
+                    }
+                />
+
+                <Tooltip
+                    content={<ChartTooltip type={type} />}
+                    cursor={{
+                      stroke: color,
+                      strokeOpacity: 0.35,
+                      strokeWidth: 1,
+                      strokeDasharray: '4 4',
+                    }}
+                    animationDuration={150}
+                />
+
+                <Area
+                    type="monotone"
+                    dataKey={dataKey}
+                    stroke={color}
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill={`url(#${gradientId})`}
+                    fillOpacity={1}
+                    dot={false}
+                    activeDot={{
+                      r: 5,
+                      fill: color,
+                      stroke: '#11131d',
+                      strokeWidth: 3,
+                      style: {
+                        filter: `drop-shadow(0 0 6px ${glow})`,
+                      },
+                    }}
+                    isAnimationActive
+                    animationDuration={900}
+                    animationEasing="ease-out"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          {!hasActivity && (
+              <div className="mt-1 flex items-center justify-center">
+                <p className="text-[0.72rem] text-[#666e8a]">
+                  Noch keine Aktivität in diesem Zeitraum
+                </p>
+              </div>
+          )}
+        </div>
+      </section>
+  );
+};
+
+// -----------------------------------------------------------------------------
+// Main page
+// -----------------------------------------------------------------------------
 
 const ServerStatsPlaceholder: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const { user } = useAuth();
   const { selectedServer } = useServerContext();
+
   const [stats, setStats] = useState<ServerStats30d | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -96,203 +467,135 @@ const ServerStatsPlaceholder: React.FC = () => {
 
   const load = () => {
     if (!guildId || !user) return;
+
     setLoading(true);
     setError(null);
-    serverStatsApi.getStats30d(guildId, user.id)
-      .then(setStats)
-      .catch((e: any) => setError(e?.message || 'Fehler beim Laden der Statistiken.'))
-      .finally(() => setLoading(false));
+
+    serverStatsApi
+        .getStats30d(guildId, user.id)
+        .then(setStats)
+        .catch((e: any) => {
+          setError(e?.message || 'Fehler beim Laden der Statistiken.');
+        })
+        .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, [guildId, user]);
+  useEffect(() => {
+    load();
+  }, [guildId, user]);
 
-  // Membercount vom Server-Endpoint laden
+  // Member count from server endpoint
   useEffect(() => {
     if (!guildId) return;
-    apiClient.get(`/servers/${guildId}`)
-      .then(async (res) => {
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data?.server?.memberCount != null) {
-          setServerMemberCount(data.server.memberCount);
-        }
-      })
-      .catch(() => {});
+
+    apiClient
+        .get(`/servers/${guildId}`)
+        .then(async (res) => {
+          if (!res.ok) return;
+
+          const data = await res.json();
+
+          if (data?.server?.memberCount != null) {
+            setServerMemberCount(data.server.memberCount);
+          }
+        })
+        .catch(() => {});
   }, [guildId]);
 
   const daily = stats ? fillDailyData(stats.daily) : [];
 
   return (
-    <div className="space-y-5">
-      <SettingsPageHeader
-        heading="Server-Statistiken"
-        description="Übersicht über Mitglieder, Nachrichten und Voice-Aktivität der letzten 30 Tage."
-      />
+      <div className="space-y-6">
+        <SettingsPageHeader
+            heading="Server-Statistiken"
+            description="Übersicht über Mitglieder, Nachrichten und Voice-Aktivität der letzten 30 Tage."
+        />
 
-      {loading ? (
-        <div className="flex items-center justify-center gap-3 py-20 text-[#6b7194]">
-          <Loader2 className="h-6 w-6 animate-spin" />
-          <span className="text-[0.85rem]">Statistiken werden geladen…</span>
-        </div>
-      ) : error ? (
-        <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-5 text-center">
-          <AlertTriangle className="h-6 w-6 text-red-400 mx-auto mb-2" />
-          <p className="text-[0.85rem] text-red-300 mb-3">{error}</p>
-          <button
-            onClick={load}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1a1d35] text-[0.82rem] text-[#c1c7de] hover:bg-[#222640] transition-colors"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Erneut versuchen
-          </button>
-        </div>
-      ) : (
-        <>
-          {/* Stat-Kacheln */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <StatCard
-              title="Mitglieder"
-              value={(serverMemberCount ?? selectedServer?.memberCount ?? stats?.members ?? 0).toLocaleString('de-DE')}
-              icon={Users}
-              color="text-[#7de3ff]"
-            />
-            <StatCard
-              title="Nachrichten (30 Tage)"
-              value={(stats?.messages_30d ?? 0).toLocaleString('de-DE')}
-              icon={MessageSquare}
-              color="text-[#a78bfa]"
-            />
-            <StatCard
-              title="Voice-Zeit (30 Tage)"
-              value={formatVoiceTime(stats?.voice_minutes_30d ?? 0)}
-              icon={Mic}
-              color="text-[#34d399]"
-            />
-          </div>
-
-          {/* Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Nachrichten-Chart */}
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#0d1017] overflow-hidden">
-              <div className="flex items-center gap-2 px-5 py-3.5 border-b border-[#2a2f45]/60 bg-[#111522]/50">
-                <MessageSquare className="h-4 w-4 text-[#a78bfa]" />
-                <span className="font-semibold text-[0.9rem] text-[#dbe3ff]">Nachrichten</span>
-                <span className="ml-auto text-[0.72rem] text-[#555a73]">Letzte 30 Tage</span>
-              </div>
-              <div className="p-4 pt-2">
-                <div className="h-[340px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={daily} margin={{ top: 12, right: 12, left: -10, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="msgGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#a78bfa" stopOpacity={0.5} />
-                          <stop offset="40%" stopColor="#a78bfa" stopOpacity={0.2} />
-                          <stop offset="100%" stopColor="#a78bfa" stopOpacity={0} />
-                        </linearGradient>
-                        <filter id="msgGlow">
-                          <feGaussianBlur stdDeviation="3" result="blur" />
-                          <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                          </feMerge>
-                        </filter>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e2235" vertical={false} />
-                      <XAxis
-                        dataKey="date"
-                        tickFormatter={formatDateLabel}
-                        tick={{ fontSize: 11, fill: '#555a73' }}
-                        axisLine={{ stroke: '#1e2235' }}
-                        tickLine={false}
-                        interval="preserveStartEnd"
-                        minTickGap={40}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 11, fill: '#555a73' }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={45}
-                        tickFormatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v)}
-                      />
-                      <Tooltip content={<CustomTooltip type="messages" />} cursor={{ stroke: '#a78bfa', strokeOpacity: 0.15, strokeWidth: 1, strokeDasharray: '4 4' }} />
-                      <Area
-                        type="monotone"
-                        dataKey="messages"
-                        stroke="#a78bfa"
-                        strokeWidth={3}
-                        fill="url(#msgGrad)"
-                        dot={false}
-                        activeDot={{ r: 6, fill: '#a78bfa', stroke: '#0d1017', strokeWidth: 3, style: { filter: 'drop-shadow(0 0 6px rgba(167,139,250,0.6))' } }}
-                        style={{ filter: 'drop-shadow(0 0 4px rgba(167,139,250,0.35))' }}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
+        {loading ? (
+            <div className="flex items-center justify-center gap-3 py-20 text-[#7d849f]">
+              <Loader2 className="h-6 w-6 animate-spin text-[#7de3ff]" />
+              <span className="text-[0.85rem]">Statistiken werden geladen…</span>
             </div>
+        ) : error ? (
+            <div className="rounded-2xl border border-red-500/20 bg-red-500/[0.06] p-6 text-center">
+              <AlertTriangle className="mx-auto mb-3 h-7 w-7 text-red-400" />
+              <p className="mb-4 text-[0.85rem] text-red-300">{error}</p>
 
-            {/* Voice-Chart */}
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#0d1017] overflow-hidden">
-              <div className="flex items-center gap-2 px-5 py-3.5 border-b border-[#2a2f45]/60 bg-[#111522]/50">
-                <Mic className="h-4 w-4 text-[#34d399]" />
-                <span className="font-semibold text-[0.9rem] text-[#dbe3ff]">Voice-Aktivität</span>
-                <span className="ml-auto text-[0.72rem] text-[#555a73]">Letzte 30 Tage</span>
-              </div>
-              <div className="p-4 pt-2">
-                <div className="h-[340px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={daily} margin={{ top: 12, right: 12, left: -10, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="voiceGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#34d399" stopOpacity={0.5} />
-                          <stop offset="40%" stopColor="#34d399" stopOpacity={0.2} />
-                          <stop offset="100%" stopColor="#34d399" stopOpacity={0} />
-                        </linearGradient>
-                        <filter id="voiceGlow">
-                          <feGaussianBlur stdDeviation="3" result="blur" />
-                          <feMerge>
-                            <feMergeNode in="blur" />
-                            <feMergeNode in="SourceGraphic" />
-                          </feMerge>
-                        </filter>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#1e2235" vertical={false} />
-                      <XAxis
-                        dataKey="date"
-                        tickFormatter={formatDateLabel}
-                        tick={{ fontSize: 11, fill: '#555a73' }}
-                        axisLine={{ stroke: '#1e2235' }}
-                        tickLine={false}
-                        interval="preserveStartEnd"
-                        minTickGap={40}
-                      />
-                      <YAxis
-                        tick={{ fontSize: 11, fill: '#555a73' }}
-                        axisLine={false}
-                        tickLine={false}
-                        width={45}
-                        tickFormatter={(v: number) => v >= 60 ? `${Math.floor(v / 60)}h` : `${v}m`}
-                      />
-                      <Tooltip content={<CustomTooltip type="voice" />} cursor={{ stroke: '#34d399', strokeOpacity: 0.15, strokeWidth: 1, strokeDasharray: '4 4' }} />
-                      <Area
-                        type="monotone"
-                        dataKey="voice_minutes"
-                        stroke="#34d399"
-                        strokeWidth={3}
-                        fill="url(#voiceGrad)"
-                        dot={false}
-                        activeDot={{ r: 6, fill: '#34d399', stroke: '#0d1017', strokeWidth: 3, style: { filter: 'drop-shadow(0 0 6px rgba(52,211,153,0.6))' } }}
-                        style={{ filter: 'drop-shadow(0 0 4px rgba(52,211,153,0.35))' }}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
+              <button
+                  onClick={load}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#343951] bg-[#1a1d2b] px-4 py-2.5 text-[0.82rem] font-medium text-[#c1c7de] transition-colors hover:border-[#4b46c8] hover:bg-[#222640]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                Erneut versuchen
+              </button>
             </div>
-          </div>
-        </>
-      )}
-    </div>
+        ) : (
+            <>
+              {/* Statistic cards */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <StatCard
+                    title="Mitglieder"
+                    value={(
+                        serverMemberCount ??
+                        selectedServer?.memberCount ??
+                        stats?.members ??
+                        0
+                    ).toLocaleString('de-DE')}
+                    icon={Users}
+                    color="text-[#7de3ff]"
+                    description="Aktuelle Servergröße"
+                />
+
+                <StatCard
+                    title="Nachrichten"
+                    value={(stats?.messages_30d ?? 0).toLocaleString('de-DE')}
+                    icon={MessageSquare}
+                    color="text-[#7de3ff]"
+                    description="Gesendet in den letzten 30 Tagen"
+                />
+
+                <StatCard
+                    title="Voice-Zeit"
+                    value={formatVoiceTime(stats?.voice_minutes_30d ?? 0)}
+                    icon={Mic}
+                    color="text-[#a78bfa]"
+                    description="Gesamte Sprachaktivität"
+                />
+              </div>
+
+              {/* Separate activity charts */}
+              <div className="grid grid-cols-1 gap-5">
+                <ActivityChart
+                    title="Nachrichtenaktivität"
+                    description="Nachrichten pro Tag im zeitlichen Verlauf"
+                    data={daily}
+                    dataKey="messages"
+                    type="messages"
+                    icon={MessageSquare}
+                    gradientId="messagesGradient"
+                    color={CHART_COLORS.messages.main}
+                    glow={CHART_COLORS.messages.glow}
+                    formatValue={(value) =>
+                        `${Math.round(value).toLocaleString('de-DE')}`
+                    }
+                />
+
+                <ActivityChart
+                    title="Voice-Aktivität"
+                    description="Sprachzeit pro Tag im zeitlichen Verlauf"
+                    data={daily}
+                    dataKey="voice_minutes"
+                    type="voice"
+                    icon={Mic}
+                    gradientId="voiceGradient"
+                    color={CHART_COLORS.voice.main}
+                    glow={CHART_COLORS.voice.glow}
+                    formatValue={formatVoiceTime}
+                />
+              </div>
+            </>
+        )}
+      </div>
   );
 };
 
