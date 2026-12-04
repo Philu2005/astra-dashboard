@@ -117,7 +117,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
   return (
     <aside
       className={cn(
-        'w-[278px] h-screen bg-layout-sidebar/98 border-r border-layout-divider flex flex-col fixed left-0 top-0 z-[65] transition-transform duration-300 backdrop-blur-xl shadow-[20px_0_44px_-28px_rgba(0,0,0,0.95)]',
+        'w-[278px] h-[100dvh] bg-layout-sidebar/98 border-r border-layout-divider flex flex-col fixed left-0 top-0 z-[65] transition-transform duration-300 backdrop-blur-xl shadow-[20px_0_44px_-28px_rgba(0,0,0,0.95)]',
         isDesktop ? 'translate-x-0' : (isOpen ? 'translate-x-0' : '-translate-x-full')
       )}
       aria-hidden={!isDesktop && !isOpen}
@@ -196,7 +196,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
       </div>
 
       {/* Footer – dezent, ganz unten */}
-      <div className="px-4 py-4 border-t border-layout-divider bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
+      <div className="px-4 pt-4 pb-[max(env(safe-area-inset-bottom),1rem)] border-t border-layout-divider bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
         {/* Invite Button */}
         <a
           href={inviteUrl || '#'}

@@ -68,7 +68,7 @@ export const GlobalSidebar: React.FC = () => {
   return (
     <aside
       className={cn(
-        'w-[278px] h-screen bg-layout-sidebar/98 border-r border-layout-divider flex flex-col fixed left-0 top-0 z-[65] backdrop-blur-xl shadow-[20px_0_44px_-28px_rgba(0,0,0,0.95)] transition-transform duration-300',
+        'w-[278px] h-[100dvh] bg-layout-sidebar/98 border-r border-layout-divider flex flex-col fixed left-0 top-0 z-[65] backdrop-blur-xl shadow-[20px_0_44px_-28px_rgba(0,0,0,0.95)] transition-transform duration-300',
         isDesktop ? 'translate-x-0' : (isOpen ? 'translate-x-0' : '-translate-x-full')
       )}
       aria-hidden={!isDesktop && !isOpen}
@@ -104,7 +104,7 @@ export const GlobalSidebar: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="px-5 py-5 border-t border-layout-divider space-y-4 bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
+      <div className="px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] border-t border-layout-divider space-y-4 bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
         <a
           href={inviteUrl || '#'}
           target="_blank"
@@ -118,6 +118,16 @@ export const GlobalSidebar: React.FC = () => {
         >
           Astra einladen
         </a>
+
+        {/* Dezente Footer-Links (wie nach Serverauswahl) */}
+        <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 justify-center">
+          <Link to="/docs" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Docs</Link>
+          <Link to="/status" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Status</Link>
+          <Link to="/updates" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Updates</Link>
+          <Link to="/datenschutz" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Datenschutz</Link>
+          <Link to="/impressum" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Impressum</Link>
+          <Link to="/nutzungsbedingungen" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">AGB</Link>
+        </div>
         <div className="flex items-center justify-between rounded-xl border border-layout-divider bg-layout-hover px-3 py-2.5 text-[11px] text-[#9ca2be]">
           <span className="font-semibold">v3.2.0</span>
           <div className="flex items-center gap-2">
