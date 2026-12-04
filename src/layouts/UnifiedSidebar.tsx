@@ -185,6 +185,7 @@ export const UnifiedSidebar: React.FC = () => {
   const selectedServer = serverCtx?.selectedServer ?? null;
   const { user } = useAuth();
   const isAdmin = user?.id === '789555434201677824';
+  const inviteUrl = appConfig.botInviteUrl;
 
   const hasServer = !!guildId && !!selectedServer;
   const base = hasServer ? `/servers/${guildId}` : '';
@@ -202,7 +203,7 @@ export const UnifiedSidebar: React.FC = () => {
   return (
     <aside
       className={cn(
-        'w-[278px] h-screen bg-layout-sidebar/98 border-r border-layout-divider flex flex-col fixed left-0 top-0 z-[65] backdrop-blur-xl shadow-[20px_0_44px_-28px_rgba(0,0,0,0.95)] transition-transform duration-300',
+        'w-[278px] h-[100dvh] bg-layout-sidebar/98 border-r border-layout-divider flex flex-col fixed left-0 top-0 z-[65] backdrop-blur-xl shadow-[20px_0_44px_-28px_rgba(0,0,0,0.95)] transition-transform duration-300',
         isDesktop ? 'translate-x-0' : (isOpen ? 'translate-x-0' : '-translate-x-full')
       )}
       aria-hidden={!isDesktop && !isOpen}
@@ -293,13 +294,41 @@ export const UnifiedSidebar: React.FC = () => {
         {/* ── Flexible spacer ── */}
         <div className="flex-1" />
 
-        {/* ── Footer ── */}
-        <div className="px-2 py-4 border-t border-layout-divider mt-4">
-          <FooterLink icon={Headset} label="Supportserver" href="https://discord.gg/DBpsrT2n5u" external onClick={closeMobile} />
-          <FooterLink icon={Activity} label="Status" href="/status" onClick={closeMobile} />
-          <FooterLink icon={Shield} label="Datenschutz" href="/datenschutz" onClick={closeMobile} />
-          <FooterLink icon={FileCheck} label="Impressum" href="/impressum" onClick={closeMobile} />
-          <FooterLink icon={ScrollText} label="Nutzungsbedingungen" href="/nutzungsbedingungen" onClick={closeMobile} />
+        {/* ── Footer (identisch zur ServerSidebar/GlobalSidebar) ── */}
+        <div className="px-4 pt-4 pb-[max(env(safe-area-inset-bottom),1rem)] border-t border-layout-divider bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
+          {/* Invite Button */}
+          <a
+            href={inviteUrl || '#'}
+            target="_blank"
+            rel="noreferrer"
+            aria-disabled={!inviteUrl}
+            title={inviteUrl ? 'Astra Bot einladen' : 'Invite-URL fehlt: VITE_BOT_INVITE_URL setzen'}
+            className={cn(
+              'w-full inline-flex items-center justify-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-[0.85rem] font-semibold tracking-wide transition-all duration-300 border-[#6861e1] bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] text-white shadow-[0_14px_34px_-22px_rgba(92,84,219,0.98),0_0_0_1px_rgba(158,153,255,0.18)_inset]',
+              inviteUrl ? 'hover:translate-y-[-1px] hover:scale-[1.01] hover:border-[#8881ff] hover:shadow-[0_20px_38px_-22px_rgba(110,100,255,1),0_0_0_1px_rgba(178,172,255,0.26)_inset] active:translate-y-0 active:scale-[0.985]' : 'opacity-80 cursor-not-allowed'
+            )}
+          >
+            Astra einladen
+          </a>
+
+          {/* Dezente Footer-Links */}
+          <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 justify-center">
+            <Link to="/docs" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Docs</Link>
+            <Link to="/status" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Status</Link>
+            <Link to="/updates" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Updates</Link>
+            <Link to="/datenschutz" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Datenschutz</Link>
+            <Link to="/impressum" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Impressum</Link>
+            <Link to="/nutzungsbedingungen" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">AGB</Link>
+          </div>
+
+          {/* Status bar */}
+          <div className="mt-3 flex items-center justify-between rounded-xl border border-layout-divider bg-layout-hover px-3 py-2.5 text-[11px] text-[#9ca2be]">
+            <span className="font-semibold">v3.2.0</span>
+            <div className="flex items-center gap-2">
+              <div className={`w-2.5 h-2.5 rounded-full ${sidebarStatusConfig.dotColor}`} />
+              <span className="font-medium text-[#c9cedf]">{sidebarStatusConfig.labelShort || 'Lade…'}</span>
+            </div>
+          </div>
         </div>
       </div>
     </aside>
