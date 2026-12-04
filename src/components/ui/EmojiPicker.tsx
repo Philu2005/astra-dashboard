@@ -106,10 +106,31 @@ function getFlagCountryCode(emoji: string): string | null {
     return null;
   }
 
-  return codepoints
+  const regionCode = codepoints
       .map((codepoint) => String.fromCharCode(codepoint - 0x1f1e6 + 65))
       .join('')
       .toLowerCase();
+
+  /*
+   * flag-icons basiert auf ISO-3166-1-Codes. Einige gültige Unicode-Flaggen
+   * verwenden jedoch reservierte CLDR-Regioncodes, für die das Paket keine
+   * eigenen SVG-Dateien mitbringt:
+   *
+   * AC = Ascension Island
+   * TA = Tristan da Cunha
+   * EA = Ceuta & Melilla
+   *
+   * Für AC und TA wird – wie auf Apple-Plattformen – die Flagge von
+   * St. Helena verwendet. Ceuta & Melilla verwenden die spanische Flagge.
+   * So entstehen keine leeren CSS-Flaggen oder schwarzen Unicode-Fallbacks.
+   */
+  const displayCodeByRegion: Record<string, string> = {
+    ac: 'sh-ac', // Ascension Island – eigene Flagge
+    ta: 'sh-ta', // Tristan da Cunha – eigene Flagge
+    ea: 'es',    // Ceuta & Melilla – spanische Flagge
+  };
+
+  return displayCodeByRegion[regionCode] ?? regionCode;
 }
 
 const FlagImage: React.FC<{ emoji: string; className?: string }> = ({ emoji, className }) => {
