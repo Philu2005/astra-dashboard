@@ -444,7 +444,7 @@ const renderEmojiSection = (
           sectionsRef.current[category] = element; }}
         className="scroll-mt-2 relative"
     >
-      <div className="emoji-section-header sticky top-0 z-20 mb-1 bg-[#101326]/95 px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858baa] backdrop-blur shadow-[0_1px_0_rgba(255,255,255,0.03)_inset,0_6px_12px_-10px_rgba(0,0,0,0.6)]">
+      <div className="emoji-section-header sticky top-0 z-20 mb-1 bg-[#101326] px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858baa] shadow-[0_1px_0_rgba(255,255,255,0.03)_inset,0_6px_12px_-10px_rgba(0,0,0,0.6)]">
         {title}
       </div>
       <div className="grid grid-cols-6 gap-0.5 min-[420px]:grid-cols-7">
