@@ -582,7 +582,7 @@ return (
                   })}
                 </nav>
 
-                <div className="emoji-picker-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <div className="emoji-picker-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 pt-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                   {loading && serverEmojis.length === 0 && !unicodeMeta ? (
                       <div className="flex h-28 items-center justify-center text-xs text-[#858baa]">
                         Emojis werden geladen…
