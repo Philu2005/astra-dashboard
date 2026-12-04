@@ -75,6 +75,17 @@ function useRecents() {
   return { recents, push };
 }
 
+function normalizeUnicodeEmoji(item: UnicodeEmojiMeta): string {
+  if (item.group === 'flags' && /^[A-Za-z]{2}$/.test(item.char)) {
+    const base = 0x1f1e6;
+    return Array.from(item.char.toUpperCase())
+      .map((character) => String.fromCodePoint(base + character.charCodeAt(0) - 65))
+      .join('');
+  }
+
+  return item.char;
+}
+
 async function loadUnicodeMeta(): Promise<UnicodeEmojiMeta[] | null> {
   try {
     const response = await fetch('/unicode-emoji-meta.json');
@@ -103,7 +114,6 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   const [activeCat, setActiveCat] = useState<CategoryKey>('recent');
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const [serverIcon, setServerIcon] = useState<string | null>(null);
-  const scrollingByClickRef = useRef(false);
   const [randomEmoji, setRandomEmoji] = useState<string>('👏');
 
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -114,27 +124,9 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
 
   const unicodeMap = useMemo(() => {
-    // Normalisierung: Flaggen sicher als echte Emoji-Regionalsymbol-Sequenzen ausgeben
-    const toFlagEmoji = (code: string) => {
-      // Wandelt z. B. "DE" in 🇩🇪 um
-      if (!/^[A-Za-z]{2}$/.test(code)) return code;
-      const upper = code.toUpperCase();
-      const base = 0x1f1e6; // Regional Indicator Symbol Letter A
-      const chars = Array.from(upper).map((c) => String.fromCodePoint(base + (c.charCodeAt(0) - 65)));
-      return chars.join('');
-    };
-
-    const normalizeChar = (item: UnicodeEmojiMeta) => {
-      if (item.group === 'flags') {
-        // Falls Datensatz nur Ländercodes liefert, umwandeln
-        if (/^[A-Za-z]{2}$/.test(item.char)) return toFlagEmoji(item.char);
-      }
-      return item.char;
-    };
-
     const map = new Map<string, UnicodeEmojiMeta>();
     unicodeMeta?.forEach((item) => {
-      const norm = normalizeChar(item);
+      const norm = normalizeUnicodeEmoji(item);
       map.set(norm, { ...item, char: norm });
     });
     return map;
@@ -149,7 +141,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   // Random‑Emoji für den Clap‑Button bestimmen (Unicode only)
   useEffect(() => {
     if (!open) return;
-    const pool = (unicodeMeta ?? []).map((u) => u.char);
+    const pool = (unicodeMeta ?? []).map(normalizeUnicodeEmoji);
     if (pool.length === 0) return;
     const pick = () => setRandomEmoji(pool[Math.floor(Math.random() * pool.length)]);
     pick();
@@ -309,7 +301,7 @@ const unicodeGroups = useMemo(() => {
   const groups: Record<string, string[]> = {};
   unicodeMeta?.forEach((emoji) => {
     const group = emoji.group || 'symbols';
-    const norm = unicodeMap.get(emoji.char)?.char || emoji.char;
+    const norm = normalizeUnicodeEmoji(emoji);
     (groups[group] ||= []).push(norm);
   });
   return groups;
@@ -324,7 +316,7 @@ const searchResults = useMemo(() => {
 
   unicodeMeta?.forEach((emoji) => {
     const haystack = [emoji.name, ...(emoji.keywords || [])].join(' ').toLocaleLowerCase();
-    const norm = unicodeMap.get(emoji.char)?.char || emoji.char;
+    const norm = normalizeUnicodeEmoji(emoji);
     if (haystack.includes(query) || norm.includes(query)) unicode.push(norm);
   });
 
@@ -353,56 +345,55 @@ const scrollToCategory = (category: CategoryKey) => {
   const scrollerTop = scroller.getBoundingClientRect().top;
   const target = Math.max(0, scroller.scrollTop + sectionTop - scrollerTop);
 
-  scrollingByClickRef.current = true;
   scroller.scrollTo({ top: target, behavior: 'smooth' });
   setActiveCat(category);
 };
 
 useEffect(() => {
   if (!open) return;
+
   const scroller = dropdownRef.current?.querySelector('.emoji-picker-scroll') as HTMLDivElement | null;
   if (!scroller) return;
 
-  // IntersectionObserver für flüssige Kategorie-Erkennung beim Scrollen
-  const observer = new IntersectionObserver((entries) => {
-    if (scrollingByClickRef.current) return; // während programmgesteuertem Scroll nicht aktualisieren
-    // Wähle die Section mit dem kleinsten positiven top bzw. die zuletzt negative
-    const visible = entries
-        .map((e) => ({
-          key: Object.entries(sectionsRef.current).find(([, el]) => el === e.target)?.[0] as CategoryKey,
-          top: (e.target as HTMLElement).getBoundingClientRect().top,
+  let animationFrame = 0;
+
+  const updateActiveCategory = () => {
+    animationFrame = 0;
+
+    const activationLine = scroller.getBoundingClientRect().top + 12;
+    const renderedSections = CATEGORY_ORDER
+        .map((category) => ({
+          category,
+          element: sectionsRef.current[category],
         }))
-        .filter((v) => v.key) as { key: CategoryKey; top: number }[];
+        .filter((entry): entry is { category: CategoryKey; element: HTMLDivElement } => Boolean(entry.element));
 
-    if (visible.length === 0) return;
-    const rootTop = (dropdownRef.current?.querySelector('.emoji-picker-scroll') as HTMLDivElement | null)?.getBoundingClientRect().top ?? 0;
-    const above = visible.filter((v) => v.top <= rootTop + 8);
-    const below = visible.filter((v) => v.top > rootTop + 8);
-    const candidate = below.sort((a, b) => a.top - b.top)[0] ?? above.sort((a, b) => b.top - a.top)[0];
-    if (candidate) setActiveCat(candidate.key);
-  }, {
-    root: scroller,
-    rootMargin: '0px 0px -70% 0px',
-    threshold: [0, 0.05, 0.2],
-  });
+    if (renderedSections.length === 0) return;
 
-  CATEGORY_ORDER.forEach((category) => {
-    const el = sectionsRef.current[category];
-    if (el) observer.observe(el);
-  });
+    let currentCategory = renderedSections[0].category;
 
-  let scrollEndTimer: number | null = null;
-  const onScroll = () => {
-    if (scrollingByClickRef.current) {
-      if (scrollEndTimer) window.clearTimeout(scrollEndTimer);
-      scrollEndTimer = window.setTimeout(() => { scrollingByClickRef.current = false; }, 280);
+    for (const section of renderedSections) {
+      if (section.element.getBoundingClientRect().top <= activationLine) {
+        currentCategory = section.category;
+      } else {
+        break;
+      }
     }
+
+    setActiveCat((current) => current === currentCategory ? current : currentCategory);
   };
-  scroller.addEventListener('scroll', onScroll, { passive: true });
+
+  const scheduleUpdate = () => {
+    if (animationFrame) return;
+    animationFrame = window.requestAnimationFrame(updateActiveCategory);
+  };
+
+  scroller.addEventListener('scroll', scheduleUpdate, { passive: true });
+  scheduleUpdate();
 
   return () => {
-    observer.disconnect();
-    scroller.removeEventListener('scroll', onScroll);
+    scroller.removeEventListener('scroll', scheduleUpdate);
+    if (animationFrame) window.cancelAnimationFrame(animationFrame);
   };
 }, [open]);
 
