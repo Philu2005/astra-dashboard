@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { serversApi, type ServerEmoji } from '@/services/servers-api';
+import { serverApi } from '@/services/server-api';
 
 type PickerValue = string;
 
@@ -101,6 +102,9 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   const [search, setSearch] = useState('');
   const [activeCat, setActiveCat] = useState<CategoryKey>('recent');
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
+  const [serverIcon, setServerIcon] = useState<string | null>(null);
+  const [serverName, setServerName] = useState<string>('');
+  const scrollingByClickRef = useRef(false);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -218,9 +222,10 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     const load = async () => {
       setLoading(true);
       setError(null);
-      const [serverResult, metaResult] = await Promise.allSettled([
+      const [serverResult, metaResult, detailsResult] = await Promise.allSettled([
         serversApi.getServerEmojis(guildId),
         loadUnicodeMeta(),
+        serverApi.getServer(guildId),
       ]);
 
       if (!active) return;
@@ -235,6 +240,20 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
         setUnicodeMeta(metaResult.value);
       } else {
         setUnicodeMeta(null);
+      }
+
+      if (detailsResult.status === 'fulfilled') {
+        const icon = detailsResult.value?.server?.icon ?? null;
+        const name = detailsResult.value?.server?.name ?? '';
+        setServerName(name);
+        if (icon) {
+          const animated = icon.startsWith('a_');
+          const ext = animated ? 'gif' : 'png';
+          const url = `https://cdn.discordapp.com/icons/${guildId}/${icon}.${ext}?size=64`;
+          setServerIcon(url);
+        } else {
+          setServerIcon(null);
+        }
       }
 
       setLoading(false);
@@ -295,31 +314,59 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     const element = sectionsRef.current[category];
     const scroller = dropdownRef.current?.querySelector('.emoji-picker-scroll');
     if (!element || !scroller) return;
-    scroller.scrollTo({
-      top: element.offsetTop - 8,
-      behavior: 'smooth',
-    });
+    // Exaktes Ausrichten: Der sticky Header der Section hat eigene Höhe (~24px)
+    // Wir ziehen diese ab, damit das erste Emoji der Kategorie direkt unter dem globalen Header beginnt.
+    const stickyHeader = element.querySelector('.emoji-section-header') as HTMLElement | null;
+    const stickyHeight = stickyHeader ? stickyHeader.offsetHeight : 0;
+    const top = element.offsetTop + stickyHeight; // direkt an den Grid-Beginn scrollen
+    scroller.scrollTo({ top, behavior: 'smooth' });
     setActiveCat(category);
   };
 
   useEffect(() => {
     if (!open) return;
-    const scroller = dropdownRef.current?.querySelector('.emoji-picker-scroll');
+    const scroller = dropdownRef.current?.querySelector('.emoji-picker-scroll') as HTMLDivElement | null;
     if (!scroller) return;
 
-    const onScroll = () => {
-      const scrollTop = (scroller as HTMLDivElement).scrollTop + 16;
-      let current: CategoryKey | null = null;
-      CATEGORY_ORDER.forEach((category) => {
-        const element = sectionsRef.current[category];
-        if (element && element.offsetTop <= scrollTop) current = category;
-      });
-      if (current) setActiveCat(current);
-    };
+    // IntersectionObserver für flüssige Kategorie-Erkennung beim Scrollen
+    const observer = new IntersectionObserver((entries) => {
+      if (scrollingByClickRef.current) return; // während programmgesteuertem Scroll nicht aktualisieren
+      // Wähle die Section mit dem kleinsten positiven top bzw. die zuletzt negative
+      const visible = entries
+        .map((e) => ({
+          key: Object.entries(sectionsRef.current).find(([, el]) => el === e.target)?.[0] as CategoryKey,
+          top: (e.target as HTMLElement).getBoundingClientRect().top,
+        }))
+        .filter((v) => v.key) as { key: CategoryKey; top: number }[];
 
-    scroller.addEventListener('scroll', onScroll, { passive: true });
-    return () => scroller.removeEventListener('scroll', onScroll);
-  }, [open, search, unicodeMeta, serverEmojis, recents]);
+      if (visible.length === 0) return;
+      const above = visible.filter((v) => v.top <= (dropdownRef.current?.getBoundingClientRect().top ?? 0) + 16);
+      const below = visible.filter((v) => v.top > (dropdownRef.current?.getBoundingClientRect().top ?? 0) + 16);
+      const candidate = below.sort((a, b) => a.top - b.top)[0] ?? above.sort((a, b) => b.top - a.top)[0];
+      if (candidate && candidate.key !== activeCat) setActiveCat(candidate.key);
+    }, {
+      root: scroller,
+      rootMargin: '0px 0px -85% 0px',
+      threshold: [0, 0.01, 0.1],
+    });
+
+    CATEGORY_ORDER.forEach((category) => {
+      const el = sectionsRef.current[category];
+      if (el) observer.observe(el);
+    });
+
+    const onScrollEnd = () => {
+      if (!scrollingByClickRef.current) return;
+      // Klein verzögert, damit der Observer sauberen Zustand setzt
+      requestAnimationFrame(() => { scrollingByClickRef.current = false; });
+    };
+    scroller.addEventListener('scroll', onScrollEnd, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      scroller.removeEventListener('scroll', onScrollEnd);
+    };
+  }, [open, activeCat]);
 
   const renderEmojiButton = (
       key: string,
@@ -338,7 +385,12 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
         {imageUrl ? (
             <img src={imageUrl} alt="" loading="lazy" className="h-6 w-6 object-contain transition-transform group-hover:scale-110" />
         ) : (
-            <span className="text-[22px] leading-none">{emojiValue}</span>
+            <span
+              className="text-[22px] leading-none"
+              style={{ fontFamily: "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','EmojiOne Color','Twemoji Mozilla',sans-serif" }}
+            >
+              {emojiValue}
+            </span>
         )}
       </button>
   );
@@ -354,7 +406,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
             sectionsRef.current[category] = element; }}
           className="scroll-mt-2"
       >
-        <div className="sticky top-0 z-10 mb-1 bg-[#101326]/95 px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858baa] backdrop-blur">
+        <div className="emoji-section-header sticky top-0 z-10 mb-1 bg-[#101326]/95 px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858baa] backdrop-blur">
           {title}
         </div>
         <div className="grid grid-cols-6 gap-0.5 min-[420px]:grid-cols-7">
@@ -473,6 +525,20 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                   </nav>
 
                   <div className="emoji-picker-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-2">
+                    {serverIcon && (
+                      <div className="mb-2 flex items-center gap-2 px-1">
+                        <button
+                          type="button"
+                          onClick={() => { setActiveCat('custom'); scrollingByClickRef.current = true; scrollToCategory('custom'); }}
+                          className="flex items-center gap-2 rounded-lg border border-[#2c3350] bg-[#0c1020] px-2.5 py-1.5 text-[11px] text-[#aab1cc] hover:border-[#4b46c8]/50 hover:text-white transition"
+                          title="Server-Emojis anzeigen"
+                          aria-label="Server-Emojis anzeigen"
+                        >
+                          <img src={serverIcon} alt="" className="h-5 w-5 rounded-full" />
+                          <span className="whitespace-nowrap">{serverName || 'Server'}</span>
+                        </button>
+                      </div>
+                    )}
                     {loading && serverEmojis.length === 0 && !unicodeMeta ? (
                         <div className="flex h-28 items-center justify-center text-xs text-[#858baa]">
                           Emojis werden geladen…
