@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Home,
   Server as ServerIcon,
   Headset,
   BookOpen,
@@ -61,7 +60,7 @@ export const GlobalSidebar: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.id === '789555434201677824';
   const location = useLocation();
-  const { isOpen, isDesktop } = useSidebar();
+  const { isOpen, isDesktop, close } = useSidebar();
 
   const inviteUrl = appConfig.botInviteUrl;
 
@@ -103,8 +102,8 @@ export const GlobalSidebar: React.FC = () => {
         </div>
       </div>
 
-      {/* Footer */}
-      <div className="px-5 pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)] border-t border-layout-divider space-y-4 bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
+      {/* Footer – dezent, ganz unten (identisch zur ServerSidebar) */}
+      <div className="px-4 pt-4 pb-[max(env(safe-area-inset-bottom),1rem)] border-t border-layout-divider bg-[linear-gradient(180deg,rgba(15,15,27,0)_0%,rgba(15,15,27,0.52)_100%)]">
         <a
           href={inviteUrl || '#'}
           target="_blank"
@@ -121,14 +120,14 @@ export const GlobalSidebar: React.FC = () => {
 
         {/* Dezente Footer-Links (wie nach Serverauswahl) */}
         <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 justify-center">
-          <Link to="/docs" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Docs</Link>
-          <Link to="/status" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Status</Link>
-          <Link to="/updates" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Updates</Link>
-          <Link to="/datenschutz" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Datenschutz</Link>
-          <Link to="/impressum" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Impressum</Link>
-          <Link to="/nutzungsbedingungen" className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">AGB</Link>
+          <Link to="/docs" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Docs</Link>
+          <Link to="/status" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Status</Link>
+          <Link to="/updates" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Updates</Link>
+          <Link to="/datenschutz" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Datenschutz</Link>
+          <Link to="/impressum" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">Impressum</Link>
+          <Link to="/nutzungsbedingungen" onClick={!isDesktop ? close : undefined} className="text-[0.72rem] text-[#555a73] hover:text-[#8288a5] transition-colors">AGB</Link>
         </div>
-        <div className="flex items-center justify-between rounded-xl border border-layout-divider bg-layout-hover px-3 py-2.5 text-[11px] text-[#9ca2be]">
+        <div className="mt-3 flex items-center justify-between rounded-xl border border-layout-divider bg-layout-hover px-3 py-2.5 text-[11px] text-[#9ca2be]">
           <span className="font-semibold">v3.2.0</span>
           <div className="flex items-center gap-2">
             <div className={`w-2.5 h-2.5 rounded-full ${sidebarStatusConfig.dotColor}`} />
