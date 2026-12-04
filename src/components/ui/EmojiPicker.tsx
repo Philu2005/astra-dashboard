@@ -136,14 +136,24 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     const viewportPadding = 8;
 
     if (mobile) {
-      const width = Math.max(0, window.innerWidth - viewportPadding * 2);
+      // Mobile: als Bottom-Sheet darstellen und dynamisch oberhalb der Tastatur positionieren
+      const vv = window.visualViewport;
+      const viewportHeight = vv?.height ?? window.innerHeight;
+      const keyboardInset = vv ? Math.max(0, (window.innerHeight - (vv.height + vv.offsetTop))) : 0;
+      const safeBottom = viewportPadding + keyboardInset; // Abstand über Tastatur
+
       setDropdownStyle({
         position: 'fixed',
         left: viewportPadding,
-        bottom: viewportPadding,
-        width,
-        maxHeight: 'min( min(72dvh, 540px), calc(100dvh - 24px) )',
+        right: viewportPadding,
+        bottom: safeBottom,
+        width: 'auto',
+        height: `min(68dvh, ${Math.max(240, viewportHeight - 24)}px)`,
+        maxHeight: `min(68dvh, ${Math.max(240, viewportHeight - 24)}px)`,
         zIndex: 50000,
+        transform: 'translateZ(0)',
+        pointerEvents: 'auto',
+        userSelect: 'none',
       });
       return;
     }
@@ -188,11 +198,16 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     window.addEventListener('scroll', updatePosition, true);
     window.addEventListener('keydown', onKeyDown);
     document.addEventListener('pointerdown', onPointerDown);
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', updatePosition);
+    vv?.addEventListener('scroll', updatePosition);
     return () => {
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
       window.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('pointerdown', onPointerDown);
+      vv?.removeEventListener('resize', updatePosition);
+      vv?.removeEventListener('scroll', updatePosition);
     };
   }, [open, updatePosition]);
 
