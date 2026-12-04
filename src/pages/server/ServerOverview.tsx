@@ -33,18 +33,20 @@ const QuickAccessCard: React.FC<{
 }> = ({ name, description, icon: Icon, to }) => (
   <Link
     to={to}
-    className="group bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] rounded-[1.05rem] p-4 shadow-astra hover:border-[#4b46c8]/40 transition-all duration-200"
+    className="group bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] rounded-[1.05rem] p-3 sm:p-4 shadow-astra hover:border-[#4b46c8]/40 transition-all duration-200"
   >
     <div className="flex items-start gap-3">
-      <div className="w-10 h-10 rounded-xl bg-[#161a30] border border-[#2a2f45] flex items-center justify-center shrink-0 group-hover:border-[#4b46c8]/30 transition-colors">
-        <Icon className="w-5 h-5 text-[#9ea7c6] group-hover:text-[#7de3ff] transition-colors" />
+      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#161a30] border border-[#2a2f45] flex items-center justify-center shrink-0 group-hover:border-[#4b46c8]/30 transition-colors">
+        <Icon className="w-4.5 h-4.5 sm:w-5 sm:h-5 text-[#9ea7c6] group-hover:text-[#7de3ff] transition-colors" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between">
-          <h3 className="text-[0.95rem] font-semibold text-white group-hover:text-[#7de3ff] transition-colors">{name}</h3>
+          <h3 className="text-[0.9rem] sm:text-[0.95rem] font-semibold text-white group-hover:text-[#7de3ff] transition-colors truncate">
+            {name}
+          </h3>
           <ArrowRight className="w-4 h-4 text-[#555a73] group-hover:text-[#7de3ff] transition-colors shrink-0" />
         </div>
-        <p className="text-[0.82rem] text-[#6b7194] mt-0.5 line-clamp-2">{description}</p>
+        <p className="text-[0.78rem] sm:text-[0.82rem] text-[#6b7194] mt-0.5 line-clamp-2">{description}</p>
       </div>
     </div>
   </Link>
