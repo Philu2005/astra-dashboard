@@ -638,10 +638,10 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
           {hasSelection ? (
               <>
                 {renderChip(value!, true)}
-                <span className="flex-1 text-[0.85rem] text-[#5c6180] select-none">ändern …</span>
+                <span className="flex-1 text-[0.85rem] text-[#5c6180] select-none whitespace-nowrap max-[374px]:hidden">ändern …</span>
               </>
           ) : (
-              <span className="flex-1 text-[#5c6180] select-none py-0.5">{effectivePlaceholder}</span>
+              <span className="flex-1 text-[#5c6180] select-none py-0.5 whitespace-nowrap">{effectivePlaceholder}</span>
           )}
           <ChevronDown className={cn(
               'h-4 w-4 shrink-0 text-[#5c6180] transition-transform duration-200 motion-reduce:transition-none ml-auto',

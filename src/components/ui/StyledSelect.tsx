@@ -519,6 +519,7 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
                 onKeyDown={handleKeyDown}
                 className={cn(
                     'flex min-h-10 w-full min-w-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left',
+                    'max-[374px]:px-2',
                     'bg-[#0d1022] text-[13px] text-white transition duration-150',
                     error
                         ? 'border-rose-500/60 focus-visible:ring-2 focus-visible:ring-rose-500/20'
@@ -535,10 +536,10 @@ export const StyledSelect: React.FC<StyledSelectProps> = ({
                 {selected.icon}
               </span>
             )}
-            <span className="truncate">{selected?.label ?? placeholder}</span>
+            <span className="truncate whitespace-nowrap">{selected?.label ?? placeholder}</span>
           </span>
-              <ChevronDown className={cn('h-4 w-4 shrink-0 text-[#858baa] transition-transform duration-200', open && 'rotate-180')} />
-            </button>
+          <ChevronDown className={cn('h-4 w-4 shrink-0 text-[#858baa] transition-transform duration-200', open && 'rotate-180')} />
+        </button>
         )}
 
         {dropdown}
