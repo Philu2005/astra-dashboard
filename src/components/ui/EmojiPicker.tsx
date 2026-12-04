@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import 'flag-icons/css/flag-icons.min.css';
 import {
   Search, ChevronDown, Clock, Laugh, Users, PawPrint, Utensils,
   Trophy, Navigation, Package, Asterisk, Flag, Hash, X,
@@ -87,11 +88,13 @@ function normalizeUnicodeEmoji(item: UnicodeEmojiMeta): string {
 }
 
 /**
- * Windows/Chromium may render regional-indicator flag emoji as their
- * two-letter country code. Use Twemoji assets so flags look consistent
- * across desktop and mobile, independent of the installed emoji font.
+ * Länderflaggen werden lokal über flag-icons gerendert.
+ *
+ * Wichtig: Keine externen CDN-Bilder mehr. Diese wurden im Dashboard offenbar
+ * durch die Browser-/Server-CSP oder die Netzwerkumgebung blockiert und
+ * verursachten die kaputten Bild-Platzhalter.
  */
-function getFlagImageUrls(emoji: string): string[] {
+function getFlagCountryCode(emoji: string): string | null {
   const codepoints = Array.from(emoji)
       .map((character) => character.codePointAt(0)!)
       .filter((codepoint) => codepoint !== 0xfe0f);
@@ -100,44 +103,27 @@ function getFlagImageUrls(emoji: string): string[] {
       codepoints.length !== 2 ||
       !codepoints.every((codepoint) => codepoint >= 0x1f1e6 && codepoint <= 0x1f1ff)
   ) {
-    return [];
+    return null;
   }
 
-  const filename = codepoints.map((codepoint) => codepoint.toString(16)).join('-');
-
-  // Die Assets liegen im Twemoji-Repository unter assets/72x72.
-  // Zwei unabhängige CDNs verhindern, dass ein einzelner CDN-Fehler
-  // auf Desktop als kaputtes Bildsymbol sichtbar wird.
-  return [
-    `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/${filename}.png`,
-    `https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/${filename}.png`,
-  ];
-}
-
-function getFlagImageUrl(emoji: string): string | null {
-  return getFlagImageUrls(emoji)[0] ?? null;
+  return codepoints
+      .map((codepoint) => String.fromCharCode(codepoint - 0x1f1e6 + 65))
+      .join('')
+      .toLowerCase();
 }
 
 const FlagImage: React.FC<{ emoji: string; className?: string }> = ({ emoji, className }) => {
-  const urls = getFlagImageUrls(emoji);
-  const [sourceIndex, setSourceIndex] = useState(0);
+  const countryCode = getFlagCountryCode(emoji);
 
-  useEffect(() => {
-    setSourceIndex(0);
-  }, [emoji]);
-
-  if (urls.length === 0 || sourceIndex >= urls.length) {
+  if (!countryCode) {
     return <span className={cn('text-[22px] leading-none', className)}>{emoji}</span>;
   }
 
   return (
-      <img
-          src={urls[sourceIndex]}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          onError={() => setSourceIndex((current) => current + 1)}
-          className={cn('object-contain', className)}
+      <span
+          aria-label={countryCode.toUpperCase()}
+          role="img"
+          className={cn('fi', `fi-${countryCode}`, 'inline-block shrink-0 rounded-[2px]', className)}
       />
   );
 };
@@ -480,7 +466,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
       label: string,
       imageUrl?: string,
   ) => {
-    const flagImageUrl = !imageUrl ? getFlagImageUrl(emojiValue) : null;
+    const isFlag = !imageUrl && Boolean(getFlagCountryCode(emojiValue));
 
     return (
         <button
@@ -498,7 +484,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                   loading="lazy"
                   className="h-6 w-6 object-contain transition-transform group-hover:scale-110"
               />
-          ) : flagImageUrl ? (
+          ) : isFlag ? (
               <FlagImage
                   emoji={emojiValue}
                   className="h-6 w-6 transition-transform group-hover:scale-110"
@@ -564,7 +550,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/[0.04]">
               {selectedCustomEmoji ? (
                   <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
-              ) : getFlagImageUrl(value) ? (
+              ) : getFlagCountryCode(value) ? (
                   <FlagImage emoji={value} className="h-5 w-5" />
               ) : (
                   <span className="text-lg leading-none">{value}</span>
@@ -785,7 +771,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/[0.04]">
                 {selectedCustomEmoji ? (
                     <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
-                ) : value && getFlagImageUrl(value) ? (
+                ) : value && getFlagCountryCode(value) ? (
                     <FlagImage emoji={value} className="h-5 w-5" />
                 ) : value ? (
                     <span className="text-lg leading-none">{value}</span>
