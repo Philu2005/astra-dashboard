@@ -4,14 +4,10 @@ import {
   Globe,
   Home,
   Cog,
-  Shield,
   FileText,
   BookOpen,
   Headset,
   Bell,
-  Activity,
-  FileCheck,
-  ScrollText,
   ExternalLink,
 } from 'lucide-react';
 import { NavLink, Link, useParams, useNavigate, useLocation } from 'react-router-dom';
@@ -172,22 +168,7 @@ const ServerDropdown: React.FC<{
   );
 };
 
-// --- Footer Link ---
-const FooterLink: React.FC<{ href: string; icon: React.ElementType; label: string; external?: boolean; onClick?: () => void }> = ({ href, icon: Icon, label, external, onClick }) => {
-  const cls = "flex items-center gap-2.5 px-4 py-1.5 text-[0.8rem] text-[#555a73] hover:text-[#8288a5] transition-colors duration-150 cursor-pointer";
-  if (external) return (
-    <a href={href} target="_blank" rel="noreferrer" className={cls} onClick={onClick}>
-      <Icon className="w-3.5 h-3.5" strokeWidth={2} />
-      <span>{label}</span>
-    </a>
-  );
-  return (
-    <Link to={href} className={cls} onClick={onClick}>
-      <Icon className="w-3.5 h-3.5" strokeWidth={2} />
-      <span>{label}</span>
-    </Link>
-  );
-};
+// (alter FooterLink entfällt – Footer wird identisch zu ServerSidebar umgesetzt)
 
 // ============================================================
 // UNIFIED SIDEBAR
