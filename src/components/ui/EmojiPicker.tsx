@@ -105,6 +105,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   const [serverIcon, setServerIcon] = useState<string | null>(null);
   const [serverName, setServerName] = useState<string>('');
   const scrollingByClickRef = useRef(false);
+  const [randomEmoji, setRandomEmoji] = useState<string>('👏');
 
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -124,6 +125,17 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     if (value.startsWith(':')) return `:${value.split(':')[1] || 'emoji'}:`;
     return unicodeMap.get(value)?.name || value;
   }, [value, unicodeMap]);
+
+  // Random‑Emoji für den Clap‑Button bestimmen (Unicode only)
+  useEffect(() => {
+    if (!open) return;
+    const pool = (unicodeMeta ?? []).map((u) => u.char);
+    if (pool.length === 0) return;
+    const pick = () => setRandomEmoji(pool[Math.floor(Math.random() * pool.length)]);
+    pick();
+    const id = setInterval(pick, 5000);
+    return () => clearInterval(id);
+  }, [open, unicodeMeta]);
 
   const selectedCustomEmoji = useMemo(() => {
     if (!value.startsWith(':')) return undefined;
@@ -469,20 +481,30 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                   role="dialog"
                   aria-label="Emoji auswählen"
                   style={dropdownStyle}
-                  className="fixed z-[50000] flex min-h-0 flex-col overflow-hidden rounded-xl border border-[#303653] bg-[#101326] shadow-[0_20px_70px_rgba(0,0,0,0.55)] animate-in fade-in zoom-in-[0.98] duration-150"
+                  className="fixed z-[50000] flex min-h-0 flex-col overflow-hidden rounded-2xl border border-[#2c3350] bg-[#0e1224] shadow-[0_24px_80px_rgba(0,0,0,0.6),0_2px_0_rgba(255,255,255,0.02)_inset] animate-in fade-in zoom-in-[0.98] duration-150"
               >
-                <div className="flex shrink-0 items-center gap-2 border-b border-[#292f49] p-2">
+                <div className="flex shrink-0 items-center gap-2 border-b border-[#252b46] p-2.5">
                   <div className="relative min-w-0 flex-1">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#737b9c]" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7d86aa]" />
                     <input
                         autoFocus={!isMobile}
                         value={search}
                         onChange={(event) => setSearch(event.target.value)}
                         placeholder="Emojis suchen…"
                         aria-label="Emojis suchen"
-                        className="h-8 w-full rounded-lg border border-[#303653] bg-[#0a0e1c] pl-8 pr-3 text-xs text-white outline-none placeholder:text-[#68708f] focus:border-[#625de0]/80 focus:ring-2 focus:ring-[#4b46c8]/15"
+                        className="h-10 w-full rounded-xl border border-[#2b3352] bg-[#0a0f21] pl-10 pr-3 text-[13px] text-white outline-none placeholder:text-[#7b84a6] focus:border-[#6a65ff]/70 focus:ring-2 focus:ring-[#6a65ff]/20"
                     />
                   </div>
+                  {/* Random Emoji / Clap Button */}
+                  <button
+                      type="button"
+                      onClick={() => onPick(randomEmoji)}
+                      title="Zufälliges Emoji wählen"
+                      aria-label="Zufälliges Emoji wählen"
+                      className="hidden sm:flex h-10 items-center justify-center rounded-full border border-[#2b3352] bg-[#101735] px-3 text-base shadow-[0_0_0_1px_rgba(255,255,255,0.02)_inset] hover:border-[#6a65ff]/50 hover:bg-[#111a3a] transition"
+                  >
+                    <span className="leading-none" style={{ fontFamily: "'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','EmojiOne Color','Twemoji Mozilla',sans-serif" }}>{randomEmoji}</span>
+                  </button>
                   <button
                       type="button"
                       onClick={() => setOpen(false)}
@@ -501,7 +523,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                 )}
 
                 <div className="flex min-h-0 flex-1">
-                  <nav aria-label="Emoji-Kategorien" className="flex w-10 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#292f49] py-2">
+                  <nav aria-label="Emoji-Kategorien" className="flex w-10 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-[#252b46] py-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     {CATEGORY_ORDER.map((category) => {
                       const Icon = CATEGORY_ORDER_MAP[category].icon;
                       const active = activeCat === category;
@@ -514,8 +536,10 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                               aria-label={CATEGORY_ORDER_MAP[category].label}
                               aria-current={active ? 'true' : undefined}
                               className={cn(
-                                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#7e86a7] transition-colors hover:bg-[#252a43] hover:text-white',
-                                  active && 'bg-[#4b46c8]/20 text-[#b8b3ff] ring-1 ring-[#4b46c8]/30',
+                                  'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#8a92b6] transition-all duration-150 hover:text-white hover:scale-[1.04]',
+                                  active
+                                      ? 'bg-[#5b56ff]/25 text-[#d0ccff] ring-1 ring-[#6a65ff]/40 shadow-[0_0_0_1px_rgba(255,255,255,0.06)_inset,0_6px_18px_-8px_rgba(90,85,255,0.6)]'
+                                      : 'bg-transparent',
                               )}
                           >
                             <Icon className="h-4 w-4" />
@@ -524,13 +548,13 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                     })}
                   </nav>
 
-                  <div className="emoji-picker-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-2">
+                  <div className="emoji-picker-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     {serverIcon && (
                       <div className="mb-2 flex items-center gap-2 px-1">
                         <button
                           type="button"
                           onClick={() => { setActiveCat('custom'); scrollingByClickRef.current = true; scrollToCategory('custom'); }}
-                          className="flex items-center gap-2 rounded-lg border border-[#2c3350] bg-[#0c1020] px-2.5 py-1.5 text-[11px] text-[#aab1cc] hover:border-[#4b46c8]/50 hover:text-white transition"
+                          className="flex items-center gap-2 rounded-full border border-[#2b3352] bg-[#0d1226] px-3 py-1.5 text-[11px] text-[#aab1cc] hover:border-[#6a65ff]/50 hover:text-white transition"
                           title="Server-Emojis anzeigen"
                           aria-label="Server-Emojis anzeigen"
                         >
