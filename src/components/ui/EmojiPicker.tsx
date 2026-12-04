@@ -115,8 +115,29 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   const isMobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches;
 
   const unicodeMap = useMemo(() => {
+    // Normalisierung: Flaggen sicher als echte Emoji-Regionalsymbol-Sequenzen ausgeben
+    const toFlagEmoji = (code: string) => {
+      // Wandelt z. B. "DE" in 🇩🇪 um
+      if (!/^[A-Za-z]{2}$/.test(code)) return code;
+      const upper = code.toUpperCase();
+      const base = 0x1f1e6; // Regional Indicator Symbol Letter A
+      const chars = Array.from(upper).map((c) => String.fromCodePoint(base + (c.charCodeAt(0) - 65)));
+      return chars.join('');
+    };
+
+    const normalizeChar = (item: UnicodeEmojiMeta) => {
+      if (item.group === 'flags') {
+        // Falls Datensatz nur Ländercodes liefert, umwandeln
+        if (/^[A-Za-z]{2}$/.test(item.char)) return toFlagEmoji(item.char);
+      }
+      return item.char;
+    };
+
     const map = new Map<string, UnicodeEmojiMeta>();
-    unicodeMeta?.forEach((item) => map.set(item.char, item));
+    unicodeMeta?.forEach((item) => {
+      const norm = normalizeChar(item);
+      map.set(norm, { ...item, char: norm });
+    });
     return map;
   }, [unicodeMeta]);
 
@@ -291,10 +312,11 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     const groups: Record<string, string[]> = {};
     unicodeMeta?.forEach((emoji) => {
       const group = emoji.group || 'symbols';
-      (groups[group] ||= []).push(emoji.char);
+      const norm = unicodeMap.get(emoji.char)?.char || emoji.char;
+      (groups[group] ||= []).push(norm);
     });
     return groups;
-  }, [unicodeMeta]);
+  }, [unicodeMeta, unicodeMap]);
 
   const searchResults = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -305,7 +327,8 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
 
     unicodeMeta?.forEach((emoji) => {
       const haystack = [emoji.name, ...(emoji.keywords || [])].join(' ').toLocaleLowerCase();
-      if (haystack.includes(query) || emoji.char.includes(query)) unicode.push(emoji.char);
+      const norm = unicodeMap.get(emoji.char)?.char || emoji.char;
+      if (haystack.includes(query) || norm.includes(query)) unicode.push(norm);
     });
 
     serverEmojis.forEach((emoji) => {
@@ -326,12 +349,18 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     const element = sectionsRef.current[category];
     const scroller = dropdownRef.current?.querySelector('.emoji-picker-scroll');
     if (!element || !scroller) return;
-    // Exaktes Ausrichten: Der sticky Header der Section hat eigene Höhe (~24px)
-    // Wir ziehen diese ab, damit das erste Emoji der Kategorie direkt unter dem globalen Header beginnt.
+    // Exaktes Ausrichten: bis direkt VOR den Section-Header scrollen, damit darunter sofort das Grid beginnt.
+    // Wir nutzen getBoundingClientRect relativ zum Scroller statt offsetTop (robuster bei Sticky-Headern).
+    const scrollerEl = scroller as HTMLDivElement;
+    const sectionTopInDocument = element.getBoundingClientRect().top + window.scrollY;
+    const scrollerTopInDocument = scrollerEl.getBoundingClientRect().top + window.scrollY;
+    const relativeTop = sectionTopInDocument - scrollerTopInDocument; // Oberkante der Section relativ zum Scroller
+    // Ziehe die Header-Höhe wieder ab, so dass nach dem Scrollen der Grid-Anfang direkt sichtbar ist.
     const stickyHeader = element.querySelector('.emoji-section-header') as HTMLElement | null;
     const stickyHeight = stickyHeader ? stickyHeader.offsetHeight : 0;
-    const top = element.offsetTop + stickyHeight; // direkt an den Grid-Beginn scrollen
-    scroller.scrollTo({ top, behavior: 'smooth' });
+    const target = relativeTop + stickyHeight + scrollerEl.scrollTop;
+    scrollingByClickRef.current = true;
+    scrollerEl.scrollTo({ top: target, behavior: 'smooth' });
     setActiveCat(category);
   };
 
@@ -352,14 +381,15 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
         .filter((v) => v.key) as { key: CategoryKey; top: number }[];
 
       if (visible.length === 0) return;
-      const above = visible.filter((v) => v.top <= (dropdownRef.current?.getBoundingClientRect().top ?? 0) + 16);
-      const below = visible.filter((v) => v.top > (dropdownRef.current?.getBoundingClientRect().top ?? 0) + 16);
+      const rootTop = (dropdownRef.current?.querySelector('.emoji-picker-scroll') as HTMLDivElement | null)?.getBoundingClientRect().top ?? 0;
+      const above = visible.filter((v) => v.top <= rootTop + 8);
+      const below = visible.filter((v) => v.top > rootTop + 8);
       const candidate = below.sort((a, b) => a.top - b.top)[0] ?? above.sort((a, b) => b.top - a.top)[0];
       if (candidate && candidate.key !== activeCat) setActiveCat(candidate.key);
     }, {
       root: scroller,
-      rootMargin: '0px 0px -85% 0px',
-      threshold: [0, 0.01, 0.1],
+      rootMargin: '0px 0px -70% 0px',
+      threshold: [0, 0.05, 0.2],
     });
 
     CATEGORY_ORDER.forEach((category) => {
@@ -367,16 +397,18 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
       if (el) observer.observe(el);
     });
 
-    const onScrollEnd = () => {
-      if (!scrollingByClickRef.current) return;
-      // Klein verzögert, damit der Observer sauberen Zustand setzt
-      requestAnimationFrame(() => { scrollingByClickRef.current = false; });
+    let scrollEndTimer: number | null = null;
+    const onScroll = () => {
+      if (scrollingByClickRef.current) {
+        if (scrollEndTimer) window.clearTimeout(scrollEndTimer);
+        scrollEndTimer = window.setTimeout(() => { scrollingByClickRef.current = false; }, 120);
+      }
     };
-    scroller.addEventListener('scroll', onScrollEnd, { passive: true });
+    scroller.addEventListener('scroll', onScroll, { passive: true });
 
     return () => {
       observer.disconnect();
-      scroller.removeEventListener('scroll', onScrollEnd);
+      scroller.removeEventListener('scroll', onScroll);
     };
   }, [open, activeCat]);
 
@@ -416,9 +448,9 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
           key={category}
           ref={(element) => { // @ts-ignore
             sectionsRef.current[category] = element; }}
-          className="scroll-mt-2"
+          className="scroll-mt-2 relative"
       >
-        <div className="emoji-section-header sticky top-0 z-10 mb-1 bg-[#101326]/95 px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858baa] backdrop-blur">
+        <div className="emoji-section-header sticky top-0 z-20 mb-1 bg-[#101326]/95 px-1 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#858baa] backdrop-blur shadow-[0_1px_0_rgba(255,255,255,0.03)_inset,0_6px_12px_-10px_rgba(0,0,0,0.6)]">
           {title}
         </div>
         <div className="grid grid-cols-6 gap-0.5 min-[420px]:grid-cols-7">
