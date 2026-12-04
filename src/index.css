@@ -804,3 +804,33 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Mobile keyboard safe area adjustments for dropdowns/selects */
+@supports (height: 100dvh) {
+  @media (max-width: 768px) {
+    :root {
+      --kb-safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Generic portal/popover containers should avoid being hidden by mobile keyboards */
+    .popover-content,
+    .select-content,
+    .radix-select-content,
+    .radix-popover-content,
+    .radix-dropdown-menu-content,
+    .dropdown-content,
+    .combobox-content,
+    .dialog-content {
+      max-height: calc(100dvh - 24px - var(--kb-safe-bottom));
+      overscroll-behavior: contain;
+    }
+
+    /* If components position to bottom, push them up when keyboard is visible */
+    .popover-content[side="bottom"],
+    .select-content[side="bottom"],
+    .radix-popover-content[side="bottom"],
+    .radix-dropdown-menu-content[side="bottom"] {
+      margin-bottom: max(12px, var(--kb-safe-bottom));
+    }
+  }
+}
