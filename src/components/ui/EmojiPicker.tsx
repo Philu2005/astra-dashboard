@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import 'flag-icons/css/flag-icons.min.css';
-import englandFlag from 'country-flag-icons/3x2/GB-ENG.svg?url';
-import scotlandFlag from 'country-flag-icons/3x2/GB-SCT.svg?url';
-import walesFlag from 'country-flag-icons/3x2/GB-WLS.svg?url';
+import { GB_ENG, GB_SCT, GB_WLS } from 'country-flag-icons/react/3x2';
 import {
   Search, ChevronDown, Clock, Laugh, Users, PawPrint, Utensils,
   Trophy, Navigation, Package, Asterisk, Flag, Hash, X,
@@ -141,37 +139,44 @@ function getFlagCountryCode(emoji: string): string | null {
  * BLACK FLAG + tag letters (gbeng/gbsct/gbwls) + CANCEL TAG.
  * Windows often renders these as a plain black flag, so render local SVGs.
  */
-const SUBDIVISION_FLAG_ASSETS: Record<string, string> = {
-  gbeng: englandFlag,
-  gbsct: scotlandFlag,
-  gbwls: walesFlag,
-};
+const SUBDIVISION_FLAG_COMPONENTS = {
+  gbeng: GB_ENG,
+  gbsct: GB_SCT,
+  gbwls: GB_WLS,
+} as const;
 
-function getSubdivisionFlagAsset(emoji: string): { code: string; src: string } | null {
+function getSubdivisionFlagCode(emoji: string): keyof typeof SUBDIVISION_FLAG_COMPONENTS | null {
   const codepoints = Array.from(emoji).map((character) => character.codePointAt(0)!);
-  if (codepoints.length < 3 || codepoints[0] !== 0x1f3f4 || codepoints[codepoints.length - 1] !== 0xe007f) {
+
+  if (
+      codepoints.length < 3 ||
+      codepoints[0] !== 0x1f3f4 ||
+      codepoints[codepoints.length - 1] !== 0xe007f
+  ) {
     return null;
   }
 
   const tagCode = codepoints
       .slice(1, -1)
-      .map((codepoint) => {
-        if (codepoint < 0xe0061 || codepoint > 0xe007a) return '';
-        return String.fromCharCode(codepoint - 0xe0000);
-      })
+      .map((codepoint) => (
+          codepoint >= 0xe0061 && codepoint <= 0xe007a
+              ? String.fromCharCode(codepoint - 0xe0000)
+              : ''
+      ))
       .join('');
-  const src = SUBDIVISION_FLAG_ASSETS[tagCode];
-  return src ? { code: tagCode, src } : null;
+
+  return tagCode in SUBDIVISION_FLAG_COMPONENTS
+      ? tagCode as keyof typeof SUBDIVISION_FLAG_COMPONENTS
+      : null;
 }
 
 const FlagImage: React.FC<{ emoji: string; className?: string }> = ({ emoji, className }) => {
-  const subdivisionFlag = getSubdivisionFlagAsset(emoji);
-  if (subdivisionFlag) {
+  const subdivisionFlagCode = getSubdivisionFlagCode(emoji);
+  if (subdivisionFlagCode) {
+    const SubdivisionFlag = SUBDIVISION_FLAG_COMPONENTS[subdivisionFlagCode];
     return (
-        <img
-            src={subdivisionFlag.src}
-            alt={subdivisionFlag.code.toUpperCase()}
-            draggable={false}
+        <SubdivisionFlag
+            title={subdivisionFlagCode.toUpperCase()}
             className={cn('inline-block shrink-0 rounded-[2px] object-contain', className)}
         />
     );
@@ -529,7 +534,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
       label: string,
       imageUrl?: string,
   ) => {
-    const isFlag = !imageUrl && (Boolean(getFlagCountryCode(emojiValue)) || Boolean(getSubdivisionFlagAsset(emojiValue)));
+    const isFlag = !imageUrl && (Boolean(getFlagCountryCode(emojiValue)) || Boolean(getSubdivisionFlagCode(emojiValue)));
 
     return (
         <button
@@ -613,7 +618,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/[0.04]">
               {selectedCustomEmoji ? (
                   <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
-              ) : getFlagCountryCode(value) || getSubdivisionFlagAsset(value) ? (
+              ) : getFlagCountryCode(value) || getSubdivisionFlagCode(value) ? (
                   <FlagImage emoji={value} className="h-5 w-5" />
               ) : (
                   <span className="text-lg leading-none">{value}</span>
@@ -834,7 +839,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/[0.04]">
                 {selectedCustomEmoji ? (
                     <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
-                ) : value && (getFlagCountryCode(value) || getSubdivisionFlagAsset(value)) ? (
+                ) : value && (getFlagCountryCode(value) || getSubdivisionFlagCode(value)) ? (
                     <FlagImage emoji={value} className="h-5 w-5" />
                 ) : value ? (
                     <span className="text-lg leading-none">{value}</span>
