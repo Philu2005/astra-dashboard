@@ -91,7 +91,7 @@ function normalizeUnicodeEmoji(item: UnicodeEmojiMeta): string {
  * two-letter country code. Use Twemoji assets so flags look consistent
  * across desktop and mobile, independent of the installed emoji font.
  */
-function getFlagImageUrl(emoji: string): string | null {
+function getFlagImageUrls(emoji: string): string[] {
   const codepoints = Array.from(emoji)
       .map((character) => character.codePointAt(0)!)
       .filter((codepoint) => codepoint !== 0xfe0f);
@@ -100,12 +100,47 @@ function getFlagImageUrl(emoji: string): string | null {
       codepoints.length !== 2 ||
       !codepoints.every((codepoint) => codepoint >= 0x1f1e6 && codepoint <= 0x1f1ff)
   ) {
-    return null;
+    return [];
   }
 
   const filename = codepoints.map((codepoint) => codepoint.toString(16)).join('-');
-  return `https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/${filename}.png`;
+
+  // Die Assets liegen im Twemoji-Repository unter assets/72x72.
+  // Zwei unabhängige CDNs verhindern, dass ein einzelner CDN-Fehler
+  // auf Desktop als kaputtes Bildsymbol sichtbar wird.
+  return [
+    `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/${filename}.png`,
+    `https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/${filename}.png`,
+  ];
 }
+
+function getFlagImageUrl(emoji: string): string | null {
+  return getFlagImageUrls(emoji)[0] ?? null;
+}
+
+const FlagImage: React.FC<{ emoji: string; className?: string }> = ({ emoji, className }) => {
+  const urls = getFlagImageUrls(emoji);
+  const [sourceIndex, setSourceIndex] = useState(0);
+
+  useEffect(() => {
+    setSourceIndex(0);
+  }, [emoji]);
+
+  if (urls.length === 0 || sourceIndex >= urls.length) {
+    return <span className={cn('text-[22px] leading-none', className)}>{emoji}</span>;
+  }
+
+  return (
+      <img
+          src={urls[sourceIndex]}
+          alt=""
+          loading="lazy"
+          draggable={false}
+          onError={() => setSourceIndex((current) => current + 1)}
+          className={cn('object-contain', className)}
+      />
+  );
+};
 
 async function loadUnicodeMeta(): Promise<UnicodeEmojiMeta[] | null> {
   try {
@@ -456,12 +491,17 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
             aria-label={label}
             className="group flex h-9 w-9 items-center justify-center rounded-lg text-[#e9ebf7] transition-colors hover:bg-[#292d4b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]/60"
         >
-          {imageUrl || flagImageUrl ? (
+          {imageUrl ? (
               <img
-                  src={imageUrl || flagImageUrl || ''}
+                  src={imageUrl}
                   alt=""
                   loading="lazy"
                   className="h-6 w-6 object-contain transition-transform group-hover:scale-110"
+              />
+          ) : flagImageUrl ? (
+              <FlagImage
+                  emoji={emojiValue}
+                  className="h-6 w-6 transition-transform group-hover:scale-110"
               />
           ) : (
               <span
@@ -525,7 +565,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
               {selectedCustomEmoji ? (
                   <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
               ) : getFlagImageUrl(value) ? (
-                  <img src={getFlagImageUrl(value)!} alt="" className="h-5 w-5 object-contain" />
+                  <FlagImage emoji={value} className="h-5 w-5" />
               ) : (
                   <span className="text-lg leading-none">{value}</span>
               )}
@@ -746,7 +786,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
                 {selectedCustomEmoji ? (
                     <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
                 ) : value && getFlagImageUrl(value) ? (
-                    <img src={getFlagImageUrl(value)!} alt="" className="h-5 w-5 object-contain" />
+                    <FlagImage emoji={value} className="h-5 w-5" />
                 ) : value ? (
                     <span className="text-lg leading-none">{value}</span>
                 ) : (
