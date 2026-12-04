@@ -234,13 +234,17 @@ export const DiscordSelect: React.FC<DiscordSelectProps> = ({
     const isMobile = viewportWidth < 640;
 
     if (isMobile) {
-      // Auf kleinen Displays als Bottom-Sheet anzeigen, statt den Select
-      // an der Feldposition über den Bildschirm hinausragen zu lassen.
+      // Auf kleinen Displays als Bottom-Sheet anzeigen und dynamisch
+      // oberhalb der Tastatur positionieren (falls sichtbar).
+      const vv = window.visualViewport;
+      const keyboardInset = vv ? Math.max(0, (window.innerHeight - (vv.height + vv.offsetTop))) : 0;
+      const safeBottom = 8 + keyboardInset; // 8px Abstand über der Tastatur
+
       setDropdownStyle({
         position: 'fixed',
         left: 8,
         right: 8,
-        bottom: 8,
+        bottom: safeBottom,
         width: 'auto',
         height: `min(68dvh, ${Math.max(240, viewportHeight - 24)}px)`,
         maxHeight: `min(68dvh, ${Math.max(240, viewportHeight - 24)}px)`,
