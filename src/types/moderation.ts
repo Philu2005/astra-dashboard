@@ -31,6 +31,7 @@ export type AutomodResponse = {
 export type ModlogResponse = {
   success: boolean;
   channelId: string | null;
+  status?: 0 | 1;
 };
 
 export type WarnItem = {

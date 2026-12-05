@@ -112,6 +112,7 @@ export interface TicketStatusResponse {
 export interface TicketLogResponse {
   success: boolean;
   channel_id: string | null;
+  status?: 0 | 1;
 }
 
 export interface TicketLogDeleteResponse {
@@ -169,8 +170,11 @@ export const ticketsApi = {
     const res = await apiClient.get(`/tickets/log/${guildId}`);
     return handleResponse<TicketLogResponse>(res);
   },
-  async putLog(guildId: string, channelId: string): Promise<TicketLogResponse> {
-    const res = await apiClient.put(`/tickets/log/${guildId}`, { channel_id: channelId });
+  async putLog(guildId: string, channelId?: string, status?: 0 | 1): Promise<TicketLogResponse> {
+    const body: Record<string, unknown> = {};
+    if (typeof channelId === 'string') body.channel_id = channelId;
+    if (typeof status !== 'undefined') body.status = status;
+    const res = await apiClient.put(`/tickets/log/${guildId}`, body);
     return handleResponse<TicketLogResponse>(res);
   },
   async deleteLog(guildId: string): Promise<TicketLogDeleteResponse> {

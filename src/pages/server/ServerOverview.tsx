@@ -204,19 +204,29 @@ export const ServerOverview: React.FC = () => {
         />
       </div>
 
-      {/* Quick Access – alle Module */}
+      {/* Quick Access – gezielte Tabs (keine Übersichtsseiten) */}
       <div>
         <h2 className="text-[1rem] sm:text-[1.12rem] font-semibold text-white mb-3">Schnellzugriff – Module</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {modulesRegistry.map((m) => (
-            <QuickAccessCard
-              key={m.key}
-              name={m.name}
-              description={m.description}
-              icon={m.icon}
-              to={m.buildPath(String(guildId))}
-            />
-          ))}
+          {/* Rollen-Management: direkte Tabs */}
+          {guildId && (
+            <>
+              <QuickAccessCard
+                key="roles-reactionroles"
+                name="Reactionroles"
+                description="Erstelle und verwalte Reaction-Role Panels."
+                icon={modulesRegistry.find((m) => m.key === 'roles')?.subpages?.find((s) => s.id === 'reactionroles')?.icon || MessageSquare}
+                to={`/servers/${guildId}/modules/roles/reactionroles`}
+              />
+              <QuickAccessCard
+                key="roles-autorole"
+                name="Autorole"
+                description="Automatische Rollenzuweisungen konfigurieren."
+                icon={modulesRegistry.find((m) => m.key === 'roles')?.subpages?.find((s) => s.id === 'autorole')?.icon || Users}
+                to={`/servers/${guildId}/modules/roles/autorole`}
+              />
+            </>
+          )}
         </div>
       </div>
 
