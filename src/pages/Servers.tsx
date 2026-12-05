@@ -24,6 +24,7 @@ import { appConfig } from '@/lib/app-config';
 import { useServerContext, iconColors, type DisplayServer } from '@/contexts/ServerContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { serverApi } from '@/services/server-api';
+import { MiniLoader } from '@/components/ui/MiniLoader';
 
 // --- Helpers ---
 
@@ -315,8 +316,7 @@ export const Servers = () => {
             </p>
           </section>
           <div className="bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] border border-[#2d3246] rounded-[1.15rem] p-10 shadow-astra text-center">
-            <Loader2 className="w-10 h-10 text-[#9d94ff] mx-auto mb-3 animate-spin" />
-            <p className="text-[#9ca2be] text-[1.1rem] font-medium">{loadingMessage}</p>
+            <MiniLoader label={loadingMessage} />
           </div>
         </div>
     );
