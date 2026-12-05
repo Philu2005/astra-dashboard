@@ -1,7 +1,5 @@
-
 import React from 'react';
 import { cn } from '@/lib/utils';
-import AstraLogo from '@/assets/Astra.png';
 
 export interface StyledSwitchProps
     extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
@@ -30,33 +28,32 @@ export const StyledSwitch = React.forwardRef<
             id,
             onClick,
             onKeyDown,
+            type: _type,
+            role: _role,
+            'aria-checked': _ariaChecked,
+            'aria-describedby': ariaDescribedBy,
             ...props
         },
         ref,
     ) => {
         const isControlled = checked !== undefined;
-
-        const [internal, setInternal] = React.useState(
-            Boolean(defaultChecked),
-        );
-
+        const [internal, setInternal] = React.useState(Boolean(defaultChecked));
         const isChecked = isControlled ? Boolean(checked) : internal;
 
         const generatedId = React.useId();
         const switchId = id ?? generatedId;
         const descriptionId = `${generatedId}-description`;
+        const describedBy =
+            [ariaDescribedBy, hint || error ? descriptionId : undefined]
+                .filter(Boolean)
+                .join(' ') || undefined;
 
         const setValue = (next: boolean) => {
             if (disabled || next === isChecked) return;
 
-            if (!isControlled) {
-                setInternal(next);
-            }
-
+            if (!isControlled) setInternal(next);
             onChange?.(next);
         };
-
-        const toggle = () => setValue(!isChecked);
 
         return (
             <div
@@ -72,169 +69,145 @@ export const StyledSwitch = React.forwardRef<
                     type="button"
                     role="switch"
                     aria-checked={isChecked}
-                    aria-describedby={
-                        hint || error ? descriptionId : undefined
-                    }
+                    aria-describedby={describedBy}
                     disabled={disabled}
                     data-state={isChecked ? 'checked' : 'unchecked'}
                     onClick={(event) => {
                         onClick?.(event);
-
-                        if (!event.defaultPrevented) {
-                            toggle();
-                        }
+                        if (!event.defaultPrevented) setValue(!isChecked);
                     }}
                     onKeyDown={(event) => {
                         onKeyDown?.(event);
-
                         if (event.defaultPrevented) return;
 
                         if (event.key === 'ArrowLeft') {
                             event.preventDefault();
                             setValue(false);
-                        }
-
-                        if (event.key === 'ArrowRight') {
+                        } else if (event.key === 'ArrowRight') {
                             event.preventDefault();
                             setValue(true);
                         }
                     }}
                     className={cn(
-                        // Exact track geometry
-                        'group relative isolate inline-flex',
-                        'h-[36px] w-[68px] shrink-0',
-                        'items-center rounded-full',
-                        'overflow-hidden outline-none',
-
-                        // Track surface
-                        'transition-[background-color,box-shadow]',
-                        'duration-[420ms] ease-in-out',
-
-                        // OFF
+                        'group/switch relative isolate inline-flex h-[38px] w-[72px] shrink-0',
+                        'items-center rounded-full p-[4px] text-left',
+                        'overflow-hidden border-0 outline-none',
+                        'transition-[background-color,box-shadow,opacity] duration-500',
+                        'ease-[cubic-bezier(0.22,1,0.36,1)]',
+                        'focus:outline-none focus-visible:outline-none',
+                        // A soft keyboard-only halo, not a hard outline or border.
+                        'focus-visible:shadow-[0_0_0_3px_rgba(125,227,255,0.13),inset_0_1px_2px_rgba(0,0,0,0.24)]',
                         !isChecked && [
-                            'bg-[#202A40]',
-                            'shadow-[inset_0_2px_5px_rgba(0,0,0,0.28)]',
-                            'hover:bg-[#27334C]',
+                            'bg-[#20283A]',
+                            'shadow-[inset_0_2px_5px_rgba(0,0,0,0.34),inset_0_-1px_1px_rgba(255,255,255,0.035),0_1px_2px_rgba(0,0,0,0.12)]',
+                            'hover:bg-[#273248]',
                         ],
-
-                        // ON
                         isChecked && [
-                            'bg-[#4b46c8]',
-                            'shadow-[inset_0_2px_5px_rgba(23,16,92,0.25)]',
-                            'hover:bg-[#554FD4]',
+                            'bg-[#4943B8]',
+                            'shadow-[inset_0_2px_5px_rgba(24,18,91,0.28),inset_0_-1px_1px_rgba(255,255,255,0.09),0_2px_12px_rgba(75,70,200,0.18)]',
+                            'hover:bg-[#514BC6]',
                         ],
-
-                        // Keyboard focus only
-                        'focus-visible:ring-2',
-                        'focus-visible:ring-[#7de3ff]/70',
-                        'focus-visible:ring-offset-2',
-                        'focus-visible:ring-offset-[#0f1220]',
-
-                        // Disabled
-                        'disabled:cursor-not-allowed',
-                        'disabled:opacity-40',
-
+                        'disabled:cursor-not-allowed disabled:opacity-45',
                         'motion-reduce:transition-none',
                     )}
                 >
-                    {/* Subtle track illumination */}
+                    {/* Track atmosphere */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute inset-0',
-                            'rounded-full transition-opacity duration-300',
+                            'pointer-events-none absolute inset-0 rounded-full',
+                            'transition-opacity duration-500',
                             isChecked
-                                ? 'bg-gradient-to-br from-[#A9A3FF]/10 via-transparent to-[#29228C]/20'
-                                : 'bg-gradient-to-br from-[#91B8E9]/[0.07] via-transparent to-black/[0.12]',
+                                ? 'bg-[radial-gradient(ellipse_at_72%_50%,rgba(125,227,255,0.24),transparent_48%),linear-gradient(115deg,rgba(255,255,255,0.07),transparent_52%)] opacity-100'
+                                : 'bg-[radial-gradient(ellipse_at_25%_50%,rgba(125,227,255,0.08),transparent_48%),linear-gradient(115deg,rgba(255,255,255,0.045),transparent_52%)] opacity-80',
                         )}
                     />
 
-                    {/* Animated signal trail */}
+                    {/* Fine energy marks, revealed on ON */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute top-1/2',
-                            'flex -translate-y-1/2 items-center gap-[3px]',
-                            'transition-all duration-[420ms]',
-                            'ease-[cubic-bezier(0.22,1,0.36,1)]',
-
-                            // The trail always stays opposite to the logo
-                            isChecked ? 'left-[39px]' : 'left-[39px]',
+                            'pointer-events-none absolute right-[12px] top-1/2 flex -translate-y-1/2 items-center gap-[3px]',
+                            'transition-all duration-500 ease-out',
+                            isChecked
+                                ? 'translate-x-0 opacity-100'
+                                : 'translate-x-1 opacity-0',
                         )}
                     >
-            <span
-                className={cn(
-                    'h-[2px] rounded-full bg-[#7de3ff]',
-                    'transition-all duration-300',
-                    isChecked ? 'w-[7px] opacity-35' : 'w-[5px] opacity-45',
-                )}
-            />
+                        <span className="h-[2px] w-[3px] rounded-full bg-[#B9F4FF]/70" />
+                        <span className="h-[2px] w-[6px] rounded-full bg-[#7DE3FF]" />
+                        <span className="h-[2px] w-[3px] rounded-full bg-[#B9F4FF]/70" />
+                    </span>
 
-            <span
-                className={cn(
-                    'h-[3px] rounded-full bg-[#7de3ff]',
-                    'transition-all duration-300 delay-[35ms]',
-                    isChecked ? 'w-[11px] opacity-70' : 'w-[8px] opacity-65',
-                )}
-            />
-
-            <span
-                className={cn(
-                    'h-[2px] rounded-full bg-[#7de3ff]',
-                    'transition-all duration-300 delay-[70ms]',
-                    isChecked ? 'w-[5px] opacity-40' : 'w-[3px] opacity-30',
-                )}
-            />
-          </span>
-
-                    {/* Small secondary signal detail */}
+                    {/* OFF-state quiet indicator */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute top-[9px]',
-                            'h-[3px] w-[3px] rounded-full',
-                            'bg-[#7de3ff]',
-                            'transition-all duration-300',
-                            isChecked
-                                ? 'left-[43px] opacity-35'
-                                : 'left-[43px] opacity-20',
+                            'pointer-events-none absolute left-[13px] top-1/2 h-[4px] w-[4px] -translate-y-1/2 rounded-full',
+                            'bg-[#8290AA] transition-all duration-300',
+                            isChecked ? 'scale-50 opacity-0' : 'scale-100 opacity-70',
                         )}
                     />
 
-                    {/* Moving original Astra logo */}
+                    {/* Moving control */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute left-[3px] top-[3px]',
-                            'z-10 flex h-[30px] w-[30px]',
-                            'items-center justify-center',
-
-                            // No circle, no background, no border
-                            'bg-transparent',
-
-                            // Smooth spring slide
-                            'transition-transform duration-[520ms]',
-                            'ease-[cubic-bezier(0.22,1.25,0.36,1)]',
+                            'pointer-events-none relative z-10 flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full',
                             'will-change-transform',
-
-                            isChecked && 'translate-x-[32px]',
-
-                            // Subtle press feedback
-                            'group-active:scale-[0.94]',
+                            'transition-[transform,background-color,box-shadow] duration-[560ms]',
+                            'ease-[cubic-bezier(0.2,0.9,0.25,1.25)]',
+                            isChecked && 'translate-x-[34px]',
+                            !isChecked && [
+                                'translate-x-0',
+                                'bg-[linear-gradient(145deg,#F0F3FA_0%,#B9C4D8_100%)]',
+                                'shadow-[0_2px_5px_rgba(0,0,0,0.28),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_2px_rgba(67,82,111,0.22)]',
+                            ],
+                            isChecked && [
+                                'bg-[linear-gradient(145deg,#FFFFFF_0%,#D9F9FF_100%)]',
+                                'shadow-[0_2px_7px_rgba(0,0,0,0.24),0_0_13px_rgba(125,227,255,0.34),inset_0_1px_1px_rgba(255,255,255,1),inset_0_-1px_2px_rgba(63,118,145,0.16)]',
+                            ],
+                            'group-active/switch:scale-[0.94]',
                             'motion-reduce:transition-none',
                         )}
                     >
-            <img
-                src={AstraLogo}
-                alt=""
-                draggable={false}
-                className={cn(
-                    'h-[29px] w-[29px]',
-                    'object-contain',
-                    'drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]',
-                )}
-            />
-          </span>
+                        {/* Abstract status glyph: quiet core OFF, energized pulse ON */}
+                        <span
+                            className={cn(
+                                'absolute h-[9px] w-[9px] rounded-full transition-all duration-300',
+                                isChecked
+                                    ? 'scale-[0.55] bg-[#4B46C8] opacity-0'
+                                    : 'scale-100 bg-[#66748F] opacity-80',
+                            )}
+                        />
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            className={cn(
+                                'relative h-[18px] w-[18px] transition-all duration-500',
+                                isChecked
+                                    ? 'rotate-0 scale-100 opacity-100'
+                                    : 'rotate-[-35deg] scale-75 opacity-0',
+                            )}
+                        >
+                            <path
+                                d="M3.5 12h3.2l2.1-4.1 3.2 8.2 2.2-4.1h6.3"
+                                stroke="#4B46C8"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                            <circle cx="20.5" cy="12" r="1.15" fill="#35BFE0" />
+                        </svg>
+                        <span
+                            className={cn(
+                                'absolute inset-[3px] rounded-full border transition-all duration-500',
+                                isChecked
+                                    ? 'scale-100 border-[#7DE3FF]/35 opacity-100'
+                                    : 'scale-75 border-transparent opacity-0',
+                            )}
+                        />
+                    </span>
                 </button>
 
                 {(label || hint || error) && (
@@ -243,8 +216,7 @@ export const StyledSwitch = React.forwardRef<
                             <label
                                 htmlFor={switchId}
                                 className={cn(
-                                    'text-[13px] font-medium leading-[18px]',
-                                    'text-[#dce3f7]',
+                                    'text-[13px] font-medium leading-[18px] text-[#DCE3F7]',
                                     disabled ? 'cursor-not-allowed' : 'cursor-pointer',
                                 )}
                             >
@@ -257,11 +229,11 @@ export const StyledSwitch = React.forwardRef<
                                 id={descriptionId}
                                 className={cn(
                                     'text-[11px] leading-[16px]',
-                                    error ? 'text-red-400' : 'text-[#8995b5]',
+                                    error ? 'text-red-400' : 'text-[#8995B5]',
                                 )}
                             >
-                {error || hint}
-              </span>
+                                {error || hint}
+                            </span>
                         )}
                     </div>
                 )}
