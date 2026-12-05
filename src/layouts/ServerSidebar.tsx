@@ -12,7 +12,7 @@ import { useServerContext, type DisplayServer } from '@/contexts/ServerContext';
 
 interface ServerSidebarProps {}
 
-const NavItem: React.FC<{ to: string; icon: React.ElementType; label: string; onClick?: () => void }> = ({ to, icon: Icon, label, onClick }) => {
+const NavItem: React.FC<{ to: string; icon: React.ElementType; label: string; onClick?: () => void; exact?: boolean }> = ({ to, icon: Icon, label, onClick, exact = true }) => {
   return (
     <NavLink
       to={to}
@@ -25,7 +25,7 @@ const NavItem: React.FC<{ to: string; icon: React.ElementType; label: string; on
             : 'text-[#acb3cf] border-transparent hover:text-[#f0f2ff] hover:bg-layout-hover hover:border-layout-divider'
         )
       }
-      end
+      end={exact}
     >
       <Icon className={cn('w-5 h-5 text-[#9ea7c6]')} strokeWidth={2} />
       <span className="text-[1rem] sm:text-[1.06rem] lg:text-[1.12rem] font-medium leading-none">{label}</span>
@@ -187,6 +187,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
                         icon={m.icon as any}
                         label={m.name}
                         onClick={!isDesktop ? close : undefined}
+                        exact={false}
                       />
                     ))}
                   </React.Fragment>
