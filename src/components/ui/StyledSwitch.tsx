@@ -100,31 +100,29 @@ export const StyledSwitch = React.forwardRef<
                         }
                     }}
                     className={cn(
-                        // Main track
+                        // Track
                         'relative isolate inline-flex h-[34px] w-[64px]',
                         'shrink-0 items-center rounded-full',
-                        'border p-[3px] outline-none',
-                        'overflow-hidden',
+                        'overflow-hidden outline-none',
 
-                        // Smooth background transition
-                        'transition-[background-color,border-color]',
+                        // Subtle depth without an outline
+                        'shadow-[inset_0_1px_3px_rgba(0,0,0,0.22)]',
+                        'transition-[background-color,box-shadow]',
                         'duration-300 ease-in-out',
 
                         // OFF
                         !isChecked && [
-                            'border-[#46516B]',
                             'bg-[#202A40]',
                             'hover:bg-[#27334C]',
                         ],
 
                         // ON
                         isChecked && [
-                            'border-[#625CE0]',
                             'bg-[#4b46c8]',
                             'hover:bg-[#554FD4]',
                         ],
 
-                        // Focus
+                        // Keyboard focus only
                         'focus-visible:ring-2',
                         'focus-visible:ring-[#7de3ff]/70',
                         'focus-visible:ring-offset-2',
@@ -137,33 +135,81 @@ export const StyledSwitch = React.forwardRef<
                         'motion-reduce:transition-none',
                     )}
                 >
-                    {/* Astra signal line */}
+                    {/* Subtle inner track tint */}
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'pointer-events-none absolute inset-0',
+                            'rounded-full transition-opacity duration-300',
+                            isChecked
+                                ? 'bg-gradient-to-br from-white/[0.07] to-transparent opacity-100'
+                                : 'bg-gradient-to-br from-white/[0.035] to-transparent opacity-100',
+                        )}
+                    />
+
+                    {/* Astra signal motif */}
                     <span
                         aria-hidden="true"
                         className={cn(
                             'pointer-events-none absolute top-1/2',
-                            'h-[3px] w-[17px] -translate-y-1/2',
-                            'rounded-full bg-[#7de3ff]',
-                            'transition-all duration-300 ease-in-out',
+                            'flex -translate-y-1/2 items-center gap-[3px]',
+                            'transition-all duration-300 ease-out',
                             isChecked
-                                ? 'left-[9px] opacity-90'
-                                : 'right-[9px] opacity-70',
+                                ? 'left-[9px]'
+                                : 'right-[9px]',
                         )}
-                    />
+                    >
+            <span
+                className={cn(
+                    'h-[3px] w-[3px] rounded-full',
+                    'bg-[#7de3ff]',
+                    'transition-opacity duration-300',
+                    isChecked ? 'opacity-65' : 'opacity-50',
+                )}
+            />
+
+            <span
+                className={cn(
+                    'h-[5px] w-[5px] rounded-full',
+                    'bg-[#7de3ff]',
+                    'transition-all duration-300',
+                    isChecked ? 'opacity-100' : 'opacity-80',
+                )}
+            />
+
+            <span
+                className={cn(
+                    'h-[3px] w-[3px] rounded-full',
+                    'bg-[#7de3ff]',
+                    'transition-opacity duration-300',
+                    isChecked ? 'opacity-65' : 'opacity-50',
+                )}
+            />
+          </span>
 
                     {/* Moving Astra logo */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute left-[3px]',
-                            'top-[3px] z-10',
-                            'flex h-[26px] w-[26px] items-center justify-center',
-                            'rounded-full bg-[#F4F7FF]',
-                            'border border-white/80',
-                            'shadow-[0_1px_3px_rgba(0,0,0,0.22)]',
-                            'transition-transform duration-300',
+                            'pointer-events-none absolute left-[3px] top-[3px]',
+                            'z-10 flex h-[28px] w-[28px]',
+                            'items-center justify-center rounded-full',
+
+                            // Dark logo background instead of white
+                            'bg-[#151D35]',
+                            'shadow-[0_1px_4px_rgba(0,0,0,0.3)]',
+
+                            // Subtle purple tint
+                            'transition-[transform,background-color,box-shadow]',
+                            'duration-300',
                             'ease-[cubic-bezier(0.2,0.8,0.2,1)]',
-                            isChecked && 'translate-x-[30px]',
+
+                            isChecked && [
+                                'translate-x-[30px]',
+                                'bg-[#29236F]',
+                                'shadow-[0_1px_5px_rgba(20,12,80,0.4)]',
+                            ],
+
                             'motion-reduce:transition-none',
                         )}
                     >
@@ -171,7 +217,11 @@ export const StyledSwitch = React.forwardRef<
                 src={AstraLogo}
                 alt=""
                 draggable={false}
-                className="h-[19px] w-[19px] object-contain"
+                className={cn(
+                    'h-[23px] w-[23px] object-contain',
+                    'transition-transform duration-300',
+                    'ease-out',
+                )}
             />
           </span>
                 </button>
