@@ -78,7 +78,7 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const lastSuccessDataRef = useRef<AstraServer[] | null>(null);
 
   const fetchServers = useCallback(async (retryCount = 0, isManualRefresh = false) => {
-    const startTime = Date.now();
+    const startTime = performance.now();
     const requestId = Math.random().toString(36).substring(7);
     
     // Wenn manueller Refresh, erhöhen wir die Generation, um alle laufenden Retries/Anfragen ungültig zu machen.
@@ -112,10 +112,18 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       retryTimerRef.current = null;
     }
 
+    const ensureMinDuration = async () => {
+      const elapsed = performance.now() - startTime;
+      const MIN_HOLD = 650; // ms
+      if (elapsed < MIN_HOLD) {
+        await new Promise((res) => setTimeout(res, MIN_HOLD - elapsed));
+      }
+    };
+
     try {
       console.log(`[ServerContext] [${requestId}] Sending GET /servers...`);
       const response = await serverApi.getServers({ signal: abortControllerRef.current.signal });
-      const duration = Date.now() - startTime;
+      const duration = performance.now() - startTime;
       
       // Generation Check
       if (currentGeneration !== generationRef.current) {
@@ -128,13 +136,18 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       if (response.success && Array.isArray(response.servers)) {
         console.log(`[ServerContext] [${requestId}] Success! Found ${response.servers.length} servers.`);
         lastSuccessDataRef.current = response.servers;
+        await ensureMinDuration();
+        // Re-check generation after wait to avoid races
+        if (currentGeneration !== generationRef.current) return;
         setLoadingState({ status: 'success', data: response.servers });
       } else {
         console.error(`[ServerContext] [${requestId}] Invalid response format`, response);
+        await ensureMinDuration();
+        if (currentGeneration !== generationRef.current) return;
         setLoadingState({ status: 'error', error: 'Ungültige Antwort vom Server.' });
       }
     } catch (err: any) {
-      const duration = Date.now() - startTime;
+      const duration = performance.now() - startTime;
 
       // Generation Check (auch im Fehlerfall wichtig)
       if (currentGeneration !== generationRef.current) {
@@ -168,12 +181,18 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             }, delay);
           } else {
             console.error(`[ServerContext] [${requestId}] Max retries reached.`);
+            await ensureMinDuration();
+            if (currentGeneration !== generationRef.current) return;
             setLoadingState({ status: 'unavailable' });
           }
         } else {
+          await ensureMinDuration();
+          if (currentGeneration !== generationRef.current) return;
           setLoadingState({ status: 'error', error: err.message, errorCode: err.statusCode });
         }
       } else {
+        await ensureMinDuration();
+        if (currentGeneration !== generationRef.current) return;
         setLoadingState({ status: 'error', error: 'Verbindungsfehler beim Laden der Server.' });
       }
     }
