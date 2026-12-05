@@ -71,7 +71,7 @@ export const DashboardMiniature = () => (
               <SidebarItem icon={ShieldAlert} label="Automod" />
               <SidebarItem icon={Star} label="Reaction Roles" />
               <SidebarItem icon={Trophy} label="Levels" />
-              <SidebarItem icon={UserPlus} label="Joinroles" />
+              <SidebarItem icon={UserPlus} label="Autoroles" />
             </div>
           </div>
 
@@ -170,7 +170,7 @@ export const DashboardMiniature = () => (
                     { title: 'Modlog', desc: 'Events & Logs', icon: History },
                     { title: 'Reaction Roles', desc: 'Rollen über Reaktionen', icon: Star },
                     { title: 'Levels', desc: 'XP & Level-System', icon: Trophy },
-                    { title: 'Joinroles', desc: 'Rollen bei Beitritt', icon: UserPlus },
+                    { title: 'Autoroles', desc: 'Rollen bei Beitritt', icon: UserPlus },
                   ].map((q) => (
                     <div key={q.title} className="flex items-center gap-[4px] rounded-md border border-[#2d3246] bg-[#171c34] p-[4px]">
                       <div className="w-[12px] h-[12px] rounded-md bg-[#1f2338] flex items-center justify-center shrink-0 border border-[#373c53]">

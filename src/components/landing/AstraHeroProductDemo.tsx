@@ -116,7 +116,7 @@ const moderationEvents = [
 
 const communityModules = [
   { title: 'Reaction Roles', value: '1.2k Vergaben' },
-  { title: 'Joinroles', value: 'Auto-Rolle aktiv' },
+  { title: 'Autoroles', value: 'Auto-Rolle aktiv' },
   { title: 'Levelsystem', value: '89 XP/h' },
   { title: 'Events', value: '3 geplant' },
 ] as const;
