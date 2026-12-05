@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Outlet, useParams } from 'react-router-dom';
 import { Topbar } from '@/layouts/Topbar';
 import Breadcrumbs from '@/components/navigation/Breadcrumbs';
@@ -14,8 +14,24 @@ const ServerLayout: React.FC = () => {
   const { servers, loadingState } = useServerContext();
   const { isOpen, isDesktop, close } = useSidebar();
 
+  // Sanftes Mindest‑Display für den Loader beim Wechsel über Dropdown/Navi
+  const [holdLoader, setHoldLoader] = useState(false);
+  const holdTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    // Wenn eine guildId gewechselt/gesetzt wird, min. 450ms Loader halten
+    if (guildId) {
+      setHoldLoader(true);
+      if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = window.setTimeout(() => setHoldLoader(false), 450);
+    }
+    return () => {
+      if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+    };
+  }, [guildId]);
+
   // Ladezustände
-  if ((loadingState.status === 'loading' || loadingState.status === 'idle') && servers.length === 0) {
+  if (((loadingState.status === 'loading' || loadingState.status === 'idle') && servers.length === 0) || holdLoader) {
     // Wenn wir bereits eine guildId haben (wir sind auf einer Server-Unterseite),
     // prüfen wir ob die Server-Liste noch geladen wird.
     // Falls wir bereits Server im Speicher haben (aus einem vorherigen Erfolg), 
@@ -40,7 +56,7 @@ const ServerLayout: React.FC = () => {
   // Wenn eine guildId gewählt ist, aber der spezifische Server noch nicht in der Liste vorhanden ist
   // (z. B. Direktaufruf oder schneller Wechsel, während die Liste bereits lädt/revalidiert),
   // dann ebenfalls ausschließlich den Fullscreen‑Loader anzeigen.
-  if (guildId && !servers.find(s => s.id === guildId)) {
+  if (!holdLoader && guildId && !servers.find(s => s.id === guildId)) {
     return (
       <div className="min-h-screen bg-[#070912] text-white flex items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
