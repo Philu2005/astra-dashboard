@@ -19,11 +19,11 @@ const ServerLayout: React.FC = () => {
   const holdTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    // Wenn eine guildId gewechselt/gesetzt wird, min. 450ms Loader halten
+    // Wenn eine guildId gewechselt/gesetzt wird, min. 650ms Loader halten
     if (guildId) {
       setHoldLoader(true);
       if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
-      holdTimerRef.current = window.setTimeout(() => setHoldLoader(false), 450);
+      holdTimerRef.current = window.setTimeout(() => setHoldLoader(false), 650);
     }
     return () => {
       if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
