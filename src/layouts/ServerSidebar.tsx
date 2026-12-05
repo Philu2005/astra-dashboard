@@ -214,56 +214,83 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
         />
       )}
 
-      {/* Navigation */}
-      <div className="flex-1 overflow-y-auto px-4 space-y-7 pt-3 pb-6 as-scroll">
-        <div className="space-y-2">
-          <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
-            Serververwaltung
-          </p>
-          <div className="space-y-1">
-            <NavItem to={base} icon={Home} label="Übersicht" onClick={!isDesktop ? close : undefined} />
-            <NavItem to={`${base}/settings`} icon={Cog} label="Einstellungen" onClick={!isDesktop ? close : undefined} />
-            <NavItem to={`${base}/modules`} icon={Layers} label="Module" onClick={!isDesktop ? close : undefined} />
+      {/* Navigation + Custom Scrollbar Overlay */}
+      <div className="relative flex-1">
+        {/* Scroll-Content (einziger Scrollcontainer) */}
+        <div
+          ref={contentRef}
+          onScroll={onScroll}
+          className="as-scroll-content h-full overflow-y-auto px-4 space-y-7 pt-3 pb-6"
+        >
+          <div className="space-y-2">
+            <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
+              Serververwaltung
+            </p>
+            <div className="space-y-1">
+              <NavItem to={base} icon={Home} label="Übersicht" onClick={!isDesktop ? close : undefined} />
+              <NavItem to={`${base}/settings`} icon={Cog} label="Einstellungen" onClick={!isDesktop ? close : undefined} />
+              <NavItem to={`${base}/modules`} icon={Layers} label="Module" onClick={!isDesktop ? close : undefined} />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
+              Administration
+            </p>
+            <div className="space-y-1">
+              <NavItem to={`${base}/permissions`} icon={Shield} label="Berechtigungen" onClick={!isDesktop ? close : undefined} />
+              <NavItem to={`${base}/logs`} icon={FileText} label="Logs" onClick={!isDesktop ? close : undefined} />
+              <NavItem to={`${base}/stats`} icon={BarChart3} label="Statistiken" onClick={!isDesktop ? close : undefined} />
+            </div>
+          </div>
+
+          {/* Module aus Registry */}
+          <div className="space-y-2">
+            <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
+              Module
+            </p>
+            <div className="space-y-1">
+              {categories
+                .filter((c) => c.id !== 'all')
+                .map((cat) => {
+                  const items = modulesRegistry.filter((m) => m.category === cat.id);
+                  if (items.length === 0) return null;
+                  return (
+                    <React.Fragment key={cat.id}>
+                      {items.map((m) => (
+                        <NavItem
+                          key={m.key}
+                          to={m.buildPath(String(guildId))}
+                          icon={m.icon as any}
+                          label={m.name}
+                          onClick={!isDesktop ? close : undefined}
+                          exact={false}
+                        />
+                      ))}
+                    </React.Fragment>
+                  );
+                })}
+            </div>
           </div>
         </div>
 
-        <div className="space-y-2">
-          <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
-            Administration
-          </p>
-          <div className="space-y-1">
-            <NavItem to={`${base}/permissions`} icon={Shield} label="Berechtigungen" onClick={!isDesktop ? close : undefined} />
-            <NavItem to={`${base}/logs`} icon={FileText} label="Logs" onClick={!isDesktop ? close : undefined} />
-            <NavItem to={`${base}/stats`} icon={BarChart3} label="Statistiken" onClick={!isDesktop ? close : undefined} />
-          </div>
-        </div>
-
-        {/* Module aus Registry */}
-        <div className="space-y-2">
-          <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
-            Module
-          </p>
-          <div className="space-y-1">
-            {categories
-              .filter((c) => c.id !== 'all')
-              .map((cat) => {
-                const items = modulesRegistry.filter((m) => m.category === cat.id);
-                if (items.length === 0) return null;
-                return (
-                  <React.Fragment key={cat.id}>
-                    {items.map((m) => (
-                      <NavItem
-                        key={m.key}
-                        to={m.buildPath(String(guildId))}
-                        icon={m.icon as any}
-                        label={m.name}
-                        onClick={!isDesktop ? close : undefined}
-                        exact={false}
-                      />
-                    ))}
-                  </React.Fragment>
-                );
-              })}
+        {/* Custom Scrollbar Overlay (sichtbar nur beim Scrollen) */}
+        <div
+          className="pointer-events-none absolute inset-y-0 right-[6px] lg:right-[8px] flex items-stretch"
+          style={{ opacity: scrollbarVisible ? 1 : 0, transition: 'opacity 180ms ease' }}
+        >
+          <div className="relative w-[10px] lg:w-[12px]">
+            {/* Kein dauerhafter Track, nur Thumb */}
+            <div
+              ref={thumbRef}
+              className="absolute right-0 w-[4px] lg:w-[6px] rounded-full"
+              style={{
+                top: `${thumbTop}px`,
+                height: `${Math.max(0, thumbHeight)}px`,
+                background: 'linear-gradient(180deg, #7de3ff 0%, #4b46c8 100%)',
+                boxShadow: '0 0 10px -4px rgba(125,227,255,0.6)',
+              }}
+            />
           </div>
         </div>
       </div>
@@ -304,25 +331,10 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
           </div>
         </div>
       </div>
-      {/* Scoped styling for a clean, modern mobile scrollbar */}
+      {/* Native Scrollbar deaktivieren, Touch-Scrolling bleibt erhalten */}
       <style>{`
-        .sidebar .as-scroll{ scrollbar-width: thin; scrollbar-color: rgba(120,130,170,0.35) transparent; -webkit-overflow-scrolling: touch; }
-        .sidebar .as-scroll::-webkit-scrollbar{ width: 10px; }
-        .sidebar .as-scroll::-webkit-scrollbar-track{ background: transparent; }
-        .sidebar .as-scroll::-webkit-scrollbar-thumb{
-          background: linear-gradient(180deg, rgba(125,227,255,0.22), rgba(75,70,200,0.22));
-          border-radius: 9999px;
-          border: 3px solid rgba(0,0,0,0);
-          background-clip: padding-box;
-        }
-        .sidebar .as-scroll::-webkit-scrollbar-thumb:hover{
-          background: linear-gradient(180deg, rgba(125,227,255,0.32), rgba(75,70,200,0.32));
-        }
-        /* Only show a very subtle, thinner scrollbar on small screens */
-        @media (max-width: 1024px){
-          .sidebar .as-scroll::-webkit-scrollbar{ width: 8px; }
-          .sidebar .as-scroll{ scrollbar-width: thin; }
-        }
+        .as-scroll-content{ -webkit-overflow-scrolling: touch; scrollbar-width: none; -ms-overflow-style: none; }
+        .as-scroll-content::-webkit-scrollbar{ width: 0; height: 0; display: none; }
       `}</style>
     </aside>
   );
