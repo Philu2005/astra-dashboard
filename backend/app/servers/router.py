@@ -1,9 +1,12 @@
 import logging
 
+from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException, Request
 from app.config import settings
 from app.auth.sessions import session_manager
 from app.services.astra_client import astra_client, AstraApiError
+from app.auth.token_store import get_tokens, update_access_token
+from app.auth.service import discord_service
 
 router = APIRouter(prefix="/api", tags=["Servers"])
 logger = logging.getLogger("astra.servers")
@@ -40,31 +43,95 @@ def _handle_astra_error(exc: AstraApiError) -> HTTPException:
 
 @router.get(
     "/servers",
-    summary="Eigene Server auflisten",
-    description=(
-        "Gibt die Liste der Discord‑Server (Guilds) zurück, auf denen der Benutzer berechtigt ist. "
-        "Die Daten werden vom Astra Bot (Internal API) abgerufen und unverändert durchgereicht."
-    ),
+    summary="Eigene verwaltbare Discord‑Server auflisten (OAuth Guilds + Astra-Mitgliedschaft)",
     responses={
-        200: {"description": "Liste der Server wurde erfolgreich geladen.", "content": {"application/json": {"example": {"servers": [{"id": "123456789012345678", "name": "Beispielserver", "icon": "https://cdn.discordapp.com/icons/.../icon.png"}]}}}},
-        401: {"description": "Nicht angemeldet."},
-        403: {"description": "Zugriff verweigert (Upstream)."},
-        404: {"description": "Nicht gefunden (Upstream)."},
-        502: {"description": "Interner Fehler bei der Upstream‑Kommunikation."},
-        503: {"description": "Upstream nicht verfügbar."},
-        504: {"description": "Upstream‑Timeout."},
+        200: {"description": "Liste der Server wurde erfolgreich geladen."},
+        401: {"description": "Nicht angemeldet oder erneute Autorisierung erforderlich."},
+        403: {"description": "Erforderlicher OAuth2‑Scope fehlt (guilds)."},
+        429: {"description": "Discord Rate Limit erreicht."},
+        503: {"description": "Interne Dienste (Astra) vorübergehend nicht erreichbar."},
     },
 )
 async def get_servers(request: Request):
     user_id = await _get_user_id_from_session(request)
 
-    try:
-        data = await astra_client.get_servers(user_id)
-    except AstraApiError as exc:
-        logger.warning("Serverliste konnte nicht geladen werden: %s", exc)
-        raise _handle_astra_error(exc)
+    # 1) OAuth2‑Token laden
+    token = await get_tokens(user_id)
+    if not token:
+        raise HTTPException(status_code=401, detail="Keine Discord‑Autorisierung vorhanden.")
+    scope = token.get("scope", "")
+    if "guilds" not in scope.split():
+        # Benutzer hat noch keinen guilds‑Scope erteilt
+        raise HTTPException(status_code=403, detail="Es fehlt die Berechtigung, deine Server zu lesen (Scope: guilds). Bitte erneut anmelden.")
 
-    return data
+    # 2) Ablauf prüfen und ggf. Refresh
+    now = datetime.now(timezone.utc)
+    access_token = token["access_token"]
+    if token.get("expires_at") and token["expires_at"] <= now and token.get("refresh_token"):
+        refreshed = await discord_service.refresh_access_token(token["refresh_token"])  
+        if not refreshed:
+            raise HTTPException(status_code=401, detail="Discord‑Anmeldung abgelaufen. Bitte erneut anmelden.")
+        await update_access_token(user_id=user_id, access_token=refreshed["access_token"], expires_in=int(refreshed.get("expires_in", 3600)), token_type=refreshed.get("token_type", "Bearer"))
+        access_token = refreshed["access_token"]
+
+    # 3) Discord‑Guilds abrufen
+    guilds = await discord_service.get_user_guilds(access_token)
+    if guilds is None:
+        # Netzwerk/Parsingfehler
+        raise HTTPException(status_code=502, detail="Discord‑API momentan nicht erreichbar.")
+    if guilds == []:
+        # Hinweis: get_user_guilds gibt [] zurück bei 401, um Reauth/Refresh auszulösen
+        raise HTTPException(status_code=401, detail="Discord‑Autorisierung ungültig oder abgelaufen. Bitte erneut anmelden.")
+
+    # 4) Berechtigungsfilter anwenden (owner oder ADMINISTRATOR oder MANAGE_GUILD)
+    ADMIN = 0x8
+    MANAGE_GUILD = 0x20
+    managed = []
+    for g in guilds:
+        try:
+            owner = bool(g.get("owner"))
+            perms_str = g.get("permissions") or "0"
+            perms_int = int(perms_str)
+            is_admin = bool(perms_int & ADMIN)
+            can_manage = bool(perms_int & MANAGE_GUILD)
+        except Exception:
+            continue
+
+        if owner or is_admin or can_manage:
+            managed.append({
+                "id": str(g.get("id")),
+                "name": g.get("name"),
+                # icon als Hash, Frontend baut URL (animiert/static)
+                "icon": g.get("icon"),
+                "owner": owner,
+                "permissions": {
+                    "administrator": is_admin,
+                    "manage_guild": can_manage,
+                },
+                # Von Discord nicht zuverlässig verfügbar
+                "memberCount": None,
+                # Wird unten gesetzt
+                "astraInstalled": None,
+            })
+
+    # 5) Astra‑Mitgliedschaften besorgen (best effort)
+    astra_installed_ids: set[str] | None = None
+    try:
+        astra_data = await astra_client.get_servers(user_id)
+        if isinstance(astra_data, dict) and isinstance(astra_data.get("servers"), list):
+            astra_installed_ids = {str(s.get("id")) for s in astra_data["servers"] if s.get("id")}
+    except AstraApiError as exc:
+        # Nur loggen; die Liste aus Discord bleibt erhalten
+        logger.warning("Astra‑Mitgliedschaften konnten nicht ermittelt werden: %s", exc)
+        astra_installed_ids = None
+
+    for s in managed:
+        if astra_installed_ids is None:
+            s["astraInstalled"] = None
+        else:
+            s["astraInstalled"] = s["id"] in astra_installed_ids
+
+    return {"success": True, "count": len(managed), "servers": managed}
 
 
 @router.get(

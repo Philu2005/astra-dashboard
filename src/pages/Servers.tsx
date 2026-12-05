@@ -554,7 +554,14 @@ export const Servers = () => {
                       key={server.id}
                       server={server}
                       colorClass={iconColors[idx % iconColors.length]}
-                      onManage={() => { selectServer(server.id); window.location.href = `/servers/${server.id}`; }}
+                      onManage={() => {
+                        selectServer(server.id);
+                        if (server.astraInstalled === true) {
+                          window.location.href = `/servers/${server.id}`;
+                        } else {
+                          window.open(appConfig.botInviteUrl, '_blank', 'noopener,noreferrer');
+                        }
+                      }}
                   />
               ))}
             </div>

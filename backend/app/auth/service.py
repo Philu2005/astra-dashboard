@@ -10,7 +10,7 @@ class DiscordService:
     def __init__(self):
         self.timeout = httpx.Timeout(10.0, connect=5.0)
 
-    async def exchange_code(self, code: str) -> Optional[str]:
+    async def exchange_code(self, code: str) -> Optional[dict]:
         data = {
             "client_id": settings.DISCORD_CLIENT_ID,
             "client_secret": settings.DISCORD_CLIENT_SECRET,
@@ -43,12 +43,43 @@ class DiscordService:
             logger.warning("Token-Austausch mit Discord fehlgeschlagen: Ungültige JSON-Antwort")
             return None
 
-        access_token = token_data.get("access_token")
-        if not access_token:
+        if not token_data.get("access_token"):
             logger.warning("Token-Austausch mit Discord fehlgeschlagen: Kein Access-Token in Antwort")
             return None
 
-        return access_token
+        # Erwartete Felder: access_token, token_type, expires_in, refresh_token?, scope
+        return token_data
+
+    async def refresh_access_token(self, refresh_token: str) -> Optional[dict]:
+        data = {
+            "client_id": settings.DISCORD_CLIENT_ID,
+            "client_secret": settings.DISCORD_CLIENT_SECRET,
+            "grant_type": "refresh_token",
+            "refresh_token": refresh_token,
+        }
+        headers = {"Content-Type": "application/x-www-form-urlencoded"}
+
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                response = await client.post(settings.DISCORD_TOKEN_URL, data=data, headers=headers)
+        except httpx.HTTPError as exc:
+            logger.warning("Refresh-Token-Flow fehlgeschlagen: Netzwerk/HTTP-Fehler (%s)", exc.__class__.__name__)
+            return None
+
+        if response.status_code != 200:
+            logger.warning("Refresh-Token-Flow fehlgeschlagen: HTTP %s – %s", response.status_code, response.text[:400])
+            return None
+
+        try:
+            token_data = response.json()
+        except ValueError:
+            logger.warning("Refresh-Token-Flow fehlgeschlagen: Ungültige JSON")
+            return None
+
+        if not token_data.get("access_token"):
+            logger.warning("Refresh-Token-Flow fehlgeschlagen: Kein Access-Token erhalten")
+            return None
+        return token_data
 
     async def get_user_profile(self, access_token: str) -> Optional[Dict[str, Any]]:
         headers = {
@@ -77,5 +108,24 @@ class DiscordService:
             return None
 
         return user_profile
+
+    async def get_user_guilds(self, access_token: str) -> Optional[list[dict]]:
+        headers = {"Authorization": f"Bearer {access_token}"}
+        try:
+            async with httpx.AsyncClient(timeout=self.timeout) as client:
+                response = await client.get(f"{settings.DISCORD_API_BASE_URL}/users/@me/guilds", headers=headers)
+        except httpx.HTTPError as exc:
+            logger.warning("Discord-Guilds konnten nicht geladen werden: Netzwerk/HTTP-Fehler (%s)", exc.__class__.__name__)
+            return None
+
+        if response.status_code == 401:
+            return []  # Signalisiert dem Aufrufer, dass erneute Autorisierung/Refresh nötig sein kann
+        if response.status_code not in (200, 403):
+            logger.warning("Discord-Guilds Antwort HTTP %s", response.status_code)
+        try:
+            return response.json()
+        except ValueError:
+            logger.warning("Discord-Guilds Antwort ist keine gültige JSON")
+            return None
 
 discord_service = DiscordService()
