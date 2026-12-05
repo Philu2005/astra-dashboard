@@ -179,7 +179,7 @@ const ModlogPage: React.FC = () => {
                       checked={status === 1}
                       onChange={(checked) => setStatus(checked ? 1 : 0)}
                       label="Modlog aktivieren"
-                      description="Steuert, ob das Modlog aktiv ist. Ohne Kanal-ID wird nichts gepostet, die Einstellung bleibt aber gespeichert."
+                      hint="Steuert, ob das Modlog aktiv ist. Ohne Kanal-ID wird nichts gepostet, die Einstellung bleibt aber gespeichert."
                     />
                   </div>
                 </div>

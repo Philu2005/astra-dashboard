@@ -201,7 +201,7 @@ const TicketLogPage: React.FC = () => {
                     checked={status === 1}
                     onChange={(checked) => setStatus(checked ? 1 : 0)}
                     label="Ticket-Log aktivieren"
-                    description="Steuert, ob der Ticket-Log aktiv ist. Ohne Kanal-ID wird nicht gepostet, die Einstellung bleibt aber gespeichert."
+                    hint="Steuert, ob der Ticket-Log aktiv ist. Ohne Kanal-ID wird nicht gepostet, die Einstellung bleibt aber gespeichert."
                   />
                 </div>
                 
