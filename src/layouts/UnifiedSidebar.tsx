@@ -237,7 +237,7 @@ export const UnifiedSidebar: React.FC = () => {
           {!hasServer ? (
             /* ── No server selected: show collapsible server list ── */
             <ServerSelector
-              servers={servers}
+              servers={servers.filter(s => s.astraInstalled)}
               onSelect={handleServerSwitch}
               isOpen={serverListOpen}
               onToggle={() => setServerListOpen(!serverListOpen)}
@@ -248,7 +248,7 @@ export const UnifiedSidebar: React.FC = () => {
             <div className="space-y-3">
               <ServerDropdown
                 currentServer={selectedServer}
-                servers={servers}
+                servers={servers.filter(s => s.astraInstalled)}
                 onSelect={handleServerSwitch}
               />
 
