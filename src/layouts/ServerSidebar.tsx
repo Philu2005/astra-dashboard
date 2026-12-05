@@ -109,6 +109,76 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
   const { servers, selectedServer } = useServerContext();
   const navigate = useNavigate();
 
+  // --- Custom Scrollbar (Android Chrome kompatibel) ---
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const thumbRef = useRef<HTMLDivElement | null>(null);
+  const [scrollbarVisible, setScrollbarVisible] = useState(false);
+  const [thumbTop, setThumbTop] = useState<number>(0);
+  const [thumbHeight, setThumbHeight] = useState<number>(0);
+  const hideTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const resizeObsRef = useRef<ResizeObserver | null>(null);
+
+  const scheduleHide = (delay = 900) => {
+    if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+    hideTimerRef.current = window.setTimeout(() => {
+      setScrollbarVisible(false);
+    }, delay);
+  };
+
+  const recalcThumb = () => {
+    const el = contentRef.current;
+    if (!el) return;
+    const ch = el.clientHeight;
+    const sh = el.scrollHeight;
+    const st = el.scrollTop;
+    if (sh <= ch + 1) {
+      // Kein Scrollbar nötig
+      setThumbHeight(0);
+      setThumbTop(0);
+      return;
+    }
+    const MIN = 28; // px min Thumb
+    const trackPadding = 16; // top+bottom padding der Track-Fläche (inset-y-2)
+    const trackH = Math.max(0, ch - trackPadding);
+    const h = Math.max(MIN, Math.round((ch * ch) / sh));
+    const maxTop = trackH - h;
+    const ratio = st / (sh - ch);
+    const top = Math.round((trackPadding / 2) + ratio * Math.max(0, maxTop));
+    setThumbHeight(h);
+    setThumbTop(top);
+  };
+
+  const onScroll = () => {
+    // Sichtbar machen und Thumb position aktuell halten (rAF zur Entzerrung)
+    if (!scrollbarVisible) setScrollbarVisible(true);
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(recalcThumb);
+    scheduleHide(700); // kurze Inaktivitätszeit, verhindert Flackern bei Pausen
+  };
+
+  useEffect(() => {
+    // Initial berechnen und Observer anbinden
+    recalcThumb();
+    const el = contentRef.current;
+    if (!el) return;
+    // Resize beobachten (Inhalt/Container)
+    const ro = new ResizeObserver(() => {
+      recalcThumb();
+    });
+    ro.observe(el);
+    resizeObsRef.current = ro;
+    // Auch bei Fenster-Resize vorsorglich aktualisieren
+    const onWin = () => recalcThumb();
+    window.addEventListener('resize', onWin);
+    return () => {
+      window.removeEventListener('resize', onWin);
+      if (resizeObsRef.current) resizeObsRef.current.disconnect();
+      if (hideTimerRef.current) window.clearTimeout(hideTimerRef.current);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
   const handleServerSwitch = (server: DisplayServer) => {
     navigate(`/servers/${server.id}`);
     if (!isDesktop) close();
