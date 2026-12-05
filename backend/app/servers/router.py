@@ -1,4 +1,5 @@
 import logging
+import asyncio
 import time
 
 from datetime import datetime, timezone
@@ -86,10 +87,34 @@ async def get_servers(request: Request):
             await update_access_token(user_id=user_id, access_token=refreshed["access_token"], expires_in=int(refreshed.get("expires_in", 3600)), token_type=refreshed.get("token_type", "Bearer"))
             access_token = refreshed["access_token"]
 
-        # 3) Discord‑Guilds abrufen
-        t0 = time.perf_counter()
-        guilds = await discord_service.get_user_guilds(access_token)
-        t_discord = (time.perf_counter() - t0) * 1000.0
+        # 3) Discord‑Guilds und Astra‑Mitgliedschaften parallel abrufen
+        async def _fetch_discord():
+            nonlocal t_discord
+            t_local = time.perf_counter()
+            data = await discord_service.get_user_guilds(access_token, user_id=user_id)
+            t_discord = (time.perf_counter() - t_local) * 1000.0
+            return data
+
+        async def _fetch_astra():
+            nonlocal t_astra
+            t_local = time.perf_counter()
+            result = await astra_client.get_servers(user_id)
+            t_astra = (time.perf_counter() - t_local) * 1000.0
+            return result
+
+        # Astra ist best effort – Fehler werden aufgefangen
+        discord_task = asyncio.create_task(_fetch_discord())
+        astra_task = asyncio.create_task(_fetch_astra())
+
+        guilds = await discord_task
+        # Astra-Ergebnis separat behandeln
+        astra_data = None
+        try:
+            astra_data = await astra_task
+        except AstraApiError as exc:
+            logger.warning("Astra‑Mitgliedschaften konnten nicht ermittelt werden: %s", exc)
+            astra_data = None
+
         if guilds is None:
             # Netzwerk/Parsingfehler
             raise HTTPException(status_code=502, detail="Discord‑API momentan nicht erreichbar.")
@@ -129,18 +154,10 @@ async def get_servers(request: Request):
                     "astraInstalled": None,
                 })
 
-        # 5) Astra‑Mitgliedschaften besorgen (best effort)
+        # 5) Astra‑Mitgliedschaften aus parallelem Ergebnis übernehmen (best effort)
         astra_installed_ids: set[str] | None = None
-        try:
-            t0 = time.perf_counter()
-            astra_data = await astra_client.get_servers(user_id)
-            t_astra = (time.perf_counter() - t0) * 1000.0
-            if isinstance(astra_data, dict) and isinstance(astra_data.get("servers"), list):
-                astra_installed_ids = {str(s.get("id")) for s in astra_data["servers"] if s.get("id")}
-        except AstraApiError as exc:
-            # Nur loggen; die Liste aus Discord bleibt erhalten
-            logger.warning("Astra‑Mitgliedschaften konnten nicht ermittelt werden: %s", exc)
-            astra_installed_ids = None
+        if isinstance(astra_data, dict) and isinstance(astra_data.get("servers"), list):
+            astra_installed_ids = {str(s.get("id")) for s in astra_data["servers"] if s.get("id")}
 
         for s in managed:
             if astra_installed_ids is None:

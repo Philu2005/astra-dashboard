@@ -24,6 +24,7 @@ class AstraClient:
         self.base_url = settings.ASTRA_INTERNAL_API_URL.rstrip("/")
         self.api_key = settings.ASTRA_INTERNAL_API_KEY
         self.timeout = httpx.Timeout(10.0, connect=5.0)
+        self._client: Optional[httpx.AsyncClient] = None
 
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.api_key}"}
@@ -42,8 +43,11 @@ class AstraClient:
 
         start_time = time.perf_counter()
         try:
-            async with httpx.AsyncClient(timeout=self.timeout) as client:
-                response = await client.request(method, url, params=params, headers=headers, json=json)
+            if self._client is not None:
+                response = await self._client.request(method, url, params=params, headers=headers, json=json, timeout=self.timeout)
+            else:
+                async with httpx.AsyncClient(timeout=self.timeout) as client:
+                    response = await client.request(method, url, params=params, headers=headers, json=json)
         except httpx.ConnectError:
             logger.warning("Astra Bot API nicht erreichbar: %s", url)
             raise AstraApiError("Astra ist derzeit nicht erreichbar.", status_code=503)
@@ -85,6 +89,10 @@ class AstraClient:
             raise AstraApiError("Ungültige Antwort von Astra.", status_code=502)
 
         return data
+
+    def set_client(self, client: httpx.AsyncClient) -> None:
+        """Vom FastAPI-Lifespan injizierter, wiederverwendbarer HTTPX-Client."""
+        self._client = client
 
     async def get_status(self) -> dict[str, Any]:
         """GET /status – ohne Authentifizierung."""

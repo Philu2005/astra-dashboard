@@ -2,6 +2,7 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+import httpx
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -14,6 +15,8 @@ from app.config import settings
 from app.auth.router import router as auth_router
 from app.servers.router import router as servers_router
 from app.database import init_pool, close_pool, init_tables
+from app.auth.service import discord_service
+from app.services.astra_client import astra_client
 from app.auth.sessions import session_manager
 from app.support.router import router as support_router
 from app.monitoring.router import router as monitoring_router
@@ -49,6 +52,13 @@ async def lifespan(app: FastAPI):
     await init_pool()
     await init_tables()
 
+    # Langlebige HTTPX-Clients (Connection Reuse / Keep-Alive)
+    limits = httpx.Limits(max_connections=100, max_keepalive_connections=20)
+    shared_client = httpx.AsyncClient(limits=limits, timeout=httpx.Timeout(10.0, connect=5.0))
+    # In Services injizieren
+    discord_service.set_client(shared_client)
+    astra_client.set_client(shared_client)
+
     cleanup_task = asyncio.create_task(_cleanup_loop())
 
     # Monitoring-Scheduler starten
@@ -59,6 +69,11 @@ async def lifespan(app: FastAPI):
     yield
 
     # Shutdown
+    # HTTPX-Client schließen
+    try:
+        await shared_client.aclose()
+    except Exception:
+        logger.exception("Fehler beim Schließen des HTTPX-Clients")
     await stop_scheduler()
     cleanup_task.cancel()
     try:
