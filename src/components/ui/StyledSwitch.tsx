@@ -85,88 +85,112 @@ export const StyledSwitch = React.forwardRef<
                         }
                     }}
                     className={cn(
-                        // Compact 44 × 24 control, sized for Astra settings rows.
-                        'group/switch relative isolate inline-flex h-[24px] w-[44px] shrink-0',
+                        // Compact footprint, with more visual depth built into the track.
+                        'group/switch relative isolate inline-flex h-[27px] w-[49px] shrink-0',
                         'items-center rounded-full p-[3px] overflow-hidden',
-                        'border border-white/[0.055] outline-none',
-                        'transition-[background-color,border-color,box-shadow] duration-[280ms]',
+                        'border border-white/[0.075] outline-none',
+                        'transition-[background-color,border-color,box-shadow,filter] duration-[320ms]',
                         'ease-[cubic-bezier(0.2,0.8,0.2,1)]',
-                        'focus-visible:shadow-[0_0_0_2px_rgba(125,227,255,0.22)]',
+                        'focus-visible:shadow-[0_0_0_2px_rgba(125,227,255,0.2),inset_0_1px_2px_rgba(0,0,0,0.35)]',
                         !isChecked && [
-                            'bg-[#222A3B] border-white/[0.075]',
-                            'shadow-[inset_0_1px_3px_rgba(0,0,0,0.38),0_1px_1px_rgba(255,255,255,0.025)]',
-                            'hover:bg-[#293248] hover:border-white/[0.11]',
+                            'bg-[#20283A] border-white/[0.075]',
+                            'shadow-[inset_0_2px_4px_rgba(0,0,0,0.48),inset_0_-1px_0_rgba(255,255,255,0.045),0_1px_2px_rgba(0,0,0,0.22)]',
+                            'hover:bg-[#273248] hover:border-white/[0.12]',
                         ],
                         isChecked && [
-                            'bg-[#4B46C8] border-[#817BFF]/35',
-                            'shadow-[inset_0_1px_3px_rgba(24,18,91,0.28),0_1px_5px_rgba(75,70,200,0.2)]',
-                            'hover:bg-[#554FD2]',
+                            'bg-[#403BA8] border-[#817BFF]/40',
+                            'shadow-[inset_0_2px_4px_rgba(22,16,83,0.4),inset_0_-1px_0_rgba(255,255,255,0.1),0_1px_7px_rgba(75,70,200,0.22)]',
+                            'hover:bg-[#4A45B9]',
                         ],
                         'disabled:cursor-not-allowed disabled:opacity-45',
                         'motion-reduce:transition-none',
                     )}
                 >
-                    {/* Restrained track sheen, matching the dashboard's subtle surfaces. */}
+                    {/* Recessed inner channel: layered edge highlights create a machined track. */}
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'pointer-events-none absolute inset-[2px] rounded-full',
+                            'border transition-all duration-300',
+                            isChecked
+                                ? 'border-[#B3AEFF]/15 bg-[linear-gradient(180deg,rgba(18,16,63,0.14),rgba(255,255,255,0.035))]'
+                                : 'border-black/15 bg-[linear-gradient(180deg,rgba(0,0,0,0.18),rgba(255,255,255,0.025))]',
+                        )}
+                    />
+
+                    {/* Soft directional sheen, restrained to the dashboard palette. */}
                     <span
                         aria-hidden="true"
                         className={cn(
                             'pointer-events-none absolute inset-0 rounded-full transition-opacity duration-300',
                             isChecked
-                                ? 'bg-[linear-gradient(115deg,rgba(255,255,255,0.12),transparent_58%),radial-gradient(circle_at_82%_50%,rgba(125,227,255,0.22),transparent_42%)] opacity-100'
-                                : 'bg-[linear-gradient(115deg,rgba(255,255,255,0.055),transparent_58%)] opacity-80',
+                                ? 'bg-[linear-gradient(115deg,rgba(255,255,255,0.12),transparent_48%),radial-gradient(ellipse_at_82%_50%,rgba(125,227,255,0.24),transparent_44%)] opacity-100'
+                                : 'bg-[linear-gradient(115deg,rgba(255,255,255,0.07),transparent_52%),radial-gradient(ellipse_at_18%_50%,rgba(125,227,255,0.08),transparent_45%)] opacity-90',
                         )}
                     />
 
-                    {/* Tiny state marks sit in the free side of the track. */}
+                    {/* Small engraved status ticks in the exposed end of the rail. */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute right-[7px] top-1/2 flex -translate-y-1/2 items-center gap-[2px]',
+                            'pointer-events-none absolute right-[8px] top-1/2 flex -translate-y-1/2 items-center gap-[2px]',
                             'transition-all duration-300',
                             isChecked
                                 ? 'translate-x-0 opacity-100'
                                 : 'translate-x-1 opacity-0',
                         )}
                     >
-                        <span className="h-[2px] w-[2px] rounded-full bg-[#D9FAFF]/75" />
-                        <span className="h-[2px] w-[5px] rounded-full bg-[#7DE3FF]" />
+                        <span className="h-[2px] w-[2px] rounded-full bg-[#DDFBFF]/75 shadow-[0_0_3px_rgba(125,227,255,0.8)]" />
+                        <span className="h-[2px] w-[5px] rounded-full bg-[#7DE3FF] shadow-[0_0_4px_rgba(125,227,255,0.75)]" />
+                        <span className="h-[2px] w-[2px] rounded-full bg-[#DDFBFF]/60" />
                     </span>
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute left-[8px] top-1/2 h-[3px] w-[3px] -translate-y-1/2 rounded-full',
-                            'bg-[#8995B5] transition-all duration-200',
-                            isChecked ? 'scale-50 opacity-0' : 'scale-100 opacity-70',
+                            'pointer-events-none absolute left-[9px] top-1/2 h-[3px] w-[3px] -translate-y-1/2 rounded-full',
+                            'bg-[#8794AE] shadow-[0_0_3px_rgba(135,148,174,0.45)] transition-all duration-200',
+                            isChecked ? 'scale-50 opacity-0' : 'scale-100 opacity-80',
                         )}
                     />
 
-                    {/* Small, polished thumb with a distinct but quiet ON glyph. */}
+                    {/* Sliding precision thumb. Two inset rings and a center mark give it depth at small size. */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none relative z-10 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full',
-                            'transition-[transform,background-color,box-shadow] duration-[360ms]',
+                            'pointer-events-none relative z-10 flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full',
+                            'border transition-[transform,background-color,border-color,box-shadow] duration-[390ms]',
                             'ease-[cubic-bezier(0.22,0.85,0.25,1.18)]',
-                            isChecked && 'translate-x-[20px]',
+                            isChecked && 'translate-x-[22px]',
                             !isChecked && [
-                                'translate-x-0',
-                                'bg-[linear-gradient(145deg,#F1F4FA_0%,#C4CDDD_100%)]',
-                                'shadow-[0_1px_3px_rgba(0,0,0,0.34),inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_1px_rgba(76,89,116,0.2)]',
+                                'translate-x-0 border-white/65',
+                                'bg-[linear-gradient(145deg,#F7F9FD_0%,#D5DCE9_48%,#AEBBD0_100%)]',
+                                'shadow-[0_2px_4px_rgba(0,0,0,0.38),inset_0_1px_1px_rgba(255,255,255,1),inset_0_-1px_2px_rgba(70,84,112,0.3)]',
                             ],
                             isChecked && [
-                                'bg-[linear-gradient(145deg,#FFFFFF_0%,#DDF9FF_100%)]',
-                                'shadow-[0_1px_4px_rgba(0,0,0,0.28),0_0_7px_rgba(125,227,255,0.3),inset_0_1px_1px_white]',
+                                'border-white/80',
+                                'bg-[linear-gradient(145deg,#FFFFFF_0%,#E5FAFF_52%,#B9EAF5_100%)]',
+                                'shadow-[0_2px_5px_rgba(0,0,0,0.34),0_0_8px_rgba(125,227,255,0.38),inset_0_1px_1px_white,inset_0_-1px_2px_rgba(65,132,153,0.2)]',
                             ],
                             'group-active/switch:scale-[0.92]',
                             'motion-reduce:transition-none',
                         )}
                     >
+                        {/* Metallic inner bevel */}
+                        <span
+                            className={cn(
+                                'absolute inset-[2px] rounded-full border transition-colors duration-300',
+                                isChecked
+                                    ? 'border-[#6BCDE2]/55'
+                                    : 'border-[#8D9AB1]/45',
+                            )}
+                        />
+                        {/* OFF: recessed center. ON: illuminated Astra signal glyph. */}
                         <span
                             className={cn(
                                 'absolute h-[5px] w-[5px] rounded-full transition-all duration-200',
                                 isChecked
                                     ? 'scale-50 bg-[#4B46C8] opacity-0'
-                                    : 'scale-100 bg-[#697792] opacity-75',
+                                    : 'scale-100 bg-[#66758F] opacity-90 shadow-[inset_0_1px_1px_rgba(0,0,0,0.25)]',
                             )}
                         />
                         <svg
@@ -180,13 +204,19 @@ export const StyledSwitch = React.forwardRef<
                             )}
                         >
                             <path
-                                d="M2 8h2.1l1.4-2.7L7.7 11l1.5-2.7H14"
+                                d="M1.8 8h2.3l1.45-2.75L8 10.9l1.55-2.9h4.65"
                                 stroke="#4B46C8"
                                 strokeWidth="1.45"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                             />
-                            <circle cx="13.8" cy="8" r="0.8" fill="#35BFE0" />
+                            <circle
+                                cx="14.1"
+                                cy="8"
+                                r="0.85"
+                                fill="#35BFE0"
+                                className="drop-shadow-[0_0_2px_rgba(53,191,224,0.8)]"
+                            />
                         </svg>
                     </span>
                 </button>
