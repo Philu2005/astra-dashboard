@@ -15,6 +15,8 @@ import {
   ArrowRight,
   Hash,
   Shield,
+  Bot,
+  BotOff,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { appConfig } from '@/lib/app-config';
@@ -42,115 +44,251 @@ interface ServerCardProps {
   onManage?: () => void;
 }
 
+/**
+ * Discord kennzeichnet animierte Guild-Icons mit einem Hash, der mit "a_" beginnt.
+ * Falls eine vorgelagerte API trotzdem .png/.webp anhängt, wird die Endung nur
+ * bei solchen animierten Hashes auf .gif korrigiert.
+ */
+function getServerIconSrc(icon: string | null, serverId: string): string | null {
+  if (!icon) return null;
+
+  const value = icon.trim();
+  if (!value) return null;
+
+  if (/^a_[^/?#]+$/i.test(value)) {
+    return `https://cdn.discordapp.com/icons/${serverId}/${value}.gif`;
+  }
+
+  return value.replace(
+      /(\/a_[^/?#]+)\.(?:png|webp|jpe?g)(?=([?#]|$))/i,
+      '$1.gif'
+  );
+}
+
 const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage }) => {
   const [details, setDetails] = useState<{ channelCount: number; roleCount: number } | null>(null);
+  const [iconFailed, setIconFailed] = useState(false);
+
+  const astraInstalled = server.astraInstalled === true;
+  const iconSrc = useMemo(
+      () => getServerIconSrc(server.icon, server.id),
+      [server.icon, server.id]
+  );
 
   useEffect(() => {
     let cancelled = false;
-    // Zusatzdetails (Kanäle/Rollen) im Hintergrund laden – falls verfügbar
+
+    if (!astraInstalled) {
+      setDetails(null);
+      return () => {
+        cancelled = true;
+      };
+    }
+
     serverApi
-      .getServer(server.id)
-      .then((res) => {
-        if (cancelled) return;
-        const c = res.server?.channelCount;
-        const r = res.server?.roleCount;
-        if (typeof c === 'number' && typeof r === 'number') {
-          setDetails({ channelCount: c, roleCount: r });
-        }
-      })
-      .catch(() => {
-        /* optional: Details nicht verfügbar – UI bleibt ohne zusätzliche Kennzahlen */
-      });
+        .getServer(server.id)
+        .then((res) => {
+          if (cancelled) return;
+          const channelCount = res.server?.channelCount;
+          const roleCount = res.server?.roleCount;
+
+          if (typeof channelCount === 'number' && typeof roleCount === 'number') {
+            setDetails({ channelCount, roleCount });
+          }
+        })
+        .catch(() => {
+          // Optionale Kennzahlen: Die Card bleibt auch ohne Detaildaten vollständig.
+        });
+
     return () => {
       cancelled = true;
     };
-  }, [server.id]);
+  }, [server.id, astraInstalled]);
+
+  useEffect(() => {
+    setIconFailed(false);
+  }, [iconSrc]);
 
   return (
-      <div className="bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] p-5 rounded-[1.05rem] hover:border-astra-purple/50 transition-all duration-300 group relative overflow-hidden shadow-astra">
-        <div className="absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)] pointer-events-none" />
-        <div className="relative z-10 space-y-4">
-          {/* Header */}
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="relative shrink-0">
-              <div className="absolute -inset-1 rounded-[1rem] bg-[radial-gradient(circle,rgba(125,115,255,0.20)_0%,rgba(125,115,255,0)_72%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
-              {server.icon ? (
+      <article
+          className={cn(
+              'group relative isolate overflow-hidden rounded-[1.05rem] border p-4 shadow-astra transition-all duration-300',
+              astraInstalled
+                  ? 'border-[#30364d] bg-[linear-gradient(145deg,#171b2d_0%,#121625_72%)] hover:-translate-y-0.5 hover:border-[#625ce0]/65 hover:shadow-[0_16px_34px_-24px_rgba(100,91,230,0.65)]'
+                  : 'border-[#34394a] bg-[linear-gradient(145deg,#191c27_0%,#141722_72%)] hover:border-[#555b70]/70'
+          )}
+      >
+        <div
+            className={cn(
+                'pointer-events-none absolute inset-0 opacity-80',
+                astraInstalled
+                    ? 'bg-[radial-gradient(ellipse_at_top_left,rgba(111,101,255,0.10),transparent_58%)]'
+                    : 'bg-[linear-gradient(135deg,rgba(148,155,174,0.045),transparent_55%)]'
+            )}
+        />
+
+        <div className="relative z-10 flex min-h-full flex-col gap-3.5">
+          {/* Server-Identität */}
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-11 w-11 shrink-0">
+              <div
+                  className={cn(
+                      'absolute -inset-1 rounded-[1rem] blur-md transition-opacity duration-300',
+                      astraInstalled
+                          ? 'bg-[#756cff]/20 opacity-60 group-hover:opacity-100'
+                          : 'bg-[#9aa1b3]/10 opacity-40'
+                  )}
+              />
+
+              {iconSrc && !iconFailed ? (
                   <img
-                      src={server.icon}
-                      alt={server.name}
-                      className="relative w-12 h-12 rounded-xl shrink-0 border border-white/[0.12] shadow-[0_8px_22px_-13px_rgba(75,70,200,0.9)] object-cover ring-1 ring-black/20"
+                      src={iconSrc}
+                      alt={`${server.name} Server-Icon`}
+                      loading="lazy"
+                      decoding="async"
+                      onError={() => setIconFailed(true)}
+                      className={cn(
+                          'relative h-11 w-11 rounded-[0.85rem] border border-white/10 object-cover shadow-[0_5px_16px_-10px_rgba(0,0,0,0.9)]',
+                          !astraInstalled && 'grayscale opacity-65'
+                      )}
                   />
               ) : (
-                  <div className={cn(
-                      "relative w-12 h-12 rounded-xl flex items-center justify-center text-white text-[0.85rem] font-bold shrink-0 border border-white/[0.14] shadow-[0_8px_22px_-13px_rgba(75,70,200,0.9)] ring-1 ring-black/20",
-                      colorClass
-                  )}>
+                  <div
+                      className={cn(
+                          'relative flex h-11 w-11 items-center justify-center rounded-[0.85rem] border border-white/10 text-[0.8rem] font-bold text-white shadow-inner',
+                          colorClass,
+                          !astraInstalled && 'grayscale opacity-65'
+                      )}
+                  >
                     {server.initials}
                   </div>
               )}
             </div>
-            <div className="flex-1 min-w-0">
-              <h4 className="text-white font-semibold text-[1.08rem] leading-snug tracking-[-0.015em] truncate group-hover:text-astra-cyan transition-colors duration-300">
+
+            <div className="min-w-0 flex-1">
+              <h4
+                  className={cn(
+                      'truncate text-[0.98rem] font-semibold leading-snug tracking-[-0.02em] transition-colors',
+                      astraInstalled
+                          ? 'text-[#f4f5ff] group-hover:text-astra-cyan'
+                          : 'text-[#c0c4d2]'
+                  )}
+                  title={server.name}
+              >
                 {server.name}
               </h4>
-              <div className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[#9299b8]">
-                <Users className="w-3.5 h-3.5 shrink-0 text-[#777fa3]" />
-                <span className="text-[0.76rem] leading-none tabular-nums">
-                {server.memberCount.toLocaleString('de-DE')}
-              </span>
-                <span className="text-[0.72rem] leading-none text-[#626a8a]">Mitglieder</span>
+              <div
+                  className={cn(
+                      'mt-1 flex min-w-0 items-center gap-1.5 text-[0.73rem] tabular-nums',
+                      astraInstalled ? 'text-[#9299b8]' : 'text-[#777e91]'
+                  )}
+              >
+                <Users className="h-3.5 w-3.5 shrink-0" />
+                <span>{server.memberCount.toLocaleString('de-DE')}</span>
+                <span className="text-[#626a80]">Mitglieder</span>
               </div>
             </div>
-            <span className={cn(
-                "hidden sm:inline-flex shrink-0 items-center rounded-full border px-2 py-1 text-[0.61rem] font-semibold tracking-[0.055em]",
-                server.owner
-                    ? "border-[#7770e8]/25 bg-[#625ce0]/[0.10] text-[#b8b3ff]"
-                    : "border-white/[0.08] bg-white/[0.035] text-[#9299b8]"
-            )}>
-            {server.owner ? 'EIGENTÜMER' : 'ADMIN'}
+
+            <span
+                className={cn(
+                    'hidden shrink-0 items-center rounded-md border px-2 py-1 text-[0.58rem] font-bold uppercase tracking-[0.07em] sm:inline-flex',
+                    server.owner
+                        ? astraInstalled
+                            ? 'border-[#7770e8]/25 bg-[#625ce0]/10 text-[#b8b3ff]'
+                            : 'border-[#777d8e]/20 bg-[#777d8e]/[0.07] text-[#9ba1b1]'
+                        : 'border-white/[0.07] bg-white/[0.025] text-[#858ca2]'
+                )}
+            >
+            {server.owner ? 'Eigentümer' : 'Admin'}
           </span>
           </div>
 
-          {/* Status */}
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-400/[0.10] bg-[linear-gradient(90deg,rgba(16,185,129,0.075)_0%,rgba(16,185,129,0.025)_100%)] px-3 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="inline-flex h-2 w-2 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_0_3px_rgba(52,211,153,0.10),0_0_9px_rgba(52,211,153,0.55)]" />
-              <span className="text-emerald-200/90 text-[0.76rem] font-medium tracking-[0.005em]">Astra ist hier</span>
-            </div>
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400/75" />
-          </div>
-
-          {/* Zusätzliche Kennzahlen */}
-          <div className="flex items-center gap-2.5 text-[#9299b8]">
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1">
-              <Hash className="w-3.5 h-3.5 text-[#7a81a6]" />
-              <span className="text-[0.75rem] tabular-nums text-[#c9cdef]">
-                {details ? details.channelCount.toLocaleString('de-DE') : '…'}
-              </span>
-              <span className="text-[0.72rem] text-[#6e7598]">Kanäle</span>
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1">
-              <Shield className="w-3.5 h-3.5 text-[#7a81a6]" />
-              <span className="text-[0.75rem] tabular-nums text-[#c9cdef]">
-                {details ? details.roleCount.toLocaleString('de-DE') : '…'}
-              </span>
-              <span className="text-[0.72rem] text-[#6e7598]">Rollen</span>
-            </div>
-          </div>
-
-          {/* Action */}
-          <button
-              onClick={onManage}
-              className="relative w-full flex items-center justify-center gap-2 h-10 rounded-xl border border-[#625ce0]/90 bg-[linear-gradient(105deg,rgba(83,76,205,0.52)_0%,rgba(75,70,200,0.34)_52%,rgba(83,76,205,0.24)_100%)] text-white text-[0.86rem] font-semibold tracking-[0.005em] shadow-[0_7px_18px_-14px_rgba(115,106,255,0.9),inset_0_1px_0_rgba(255,255,255,0.10)] hover:border-[#918aff] hover:bg-[linear-gradient(105deg,rgba(98,91,224,0.68)_0%,rgba(83,76,205,0.42)_100%)] hover:shadow-[0_12px_26px_-15px_rgba(110,100,255,0.72),inset_0_1px_0_rgba(255,255,255,0.14)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]/45 focus-visible:ring-offset-2 focus-visible:ring-offset-[#121524] transition-all duration-200"
+          {/* Astra-Installationsstatus */}
+          <div
+              className={cn(
+                  'flex min-h-[36px] items-center justify-between gap-2 rounded-lg border px-3 py-2',
+                  astraInstalled
+                      ? 'border-emerald-400/[0.13] bg-[linear-gradient(90deg,rgba(16,185,129,0.09),rgba(16,185,129,0.025))]'
+                      : 'border-amber-300/[0.14] bg-[linear-gradient(90deg,rgba(245,158,11,0.085),rgba(245,158,11,0.025))]'
+              )}
           >
-            <Settings className="w-3.5 h-3.5 text-[#d9d6ff]" />
-            Verwalten
-            <ArrowRight className="absolute right-3.5 w-3.5 h-3.5 text-white/55 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-white/90" />
-          </button>
+            <div className="flex min-w-0 items-center gap-2">
+              {astraInstalled ? (
+                  <Bot className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+              ) : (
+                  <BotOff className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+              )}
+              <span
+                  className={cn(
+                      'truncate text-[0.74rem] font-semibold',
+                      astraInstalled ? 'text-emerald-200' : 'text-amber-200'
+                  )}
+              >
+              {astraInstalled ? 'Astra ist installiert' : 'Astra nicht installiert'}
+            </span>
+            </div>
+            {astraInstalled ? (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400/80" />
+            ) : (
+                <span className="shrink-0 rounded-full bg-amber-300/10 px-1.5 py-0.5 text-[0.58rem] font-bold uppercase tracking-wide text-amber-200/80">
+              Offline
+            </span>
+            )}
+          </div>
+
+          {/* Kennzahlen nur für verbundene Server */}
+          {astraInstalled ? (
+              <div className="flex min-w-0 flex-wrap items-center gap-2 text-[#9299b8]">
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-white/[0.025] px-2 py-1">
+                  <Hash className="h-3.5 w-3.5 text-[#858cab]" />
+                  <span className="text-[0.72rem] tabular-nums text-[#c9cdef]">
+                {details ? details.channelCount.toLocaleString('de-DE') : '–'}
+              </span>
+                  <span className="text-[0.68rem] text-[#747c98]">Kanäle</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.07] bg-white/[0.025] px-2 py-1">
+                  <Shield className="h-3.5 w-3.5 text-[#858cab]" />
+                  <span className="text-[0.72rem] tabular-nums text-[#c9cdef]">
+                {details ? details.roleCount.toLocaleString('de-DE') : '–'}
+              </span>
+                  <span className="text-[0.68rem] text-[#747c98]">Rollen</span>
+                </div>
+              </div>
+          ) : (
+              <p className="min-h-[28px] text-[0.7rem] leading-relaxed text-[#858b9d]">
+                Lade Astra ein, um diesen Server hier verwalten zu können.
+              </p>
+          )}
+
+          {/* Aktion */}
+          <div className="mt-auto pt-0.5">
+            {astraInstalled ? (
+                <button
+                    type="button"
+                    onClick={onManage}
+                    className="relative flex h-9 w-full items-center justify-center gap-2 overflow-hidden rounded-lg border border-[#625ce0]/75 bg-[linear-gradient(105deg,rgba(83,76,205,0.48),rgba(75,70,200,0.24))] text-[0.82rem] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] transition-all duration-200 hover:border-[#918aff] hover:bg-[linear-gradient(105deg,rgba(98,91,224,0.62),rgba(83,76,205,0.34))] hover:shadow-[0_8px_20px_-14px_rgba(110,100,255,0.8)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]/45"
+                >
+                  <Settings className="h-3.5 w-3.5 text-[#d9d6ff]" />
+                  Verwalten
+                  <ArrowRight className="absolute right-3 h-3.5 w-3.5 text-white/55 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-white/90" />
+                </button>
+            ) : (
+                <a
+                    href={appConfig.botInviteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex h-9 w-full items-center justify-center gap-2 rounded-lg border border-[#555b70]/60 bg-[#777d8e]/[0.07] text-[0.82rem] font-semibold text-[#c3c8d6] transition-all duration-200 hover:border-[#8c93a8]/70 hover:bg-[#777d8e]/[0.13] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#aab2c7]/35"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Astra einladen
+                </a>
+            )}
+          </div>
         </div>
-      </div>
+      </article>
   );
 };
+
 
 // --- Main Component ---
 
@@ -410,7 +548,7 @@ export const Servers = () => {
               )}
             </div>
         ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+            <div className="grid max-w-[1500px] grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
               {filteredServers.map((server, idx) => (
                   <ServerCard
                       key={server.id}
