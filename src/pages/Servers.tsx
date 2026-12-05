@@ -311,9 +311,6 @@ export const Servers = () => {
             <h2 className="text-[2.65rem] xl:text-[2.95rem] font-semibold text-white tracking-[-0.02em] leading-[1.1]">
               {getGreeting()}, {displayName}
             </h2>
-            <p className="text-[#c1c7de] text-[1.75rem] xl:text-[1.95rem] font-normal max-w-4xl leading-tight">
-              {loadingMessage}
-            </p>
           </section>
           <div className="bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] border border-[#2d3246] rounded-[1.15rem] p-10 shadow-astra text-center">
             <MiniLoader label={loadingMessage} />

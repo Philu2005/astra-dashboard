@@ -21,7 +21,7 @@ const ServerLayout: React.FC = () => {
     // Falls wir bereits Server im Speicher haben (aus einem vorherigen Erfolg), 
     // könnten wir sie theoretisch nutzen. Aber der Context setzt servers=[] bei loading.
     
-    const msg = (loadingState.status === 'loading' && loadingState.message) ? loadingState.message : 'Server wird geladen…';
+    const msg = 'Server wird geladen…';
     return (
       <div className="min-h-screen bg-[#070912] text-white flex items-center justify-center relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
@@ -31,6 +31,25 @@ const ServerLayout: React.FC = () => {
         <div className="relative z-10">
           <div className="rounded-[1.2rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-10 shadow-astra text-center">
             <MiniLoader label={msg} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Wenn eine guildId gewählt ist, aber der spezifische Server noch nicht in der Liste vorhanden ist
+  // (z. B. Direktaufruf oder schneller Wechsel, während die Liste bereits lädt/revalidiert),
+  // dann ebenfalls ausschließlich den Fullscreen‑Loader anzeigen.
+  if (guildId && !servers.find(s => s.id === guildId)) {
+    return (
+      <div className="min-h-screen bg-[#070912] text-white flex items-center justify-center relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_8%,rgba(75,70,200,0.28)_0%,rgba(75,70,200,0)_38%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_86%_14%,rgba(125,227,255,0.2)_0%,rgba(125,227,255,0)_30%)]" />
+        </div>
+        <div className="relative z-10">
+          <div className="rounded-[1.2rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-10 shadow-astra text-center">
+            <MiniLoader label="Server wird geladen…" />
           </div>
         </div>
       </div>
