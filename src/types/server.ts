@@ -9,9 +9,10 @@ export interface AstraServer {
   id: string;
   name: string;
   icon: string | null;
-  memberCount: number;
+  memberCount: number | null;
   owner: boolean;
   permissions: ServerPermissions;
+  astraInstalled?: boolean | null;
 }
 
 export interface ServersResponse {

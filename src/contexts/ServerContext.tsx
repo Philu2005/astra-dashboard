@@ -11,7 +11,7 @@ export interface DisplayServer {
   icon: string | null;
   initials: string;
   memberCount: number;
-  astraInstalled: boolean;
+  astraInstalled: boolean | null;
   owner: boolean;
 }
 
@@ -48,8 +48,8 @@ function toDisplayServer(server: AstraServer): DisplayServer {
     name: server.name,
     icon: server.icon ? getDiscordIconUrl(server.id, server.icon) : null,
     initials: getInitials(server.name),
-    memberCount: server.memberCount,
-    astraInstalled: true, // Alle Server von /api/servers haben Astra installiert
+    memberCount: typeof server.memberCount === 'number' ? server.memberCount : 0,
+    astraInstalled: server.astraInstalled ?? null,
     owner: server.owner,
   };
 }

@@ -7,6 +7,7 @@ from fastapi.responses import RedirectResponse
 from app.config import settings
 from app.auth.sessions import session_manager
 from app.auth.service import discord_service
+from app.auth.token_store import upsert_tokens
 from app.security import verify_same_origin
 
 from pydantic import BaseModel, Field
@@ -40,11 +41,12 @@ async def login(response: Response):
     state = await session_manager.create_state()
     logger.info("OAuth2-Login gestartet")
 
+    # Scopes: bestehende + guilds
     params = {
         "client_id": settings.DISCORD_CLIENT_ID,
         "redirect_uri": settings.DISCORD_REDIRECT_URI,
         "response_type": "code",
-        "scope": "identify",
+        "scope": "identify guilds",
         "state": state,
         "prompt": "consent"
     }
@@ -93,18 +95,33 @@ async def callback(
         return _build_login_error_redirect("missing_code")
 
     # Exchange code for token
-    access_token = await discord_service.exchange_code(code)
-    if not access_token:
+    token_data = await discord_service.exchange_code(code)
+    if not token_data:
         return _build_login_error_redirect("token_exchange_failed")
 
     logger.info("OAuth2-Token-Austausch erfolgreich")
 
     # Get user profile
-    user_data = await discord_service.get_user_profile(access_token)
+    user_data = await discord_service.get_user_profile(token_data["access_token"]) 
     if not user_data:
         return _build_login_error_redirect("user_fetch_failed")
 
     logger.info("Discord-Benutzerprofil geladen für User-ID: %s", user_data.get("id"))
+
+    # Persistiere OAuth-Tokens serverseitig (nie ins Frontend leaken!)
+    try:
+        await upsert_tokens(
+            user_id=str(user_data.get("id")),
+            access_token=token_data["access_token"],
+            refresh_token=token_data.get("refresh_token"),
+            scope=token_data.get("scope", "identify"),
+            token_type=token_data.get("token_type", "Bearer"),
+            expires_in=int(token_data.get("expires_in", 3600)),
+        )
+    except Exception:
+        # Keine sensiblen Details loggen
+        logger.error("Konnte OAuth-Tokens nicht speichern")
+        return _build_login_error_redirect("token_store_failed")
 
     # Create session
     session_token = await session_manager.create_session(user_data, settings.SESSION_MAX_AGE)

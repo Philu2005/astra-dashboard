@@ -98,6 +98,21 @@ async def init_tables() -> None:
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
             """)
 
+            # Discord OAuth2 Tokens pro Benutzer
+            await cur.execute("""
+                CREATE TABLE IF NOT EXISTS oauth_tokens (
+                    user_id VARCHAR(20) NOT NULL PRIMARY KEY,
+                    access_token TEXT NOT NULL,
+                    refresh_token TEXT,
+                    scope VARCHAR(500) NOT NULL,
+                    token_type VARCHAR(50) DEFAULT 'Bearer',
+                    expires_at DATETIME NOT NULL,
+                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    INDEX idx_expires (expires_at)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+
             # Support-Tickets – Status ohne 'closed'
             await cur.execute("""
                 CREATE TABLE IF NOT EXISTS support_tickets (
