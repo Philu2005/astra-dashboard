@@ -215,12 +215,12 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
       )}
 
       {/* Navigation + Custom Scrollbar Overlay */}
-      <div className="relative flex-1">
+      <div className="relative flex-1 min-h-0 min-w-0">
         {/* Scroll-Content (einziger Scrollcontainer) */}
         <div
           ref={contentRef}
           onScroll={onScroll}
-          className="as-scroll-content h-full overflow-y-auto px-4 space-y-7 pt-3 pb-6"
+          className="as-scroll-content absolute inset-0 overflow-y-auto px-4 space-y-7 pt-3 pb-6"
         >
           <div className="space-y-2">
             <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
@@ -285,7 +285,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
               ref={thumbRef}
               className="absolute right-0 w-[4px] lg:w-[6px] rounded-full"
               style={{
-                top: `${thumbTop}px`,
+                top: `${Math.max(0, thumbTop)}px`,
                 height: `${Math.max(0, thumbHeight)}px`,
                 background: 'linear-gradient(180deg, #7de3ff 0%, #4b46c8 100%)',
                 boxShadow: '0 0 10px -4px rgba(125,227,255,0.6)',
