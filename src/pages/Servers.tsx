@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Server,
   Search,
@@ -255,6 +256,7 @@ export const Servers = () => {
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterType>('all');
   const [managingServerId, setManagingServerId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   // Route-parametrisierten Server ermitteln (Quelle der Wahrheit)
   const path = typeof window !== 'undefined' ? window.location.pathname.replace(/\/+$/, '') : '';
@@ -548,7 +550,7 @@ export const Servers = () => {
                               colorClass={iconColors[idx % iconColors.length]}
                               onManage={() => {
                                 selectServer(server.id);
-                                window.location.href = `/servers/${server.id}`;
+                                navigate(`/servers/${server.id}`);
                               }}
                           />
                       ))}
