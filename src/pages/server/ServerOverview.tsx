@@ -208,9 +208,33 @@ export const ServerOverview: React.FC = () => {
       <div>
         <h2 className="text-[1rem] sm:text-[1.12rem] font-semibold text-white mb-3">Schnellzugriff – Module</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {/* Rollen-Management: direkte Tabs */}
+          {/* Rollen-Management & Moderation: direkte Tabs */}
           {guildId && (
             <>
+              {/* Moderation → Automod */}
+              <QuickAccessCard
+                key="moderation-automod"
+                name="Automod"
+                description="Regeln verwalten und automatische Moderation konfigurieren."
+                icon={
+                  modulesRegistry
+                    .find((m) => m.key === 'moderation')
+                    ?.subpages?.find((s) => s.id === 'automod')?.icon || MessageSquare
+                }
+                to={`/servers/${guildId}/modules/moderation/automod`}
+              />
+              {/* Moderation → Modlog */}
+              <QuickAccessCard
+                key="moderation-modlog"
+                name="Modlog"
+                description="Events & Logs für Moderationsaktionen einsehen."
+                icon={
+                  modulesRegistry
+                    .find((m) => m.key === 'moderation')
+                    ?.subpages?.find((s) => s.id === 'modlog')?.icon || MessageSquare
+                }
+                to={`/servers/${guildId}/modules/moderation/modlog`}
+              />
               <QuickAccessCard
                 key="roles-reactionroles"
                 name="Reactionroles"
@@ -220,7 +244,7 @@ export const ServerOverview: React.FC = () => {
               />
               <QuickAccessCard
                 key="roles-autorole"
-                name="Autorole"
+                name="Autoroles"
                 description="Automatische Rollenzuweisungen konfigurieren."
                 icon={modulesRegistry.find((m) => m.key === 'roles')?.subpages?.find((s) => s.id === 'autorole')?.icon || Users}
                 to={`/servers/${guildId}/modules/roles/autorole`}
