@@ -86,7 +86,7 @@ export const StyledSwitch = React.forwardRef<
                     }}
                     className={cn(
                         // Compact footprint, with more visual depth built into the track.
-                        'group/switch relative isolate inline-flex h-[27px] w-[49px] shrink-0',
+                        'group/switch relative isolate inline-flex h-[30px] w-[54px] shrink-0',
                         'items-center rounded-full p-[3px] overflow-hidden',
                         'border border-white/[0.075] outline-none',
                         'transition-[background-color,border-color,box-shadow,filter] duration-[320ms]',
@@ -133,7 +133,7 @@ export const StyledSwitch = React.forwardRef<
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute right-[8px] top-1/2 flex -translate-y-1/2 items-center gap-[2px]',
+                            'pointer-events-none absolute right-[9px] top-1/2 flex -translate-y-1/2 items-center gap-[2px]',
                             'transition-all duration-300',
                             isChecked
                                 ? 'translate-x-0 opacity-100'
@@ -147,7 +147,7 @@ export const StyledSwitch = React.forwardRef<
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none absolute left-[9px] top-1/2 h-[3px] w-[3px] -translate-y-1/2 rounded-full',
+                            'pointer-events-none absolute left-[10px] top-1/2 h-[3px] w-[3px] -translate-y-1/2 rounded-full',
                             'bg-[#8794AE] shadow-[0_0_3px_rgba(135,148,174,0.45)] transition-all duration-200',
                             isChecked ? 'scale-50 opacity-0' : 'scale-100 opacity-80',
                         )}
@@ -157,10 +157,10 @@ export const StyledSwitch = React.forwardRef<
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'pointer-events-none relative z-10 flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-full',
+                            'pointer-events-none relative z-10 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full',
                             'border transition-[transform,background-color,border-color,box-shadow] duration-[390ms]',
                             'ease-[cubic-bezier(0.22,0.85,0.25,1.18)]',
-                            isChecked && 'translate-x-[22px]',
+                            isChecked && 'translate-x-[24px]',
                             !isChecked && [
                                 'translate-x-0 border-white/65',
                                 'bg-[linear-gradient(145deg,#F7F9FD_0%,#D5DCE9_48%,#AEBBD0_100%)]',
@@ -178,7 +178,7 @@ export const StyledSwitch = React.forwardRef<
                         {/* Metallic inner bevel */}
                         <span
                             className={cn(
-                                'absolute inset-[2px] rounded-full border transition-colors duration-300',
+                                'absolute inset-[2.5px] rounded-full border transition-colors duration-300',
                                 isChecked
                                     ? 'border-[#6BCDE2]/55'
                                     : 'border-[#8D9AB1]/45',
@@ -187,7 +187,7 @@ export const StyledSwitch = React.forwardRef<
                         {/* OFF: recessed center. ON: illuminated Astra signal glyph. */}
                         <span
                             className={cn(
-                                'absolute h-[5px] w-[5px] rounded-full transition-all duration-200',
+                                'absolute h-[6px] w-[6px] rounded-full transition-all duration-200',
                                 isChecked
                                     ? 'scale-50 bg-[#4B46C8] opacity-0'
                                     : 'scale-100 bg-[#66758F] opacity-90 shadow-[inset_0_1px_1px_rgba(0,0,0,0.25)]',
@@ -197,7 +197,7 @@ export const StyledSwitch = React.forwardRef<
                             viewBox="0 0 16 16"
                             fill="none"
                             className={cn(
-                                'relative h-[12px] w-[12px] transition-all duration-300',
+                                'relative h-[14px] w-[14px] transition-all duration-300',
                                 isChecked
                                     ? 'rotate-0 scale-100 opacity-100'
                                     : 'rotate-[-35deg] scale-75 opacity-0',
