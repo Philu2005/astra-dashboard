@@ -137,7 +137,8 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
       {selectedServer && (
         <ServerDropdown
           currentServer={selectedServer}
-          servers={servers}
+          // Dropdown soll nur Server mit installierter Astra-Instanz anzeigen
+          servers={servers.filter(s => s.astraInstalled)}
           onSelect={handleServerSwitch}
         />
       )}

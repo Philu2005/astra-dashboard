@@ -24,7 +24,11 @@ export const ServerHeader: React.FC<ServerHeaderProps> = ({ onOpenSidebar }) => 
     return () => document.removeEventListener('mousedown', onDoc);
   }, [open]);
 
-  const filtered = useMemo(() => servers.filter(s => s.name.toLowerCase().includes(query.toLowerCase())), [servers, query]);
+  // Nur Server anzeigen, auf denen Astra installiert ist
+  const filtered = useMemo(
+    () => servers.filter(s => s.astraInstalled && s.name.toLowerCase().includes(query.toLowerCase())),
+    [servers, query]
+  );
 
   const ServerGlyph = useCallback(({ server, size = 36 }: { server: DisplayServer; size?: number }) => {
     const idx = servers.indexOf(server);
