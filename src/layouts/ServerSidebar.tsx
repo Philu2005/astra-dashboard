@@ -118,6 +118,8 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
     <aside
       className={cn(
         'w-[278px] h-[100dvh] bg-layout-sidebar/98 border-r border-layout-divider flex flex-col fixed left-0 top-0 z-[65] transition-transform duration-300 backdrop-blur-xl shadow-[20px_0_44px_-28px_rgba(0,0,0,0.95)]',
+        // Mobile: sanfte Scrollbar aktivieren
+        'overflow-hidden',
         isDesktop ? 'translate-x-0' : (isOpen ? 'translate-x-0' : '-translate-x-full')
       )}
       aria-hidden={!isDesktop && !isOpen}
@@ -144,7 +146,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
       )}
 
       {/* Navigation */}
-      <div className="flex-1 overflow-y-auto px-4 space-y-7 pt-3 pb-6">
+      <div className="flex-1 overflow-y-auto px-4 space-y-7 pt-3 pb-6 as-scroll">
         <div className="space-y-2">
           <p className="px-4 text-[0.72rem] sm:text-[0.68rem] font-semibold text-[#7f89aa] uppercase tracking-[0.08em] mb-3">
             Serververwaltung
@@ -233,6 +235,26 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
           </div>
         </div>
       </div>
+      {/* Scoped styling for a clean, modern mobile scrollbar */}
+      <style>{`
+        .as-scroll{ scrollbar-width: thin; scrollbar-color: rgba(120,130,170,0.35) transparent; }
+        .as-scroll::-webkit-scrollbar{ width: 10px; }
+        .as-scroll::-webkit-scrollbar-track{ background: transparent; }
+        .as-scroll::-webkit-scrollbar-thumb{
+          background: linear-gradient(180deg, rgba(125,227,255,0.22), rgba(75,70,200,0.22));
+          border-radius: 9999px;
+          border: 3px solid rgba(0,0,0,0);
+          background-clip: padding-box;
+        }
+        .as-scroll::-webkit-scrollbar-thumb:hover{
+          background: linear-gradient(180deg, rgba(125,227,255,0.32), rgba(75,70,200,0.32));
+        }
+        /* Only show a very subtle, thinner scrollbar on small screens */
+        @media (max-width: 1024px){
+          .as-scroll::-webkit-scrollbar{ width: 8px; }
+          .as-scroll{ scrollbar-width: thin; }
+        }
+      `}</style>
     </aside>
   );
 };
