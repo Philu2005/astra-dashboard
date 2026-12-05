@@ -1,5 +1,5 @@
 import { ArrowRight, Check, ChevronDown, ChevronRight, Shield, Ticket, Zap, Trophy, UserPlus, Star, ClipboardList, Bell, Coins, Gamepad2, HardDrive, Monitor, Settings, MessageSquare, Bot, Layout, Users } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { AstraLogo } from '@/components/AstraLogo';
 import { SharedNavbar } from '@/components/SharedNavbar';
@@ -9,6 +9,7 @@ import {
   ctaLinks,
 } from '@/lib/landing-content';
 import { LandingFooter } from '@/components/landing/LandingFooter';
+import { AstraLandingLoader } from '@/components/landing/AstraLandingLoader';
 import heroWinterBackground from '@/assets/astra-winter-background.webp?url';
 import heroWinterFx from '@/assets/astra-winter-fx.svg?url';
 import heroWinterMascot from '@/assets/astra-winter-mascot.svg?url';
@@ -435,10 +436,24 @@ const FinalCTA = () => (
 /* ─── main page ─── */
 export const LandingPage = () => {
   const { authenticated } = useAuth();
+  const [booting, setBooting] = useState(true);
+
+  useEffect(() => {
+    const onLoad = () => setBooting(false);
+    // Fallback: nach kurzer Zeit ausblenden, falls onLoad sehr spät kommt
+    const t = setTimeout(() => setBooting(false), 900);
+    window.addEventListener('load', onLoad);
+    return () => {
+      window.removeEventListener('load', onLoad);
+      clearTimeout(t);
+    };
+  }, []);
 
   // @ts-ignore
   return (
       <div className="min-h-screen bg-[#070912] text-white">
+        {/* Vollbild-Loader als Overlay (fadet automatisch aus) */}
+        <AstraLandingLoader visible={booting} />
         {/* subtle static background glow */}
         <div className="pointer-events-none fixed inset-0 z-0">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(75,70,200,0.18)_0%,transparent_50%)]" />
