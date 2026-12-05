@@ -6,6 +6,7 @@ import SettingsCard from '@/components/settings/SettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import SettingsSaveBar from '@/components/settings/SettingsSaveBar';
 import { BookOpen, Hash, Info } from 'lucide-react';
+import StyledSwitch from '@/components/ui/StyledSwitch';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { ModuleChannelSelect } from '@/components/module-ui';
 import { useChannelResources } from '@/hooks/useChannelResources';
@@ -19,6 +20,8 @@ const ModlogPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [info, setInfo] = useState<string | null>(null);
+  const [status, setStatus] = useState<0 | 1>(0);
+  const [currentStatus, setCurrentStatus] = useState<0 | 1>(0);
   const [channels, setChannels] = useState<GuildChannel[]>([]);
   const [categories, setCategories] = useState<GuildCategory[]>([]);
   const [channelsLoading, setChannelsLoading] = useState(false);
@@ -61,6 +64,9 @@ const ModlogPage: React.FC = () => {
         if (!active) return;
         setCurrent(res.channelId);
         setChannelId(res.channelId ?? '');
+        const st = typeof res.status === 'number' ? (res.status === 1 ? 1 : 0) : (res.channelId ? 1 : 0);
+        setStatus(st);
+        setCurrentStatus(st);
       } catch (e: any) {
         if (!active) return;
         setError(e?.message || 'Fehler beim Laden der Modlog‑Konfiguration.');
@@ -79,10 +85,12 @@ const ModlogPage: React.FC = () => {
     setInfo(null);
     try {
       const trimmed = channelId.trim();
-      if (!trimmed) throw new Error('Bitte eine gültige Kanal‑ID eingeben.');
-      const res = await moderationApi.putModlog(guildId, trimmed);
+      // Body gemäß Spec: channel_id optional, status optional (0/1)
+      const res = await moderationApi.putModlog(guildId, trimmed || undefined, status);
       setCurrent(res.channelId);
       setInfo('Gespeichert.');
+      // Aktualisiere Referenzwerte für Dirty-Tracking
+      setCurrentStatus(status);
     } catch (e: any) {
       setError(e?.message || 'Speichern fehlgeschlagen.');
     } finally {
@@ -99,6 +107,8 @@ const ModlogPage: React.FC = () => {
       const res = await moderationApi.deleteModlog(guildId);
       setCurrent(res.channelId);
       setChannelId('');
+      setStatus(0);
+      setCurrentStatus(0);
       setInfo('Modlog‑Konfiguration entfernt.');
     } catch (e: any) {
       setError(e?.message || 'Löschen fehlgeschlagen.');
@@ -107,8 +117,8 @@ const ModlogPage: React.FC = () => {
     }
   };
 
-  const dirty = current !== null && channelId.trim() !== (current ?? '');
-  const isActive = Boolean(current);
+  const dirty = (channelId.trim() !== (current ?? '')) || (status !== currentStatus);
+  const isActive = status === 1;
   const currentChannelName = channels.find(c => c.id === current)?.name || current;
 
   return (
@@ -164,6 +174,14 @@ const ModlogPage: React.FC = () => {
                       Kein Zielkanal konfiguriert. Richte einen Kanal ein, um Moderationsereignisse automatisch zu protokollieren.
                     </p>
                   )}
+                  <div className="mt-3">
+                    <StyledSwitch
+                      checked={status === 1}
+                      onChange={(checked) => setStatus(checked ? 1 : 0)}
+                      label="Modlog aktivieren"
+                      description="Steuert, ob das Modlog aktiv ist. Ohne Kanal-ID wird nichts gepostet, die Einstellung bleibt aber gespeichert."
+                    />
+                  </div>
                 </div>
               </div>
             </SettingsCard>
@@ -240,7 +258,15 @@ const ModlogPage: React.FC = () => {
         </div>
       )}
 
-      <SettingsSaveBar dirty={dirty} saving={saving || deleting} onSave={onSave} onCancel={() => setChannelId(current ?? '')} />
+      <SettingsSaveBar
+        dirty={dirty}
+        saving={saving || deleting}
+        onSave={onSave}
+        onCancel={() => {
+          setChannelId(current ?? '');
+          setStatus(currentStatus);
+        }}
+      />
     </div>
   );
 };

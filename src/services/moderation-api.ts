@@ -65,8 +65,11 @@ export const moderationApi = {
     const res = await apiClient.get(`/moderation/modlog/${guildId}`);
     return handleResponse<ModlogResponse>(res);
   },
-  async putModlog(guildId: string, channelId: string): Promise<ModlogResponse> {
-    const res = await apiClient.put(`/moderation/modlog/${guildId}`, { channel_id: channelId });
+  async putModlog(guildId: string, channelId?: string, status?: 0 | 1): Promise<ModlogResponse> {
+    const body: Record<string, unknown> = {};
+    if (typeof channelId === 'string') body.channel_id = channelId;
+    if (typeof status !== 'undefined') body.status = status;
+    const res = await apiClient.put(`/moderation/modlog/${guildId}`, body);
     return handleResponse<ModlogResponse>(res);
   },
   async deleteModlog(guildId: string): Promise<ModlogResponse> {

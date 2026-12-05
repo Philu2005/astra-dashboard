@@ -7,6 +7,7 @@ import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledButton } from '@/components/ui/StyledButton';
 import SettingsSaveBar from '@/components/settings/SettingsSaveBar';
 import { BookOpen, Hash, Info, Trash2 } from 'lucide-react';
+import StyledSwitch from '@/components/ui/StyledSwitch';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { ModuleChannelSelect } from '@/components/module-ui';
 import { useChannelResources } from '@/hooks/useChannelResources';
@@ -25,6 +26,8 @@ const TicketLogPage: React.FC = () => {
   const [channelsLoading, setChannelsLoading] = useState(false);
   const [channelsError, setChannelsError] = useState<string | null>(null);
   const { textChannelResources } = useChannelResources(channels, categories);
+  const [status, setStatus] = useState<0 | 1>(0);
+  const [currentStatus, setCurrentStatus] = useState<0 | 1>(0);
 
   useEffect(() => {
     let active = true;
@@ -37,6 +40,9 @@ const TicketLogPage: React.FC = () => {
         if (!active) return;
         setCurrent(res.channel_id ?? null);
         setChannelId(res.channel_id ?? '');
+        const st = typeof res.status === 'number' ? (res.status === 1 ? 1 : 0) : (res.channel_id ? 1 : 0);
+        setStatus(st);
+        setCurrentStatus(st);
       } catch (e: any) {
         if (!active) return;
         setError(e?.message || 'Fehler beim Laden der Ticket-Log-Konfiguration.');
@@ -81,10 +87,10 @@ const TicketLogPage: React.FC = () => {
     setInfo(null);
     try {
       const trimmed = channelId.trim();
-      if (!trimmed) throw new Error('Bitte eine gültige Kanal-ID eingeben.');
-      const res = await ticketsApi.putLog(guildId, trimmed);
+      const res = await ticketsApi.putLog(guildId, trimmed || undefined, status);
       setCurrent(res.channel_id ?? null);
       setInfo('Gespeichert.');
+      setCurrentStatus(status);
     } catch (e: any) {
       setError(e?.message || 'Speichern fehlgeschlagen.');
     } finally {
@@ -101,6 +107,8 @@ const TicketLogPage: React.FC = () => {
       await ticketsApi.deleteLog(guildId);
       setCurrent(null);
       setChannelId('');
+      setStatus(0);
+      setCurrentStatus(0);
       setInfo('Ticket-Log-Konfiguration entfernt.');
     } catch (e: any) {
       setError(e?.message || 'Löschen fehlgeschlagen.');
@@ -109,8 +117,8 @@ const TicketLogPage: React.FC = () => {
     }
   };
 
-  const dirty = (current !== null && channelId.trim() !== (current ?? '')) || (!current && channelId.trim().length > 0);
-  const isActive = Boolean(current);
+  const dirty = (channelId.trim() !== (current ?? '')) || (status !== currentStatus);
+  const isActive = status === 1;
   
   // Verbesserte Namensauflösung
   const currentChannel = channels.find(c => c.id === current);
@@ -187,6 +195,15 @@ const TicketLogPage: React.FC = () => {
                     Wähle den Discord-Kanal aus, in dem alle Ticket-Aktionen dokumentiert werden sollen.
                   </p>
                 </div>
+
+                <div className="pt-1">
+                  <StyledSwitch
+                    checked={status === 1}
+                    onChange={(checked) => setStatus(checked ? 1 : 0)}
+                    label="Ticket-Log aktivieren"
+                    description="Steuert, ob der Ticket-Log aktiv ist. Ohne Kanal-ID wird nicht gepostet, die Einstellung bleibt aber gespeichert."
+                  />
+                </div>
                 
                 {isActive && (
                   <div className="pt-2 border-t border-[#2a2d4a]/50 flex justify-end">
@@ -248,7 +265,10 @@ const TicketLogPage: React.FC = () => {
         dirty={dirty}
         saving={saving}
         onSave={onSave}
-        onCancel={() => setChannelId(current ?? '')}
+        onCancel={() => {
+          setChannelId(current ?? '');
+          setStatus(currentStatus);
+        }}
       />
     </div>
   );
