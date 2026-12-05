@@ -99,25 +99,26 @@ export const StyledSwitch = React.forwardRef<
                         }
                     }}
                     className={cn(
-                        // Switch track
-                        'relative inline-flex h-6 w-[42px] shrink-0 items-center',
-                        'rounded-full border outline-none',
+                        // Track
+                        'relative inline-flex h-[30px] w-[56px] shrink-0',
+                        'items-center rounded-full border',
+                        'outline-none overflow-hidden',
 
-                        // Minimal appearance
-                        'transition-colors duration-200 ease-in-out',
+                        // Smooth state transition
+                        'transition-colors duration-250 ease-in-out',
 
                         // OFF
                         !isChecked && [
-                            'border-white/[0.10]',
+                            'border-[#454b5e]',
                             'bg-[#30364a]',
                             'hover:bg-[#394158]',
                         ],
 
-                        // ON – Astra Purple
+                        // ON
                         isChecked && [
-                            'border-[#6b63df]',
+                            'border-[#7169e5]',
                             'bg-[#6259d6]',
-                            'hover:bg-[#7067e5]',
+                            'hover:bg-[#6c63df]',
                         ],
 
                         // Focus
@@ -133,32 +134,92 @@ export const StyledSwitch = React.forwardRef<
                         'motion-reduce:transition-none',
                     )}
                 >
-          <span
-              aria-hidden="true"
-              className={cn(
-                  'pointer-events-none absolute left-[3px] top-[3px]',
-                  'h-[18px] w-[18px] rounded-full',
-                  'bg-white',
-                  'shadow-[0_1px_3px_rgba(0,0,0,0.22)]',
-                  'transition-transform duration-200 ease-in-out',
-                  isChecked && 'translate-x-[18px]',
-                  'motion-reduce:transition-none',
-              )}
-          />
+                    {/* OFF symbol */}
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'absolute right-[10px]',
+                            'flex items-center justify-center',
+                            'text-[#aeb6ca]',
+                            'transition-all duration-200 ease-out',
+                            isChecked
+                                ? 'translate-x-1 opacity-0'
+                                : 'translate-x-0 opacity-100',
+                        )}
+                    >
+            <svg
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+            >
+              <path
+                  d="M3.5 8H12.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+              />
+            </svg>
+          </span>
+
+                    {/* ON symbol */}
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'absolute left-[10px]',
+                            'flex items-center justify-center',
+                            'text-white',
+                            'transition-all duration-200 ease-out',
+                            isChecked
+                                ? 'translate-x-0 opacity-100'
+                                : '-translate-x-1 opacity-0',
+                        )}
+                    >
+            <svg
+                width="13"
+                height="13"
+                viewBox="0 0 16 16"
+                fill="none"
+            >
+              <path
+                  d="M3.5 8.2L6.5 11.1L12.5 4.9"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+
+                    {/* Switch knob */}
+                    <span
+                        aria-hidden="true"
+                        className={cn(
+                            'pointer-events-none absolute left-[3px]',
+                            'top-[3px] h-[22px] w-[22px]',
+                            'rounded-full bg-white',
+                            'shadow-[0_1px_3px_rgba(0,0,0,0.22)]',
+                            'transition-transform duration-250',
+                            'ease-[cubic-bezier(0.2,0.8,0.2,1)]',
+                            isChecked && 'translate-x-[26px]',
+                            'motion-reduce:transition-none',
+                        )}
+                    />
                 </button>
 
                 {(label || hint || error) && (
-                    <label
-                        htmlFor={switchId}
-                        className={cn(
-                            'flex min-w-0 flex-col justify-center gap-0.5',
-                            disabled ? 'cursor-not-allowed' : 'cursor-pointer',
-                        )}
-                    >
+                    <div className="flex min-w-0 flex-col justify-center gap-0.5">
                         {label && (
-                            <span className="text-[13px] font-medium leading-[18px] text-[#dce3f7]">
-                {label}
-              </span>
+                            <label
+                                htmlFor={switchId}
+                                className={cn(
+                                    'text-[13px] font-medium leading-[18px]',
+                                    'text-[#dce3f7]',
+                                    disabled ? 'cursor-not-allowed' : 'cursor-pointer',
+                                )}
+                            >
+                                {label}
+                            </label>
                         )}
 
                         {(hint || error) && (
@@ -172,7 +233,7 @@ export const StyledSwitch = React.forwardRef<
                 {error || hint}
               </span>
                         )}
-                    </label>
+                    </div>
                 )}
             </div>
         );
