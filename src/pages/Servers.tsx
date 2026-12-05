@@ -68,6 +68,9 @@ function getServerIconSrc(icon: string | null, serverId: string): string | null 
 const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage }) => {
   const [details, setDetails] = useState<{ channelCount: number; roleCount: number } | null>(null);
   const [iconFailed, setIconFailed] = useState(false);
+  // Objekt-Ref verwenden, um Typfehler bei Callback-Refs zu vermeiden
+  const rootRef = React.useRef<HTMLElement>(null!);
+  const [isVisible, setIsVisible] = useState(false);
 
   const astraInstalled = server.astraInstalled === true;
   const iconSrc = useMemo(
@@ -75,23 +78,44 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage })
       [server.icon, server.id]
   );
 
+  // Sichtbarkeitsbeobachtung: Details erst laden, wenn die Karte im Viewport ist
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            obs.disconnect();
+            break;
+          }
+        }
+      },
+      { root: null, rootMargin: '120px', threshold: 0.01 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
-    if (!astraInstalled) {
-      setDetails(null);
+    if (!astraInstalled || !isVisible) {
+      // Für nicht installierte Server oder solange nicht sichtbar keine Detaildaten laden
       return () => {
         cancelled = true;
       };
     }
 
-    serverApi
+    // Leicht verzögert ausführen, damit Navigation/Interaktionen Priorität haben
+    const t = window.setTimeout(() => {
+      serverApi
         .getServer(server.id)
         .then((res) => {
           if (cancelled) return;
           const channelCount = res.server?.channelCount;
           const roleCount = res.server?.roleCount;
-
           if (typeof channelCount === 'number' && typeof roleCount === 'number') {
             setDetails({ channelCount, roleCount });
           }
@@ -99,11 +123,13 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage })
         .catch(() => {
           // Optionale Kennzahlen: Die Card bleibt auch ohne Detaildaten vollständig.
         });
+    }, 120);
 
     return () => {
       cancelled = true;
+      clearTimeout(t);
     };
-  }, [server.id, astraInstalled]);
+  }, [server.id, astraInstalled, isVisible]);
 
   useEffect(() => {
     setIconFailed(false);
@@ -111,6 +137,7 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage })
 
   return (
       <article
+          ref={rootRef}
           className={cn(
               'group relative isolate overflow-hidden rounded-[1.05rem] border p-4 shadow-astra transition-all duration-300',
               astraInstalled

@@ -73,6 +73,9 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const retryTimerRef = useRef<number | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const generationRef = useRef<number>(0);
+  // Behalte die letzte erfolgreiche Serverliste, um bei erneuten Ladevorgängen
+  // die UI nicht leer zu räumen (SWR – Stale While Revalidate)
+  const lastSuccessDataRef = useRef<AstraServer[] | null>(null);
 
   const fetchServers = useCallback(async (retryCount = 0, isManualRefresh = false) => {
     const startTime = Date.now();
@@ -124,6 +127,7 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
       if (response.success && Array.isArray(response.servers)) {
         console.log(`[ServerContext] [${requestId}] Success! Found ${response.servers.length} servers.`);
+        lastSuccessDataRef.current = response.servers;
         setLoadingState({ status: 'success', data: response.servers });
       } else {
         console.error(`[ServerContext] [${requestId}] Invalid response format`, response);
@@ -189,8 +193,13 @@ export const ServerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [fetchServers]);
 
   const servers = useMemo<DisplayServer[]>(() => {
+    // Wenn wir gerade laden oder ein Fehler auftritt, verwenden wir – falls vorhanden –
+    // weiterhin die zuletzt erfolgreiche Liste, um die Navigation nicht zu blockieren.
     if (loadingState.status === 'success') {
       return loadingState.data.map(toDisplayServer);
+    }
+    if (lastSuccessDataRef.current) {
+      return lastSuccessDataRef.current.map(toDisplayServer);
     }
     return [];
   }, [loadingState]);
