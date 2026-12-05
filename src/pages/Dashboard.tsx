@@ -359,14 +359,41 @@ export const Dashboard = () => {
               <h3 className="text-white font-semibold text-[2.1rem] tracking-tight leading-none">Schnellzugriff</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5">
-              {modulesRegistry.map((m) => (
-                <QuickAccessCard key={m.key} title={m.name} description={m.description} icon={m.icon as any} to={guildId ? m.buildPath(guildId) : undefined} />
-              ))}
-              <QuickAccessCard title="Automod" description="Regeln verwalten" icon={ShieldAlert} />
-              <QuickAccessCard title="Modlog" description="Events & Logs" icon={History} />
-              <QuickAccessCard title="Reaction Roles" description="Rollen über Reaktionen" icon={Star} />
+              {/* Behalte Ticket-System als Schnellzugriff über Registry */}
+              {(() => {
+                const t = modulesRegistry.find((m) => m.key === 'tickets');
+                return t ? (
+                  <QuickAccessCard key={t.key} title={t.name} description={t.description} icon={t.icon as any} to={guildId ? t.buildPath(guildId) : undefined} />
+                ) : null;
+              })()}
+
+              {/* Direkte Tab-Links, keine Übersichtsseiten für Moderation/Rollen */}
+              <QuickAccessCard
+                title="Automod"
+                description="Regeln verwalten"
+                icon={ShieldAlert}
+                to={guildId ? `/servers/${guildId}/modules/moderation/automod` : undefined}
+              />
+              <QuickAccessCard
+                title="Modlog"
+                description="Events & Logs"
+                icon={History}
+                to={guildId ? `/servers/${guildId}/modules/moderation/modlog` : undefined}
+              />
+              <QuickAccessCard
+                title="Reactionroles"
+                description="Rollen über Reaktionen"
+                icon={Star}
+                to={guildId ? `/servers/${guildId}/modules/roles/reactionroles` : undefined}
+              />
+              <QuickAccessCard
+                title="Autoroles"
+                description="Rollen bei Beitritt"
+                icon={UserPlus}
+                to={guildId ? `/servers/${guildId}/modules/roles/autorole` : undefined}
+              />
+              {/* Optional beibehaltene Beispiele */}
               <QuickAccessCard title="Levels" description="XP & Level-System" icon={Trophy} />
-              <QuickAccessCard title="Joinroles" description="Rollen bei Beitritt" icon={UserPlus} />
             </div>
           </div>
 
