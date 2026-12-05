@@ -57,12 +57,12 @@ function getServerIconSrc(icon: string | null, serverId: string): string | null 
 
   if (/^a_[^/?#]+$/i.test(value)) {
     return `https://cdn.discordapp.com/icons/${serverId}/${value}.gif`;
-    }
+  }
 
-return value.replace(
-    /(\/a_[^/?#]+)\.(?:png|webp|jpe?g)(?=([?#]|$))/i,
-    '$1.gif'
-);
+  return value.replace(
+      /(\/a_[^/?#]+)\.(?:png|webp|jpe?g)(?=([?#]|$))/i,
+      '$1.gif'
+  );
 }
 
 const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage }) => {
@@ -177,7 +177,21 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage })
             </h4>
           </div>
 
-          <div className="mt-3 flex items-center justify-center gap-1.5 text-[0.75rem]">
+          {/* Discord-Berechtigung: Eigentümer oder Administrator */}
+          <div className="mt-2 flex min-h-[22px] items-center justify-center">
+            <span
+                className={cn(
+                    'inline-flex items-center rounded-full border px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.075em]',
+                    server.owner
+                        ? 'border-[#817aff]/25 bg-[#625ce0]/[0.13] text-[#c5c0ff]'
+                        : 'border-white/[0.08] bg-white/[0.035] text-[#9299ad]'
+                )}
+            >
+              {server.owner ? 'Eigentümer' : 'Admin'}
+            </span>
+          </div>
+
+          <div className="mt-2 flex items-center justify-center gap-1.5 text-[0.75rem]">
             {astraInstalled ? (
                 <>
               <span className="relative flex h-2 w-2">
