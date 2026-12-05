@@ -631,18 +631,7 @@ export default function StatusPage() {
 
   return (
     <div className="min-h-screen bg-[#0b0e1a] text-white">
-      <SharedNavbar
-        variant="subpage"
-        activeRoute="/status"
-        showBackButton
-        backTo={backTo}
-        customLeftContent={
-          <div className="flex items-center gap-3">
-            <Activity className="w-5 h-5 text-[#7de3ff]" />
-            <span className="text-[0.95rem] font-bold tracking-tight text-white">Systemstatus</span>
-          </div>
-        }
-      />
+      <SharedNavbar activeRoute="/status" />
 
       {/* Content */}
       <main className="mx-auto w-full max-w-[1100px] px-4 py-8 sm:px-6 min-w-0">

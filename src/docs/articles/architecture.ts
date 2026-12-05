@@ -56,8 +56,8 @@ React-Frontend  →  FastAPI-Backend  →  Astra Bot API
 1. \`AuthContext\` ruft \`GET /auth/me\` auf
 2. Bei gültiger Session werden Benutzerdaten geladen
 3. \`ServerContext\` lädt Serverliste über \`GET /api/servers\`
-4. \`useDashboardStats\` lädt Statistiken über \`GET /api/dashboard/stats\`
-5. \`useBotStatus\` pollt Bot-Status über \`GET /api/status\` (alle 15s)
+4. \`useServerStats30d\` lädt Statistiken über \`GET /api/servers/{guild_id}/stats30d\`
+5. \`usePublicStatus\` pollt öffentlichen Status über \`GET /status/\` (alle 15s)
 
 **Backend als Proxy:** Das Backend leitet Anfragen an die interne Astra Bot API weiter und fügt den API-Key hinzu. Das Frontend kommuniziert nie direkt mit der Bot-API.`,
     },
