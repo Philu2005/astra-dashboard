@@ -178,25 +178,11 @@ export const DocsPage: React.FC = () => {
         </div>
 
         <SharedNavbar
-          variant="subpage"
           activeRoute="/docs"
-          showBackButton
-          backTo={backTo}
-          customLeftContent={
-            <div className="flex items-center gap-3">
-              <BookOpen className="w-5 h-5 text-[#7de3ff]" />
-              <span className="text-[0.95rem] font-bold tracking-tight text-white">Dokumentation</span>
-            </div>
-          }
-          customRightContent={
-            <div className="w-56 hidden xl:block">
-              <DocsSearch onNavigate={navigate} />
-            </div>
-          }
         />
 
         {/* Sub-Header für Mobile Navigation & Breadcrumbs */}
-        <div className="sticky top-[71px] z-40 bg-[#131522]/80 backdrop-blur-xl border-b border-[#212131] lg:hidden">
+        <div className="sticky top-[64px] z-40 bg-[#131522]/80 backdrop-blur-xl border-b border-[#212131] lg:hidden">
           <div className="max-w-[1400px] mx-auto flex items-center gap-4 px-4 sm:px-6 h-12">
             <button onClick={() => setMobileNavOpen(true)} className="p-1.5 rounded-lg hover:bg-[#1a1a2a] text-[#9ca2bd]">
               <BookOpen className="w-5 h-5" />
@@ -353,25 +339,7 @@ export const DocsPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#070912]">
-      <SharedNavbar
-        variant="subpage"
-        activeRoute="/docs"
-        showBackButton
-        backTo={backTo}
-        customLeftContent={
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3">
-              <BookOpen className="w-5 h-5 text-[#7de3ff]" />
-              <span className="text-[0.95rem] font-bold tracking-tight text-white">Dokumentation</span>
-            </div>
-          </div>
-        }
-        customRightContent={
-          <div className="w-56 hidden xl:block">
-            <DocsSearch onNavigate={navigate} />
-          </div>
-        }
-      />
+      <SharedNavbar activeRoute="/docs" />
 
       {/* Hero */}
       <section className="relative overflow-hidden">

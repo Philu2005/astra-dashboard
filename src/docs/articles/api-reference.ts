@@ -3,7 +3,7 @@ import type { DocArticle } from '../types';
 export const apiReference: DocArticle = {
   slug: 'api-reference',
   title: 'API-Referenz',
-  description: 'Vollständige Dokumentation aller HTTP-Endpunkte. Interaktive Referenz: /api/docs · Stand: 16.11.2026',
+  description: 'Vollständige Dokumentation aller HTTP-Endpunkte. Interaktive Referenz: /api/docs · Stand: 05.12.2026',
   category: 'Technik & API',
   categorySlug: 'technik',
   readingTime: 8,
@@ -28,23 +28,32 @@ export const apiReference: DocArticle = {
 | \`/auth/logout\` | POST | Session | Abmelden |
 | \`/api/servers\` | GET | Session | Serverliste |
 | \`/api/servers/{guild_id}\` | GET | Session | Serverdetails |
-| \`/api/servers/{guild_id}/roles\` | GET | Session | Serverrollen |
-| \`/api/dashboard/stats\` | GET | Session | Dashboard-Statistiken |
-| \`/api/status\` | GET | – | Bot-Status |
-| \`/health\` | GET | – | Health-Check |
-| \`/api/health\` | GET | – | Health-Check (Proxy) |
-| \`/api/support/tickets\` | GET | Session | Eigene Tickets auflisten |
-| \`/api/support/tickets\` | POST | Session | Neues Ticket erstellen |
-| \`/api/support/tickets/{id}\` | GET | Session | Ticketdetails abrufen |
-| \`/api/support/tickets/{id}/reply\` | POST | Session | Auf Ticket antworten |
-| \`/api/support/tickets/{id}/reopen\` | POST | Session | Gelöstes Ticket wieder öffnen |
-| \`/api/support/admin/counters\` | GET | Admin | Ticketzähler abrufen |
-| \`/api/support/admin/tickets\` | GET | Admin | Alle Tickets auflisten (mit Filtern) |
-| \`/api/support/admin/tickets/{id}/status\` | POST | Admin | Ticketstatus ändern |
-| \`/api/support/admin/tickets/{id}/priority\` | POST | Admin | Ticketpriorität ändern |
-| \`/api/support/admin/tickets/{id}\` | DELETE | Admin | Ticket löschen |
-| \`/api/support/admin/tickets/{id}/user-info\` | GET | Admin | Benutzerprofil zum Ticket |
-| \`/api/support/admin/tickets/{id}/user-history\` | GET | Admin | Tickethistorie des Benutzers |`,
+| \`/api/servers/{guild_id}/stats30d\` | GET | Session | 30‑Tage‑Statistiken |
+| \`/api/guilds/{guild_id}/autorole\` | GET/PUT | Session | Autorole lesen/aktualisieren |
+| \`/api/guilds/{guild_id}/reactionroles\` | GET/POST | Session | Reaction‑Role Nachrichten auflisten/erstellen |
+| \`/api/guilds/{guild_id}/reactionroles/{message_id}\` | GET/DELETE | Session | Details/Löschen einer Reaction‑Role |
+| \`/api/guilds/{guild_id}/reactionroles/{message_id}/meta\` | PATCH | Session | Metadaten anpassen |
+| \`/api/guilds/{guild_id}/reactionroles/{message_id}/entries\` | PUT | Session | Einträge ersetzen |
+| \`/api/uploads/reactionroles/{guild_id}\` | POST | Session | Bild/Thumbnail hochladen (öffentlich abrufbare URL) |
+| \`/api/changelog/{guild_id}\` | GET | Session | Serverbezogene Changelog‑Einträge |
+| \`/status/\` | GET | – | Öffentlicher Gesamtstatus |
+| \`/status/services\` | GET | – | Öffentlicher Dienststatus |
+| \`/status/incidents\` | GET | – | Öffentliche Störungshistorie |
+| \`/status/heartbeat\` | POST | X‑API‑Key | Interner Heartbeat‑Endpunkt |
+| \`/docs/articles/{slug}/likes\` | GET | – | Likes‑Zähler + persönl. Zustand (Like/Dislike) |
+| \`/docs/articles/{slug}/like\` | POST/DELETE | Same‑Origin | Like setzen/entfernen |
+| \`/docs/articles/{slug}/dislike\` | POST/DELETE | Same‑Origin | Dislike setzen/entfernen |
+| \`/support/tickets\` | GET/POST | Session | Eigene Tickets auflisten/erstellen |
+| \`/support/tickets/{id}\` | GET | Session | Ticketdetails |
+| \`/support/tickets/{id}/reply\` | POST | Session+Same‑Origin | Antwort posten |
+| \`/support/tickets/{id}/reopen\` | POST | Session+Same‑Origin | Ticket wieder öffnen |
+| \`/support/admin/counters\` | GET | Admin | Ticketzähler |
+| \`/support/admin/tickets\` | GET | Admin | Alle Tickets (mit Filtern) |
+| \`/support/admin/tickets/{id}/status\` | POST | Admin+Same‑Origin | Ticketstatus ändern |
+| \`/support/admin/tickets/{id}/priority\` | POST | Admin+Same‑Origin | Ticketpriorität ändern |
+| \`/support/admin/tickets/{id}\` | DELETE | Admin+Same‑Origin | Ticket löschen |
+| \`/support/admin/tickets/{id}/user-info\` | GET | Admin | Benutzerprofil zum Ticket |
+| \`/support/admin/tickets/{id}/user-history\` | GET | Admin | Tickethistorie des Benutzers |`,
     },
     {
       id: 'auth-me',
@@ -142,72 +151,67 @@ export const apiReference: DocArticle = {
 **Fehler:** \`401\` | \`403\` | \`404\` | \`502\` | \`503\` | \`504\``,
     },
     {
-      id: 'api-roles',
-      title: 'GET /api/servers/{guild_id}/roles',
+      id: 'api-stats30d',
+      title: 'GET /api/servers/{guild_id}/stats30d',
       level: 2,
-      content: `Gibt die Rollen eines Servers zurück.
+      content: `Gibt aggregierte Serverstatistiken der letzten 30 Tage zurück.
 
-**Response (200):**
+**Authentifizierung:** Session‑Cookie
+
+**Response (200) – Beispiel (vereinfacht):**
 \`\`\`json
 {
-  "roles": [ { "id": "1", "name": "Admin" }, { "id": "2", "name": "Member" } ]
-}
-\`\`\``,
-    },
-    {
-      id: 'api-stats',
-      title: 'GET /api/dashboard/stats',
-      level: 2,
-      content: `Gibt globale Dashboard-Statistiken zurück.
-
-**Authentifizierung:** Session-Cookie
-
-**Response (200):**
-\`\`\`json
-{
-  "stats": {
-    "users": 12500,
-    "guilds": 85,
-    "commands": 45000
-  },
-  "last_successful_sync": "2026-11-14T15:30:00Z",
-  "stale": false
+  "guild_id": "111222333444555",
+  "members": { "count": 1234 },
+  "activity": { "messages": 45678 },
+  "top_channels": [ { "id": "123", "name": "allgemein" } ]
 }
 \`\`\`
 
-| Feld | Beschreibung |
-|---|---|
-| \`stats.users\` | Gesamtzahl der Nutzer |
-| \`stats.guilds\` | Gesamtzahl der Server |
-| \`stats.commands\` | Gesamtzahl ausgeführter Befehle |
-| \`last_successful_sync\` | Letzter Sync-Zeitpunkt |
-| \`stale\` | Ob die Daten veraltet sind |`,
+Fehler: \`401\` | \`403\` | \`404\` | \`502\` | \`503\` | \`504\``,
     },
+    // Monitoring (öffentlich)
     {
-      id: 'api-status',
-      title: 'GET /api/status',
+      id: 'public-status',
+      title: 'GET /status/',
       level: 2,
-      content: `Gibt den Bot-Status zurück. **Keine Authentifizierung erforderlich.** Die Struktur wird direkt von der internen API geliefert (Beispiel exemplarisch).
+      content: `Aggregierter öffentlicher Status für die Statusseite. **Keine Authentifizierung erforderlich.**
 
 **Response (200) – Beispiel:**
 \`\`\`json
-{ "ok": true, "version": "1.2.3" }
+{
+  "overall": { "status": "ok", "label": "Alle Systeme laufen" },
+  "incidents": [],
+  "last_updated": "2026-12-05T12:00:00Z"
+}
 \`\`\`
 `,
     },
     {
-      id: 'health',
-      title: 'GET /health und GET /api/health',
+      id: 'public-services',
+      title: 'GET /status/services',
       level: 2,
-      content: `Health-Check für Monitoring. **Keine Authentifizierung erforderlich.**
-
-**Response (200):**
-\`\`\`json
-{
-  "status": "healthy"
-}
-\`\`\``,
+      content: `Liste aller öffentlichen Dienste mit Status. **Keine Authentifizierung erforderlich.**`,
     },
+    {
+      id: 'public-incidents',
+      title: 'GET /status/incidents',
+      level: 2,
+      content: `Öffentliche Störungshistorie. **Keine Authentifizierung erforderlich.**`,
+    },
+    {
+      id: 'status-heartbeat',
+      title: 'POST /status/heartbeat',
+      level: 2,
+      content: `Interner Heartbeat‑Endpunkt.
+
+**Header:** \`X-API-Key\` (interner Schlüssel)
+
+**Response (200):** \`{ "status": "ok" }\`
+
+**Fehler:** \`401\` (ungültiger Schlüssel), \`503\` (nicht konfiguriert)`,
+    },
+    // Support (jetzt unter /support)
     {
       id: 'fehlerbehandlung',
       title: 'Fehlerbehandlung',
@@ -229,11 +233,11 @@ Interne Details werden nie an den Client weitergegeben.`,
       id: 'support-tickets',
       title: 'Support-Endpunkte (Benutzer)',
       level: 2,
-      content: `**GET /api/support/tickets** – Eigene Tickets auflisten
+      content: `**GET /support/tickets** – Eigene Tickets auflisten
 
 Query-Parameter: \`offset\` (int), \`limit\` (int, Standard: 50)
 
-**POST /api/support/tickets** – Neues Ticket erstellen
+**POST /support/tickets** – Neues Ticket erstellen
 
 Request-Body:
 \`\`\`json
@@ -246,17 +250,17 @@ Request-Body:
 
 Erlaubte Kategorien: \`Fehler melden\`, \`Problem mit einem Befehl\`, \`Problem mit einer Funktion\`, \`Verbesserungsvorschlag\`, \`Allgemeine Frage\`, \`Sonstiges\`
 
-**GET /api/support/tickets/{id}** – Ticketdetails inkl. Nachrichtenverlauf
+**GET /support/tickets/{id}** – Ticketdetails inkl. Nachrichtenverlauf
 
 Zugriff nur für den Ticket-Ersteller oder Administratoren.
 
-**POST /api/support/tickets/{id}/reply** – Nachricht senden
+**POST /support/tickets/{id}/reply** – Nachricht senden
 
 Request-Body: \`{ "message": "Nachrichtentext" }\`
 
 Fehler: \`400\` wenn Ticket gelöst ist.
 
-**POST /api/support/tickets/{id}/reopen** – Gelöstes Ticket wieder öffnen
+**POST /support/tickets/{id}/reopen** – Gelöstes Ticket wieder öffnen
 
 Nur der Ticket-Ersteller kann ein gelöstes Ticket wieder öffnen. Fehler: \`400\` wenn Ticket nicht gelöst ist, \`403\` wenn nicht der Ersteller.`,
     },
@@ -266,11 +270,11 @@ Nur der Ticket-Ersteller kann ein gelöstes Ticket wieder öffnen. Fehler: \`400
       level: 2,
       content: `Alle Admin-Endpunkte erfordern Administrator-Berechtigung (\`403\` bei fehlendem Zugriff).
 
-**GET /api/support/admin/counters** – Ticketzähler
+**GET /support/admin/counters** – Ticketzähler
 
 Response: \`{ "open": 5, "in_progress": 2, "resolved": 10, "total": 17 }\`
 
-**GET /api/support/admin/tickets** – Alle Tickets auflisten
+**GET /support/admin/tickets** – Alle Tickets auflisten
 
 | Parameter | Typ | Beschreibung |
 |---|---|---|
@@ -282,23 +286,23 @@ Response: \`{ "open": 5, "in_progress": 2, "resolved": 10, "total": 17 }\`
 | \`offset\` | int | Pagination-Offset |
 | \`limit\` | int | Maximale Anzahl (Standard: 50) |
 
-**POST /api/support/admin/tickets/{id}/status** – Status ändern
+**POST /support/admin/tickets/{id}/status** – Status ändern
 
 Request-Body: \`{ "status": "in_progress" }\`
 
 Erlaubte Werte: \`open\`, \`in_progress\`, \`resolved\`
 
-**POST /api/support/admin/tickets/{id}/priority** – Priorität ändern
+**POST /support/admin/tickets/{id}/priority** – Priorität ändern
 
 Request-Body: \`{ "priority": "high" }\`
 
 Erlaubte Werte: \`low\`, \`normal\`, \`high\`, \`critical\`
 
-**DELETE /api/support/admin/tickets/{id}** – Ticket dauerhaft löschen
+**DELETE /support/admin/tickets/{id}** – Ticket dauerhaft löschen
 
-**GET /api/support/admin/tickets/{id}/user-info** – Benutzerprofil und Ticketstatistiken
+**GET /support/admin/tickets/{id}/user-info** – Benutzerprofil und Ticketstatistiken
 
-**GET /api/support/admin/tickets/{id}/user-history** – Alle anderen Tickets des Benutzers`,
+**GET /support/admin/tickets/{id}/user-history** – Alle anderen Tickets des Benutzers`,
     },
   ],
 };

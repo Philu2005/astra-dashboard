@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import 'flag-icons/css/flag-icons.min.css';
+// @ts-ignore
 import { GB_ENG, GB_SCT, GB_WLS } from 'country-flag-icons/react/3x2';
 import {
   Search, ChevronDown, Clock, Laugh, Users, PawPrint, Utensils,
