@@ -2,6 +2,7 @@ import { Dashboard } from '@/pages/Dashboard';
 import { Servers } from '@/pages/Servers';
 import { LandingPage } from '@/pages/LandingPage';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
+import { MiniLoader } from '@/components/ui/MiniLoader';
 import { DocsPage } from '@/docs/DocsPage';
 import SupportPage from '@/pages/SupportPage';
 import TicketDetailPage from '@/pages/TicketDetailPage';
@@ -58,7 +59,19 @@ const RequireAuth: React.FC<{ children: React.ReactNode; message: 'dashboard' | 
   }, [location.pathname]);
 
   if (loading) {
-    return <StaticInfoPage title="Wird geladen..." description="Deine Sitzung wird überprüft." />;
+    return (
+      <div className="min-h-screen bg-[#070912] text-white flex items-center justify-center relative overflow-hidden">
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_8%,rgba(75,70,200,0.28)_0%,rgba(75,70,200,0)_38%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_86%_14%,rgba(125,227,255,0.2)_0%,rgba(125,227,255,0)_30%)]" />
+        </div>
+        <div className="relative z-10">
+          <div className="rounded-[1.2rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-10 shadow-astra text-center">
+            <MiniLoader label="Deine Sitzung wird überprüft…" />
+          </div>
+        </div>
+      </div>
+    );
   }
   if (!authenticated) {
     if (message === 'dashboard') {
@@ -105,7 +118,19 @@ const AuthCallbackPage: React.FC = () => {
         window.location.replace('/login?error=token_exchange_failed');
       });
   }, []);
-  return <StaticInfoPage title="Anmeldung wird abgeschlossen..." description="Deine Sitzung wird eingerichtet." />;
+  return (
+    <div className="min-h-screen bg-[#070912] text-white flex items-center justify-center relative overflow-hidden">
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_16%_8%,rgba(75,70,200,0.28)_0%,rgba(75,70,200,0)_38%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_86%_14%,rgba(125,227,255,0.2)_0%,rgba(125,227,255,0)_30%)]" />
+      </div>
+      <div className="relative z-10">
+        <div className="rounded-[1.2rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-10 shadow-astra text-center">
+          <MiniLoader label="Anmeldung wird abgeschlossen…" />
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const LoginRedirectPage: React.FC = () => {
