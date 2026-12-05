@@ -6,40 +6,101 @@ export interface MiniLoaderProps {
 }
 
 /**
- * MiniLoader – kompakte, hochwertige Loader‑Animation für Dashboard‑Screens.
- * - Nutzbar in Cards/Abschnitten
- * - Sanfte Orbit‑Bewegung + dezenter Glow
- * - Optionales Label darunter
+ * MiniLoader – dezenter, hochwertiger Fullscreen-Loader für Astra.
+ *
+ * - Für vollständige Ladezustände über den gesamten Bildschirm
+ * - Ruhige, langsame Bewegung statt auffälliger Orbit-Effekte
+ * - Dezentes Astra-Symbol mit Purple-/Cyan-Akzenten
+ * - Optionales Label und reduzierte Bewegung bei entsprechender Systemeinstellung
  */
-export const MiniLoader: React.FC<MiniLoaderProps> = ({ label, className }) => {
+export const MiniLoader: React.FC<MiniLoaderProps> = ({ label = 'Wird geladen …', className }) => {
   return (
-    <div className={`flex flex-col items-center justify-center ${className ?? ''}`}>
-      <div className="relative h-12 w-12">
-        <div className="absolute inset-0 rounded-full bg-[conic-gradient(from_0deg,rgba(125,227,255,0.25),rgba(75,70,200,0.25),rgba(125,227,255,0.25))] blur-[10px] opacity-40" />
-        {/* core */}
-        <div className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#bfc6ff] shadow-[0_0_16px_rgba(191,198,255,0.9)] animate-ml-pulse" />
-        {/* orbit */}
-        <div className="absolute left-1/2 top-1/2 h-10 w-10 -translate-x-1/2 -translate-y-1/2 animate-ml-orbit">
-          <div className="absolute -top-0.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#7de3ff] shadow-[0_0_10px_rgba(125,227,255,0.9)]" />
-        </div>
-        {/* second orbit (reverse, subtle) */}
-        <div className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 animate-ml-orbit-rev">
-          <div className="absolute -top-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[#a78bfa] shadow-[0_0_8px_rgba(167,139,250,0.9)]" />
-        </div>
-      </div>
-      {label && (
-        <p className="mt-3 text-[0.95rem] font-medium text-[#9ca2be]">{label}</p>
-      )}
+      <div
+          role="status"
+          aria-live="polite"
+          aria-label={label}
+          className={`fixed inset-0 z-[9999] flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#090b14] ${className ?? ''}`}
+      >
+        {/* Sehr dezente Hintergrundbeleuchtung */}
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                  'radial-gradient(ellipse at 50% 46%, rgba(75,70,200,0.12) 0%, rgba(75,70,200,0.045) 28%, transparent 62%)',
+            }}
+        />
 
-      <style>{`
-        @keyframes ml-pulse { 0%,100%{ transform: translate(-50%,-50%) scale(1); opacity: 0.95 } 50%{ transform: translate(-50%,-50%) scale(0.94); opacity: 0.75 } }
-        .animate-ml-pulse { animation: ml-pulse 1.3s ease-in-out infinite; }
-        @keyframes ml-orbit { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
-        .animate-ml-orbit { animation: ml-orbit 1.9s linear infinite; }
-        @keyframes ml-orbit-rev { from { transform: translate(-50%,-50%) rotate(360deg); } to { transform: translate(-50%,-50%) rotate(0deg); } }
-        .animate-ml-orbit-rev { animation: ml-orbit-rev 3s linear infinite; }
+        <div className="relative flex flex-col items-center">
+          {/* Kompaktes, ruhiges Loader-Motiv */}
+          <div className="relative flex h-[68px] w-[68px] items-center justify-center">
+            <div
+                aria-hidden="true"
+                className="absolute inset-[5px] rounded-full border border-white/[0.055]"
+            />
+            <div
+                aria-hidden="true"
+                className="absolute inset-[11px] rounded-full border border-[#7de3ff]/[0.10]"
+            />
+
+            {/* Kleiner rotierender Akzentring */}
+            <div
+                aria-hidden="true"
+                className="absolute inset-[5px] rounded-full border border-transparent border-t-[#7de3ff]/65 animate-[mini-loader-spin_2.8s_linear_infinite]"
+            />
+
+            {/* Astra-inspirierter Kern */}
+            <div className="relative flex h-8 w-8 items-center justify-center">
+              <div
+                  aria-hidden="true"
+                  className="absolute h-5 w-5 rotate-45 rounded-[5px] border border-[#a9a5ff]/70 bg-[#4b46c8]/20 shadow-[0_0_16px_rgba(75,70,200,0.20)]"
+              />
+              <div
+                  aria-hidden="true"
+                  className="absolute h-2 w-2 rounded-full bg-[#d9d8ff] shadow-[0_0_9px_rgba(217,216,255,0.35)] animate-[mini-loader-breathe_2s_ease-in-out_infinite]"
+              />
+            </div>
+
+            {/* Dezenter Lichtpunkt auf dem Außenring */}
+            <div
+                aria-hidden="true"
+                className="absolute right-[7px] top-[12px] h-1.5 w-1.5 rounded-full bg-[#7de3ff]/80 shadow-[0_0_8px_rgba(125,227,255,0.45)]"
+            />
+          </div>
+
+          <p className="mt-5 text-[13px] font-medium tracking-[0.015em] text-[#a6abc2]">
+            {label}
+          </p>
+          <div
+              aria-hidden="true"
+              className="mt-3 h-px w-20 overflow-hidden rounded-full bg-white/[0.07]"
+          >
+            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#7de3ff]/65 to-transparent animate-[mini-loader-progress_1.8s_ease-in-out_infinite]" />
+          </div>
+        </div>
+
+        <style>{`
+        @keyframes mini-loader-spin {
+          to { transform: rotate(360deg); }
+        }
+        @keyframes mini-loader-breathe {
+          0%, 100% { opacity: .72; transform: scale(.88); }
+          50% { opacity: 1; transform: scale(1.08); }
+        }
+        @keyframes mini-loader-progress {
+          0% { transform: translateX(-110%); opacity: .35; }
+          50% { opacity: .9; }
+          100% { transform: translateX(210%); opacity: .35; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .animate-\\[mini-loader-spin_2\\.8s_linear_infinite\\],
+          .animate-\\[mini-loader-breathe_2s_ease-in-out_infinite\\],
+          .animate-\\[mini-loader-progress_1\\.8s_ease-in-out_infinite\\] {
+            animation: none !important;
+          }
+        }
       `}</style>
-    </div>
+      </div>
   );
 };
 
