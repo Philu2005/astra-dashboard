@@ -13,11 +13,14 @@ import {
   AlertTriangle,
   WifiOff,
   ArrowRight,
+  Hash,
+  Shield,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { appConfig } from '@/lib/app-config';
 import { useServerContext, iconColors, type DisplayServer } from '@/contexts/ServerContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { serverApi } from '@/services/server-api';
 
 // --- Helpers ---
 
@@ -40,6 +43,29 @@ interface ServerCardProps {
 }
 
 const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage }) => {
+  const [details, setDetails] = useState<{ channelCount: number; roleCount: number } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    // Zusatzdetails (Kanäle/Rollen) im Hintergrund laden – falls verfügbar
+    serverApi
+      .getServer(server.id)
+      .then((res) => {
+        if (cancelled) return;
+        const c = res.server?.channelCount;
+        const r = res.server?.roleCount;
+        if (typeof c === 'number' && typeof r === 'number') {
+          setDetails({ channelCount: c, roleCount: r });
+        }
+      })
+      .catch(() => {
+        /* optional: Details nicht verfügbar – UI bleibt ohne zusätzliche Kennzahlen */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [server.id]);
+
   return (
       <div className="bg-[linear-gradient(180deg,#151828_0%,#121524_100%)] border border-[#2e334a] p-5 rounded-[1.05rem] hover:border-astra-purple/50 transition-all duration-300 group relative overflow-hidden shadow-astra">
         <div className="absolute inset-0 bg-[linear-gradient(140deg,rgba(255,255,255,0.04)_0%,rgba(255,255,255,0)_42%)] pointer-events-none" />
@@ -92,6 +118,24 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage })
               <span className="text-emerald-200/90 text-[0.76rem] font-medium tracking-[0.005em]">Astra ist hier</span>
             </div>
             <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400/75" />
+          </div>
+
+          {/* Zusätzliche Kennzahlen */}
+          <div className="flex items-center gap-2.5 text-[#9299b8]">
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1">
+              <Hash className="w-3.5 h-3.5 text-[#7a81a6]" />
+              <span className="text-[0.75rem] tabular-nums text-[#c9cdef]">
+                {details ? details.channelCount.toLocaleString('de-DE') : '…'}
+              </span>
+              <span className="text-[0.72rem] text-[#6e7598]">Kanäle</span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1">
+              <Shield className="w-3.5 h-3.5 text-[#7a81a6]" />
+              <span className="text-[0.75rem] tabular-nums text-[#c9cdef]">
+                {details ? details.roleCount.toLocaleString('de-DE') : '…'}
+              </span>
+              <span className="text-[0.72rem] text-[#6e7598]">Rollen</span>
+            </div>
           </div>
 
           {/* Action */}
