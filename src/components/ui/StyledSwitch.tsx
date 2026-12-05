@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { cn } from '@/lib/utils';
+import AstraLogo from '@/assets/Astra.png';
 
 export interface StyledSwitchProps
     extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
@@ -99,31 +100,33 @@ export const StyledSwitch = React.forwardRef<
                         }
                     }}
                     className={cn(
-                        // Track
-                        'relative inline-flex h-[30px] w-[56px] shrink-0',
-                        'items-center rounded-full border',
-                        'outline-none overflow-hidden',
+                        // Main track
+                        'relative isolate inline-flex h-[34px] w-[64px]',
+                        'shrink-0 items-center rounded-full',
+                        'border p-[3px] outline-none',
+                        'overflow-hidden',
 
-                        // Smooth state transition
-                        'transition-colors duration-250 ease-in-out',
+                        // Smooth background transition
+                        'transition-[background-color,border-color]',
+                        'duration-300 ease-in-out',
 
                         // OFF
                         !isChecked && [
-                            'border-[#454b5e]',
-                            'bg-[#30364a]',
-                            'hover:bg-[#394158]',
+                            'border-[#46516B]',
+                            'bg-[#202A40]',
+                            'hover:bg-[#27334C]',
                         ],
 
                         // ON
                         isChecked && [
-                            'border-[#7169e5]',
-                            'bg-[#6259d6]',
-                            'hover:bg-[#6c63df]',
+                            'border-[#625CE0]',
+                            'bg-[#4b46c8]',
+                            'hover:bg-[#554FD4]',
                         ],
 
                         // Focus
                         'focus-visible:ring-2',
-                        'focus-visible:ring-[#8179ef]/70',
+                        'focus-visible:ring-[#7de3ff]/70',
                         'focus-visible:ring-offset-2',
                         'focus-visible:ring-offset-[#0f1220]',
 
@@ -134,77 +137,43 @@ export const StyledSwitch = React.forwardRef<
                         'motion-reduce:transition-none',
                     )}
                 >
-                    {/* OFF symbol */}
+                    {/* Astra signal line */}
                     <span
                         aria-hidden="true"
                         className={cn(
-                            'absolute right-[10px]',
-                            'flex items-center justify-center',
-                            'text-[#aeb6ca]',
-                            'transition-all duration-200 ease-out',
+                            'pointer-events-none absolute top-1/2',
+                            'h-[3px] w-[17px] -translate-y-1/2',
+                            'rounded-full bg-[#7de3ff]',
+                            'transition-all duration-300 ease-in-out',
                             isChecked
-                                ? 'translate-x-1 opacity-0'
-                                : 'translate-x-0 opacity-100',
+                                ? 'left-[9px] opacity-90'
+                                : 'right-[9px] opacity-70',
                         )}
-                    >
-            <svg
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
-                fill="none"
-            >
-              <path
-                  d="M3.5 8H12.5"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-              />
-            </svg>
-          </span>
+                    />
 
-                    {/* ON symbol */}
-                    <span
-                        aria-hidden="true"
-                        className={cn(
-                            'absolute left-[10px]',
-                            'flex items-center justify-center',
-                            'text-white',
-                            'transition-all duration-200 ease-out',
-                            isChecked
-                                ? 'translate-x-0 opacity-100'
-                                : '-translate-x-1 opacity-0',
-                        )}
-                    >
-            <svg
-                width="13"
-                height="13"
-                viewBox="0 0 16 16"
-                fill="none"
-            >
-              <path
-                  d="M3.5 8.2L6.5 11.1L12.5 4.9"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-
-                    {/* Switch knob */}
+                    {/* Moving Astra logo */}
                     <span
                         aria-hidden="true"
                         className={cn(
                             'pointer-events-none absolute left-[3px]',
-                            'top-[3px] h-[22px] w-[22px]',
-                            'rounded-full bg-white',
+                            'top-[3px] z-10',
+                            'flex h-[26px] w-[26px] items-center justify-center',
+                            'rounded-full bg-[#F4F7FF]',
+                            'border border-white/80',
                             'shadow-[0_1px_3px_rgba(0,0,0,0.22)]',
-                            'transition-transform duration-250',
+                            'transition-transform duration-300',
                             'ease-[cubic-bezier(0.2,0.8,0.2,1)]',
-                            isChecked && 'translate-x-[26px]',
+                            isChecked && 'translate-x-[30px]',
                             'motion-reduce:transition-none',
                         )}
-                    />
+                    >
+            <img
+                src={AstraLogo}
+                alt=""
+                draggable={false}
+                className="h-[19px] w-[19px] object-contain"
+            />
+          </span>
                 </button>
 
                 {(label || hint || error) && (
