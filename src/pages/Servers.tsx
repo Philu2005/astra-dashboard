@@ -321,6 +321,18 @@ export const Servers = () => {
     });
   }, [search, filter, servers]);
 
+  // Server werden unabhängig von der gewählten Rollen-/Suchfilterung
+  // in zwei klar getrennte Gruppen aufgeteilt.
+  const installedServers = useMemo(
+      () => filteredServers.filter((server) => server.astraInstalled === true),
+      [filteredServers]
+  );
+
+  const notInstalledServers = useMemo(
+      () => filteredServers.filter((server) => server.astraInstalled !== true),
+      [filteredServers]
+  );
+
   const filterButtons: { label: string; value: FilterType }[] = [
     { label: 'Alle Server', value: 'all' },
     { label: 'Eigene Server', value: 'owner' },
@@ -523,7 +535,7 @@ export const Servers = () => {
           </div>
         </div>
 
-        {/* Server Grid */}
+        {/* Server nach Installationsstatus gruppieren */}
         {filteredServers.length === 0 ? (
             <div className="bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] border border-[#2d3246] rounded-[1.15rem] p-10 shadow-astra text-center">
               <Server className="w-10 h-10 text-[#8288a5] mx-auto mb-3" />
@@ -548,22 +560,82 @@ export const Servers = () => {
               )}
             </div>
         ) : (
-            <div className="grid max-w-[1500px] grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filteredServers.map((server, idx) => (
-                  <ServerCard
-                      key={server.id}
-                      server={server}
-                      colorClass={iconColors[idx % iconColors.length]}
-                      onManage={() => {
-                        selectServer(server.id);
-                        if (server.astraInstalled === true) {
-                          window.location.href = `/servers/${server.id}`;
-                        } else {
-                          window.open(appConfig.botInviteUrl, '_blank', 'noopener,noreferrer');
-                        }
-                      }}
-                  />
-              ))}
+            <div className="max-w-[1500px] space-y-8">
+              {/* Gruppe 1: Astra installiert */}
+              {installedServers.length > 0 && (
+                  <section className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-400/15 bg-emerald-400/[0.08]">
+                        <Bot className="h-4 w-4 text-emerald-300" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-[1.05rem] font-semibold tracking-tight text-white">
+                            Astra installiert
+                          </h3>
+                          <span className="rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-0.5 text-[0.68rem] font-semibold tabular-nums text-emerald-200">
+                            {installedServers.length}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[0.78rem] text-[#858ca2]">
+                          Diese Server kannst du direkt mit Astra verwalten.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                      {installedServers.map((server, idx) => (
+                          <ServerCard
+                              key={server.id}
+                              server={server}
+                              colorClass={iconColors[idx % iconColors.length]}
+                              onManage={() => {
+                                selectServer(server.id);
+                                window.location.href = `/servers/${server.id}`;
+                              }}
+                          />
+                      ))}
+                    </div>
+                  </section>
+              )}
+
+              {/* Gruppe 2: Astra nicht installiert */}
+              {notInstalledServers.length > 0 && (
+                  <section className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-300/15 bg-amber-300/[0.07]">
+                        <BotOff className="h-4 w-4 text-amber-200" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-[1.05rem] font-semibold tracking-tight text-white">
+                            Astra nicht installiert
+                          </h3>
+                          <span className="rounded-full border border-amber-300/15 bg-amber-300/[0.07] px-2 py-0.5 text-[0.68rem] font-semibold tabular-nums text-amber-200">
+                            {notInstalledServers.length}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[0.78rem] text-[#858ca2]">
+                          Lade Astra auf diese Server ein, um sie hier verwalten zu können.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                      {notInstalledServers.map((server, idx) => (
+                          <ServerCard
+                              key={server.id}
+                              server={server}
+                              colorClass={iconColors[(installedServers.length + idx) % iconColors.length]}
+                              onManage={() => {
+                                selectServer(server.id);
+                                window.open(appConfig.botInviteUrl, '_blank', 'noopener,noreferrer');
+                              }}
+                          />
+                      ))}
+                    </div>
+                  </section>
+              )}
             </div>
         )}
 
@@ -577,4 +649,3 @@ export const Servers = () => {
       </div>
   );
 };
-
