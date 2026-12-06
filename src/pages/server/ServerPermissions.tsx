@@ -5,13 +5,10 @@ import {
   Activity,
   AlertCircle,
   AlertTriangle,
-  ArrowRight,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock3,
-  ExternalLink,
   Info,
   Loader2,
   LockKeyhole,
@@ -20,7 +17,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  Wrench,
   X,
   Zap,
 } from 'lucide-react';
@@ -122,10 +118,8 @@ const permissionLabels: Record<string, string> = {
 };
 
 const checkTypeLabels: Record<string, string> = {
-  permission: 'Discord-Berechtigung',
+  permission: 'Serverberechtigung',
   'channel-permission': 'Channel-Berechtigung',
-  intent: 'Gateway-Intent',
-  scope: 'OAuth-Scope',
 };
 
 const permissionLabel = (key: string) =>
@@ -406,29 +400,41 @@ const DetailGroup: React.FC<{
 const DetailsContent: React.FC<{
   details: PermissionsDetailsResponse;
 }> = ({ details }) => {
+  // Diese Seite bewertet ausschließlich Rechte, die Astra auf dem
+  // Discord-Server bzw. in einzelnen Channels besitzt oder benötigt.
+  // Gateway-Intents und OAuth-Scopes sind keine Serverberechtigungen
+  // und werden deshalb hier bewusst nicht dargestellt.
+  const permissionChecks = useMemo(
+      () =>
+          details.checks.filter(
+              (check) =>
+                  check.type === 'permission' ||
+                  check.type === 'channel-permission'
+          ),
+      [details.checks]
+  );
+
   const groups = useMemo(() => {
     const definitions = [
-      { type: 'permission', label: 'Discord-Berechtigungen' },
+      { type: 'permission', label: 'Discord-Serverberechtigungen' },
       { type: 'channel-permission', label: 'Channel-Berechtigungen' },
-      { type: 'intent', label: 'Gateway-Intents' },
-      { type: 'scope', label: 'OAuth-Berechtigungen' },
-    ];
+    ] as const;
 
     return definitions
         .map((definition) => ({
           ...definition,
-          checks: details.checks.filter(
+          checks: permissionChecks.filter(
               (check) => check.type === definition.type
           ),
         }))
         .filter((group) => group.checks.length > 0);
-  }, [details.checks]);
+  }, [permissionChecks]);
 
-  const missingRequired = details.checks.filter(
+  const missingRequired = permissionChecks.filter(
       (check) => !check.present && check.required === 'required'
   );
 
-  const missingOptional = details.checks.filter(
+  const missingOptional = permissionChecks.filter(
       (check) => !check.present && check.required === 'optional'
   );
 
@@ -441,7 +447,7 @@ const DetailsContent: React.FC<{
             <div>
               <StatusBadge status={details.status} />
               <p className="mt-2 text-sm text-[#9299b2]">
-                {details.checks.length} Berechtigungsprüfungen
+                {permissionChecks.length} Discord-Berechtigungsprüfungen
               </p>
             </div>
 
@@ -469,7 +475,7 @@ const DetailsContent: React.FC<{
           <div className="mb-3">
             <h3 className="text-sm font-semibold text-[#e2e7fa]">Prüfungen</h3>
             <p className="mt-1 text-xs text-[#858ca8]">
-              Alle Anforderungen und deren aktuellen Erfüllungsstatus.
+              Prüfe die Serverrechte von Astra und die kanalbezogenen Berechtigungen.
             </p>
           </div>
 
@@ -485,8 +491,8 @@ const DetailsContent: React.FC<{
               </div>
           ) : (
               <EmptyState
-                  title="Keine Prüfungen vorhanden"
-                  description="Für dieses Modul wurden keine einzelnen Berechtigungsprüfungen zurückgegeben."
+                  title="Keine Discord-Berechtigungen zu prüfen"
+                  description="Für dieses Modul wurden keine Server- oder Channel-Berechtigungen zurückgegeben."
               />
           )}
         </div>
@@ -795,7 +801,7 @@ const ServerPermissions: React.FC = () => {
 
         <SettingsPageHeader
             heading="Berechtigungen"
-            description="Behalte die Berechtigungen deiner Astra-Module im Blick und erkenne Probleme, bevor sie den Betrieb beeinträchtigen."
+            description="Prüfe, welche Discord-Server- und Channel-Berechtigungen Astra für seine Module benötigt und welche Rechte aktuell fehlen."
         />
 
         {/* TOP ACTIONS */}
