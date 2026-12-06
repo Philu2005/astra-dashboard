@@ -94,6 +94,30 @@ class AstraClient:
         """Vom FastAPI-Lifespan injizierter, wiederverwendbarer HTTPX-Client."""
         self._client = client
 
+    async def proxy(
+        self,
+        method: str,
+        path: str,
+        *,
+        params: Optional[dict[str, Any]] = None,
+        json: Optional[dict[str, Any]] = None,
+        authenticated: bool = True,
+    ) -> httpx.Response:
+        """
+        Low-level Pass-Through Request ohne Fehlermapping/JSON‑Parsing.
+        Verwendet den gemeinsam genutzten HTTPX‑Client (Keep‑Alive) und gibt die
+        rohe httpx.Response zurück, damit aufrufende Router Status/Body 1:1
+        durchreichen können.
+        """
+        url = f"{self.base_url}{path}"
+        headers = self._auth_headers() if authenticated else {}
+
+        if self._client is not None:
+            return await self._client.request(method, url, params=params, headers=headers, json=json, timeout=self.timeout)
+        # Fallback (sollte im Normalfall nicht genutzt werden)
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            return await client.request(method, url, params=params, headers=headers, json=json)
+
     async def get_status(self) -> dict[str, Any]:
         """GET /status – ohne Authentifizierung."""
         return await self._request("GET", "/status", authenticated=False)
