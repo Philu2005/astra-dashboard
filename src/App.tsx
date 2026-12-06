@@ -31,7 +31,6 @@ import AutomodPage from '@/pages/server/modules/moderation/AutomodPage';
 import WarningsPage from '@/pages/server/modules/moderation/WarningsPage';
 import ModlogPage from '@/pages/server/modules/moderation/ModlogPage';
 import AutomodOverviewPage from '@/pages/server/modules/moderation/AutomodOverviewPage';
-import ServerPermissions from '@/pages/server/ServerPermissions.tsx';
 import ServerLogs from '@/pages/server/ServerLogs.tsx';
 import ServerStats from '@/pages/server/ServerStats.tsx';
 import TicketConfigPage from '@/pages/server/modules/tickets/TicketConfigPage';
@@ -348,7 +347,6 @@ const router = createBrowserRouter([
               { path: 'reactionroles', element: <RolesTabWrapper tab="reactionroles" /> },
             ],
           },
-          { path: 'permissions', element: <ServerPermissions /> },
           { path: 'logs', element: <ServerLogs /> },
           { path: 'stats', element: <ServerStats /> },
         ],

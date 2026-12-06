@@ -280,13 +280,6 @@ export const Sidebar = () => {
                 </div>
               )}
               <NavItem
-                icon={Shield}
-                label="Berechtigungen"
-                active={Boolean(selectedServer) && pathname === `/servers/${selectedServer!.id}/permissions`}
-                href={selectedServer ? `/servers/${selectedServer.id}/permissions` : undefined}
-                onClick={!isDesktop ? close : undefined}
-              />
-              <NavItem
                 icon={FileText}
                 label="Logs"
                 active={Boolean(selectedServer) && pathname === `/servers/${selectedServer!.id}/logs`}
