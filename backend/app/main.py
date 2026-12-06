@@ -28,7 +28,6 @@ from app.personalization.router import router as personalization_router
 from app.changelog.router import router as changelog_router
 from app.roles.router import router as roles_router
 from app.uploads.router import router as uploads_router
-from app.permissions.router import router as permissions_router
 
 
 logging.basicConfig(level=logging.INFO)
@@ -164,7 +163,6 @@ app.include_router(personalization_router)
 app.include_router(changelog_router)
 app.include_router(roles_router)
 app.include_router(uploads_router)
-app.include_router(permissions_router)
 
 
 # Health check – available at both /health (direct) and /api/health (via reverse proxy)

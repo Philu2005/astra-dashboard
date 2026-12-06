@@ -238,7 +238,6 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
               Administration
             </p>
             <div className="space-y-1">
-              <NavItem to={`${base}/permissions`} icon={Shield} label="Berechtigungen" onClick={!isDesktop ? close : undefined} />
               <NavItem to={`${base}/logs`} icon={FileText} label="Logs" onClick={!isDesktop ? close : undefined} />
               <NavItem to={`${base}/stats`} icon={BarChart3} label="Statistiken" onClick={!isDesktop ? close : undefined} />
             </div>
