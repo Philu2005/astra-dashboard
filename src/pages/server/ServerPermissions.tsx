@@ -21,7 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useParams } from 'react-router-dom';
-import { permissionsApi } from '@/services/permissions-api';
+import { permissionsApi, type ApiError } from '@/services/permissions-api';
 import type {
   PermModuleSummary,
   PermissionsDetailsResponse,
@@ -76,25 +76,17 @@ const moduleConfig: Record<
     description: 'Ticketverwaltung und Support',
     icon: LockKeyhole,
   },
+  // Hinweis: Im Dashboard existieren nur drei Bereiche.
+  // moderation wird im UI als "Automoderation" benannt.
   moderation: {
-    label: 'Moderation',
-    description: 'Moderationsaktionen und Nachrichtenverwaltung',
+    label: 'Automoderation',
+    description: 'Automatische Moderationsregeln und Prüfungen',
     icon: Shield,
   },
-  automations: {
-    label: 'Automations',
-    description: 'Automatisierte Serverprozesse',
-    icon: Zap,
-  },
   roles: {
-    label: 'Rollen',
+    label: 'Rollenmanagement',
     description: 'Rollenverwaltung und Zuweisungen',
     icon: ShieldCheck,
-  },
-  metrics: {
-    label: 'Metrics',
-    description: 'Statistiken und Serverauswertungen',
-    icon: Activity,
   },
 };
 
@@ -669,6 +661,8 @@ const ServerPermissions: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [errorStatus, setErrorStatus] = useState<number | null>(null);
 
   const [detailsFor, setDetailsFor] = useState<string | null>(null);
   const [details, setDetails] =
@@ -697,6 +691,8 @@ const ServerPermissions: React.FC = () => {
         else setLoading(true);
 
         setError(null);
+        setErrorCode(null);
+        setErrorStatus(null);
 
         try {
           const result = await permissionsApi.getSummary(
@@ -706,11 +702,15 @@ const ServerPermissions: React.FC = () => {
 
           setSummary(result);
         } catch (e: unknown) {
-          const message =
-              e instanceof Error
-                  ? e.message
-                  : 'Berechtigungen konnten nicht geladen werden';
-
+          let message = 'Berechtigungen konnten nicht geladen werden';
+          if ((e as ApiError)?.status) {
+            const ae = e as ApiError;
+            setErrorCode(ae.code ?? null);
+            setErrorStatus(ae.status);
+            message = ae.message || message;
+          } else if (e instanceof Error) {
+            message = e.message;
+          }
           setError(message);
         } finally {
           setLoading(false);
@@ -724,6 +724,9 @@ const ServerPermissions: React.FC = () => {
     setSummary(null);
     setDetails(null);
     setDetailsFor(null);
+    setError(null);
+    setErrorCode(null);
+    setErrorStatus(null);
     setLoading(true);
     void loadSummary();
   }, [loadSummary]);
@@ -776,7 +779,10 @@ const ServerPermissions: React.FC = () => {
   }, [summary]);
 
   const filteredModules = useMemo(() => {
-    return (summary?.modules ?? []).filter((module) => {
+    const allow = new Set(['tickets', 'roles', 'moderation']);
+    return (summary?.modules ?? [])
+      .filter((module) => allow.has(module.module))
+      .filter((module) => {
       const label = getModuleLabel(module.module).toLowerCase();
       const matchesSearch = label.includes(search.toLowerCase());
 
@@ -800,8 +806,8 @@ const ServerPermissions: React.FC = () => {
         {/* HEADER */}
 
         <SettingsPageHeader
-            heading="Berechtigungen"
-            description="Prüfe, welche Discord-Server- und Channel-Berechtigungen Astra für seine Module benötigt und welche Rechte aktuell fehlen."
+            heading="Serverberechtigungen"
+            description="Hier prüft Astra die Discord‑Berechtigungen, die der Bot selbst besitzt. Die Bewertung erfolgt ausschließlich serverseitig."
         />
 
         {/* TOP ACTIONS */}
@@ -833,6 +839,51 @@ const ServerPermissions: React.FC = () => {
             Aktualisieren
           </button>
         </div>
+
+        {/* ERROR STATES (special handling) */}
+        {errorCode === 'permission_data_inconsistent' && (
+          <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-4">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="h-5 w-5 text-red-400 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-red-300">Berechtigungsdaten stimmen nicht überein</p>
+                <p className="mt-1 text-[0.85rem] leading-relaxed text-red-200/80">
+                  Die aus den Discord‑Rollen von Astra berechneten Berechtigungen stimmen nicht mit den effektiven Serverberechtigungen des Bot‑Mitglieds überein. Die Prüfung wurde aus Sicherheitsgründen abgebrochen.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={() => void loadSummary(true)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#2a2f45] bg-[#0f1220] px-3 py-1.5 text-[0.9rem] text-[#cdd3ea] hover:border-astra-purple/40"
+                  >
+                    <RefreshCw className="h-4 w-4" /> Erneut prüfen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {errorCode === 'upstream_unavailable' && (
+          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-amber-400 mt-0.5" />
+              <div>
+                <p className="text-sm font-semibold text-amber-300">Berechtigungsprüfung nicht verfügbar</p>
+                <p className="mt-1 text-[0.85rem] leading-relaxed text-amber-200/80">
+                  Die erforderlichen Bot‑ oder Guild‑Daten konnten aktuell nicht zuverlässig abgerufen werden.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    onClick={() => void loadSummary(true)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#2a2f45] bg-[#0f1220] px-3 py-1.5 text-[0.9rem] text-[#cdd3ea] hover:border-astra-purple/40"
+                  >
+                    <RefreshCw className="h-4 w-4" /> Erneut prüfen
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* ERROR */}
 
