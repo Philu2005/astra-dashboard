@@ -94,3 +94,9 @@ export interface FixResponseBody {
   >;
   postChecks: string[];
 }
+
+// Einheitliches Fehlerpayload der Permissions‑API (vom Backend durchgereicht)
+export interface ApiErrorPayload {
+  error?: string; // z. B. 'permission_data_inconsistent' | 'upstream_unavailable'
+  message?: string;
+}
