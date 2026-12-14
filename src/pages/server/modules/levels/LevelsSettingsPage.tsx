@@ -43,41 +43,35 @@ function channelTypeFromMode(mode: ChannelMode, customId: string): string {
 }
 
 /* ── Discord-Vorschau ────────────────────────────────────── */
-type PreviewUser = {
-  id?: string;
-  username?: string | null;
-  display_name?: string | null;
-  avatar_url?: string | null;
-};
 
-function renderDiscordMessage(message: string, user: PreviewUser | null) {
-  const mentionPattern = /<@!?(\d+)>|@([a-zA-Z0-9_.-]+)/g;
+function renderPreviewMessage(message: string, username: string, level: number = 5) {
+  // Replace @member and @level placeholders for preview
   const parts: React.ReactNode[] = [];
+  // Split by @member and @level tokens
+  const tokenPattern = /@member|@level/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
 
-  while ((match = mentionPattern.exec(message)) !== null) {
+  while ((match = tokenPattern.exec(message)) !== null) {
     if (match.index > lastIndex) parts.push(message.slice(lastIndex, match.index));
 
-    const mentionedId = match[1];
-    const typedName = match[2];
-    const currentUserId = user?.id ? String(user.id) : undefined;
-    const isCurrentUser = Boolean(mentionedId && currentUserId && mentionedId === currentUserId);
-    const mentionLabel = mentionedId
-      ? isCurrentUser
-        ? user?.display_name || user?.username || 'Du'
-        : 'Mitglied'
-      : typedName;
-
-    parts.push(
-      <span
-        key={`mention-${key++}`}
-        className="inline rounded-[4px] bg-[#5865f2]/30 px-1 py-[2px] font-medium text-[#c9cdfb] transition-colors hover:bg-[#5865f2] hover:text-white"
-      >
-        @{mentionLabel}
-      </span>,
-    );
+    if (match[0] === '@member') {
+      parts.push(
+        <span
+          key={`mention-${key++}`}
+          className="inline rounded-[4px] bg-[#5865f2]/30 px-1 py-[2px] font-medium text-[#c9cdfb]"
+        >
+          @{username}
+        </span>,
+      );
+    } else if (match[0] === '@level') {
+      parts.push(
+        <span key={`level-${key++}`} className="font-semibold text-white">
+          {level}
+        </span>,
+      );
+    }
     lastIndex = match.index + match[0].length;
   }
 
@@ -88,17 +82,17 @@ function renderDiscordMessage(message: string, user: PreviewUser | null) {
 const DiscordLevelPreview: React.FC<{
   message: string;
   username: string;
-  avatarUrl?: string | null;
-}> = ({ message, username, avatarUrl }) => {
+}> = ({ message, username }) => {
   const hasMessage = message.length > 0;
 
   return (
-    <div className="w-full max-w-[520px] overflow-hidden rounded-lg border border-[#3f4147] bg-[#313338] shadow-inner">
-      <div className="flex gap-2.5 p-3">
+    <div className="w-full overflow-hidden rounded-lg border border-[#3f4147] bg-[#313338]">
+      {/* Ping über dem Embed */}
+      <div className="flex gap-2.5 px-3 pt-3 pb-1">
         <img
           src={botAvatar}
           alt="Astra Bot"
-          className="h-9 w-9 shrink-0 rounded-full border border-white/10 object-cover shadow-lg"
+          className="h-10 w-10 shrink-0 rounded-full border border-white/10 object-cover shadow-lg"
         />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -109,22 +103,17 @@ const DiscordLevelPreview: React.FC<{
             </span>
             <span className="text-xs text-[#949ba4]">Heute um 13:43</span>
           </div>
-          <div className="mt-1.5 flex items-center gap-1.5">
-            {avatarUrl ? (
-              <img src={avatarUrl} alt="" className="h-4 w-4 rounded-full object-cover" />
-            ) : (
-              <div className="flex h-4 w-4 items-center justify-center rounded-full bg-[#5865f2] text-[10px] font-bold text-white">
-                {username.slice(0, 1).toUpperCase()}
-              </div>
-            )}
-            <span className="text-[11px] font-medium text-[#b5bac1]">{username}</span>
-          </div>
+          {/* Ping als echte Mention */}
+          <p className="mt-1 text-[13px] text-[#dbdee1]">
+            <span className="inline rounded-[4px] bg-[#5865f2]/30 px-1 py-[2px] font-medium text-[#c9cdfb]">@{username}</span>
+          </p>
+          {/* Embed */}
           <div className="mt-1.5 overflow-hidden rounded-r-md border border-[#3f4149] bg-[#2b2d31]">
             <div className="border-l-[3px] border-[#3498db] px-3 py-2.5">
               <div className="text-sm font-semibold text-[#f2f3f5]">Level-UP</div>
               <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-snug text-[#dbdee1]">
                 {hasMessage ? (
-                  renderDiscordMessage(message, { username, display_name: username })
+                  renderPreviewMessage(message, username)
                 ) : (
                   <span className="italic text-[#949ba4]">Dein Nachrichtentext wird hier angezeigt …</span>
                 )}
@@ -132,9 +121,6 @@ const DiscordLevelPreview: React.FC<{
             </div>
           </div>
         </div>
-      </div>
-      <div className="border-t border-white/[0.04] bg-[#2b2d31]/70 px-3 py-1.5 text-[10px] text-[#949ba4] sm:pl-[3.25rem]">
-        Vorschau · Discord-Darstellung mit Astra-Bot-Profilbild
       </div>
     </div>
   );
@@ -201,7 +187,7 @@ const LevelsSettingsPage: React.FC = () => {
         setXpMultiplier(cfg.xp_multiplier ?? 1.0);
         setChannelMode(mode);
         setCustomChannelId(mode === 'custom' ? (cfg.channel_type ?? '') : '');
-        setLevelMessage(cfg.level_message ?? '');
+        setLevelMessage((cfg.level_message ?? '').replace(/%member/g, '@member').replace(/%level/g, '@level'));
         setChannels(channelsRes.channels || []);
         setCategories(catsRes.categories || []);
 
@@ -249,7 +235,7 @@ const LevelsSettingsPage: React.FC = () => {
       xp_boost: xpBoost,
       xp_multiplier: xpMultiplier === '' ? 1.0 : Number(xpMultiplier),
       channel_type: channelType,
-      level_message: levelMessage.trim() === '' ? null : levelMessage,
+      level_message: levelMessage.trim() === '' ? null : levelMessage.replace(/@member/g, '%member').replace(/@level/g, '%level'),
     };
 
     try {
@@ -350,7 +336,7 @@ const LevelsSettingsPage: React.FC = () => {
       )}
 
       {/* Hauptlayout */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px] items-stretch">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch">
 
         {/* Linke Spalte */}
         <div className="flex flex-col gap-5 min-w-0">
@@ -473,7 +459,7 @@ const LevelsSettingsPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-3">
                   <h3 className="flex items-center gap-2 font-medium text-[#c1c7de]">
                     <Radio className="h-4 w-4 text-[#7de3ff]" />
-                    Level-Up Benachrichtigung
+                    Benachrichtigung
                   </h3>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[#8a90ad]">
@@ -647,30 +633,44 @@ const LevelsSettingsPage: React.FC = () => {
                   <MessageSquareText className="h-3.5 w-3.5" />
                   Nachrichtentext
                 </label>
-                <ModuleTextInput
+                <textarea
                   value={levelMessage}
                   onChange={(e) => setLevelMessage(e.currentTarget.value)}
-                  placeholder="Weiter so @Username! Du hast Level 1 erreicht"
+                  placeholder="Weiter so @member! Du hast Level @level erreicht 🎉"
+                  rows={4}
+                  className="w-full resize-none rounded-xl border border-[#292e46] bg-[#171d2d] px-4 py-3 text-sm text-[#c1c7de] placeholder-[#4e5578] outline-none transition-colors focus:border-[#4b46c8]/50 focus:ring-1 focus:ring-[#4b46c8]/30"
                 />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLevelMessage((prev) => prev + '@member');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#292e46] bg-[#171d2d] px-2.5 py-1.5 text-xs font-medium text-[#c1c7de] transition-colors hover:border-[#4b46c8]/40 hover:bg-[#4b46c8]/10 hover:text-white"
+                  >
+                    <span className="text-[#7de3ff]">@</span>member
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setLevelMessage((prev) => prev + '@level');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#292e46] bg-[#171d2d] px-2.5 py-1.5 text-xs font-medium text-[#c1c7de] transition-colors hover:border-[#4b46c8]/40 hover:bg-[#4b46c8]/10 hover:text-white"
+                  >
+                    <span className="text-[#7de3ff]">@</span>level
+                  </button>
+                </div>
                 <p className="text-xs leading-relaxed text-[#737b98]">
-                  @Nutzer und Discord-Mentions werden hervorgehoben. Ein leerer Text entfernt die benutzerdefinierte Nachricht.
+                  <span className="font-medium text-[#8a90ad]">@member</span> = Nutzer-Ping · <span className="font-medium text-[#8a90ad]">@level</span> = erreichtes Level. Emojis und Custom-Emojis werden unterstützt.
                 </p>
               </div>
             </div>
           </SettingsCard>
 
           <SettingsCard size="sm">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <div>
-                <h4 className="text-[13px] font-semibold text-white">Discord-Vorschau</h4>
-                <p className="mt-0.5 text-[11px] text-[#7c83a8]">So erscheint die Benachrichtigung</p>
-              </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7de3ff]">Astra</span>
-            </div>
             <DiscordLevelPreview
               message={levelMessage}
               username={previewUsername}
-              avatarUrl={user?.avatar_url}
             />
           </SettingsCard>
         </div>
