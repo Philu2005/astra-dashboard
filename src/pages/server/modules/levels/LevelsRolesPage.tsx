@@ -1,16 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
-  AlertTriangle, Check, CircleHelp, Plus, Shield, Trash2, UserRoundPlus,
+  AlertTriangle, Check, Plus, Trash2, UserRoundPlus, Shield,
 } from 'lucide-react';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { levelsApi } from '@/services/levels-api';
-import {
-  ModuleTextInput,
-  ModuleNumberInput,
-  ModuleActionButton,
-} from '@/components/module-ui/controls';
+import { serversApi, type GuildRole } from '@/services/servers-api';
+import { ModuleNumberInput, ModuleActionButton } from '@/components/module-ui/controls';
 
 const Field: React.FC<{
   label: string;
@@ -28,23 +25,49 @@ const LevelsRolesPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const [addRoleId, setAddRoleId] = useState('');
   const [addLevel, setAddLevel] = useState<number | ''>('');
-  const [delRoleId, setDelRoleId] = useState('');
-  const [delLevel, setDelLevel] = useState<number | ''>('');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Rollen für Dropdown
+  const [roles, setRoles] = useState<GuildRole[]>([]);
+  const [rolesLoading, setRolesLoading] = useState(false);
+  const [rolesError, setRolesError] = useState<string | null>(null);
+
+  // Lokale Liste bekannter Level-Rollen (mangels Lese-Endpoint nur neu hinzugefügte + lokal verwaltete)
+  const [entries, setEntries] = useState<Array<{ role_id: string; level: number }>>([]);
 
   function clearFeedback() {
     setMessage(null);
     setError(null);
   }
 
+  useEffect(() => {
+    if (!guildId) return;
+    setRolesLoading(true);
+    setRolesError(null);
+    serversApi
+      .getRoles(guildId)
+      .then((res) => {
+        // Sortierung wie in anderen Modulen: nach Position gibt es hier nicht, daher nach Name
+        const sorted = [...res.roles].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+        setRoles(sorted);
+      })
+      .catch((e: unknown) => {
+        setRolesError(e instanceof Error ? e.message : 'Rollen konnten nicht geladen werden.');
+      })
+      .finally(() => setRolesLoading(false));
+  }, [guildId]);
+
+  const roleOptions = useMemo(() => roles.map(r => ({ value: r.id, label: r.name })), [roles]);
+  const roleNameById = useMemo(() => Object.fromEntries(roles.map(r => [r.id, r.name])), [roles]);
+
   async function handleAdd() {
     if (!guildId || saving) return;
     clearFeedback();
 
     if (!addRoleId.trim() || addLevel === '') {
-      setError('Bitte gib eine Rollen-ID und ein Level an.');
+      setError('Bitte wähle eine Rolle und gib ein Level an.');
       return;
     }
 
@@ -54,6 +77,13 @@ const LevelsRolesPage: React.FC = () => {
       setMessage('Die Level-Rolle wurde erfolgreich hinzugefügt.');
       setAddRoleId('');
       setAddLevel('');
+      // lokal registrieren
+      setEntries((prev) => {
+        const next = prev.filter(e => !(e.role_id === addRoleId.trim() && e.level === Number(addLevel)));
+        next.push({ role_id: addRoleId.trim(), level: Number(addLevel) });
+        // sortiere nach Level aufsteigend, dann Rollenname
+        return next.sort((a, b) => (a.level - b.level) || roleNameById[a.role_id]?.localeCompare(roleNameById[b.role_id] || '', 'de'));
+      });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Hinzufügen fehlgeschlagen.');
     } finally {
@@ -61,25 +91,14 @@ const LevelsRolesPage: React.FC = () => {
     }
   }
 
-  async function handleDelete() {
+  async function handleDeleteSingle(role_id: string, level: number) {
     if (!guildId || saving) return;
     clearFeedback();
-
-    if (!delRoleId.trim() && delLevel === '') {
-      setError('Gib mindestens eine Rollen-ID oder ein Level an.');
-      return;
-    }
-
     setSaving(true);
     try {
-      const payload: { role_id?: string; level?: number } = {};
-      if (delRoleId.trim()) payload.role_id = delRoleId.trim();
-      if (delLevel !== '') payload.level = Number(delLevel);
-
-      const result = await levelsApi.deleteRoles(guildId, payload);
-      setMessage(`Löschvorgang abgeschlossen. Entfernte Einträge: ${result.deleted}`);
-      setDelRoleId('');
-      setDelLevel('');
+      await levelsApi.deleteRoles(guildId, { role_id, level });
+      setMessage('Eintrag wurde entfernt.');
+      setEntries((prev) => prev.filter(e => !(e.role_id === role_id && e.level === level)));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Löschen fehlgeschlagen.');
     } finally {
@@ -125,12 +144,22 @@ const LevelsRolesPage: React.FC = () => {
             </div>
 
             <div className="space-y-5">
-              <Field label="Discord-Rollen-ID" hint="Die numerische ID der Rolle, die vergeben werden soll.">
-                <ModuleTextInput
-                    value={addRoleId}
-                    onChange={(e) => setAddRoleId(e.currentTarget.value)}
-                    placeholder="z. B. 123456789012345678"
-                />
+              <Field label="Discord-Rolle" hint={rolesError ?? (rolesLoading ? 'Rollen werden geladen…' : 'Wähle eine Rolle aus der Liste')}>
+                <select
+                  className="w-full rounded-lg border border-[#2a2f45] bg-[#0f1324] px-3 py-2 text-sm text-white outline-none focus:border-[#7de3ff]/50"
+                  value={addRoleId}
+                  disabled={rolesLoading || !!rolesError}
+                  onChange={(e) => setAddRoleId(e.currentTarget.value)}
+                >
+                  <option value="" disabled>
+                    {rolesLoading ? 'Lade Rollen…' : '— Rolle auswählen —'}
+                  </option>
+                  {roleOptions.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </Field>
               <Field label="Erforderliches Level" hint="Ab diesem Level wird die konfigurierte Rolle vergeben.">
                 <ModuleNumberInput
@@ -152,60 +181,45 @@ const LevelsRolesPage: React.FC = () => {
             </div>
           </SettingsCard>
 
+          {/* Rechte Spalte: Aktuelle (lokal bekannte) Einträge auflisten und löschbar machen */}
           <SettingsCard>
             <div className="mb-6 flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-400/20 bg-red-400/[0.08] text-red-300">
-                <Trash2 className="h-5 w-5" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/25 bg-[#7de3ff]/10 text-[#7de3ff]">
+                <Shield className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-semibold text-white">Level-Rollen entfernen</h3>
+                <h3 className="font-semibold text-white">Konfigurierte Level‑Rollen</h3>
                 <p className="mt-1 text-sm leading-relaxed text-[#8a90ad]">
-                  Entferne einzelne Rollenverknüpfungen oder mehrere Einträge anhand eines Levels.
+                  Hier erscheinen neu hinzugefügte Einträge und können entfernt werden.
                 </p>
               </div>
             </div>
 
-            <div className="space-y-5">
-              <Field label="Discord-Rollen-ID" hint="Optional. Leer lassen, wenn du nach Level filtern möchtest.">
-                <ModuleTextInput
-                    value={delRoleId}
-                    onChange={(e) => setDelRoleId(e.currentTarget.value)}
-                    placeholder="Rollen-ID"
-                />
-              </Field>
-              <Field label="Level" hint="Optional. Leer lassen, wenn du nach Rolle filtern möchtest.">
-                <ModuleNumberInput
-                    min={0}
-                    step={1}
-                    value={delLevel}
-                    onChange={(e) => setDelLevel(e.currentTarget.value === '' ? '' : Number(e.currentTarget.value))}
-                    placeholder="Level"
-                />
-              </Field>
-
-              <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.06] p-3">
-                <div className="flex items-start gap-2">
-                  <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-                  <div className="text-xs leading-relaxed text-[#b7b4a8]">
-                    <p className="font-semibold text-amber-200">So funktioniert das Entfernen</p>
-                    <ul className="mt-2 space-y-1">
-                      <li>• Rolle und Level: entfernt genau diese Kombination.</li>
-                      <li>• Nur Rolle: entfernt alle Einträge dieser Rolle.</li>
-                      <li>• Nur Level: entfernt alle Einträge für dieses Level.</li>
-                    </ul>
-                  </div>
-                </div>
+            {entries.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-[#2a2f45] p-6 text-center text-sm text-[#8a90ad]">
+                Noch keine Einträge vorhanden.
               </div>
-
-              <div className="flex justify-end border-t border-[#2a2f45] pt-4">
-                <ModuleActionButton variant="danger" onClick={handleDelete} disabled={saving || !guildId}>
-                <span className="inline-flex items-center gap-2">
-                  <Trash2 className="h-4 w-4" />
-                  {saving ? 'Wird gelöscht …' : 'Einträge entfernen'}
-                </span>
-                </ModuleActionButton>
-              </div>
-            </div>
+            ) : (
+              <ul className="divide-y divide-[#1b2135] rounded-lg border border-[#2a2f45]">
+                {entries.map((e) => (
+                  <li key={`${e.role_id}:${e.level}`} className="flex items-center justify-between gap-3 px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm text-white">{roleNameById[e.role_id] ?? e.role_id}</div>
+                      <div className="text-xs text-[#8a90ad]">Level {e.level}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteSingle(e.role_id, e.level)}
+                      className="inline-flex items-center gap-2 rounded-md border border-red-400/30 bg-red-400/[0.08] px-3 py-1.5 text-xs font-medium text-red-200 hover:border-red-400/50 hover:bg-red-400/[0.14]"
+                      disabled={saving}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Entfernen
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </SettingsCard>
         </section>
 
