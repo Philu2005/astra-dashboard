@@ -462,6 +462,68 @@ class AstraClient:
             json={"channel_id": channel_id},
         )
 
+    # --- Levels System ---
+
+    async def put_levels_status(self, guild_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """PUT /guilds/{guild_id}/levels/status?user_id=<user_id>
+
+        Payload: { enabled: boolean }
+        """
+        return await self._request(
+            "PUT",
+            f"/guilds/{guild_id}/levels/status",
+            params={"user_id": user_id},
+            json=payload,
+        )
+
+    async def put_levels_config(self, guild_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """PUT /guilds/{guild_id}/levels/config?user_id=<user_id>
+
+        Payload: Teilmenge aus { xp_boost|xp_boost_enabled, xp_multiplier, channel_type, level_message }
+        """
+        return await self._request(
+            "PUT",
+            f"/guilds/{guild_id}/levels/config",
+            params={"user_id": user_id},
+            json=payload,
+        )
+
+    async def put_levels_style(self, guild_id: str, user_id: str, target_user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """PUT /guilds/{guild_id}/levels/style/{user_id}?user_id=<user_id>
+
+        Payload: { style: string }
+        """
+        return await self._request(
+            "PUT",
+            f"/guilds/{guild_id}/levels/style/{target_user_id}",
+            params={"user_id": user_id},
+            json=payload,
+        )
+
+    async def post_levels_role(self, guild_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """POST /guilds/{guild_id}/levels/roles?user_id=<user_id>
+
+        Payload: { role_id: string|number, level: number }
+        """
+        return await self._request(
+            "POST",
+            f"/guilds/{guild_id}/levels/roles",
+            params={"user_id": user_id},
+            json=payload,
+        )
+
+    async def delete_levels_roles(self, guild_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        """DELETE /guilds/{guild_id}/levels/roles?user_id=<user_id>
+
+        Payload: mindestens eines von { role_id, level }
+        """
+        return await self._request(
+            "DELETE",
+            f"/guilds/{guild_id}/levels/roles",
+            params={"user_id": user_id},
+            json=payload,
+        )
+
     # --- Multipart Upload Helper ---
     async def _upload(
         self,

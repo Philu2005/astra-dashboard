@@ -199,6 +199,9 @@ const GlobalLayoutOutlet: React.FC = () => (
 );
 
 import { SidebarProvider } from '@/contexts/SidebarContext';
+import LevelsOverviewPage from '@/pages/server/modules/levels/LevelsOverviewPage';
+import LevelsSettingsPage from '@/pages/server/modules/levels/LevelsSettingsPage';
+import LevelsRolesPage from '@/pages/server/modules/levels/LevelsRolesPage';
 
 const RolesTabWrapper: React.FC<{ tab: 'autorole' | 'reactionroles' }> = ({ tab }) => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -335,6 +338,16 @@ const router = createBrowserRouter([
               { path: 'panels', element: <TicketPanelsPage /> },
               { path: 'open', element: <TicketOpenPage /> },
               { path: 'log', element: <TicketLogPage /> },
+            ],
+          },
+          {
+            path: 'modules/levels',
+            element: <ModuleLayout moduleKey="levels" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <LevelsOverviewPage /> },
+              { path: 'settings', element: <LevelsSettingsPage /> },
+              { path: 'roles', element: <LevelsRolesPage /> },
             ],
           },
           {
