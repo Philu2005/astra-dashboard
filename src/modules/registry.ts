@@ -1,4 +1,5 @@
 import { ShieldCheck, Settings2, FileWarning, NotebookPen, Ticket, LayoutPanelTop, Inbox, BookOpen, LayoutDashboard, UserPlus } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 // Module categories are derived from actually available functionality.
 // Per project constraints, only "Moderation" is guaranteed and verified.
@@ -29,6 +30,35 @@ export type ModuleMeta = {
 // IMPORTANT: Do not add speculative entries here; only modules
 // that are present/approved in the codebase.
 export const modulesRegistry: ModuleMeta[] = [
+  {
+    key: 'levels',
+    name: 'Levelsystem',
+    description:
+      'Aktiviere das Levelsystem, konfiguriere XP‑Boost/Meldungen und verwalte Level‑Rollen.',
+    category: 'Verwaltung',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/levels`,
+    icon: Sparkles,
+    subpages: [
+      {
+        id: 'overview',
+        name: 'Übersicht',
+        path: 'overview',
+        icon: LayoutDashboard,
+      },
+      {
+        id: 'settings',
+        name: 'Einstellungen',
+        path: 'settings',
+        icon: Settings2,
+      },
+      {
+        id: 'roles',
+        name: 'Rollen',
+        path: 'roles',
+        icon: UserPlus,
+      },
+    ],
+  },
   {
     key: 'tickets',
     name: 'Ticket-System',

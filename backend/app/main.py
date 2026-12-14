@@ -27,6 +27,7 @@ from app.tickets.router import router as tickets_router
 from app.personalization.router import router as personalization_router
 from app.changelog.router import router as changelog_router
 from app.roles.router import router as roles_router
+from app.levels.router import router as levels_router
 from app.uploads.router import router as uploads_router
 
 
@@ -162,6 +163,7 @@ app.include_router(tickets_router)
 app.include_router(personalization_router)
 app.include_router(changelog_router)
 app.include_router(roles_router)
+app.include_router(levels_router)
 app.include_router(uploads_router)
 
 
