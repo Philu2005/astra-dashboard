@@ -96,6 +96,28 @@ class LevelsRoleDeletePayload(BaseModel):
 
 # --- Endpoints ---
 
+@router.get("/guilds/{guild_id}/levels/status", summary="Levelsystem-Status abrufen")
+async def get_levels_status(guild_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        result = await astra_client.get_levels_status(guild_id, user_id)
+        return result
+    except AstraApiError as exc:
+        logger.warning("Levels-Status laden fehlgeschlagen (guild=%s): %s", guild_id, exc)
+        raise _handle_astra_error(exc)
+
+
+@router.get("/guilds/{guild_id}/levels/config", summary="Levelsystem-Konfiguration abrufen")
+async def get_levels_config(guild_id: str, request: Request):
+    user_id = await _get_user_id_from_session(request)
+    try:
+        result = await astra_client.get_levels_config(guild_id, user_id)
+        return result
+    except AstraApiError as exc:
+        logger.warning("Levels-Config laden fehlgeschlagen (guild=%s): %s", guild_id, exc)
+        raise _handle_astra_error(exc)
+
+
 @router.put("/guilds/{guild_id}/levels/status", summary="Levelsystem an/aus schalten")
 async def put_levels_status(guild_id: str, payload: LevelsStatusPayload, request: Request):
     user_id = await _get_user_id_from_session(request)
