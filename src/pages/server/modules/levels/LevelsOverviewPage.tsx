@@ -15,6 +15,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
 
 /* ── Sub-Components ───────────────────────────────────────────── */
 
@@ -82,6 +83,7 @@ const NavTile: React.FC<NavTileProps> = ({ to, title, description, icon }) => (
 
 const LevelsOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [enabled, setEnabled] = useState(false);
@@ -105,8 +107,8 @@ const LevelsOverviewPage: React.FC = () => {
       setError(null);
       try {
         const [statusRes, configRes] = await Promise.allSettled([
-          levelsApi.getStatus(guildId),
-          levelsApi.getConfig(guildId),
+          levelsApi.getStatus(guildId, user?.id ?? ''),
+          levelsApi.getConfig(guildId, user?.id ?? ''),
         ]);
 
         if (!active) return;
