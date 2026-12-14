@@ -39,6 +39,17 @@ export type LevelsRolesAddResponse = { success: true };
 export type LevelsRolesDeleteResponse = { success: true; deleted: number };
 
 export const levelsApi = {
+  async getStatus(guildId: string, userId: string): Promise<{ success: true; enabled: boolean; status?: number }> {
+    const res = await apiClient.get(`/guilds/${guildId}/levels/status?user_id=${encodeURIComponent(userId)}`);
+    return handleResponse(res);
+  },
+  async getConfig(
+    guildId: string,
+    userId: string,
+  ): Promise<{ success: true; config: { xp_boost: boolean; xp_multiplier: number; channel_type: string; level_message: string | null } }> {
+    const res = await apiClient.get(`/guilds/${guildId}/levels/config?user_id=${encodeURIComponent(userId)}`);
+    return handleResponse(res);
+  },
   async putStatus(guildId: string, enabled: boolean): Promise<LevelsStatusResponse> {
     const res = await apiClient.put(`/guilds/${guildId}/levels/status`, { enabled });
     return handleResponse<LevelsStatusResponse>(res);
