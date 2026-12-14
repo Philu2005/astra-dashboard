@@ -1,110 +1,405 @@
 import React, { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import {
+  Check,
+  MessageSquareText,
+  Radio,
+  Save,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
+
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { levelsApi, type LevelsConfig } from '@/services/levels-api';
-import { ModuleToggle, ModuleNumberInput, ModuleTextInput, ModuleActionButton } from '@/components/module-ui/controls';
+import {
+  ModuleToggle,
+  ModuleNumberInput,
+  ModuleTextInput,
+  ModuleActionButton,
+} from '@/components/module-ui/controls';
+import { useAuth } from '@/contexts/AuthContext';
+import botAvatar from '@/assets/Idee_2_blau.jpg';
+
+const FieldLabel: React.FC<{
+  children: React.ReactNode;
+  hint?: string;
+}> = ({ children, hint }) => (
+    <div className="mb-2">
+      <label className="block text-sm font-medium text-[#dce1f5]">
+        {children}
+      </label>
+      {hint && (
+          <p className="mt-1 text-xs leading-relaxed text-[#7c83a8]">{hint}</p>
+      )}
+    </div>
+);
+
+const SectionHeading: React.FC<{
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+}> = ({ icon, title, description }) => (
+    <div className="mb-5 flex items-start gap-3">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
+        {icon}
+      </div>
+      <div className="min-w-0">
+        <h3 className="font-semibold text-white">{title}</h3>
+        <p className="mt-1 text-sm leading-relaxed text-[#8a90ad]">
+          {description}
+        </p>
+      </div>
+    </div>
+);
+
+type PreviewUser = {
+  id?: string;
+  username?: string | null;
+  display_name?: string | null;
+  avatar_url?: string | null;
+};
+
+const normalizeMention = (value: string) =>
+    value.trim().replace(/^@/, '').toLocaleLowerCase();
+
+function renderDiscordMessage(message: string, user: PreviewUser | null) {
+  // Discord's raw user mention formats: <@123...> and <@!123...>
+  // Also style readable @username mentions like Discord's mention chips.
+  const mentionPattern = /<@!?(\d+)>|@([a-zA-Z0-9_.-]+)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+
+  while ((match = mentionPattern.exec(message)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(message.slice(lastIndex, match.index));
+    }
+
+    const mentionedId = match[1];
+    const typedName = match[2];
+    const currentUserId = user?.id ? String(user.id) : undefined;
+    const isCurrentUser = Boolean(
+        mentionedId && currentUserId && mentionedId === currentUserId,
+    );
+
+    const mentionLabel = mentionedId
+        ? isCurrentUser
+            ? user?.display_name || user?.username || 'Du'
+            : 'Mitglied'
+        : typedName;
+
+    parts.push(
+        <span
+            key={`mention-${key++}`}
+            className="inline rounded-[4px] bg-[#5865f2]/30 px-1 py-[2px] font-medium text-[#c9cdfb] transition-colors hover:bg-[#5865f2] hover:text-white"
+        >
+        @{mentionLabel}
+      </span>,
+    );
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < message.length) {
+    parts.push(message.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : message;
+}
+
+const DiscordLevelPreview: React.FC<{
+  message: string;
+  username: string;
+  avatarUrl?: string | null;
+}> = ({ message, username, avatarUrl }) => {
+  const hasMessage = message.length > 0;
+
+  return (
+      <div className="overflow-hidden rounded-xl border border-[#3f4147] bg-[#313338] shadow-inner">
+        <div className="flex gap-3 p-4 sm:p-5">
+          <img
+              src={botAvatar}
+              alt="Astra Bot"
+              className="h-11 w-11 shrink-0 rounded-full border border-white/10 object-cover shadow-lg"
+          />
+
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-semibold text-white">Astra</span>
+              <span className="inline-flex items-center gap-1 rounded-[4px] bg-[#5865f2] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">
+              <Check className="h-3 w-3 stroke-[3]" />
+              APP
+            </span>
+              <span className="text-xs text-[#949ba4]">Heute um 13:43</span>
+            </div>
+
+            <div className="mt-2 flex items-center gap-2">
+              {avatarUrl ? (
+                  <img
+                      src={avatarUrl}
+                      alt=""
+                      className="h-5 w-5 rounded-full object-cover"
+                  />
+              ) : (
+                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#5865f2] text-[10px] font-bold text-white">
+                    {username.slice(0, 1).toUpperCase()}
+                  </div>
+              )}
+              <span className="text-xs font-medium text-[#b5bac1]">
+              {username}
+            </span>
+            </div>
+
+            <div className="mt-2 overflow-hidden rounded-r-md border border-[#3f4149] bg-[#2b2d31]">
+              <div className="border-l-[4px] border-[#3498db] px-4 py-3.5">
+                <div className="text-base font-semibold text-[#f2f3f5]">
+                  Level-UP
+                </div>
+                <p className="mt-2 whitespace-pre-wrap break-words text-[14px] leading-relaxed text-[#dbdee1]">
+                  {hasMessage ? (
+                      renderDiscordMessage(message, { username, display_name: username })
+                  ) : (
+                      <span className="italic text-[#949ba4]">
+                    Dein Nachrichtentext wird hier angezeigt …
+                  </span>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-white/[0.04] bg-[#2b2d31]/70 px-4 py-2 text-[11px] text-[#949ba4] sm:pl-[4.5rem]">
+          Vorschau · Discord-Darstellung mit Astra-Bot-Profilbild
+        </div>
+      </div>
+  );
+};
 
 const LevelsSettingsPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
+  const { user } = useAuth();
+
   const [enabled, setEnabled] = useState(false);
   const [xpBoost, setXpBoost] = useState(false);
   const [xpMultiplier, setXpMultiplier] = useState<number | ''>('');
-  const [channelType, setChannelType] = useState<string>('');
-  const [levelMessage, setLevelMessage] = useState<string>('');
+  const [channelType, setChannelType] = useState('');
+  const [levelMessage, setLevelMessage] = useState('');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const previewUsername =
+      user?.display_name || user?.username || 'Discord-Nutzer';
+
   const payload = useMemo<LevelsConfig>(() => {
-    const cfg: LevelsConfig = {};
-    cfg.xp_boost = xpBoost;
-    if (xpMultiplier !== '') cfg.xp_multiplier = Number(xpMultiplier);
-    if (channelType.trim()) cfg.channel_type = channelType.trim();
-    // leere Nachricht → null zum Entfernen
-    cfg.level_message = levelMessage.trim() === '' ? null : levelMessage;
-    return cfg;
+    const config: LevelsConfig = { xp_boost: xpBoost };
+    if (xpMultiplier !== '') config.xp_multiplier = Number(xpMultiplier);
+    if (channelType.trim()) config.channel_type = channelType.trim();
+    config.level_message = levelMessage.trim() === '' ? null : levelMessage;
+    return config;
   }, [xpBoost, xpMultiplier, channelType, levelMessage]);
 
   async function handleSave() {
-    if (!guildId) return;
+    if (!guildId || saving) return;
+
     setSaving(true);
     setError(null);
     setMessage(null);
+
     try {
       await levelsApi.putStatus(guildId, enabled);
       await levelsApi.putConfig(guildId, payload);
-      setMessage('Einstellungen gespeichert.');
-    } catch (e: any) {
-      setError(e?.message || 'Speichern fehlgeschlagen.');
+      setMessage('Deine Levelsystem-Einstellungen wurden gespeichert.');
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Speichern fehlgeschlagen.');
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <div className="space-y-4 pb-8">
-      <SettingsPageHeader
-        heading="Levelsystem – Einstellungen"
-        description="Schalte das Levelsystem ein/aus und konfiguriere XP‑Boost, Multiplikator, Kanaltyp und Level‑Nachricht."
-        backTo={`/servers/${guildId}/modules/levels/overview`}
-        backLabel="Zur Übersicht"
-      />
+      <div className="space-y-6 pb-10">
+        <SettingsPageHeader
+            heading="Levelsystem"
+            description="Steuere den XP-Fortschritt deines Servers und passe Boosts sowie Level-Benachrichtigungen an."
+            backTo={`/servers/${guildId}/modules/levels/overview`}
+            backLabel="Zur Übersicht"
+        />
 
-      {(message || error) && (
-        <div className="rounded-lg border p-3 text-[0.9rem]"
-             style={{ borderColor: error ? 'rgba(248,113,113,0.4)' : 'rgba(125,227,255,0.35)', background: error ? 'rgba(248,113,113,0.08)' : 'rgba(125,227,255,0.08)' }}>
-          {error || message}
-        </div>
-      )}
-
-      <SettingsCard>
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="text-white font-medium">Levelsystem aktiv</div>
-              <div className="text-sm text-[#8a90ad]">Schaltet das komplette Levelsystem für diesen Server an/aus.</div>
+        {(message || error) && (
+            <div
+                role="status"
+                className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
+                    error
+                        ? 'border-red-400/25 bg-red-400/[0.07] text-red-200'
+                        : 'border-[#7de3ff]/25 bg-[#7de3ff]/[0.07] text-[#b8f0ff]'
+                }`}
+            >
+          <span className="mt-0.5">
+            {error ? '!' : <Check className="h-4 w-4" />}
+          </span>
+              <span>{error || message}</span>
             </div>
-            <ModuleToggle checked={enabled} onChange={setEnabled} />
-          </div>
+        )}
 
-          <div className="h-px bg-[#2a2f45]" />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-white font-medium">XP‑Boost aktiv</div>
-                <div className="text-sm text-[#8a90ad]">Aktiviert den XP‑Multiplikator.</div>
+        <SettingsCard>
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#4b46c8]/30 bg-gradient-to-br from-[#4b46c8]/25 to-[#7de3ff]/10 text-[#b9b5ff]">
+                <Sparkles className="h-6 w-6" />
               </div>
-              <ModuleToggle checked={xpBoost} onChange={setXpBoost} />
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-semibold text-white">Levelsystem aktiv</h3>
+                  <span
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                          enabled
+                              ? 'bg-emerald-400/10 text-emerald-300'
+                              : 'bg-white/[0.06] text-[#8a90ad]'
+                      }`}
+                  >
+                  {enabled ? 'AKTIV' : 'DEAKTIVIERT'}
+                </span>
+                </div>
+                <p className="mt-1 max-w-xl text-sm leading-relaxed text-[#8a90ad]">
+                  Mitglieder sammeln Erfahrungspunkte und steigen durch
+                  Aktivität im Server auf.
+                </p>
+              </div>
             </div>
-
-            <div>
-              <label className="block text-sm text-[#aab1cf] mb-1">XP‑Multiplikator</label>
-              <ModuleNumberInput min={0} step={0.1} value={xpMultiplier as number}
-                onChange={(e) => setXpMultiplier((e.currentTarget.value === '' ? '' : Number(e.currentTarget.value)) as number | '')}
-                placeholder="z. B. 1.5" />
-              <div className="text-[0.78rem] text-[#7c83a8] mt-1">Nur relevant, wenn XP‑Boost aktiv ist.</div>
-            </div>
-
-            <div>
-              <label className="block text-sm text-[#aab1cf] mb-1">Kanaltyp</label>
-              <ModuleTextInput value={channelType} onChange={(e) => setChannelType(e.currentTarget.value)} placeholder="z. B. Last Channel" />
-            </div>
-
-            <div className="sm:col-span-2">
-              <label className="block text-sm text-[#aab1cf] mb-1">Level‑Nachricht</label>
-              <ModuleTextInput value={levelMessage} onChange={(e) => setLevelMessage(e.currentTarget.value)} placeholder="Leer lassen, um zu entfernen" />
-              <div className="text-[0.78rem] text-[#7c83a8] mt-1">Leer oder „null“ entfernt den Eintrag.</div>
+            <div className="flex items-center justify-between gap-4 rounded-xl border border-[#2a2f45] bg-[#171a2a]/70 px-4 py-3 sm:min-w-[180px]">
+            <span className="text-sm font-medium text-[#cbd1e8]">
+              Modulstatus
+            </span>
+              <ModuleToggle checked={enabled} onChange={setEnabled} />
             </div>
           </div>
+        </SettingsCard>
 
-          <div className="flex justify-end">
-            <ModuleActionButton onClick={handleSave} disabled={saving}>{saving ? 'Speichern…' : 'Speichern'}</ModuleActionButton>
+        <div className="grid gap-4 xl:grid-cols-2">
+          <SettingsCard>
+            <SectionHeading
+                icon={<Zap className="h-4 w-4" />}
+                title="XP-Boost"
+                description="Passe den Erfahrungspunkte-Multiplikator für deinen Server an."
+            />
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-4 rounded-xl border border-[#2a2f45] bg-[#171a2a]/60 p-4">
+                <div>
+                  <p className="text-sm font-medium text-white">
+                    XP-Boost aktivieren
+                  </p>
+                  <p className="mt-1 text-xs text-[#7c83a8]">
+                    Verwendet den konfigurierten Multiplikator.
+                  </p>
+                </div>
+                <ModuleToggle checked={xpBoost} onChange={setXpBoost} />
+              </div>
+              <div>
+                <FieldLabel hint="Beispiel: 1.5 entspricht 50 % mehr XP.">
+                  XP-Multiplikator
+                </FieldLabel>
+                <ModuleNumberInput
+                    min={0}
+                    step={0.1}
+                    value={xpMultiplier}
+                    onChange={(e) =>
+                        setXpMultiplier(
+                            e.currentTarget.value === ''
+                                ? ''
+                                : Number(e.currentTarget.value),
+                        )
+                    }
+                    placeholder="z. B. 1.5"
+                />
+                <p className="mt-2 text-xs text-[#697293]">
+                  {xpBoost
+                      ? 'Der Boost ist aktiviert.'
+                      : 'Der Wert wird erst verwendet, wenn der XP-Boost aktiv ist.'}
+                </p>
+              </div>
+            </div>
+          </SettingsCard>
+
+          <SettingsCard>
+            <SectionHeading
+                icon={<Radio className="h-4 w-4" />}
+                title="Kanal-Konfiguration"
+                description="Lege fest, welcher Kanaltyp für die Level-Funktion verwendet werden soll."
+            />
+            <FieldLabel hint="Trage den gewünschten Kanaltyp entsprechend deiner Bot-Konfiguration ein.">
+              Kanaltyp
+            </FieldLabel>
+            <ModuleTextInput
+                value={channelType}
+                onChange={(e) => setChannelType(e.currentTarget.value)}
+                placeholder="z. B. Last Channel"
+            />
+            <div className="mt-3 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 p-3 text-xs leading-relaxed text-[#7c83a8]">
+              Lass das Feld leer, wenn kein bestimmter Kanaltyp gesetzt werden
+              soll.
+            </div>
+          </SettingsCard>
+        </div>
+
+        <SettingsCard>
+          <SectionHeading
+              icon={<MessageSquareText className="h-4 w-4" />}
+              title="Level-Nachricht"
+              description="Passe den Text an und sieh direkt, wie die Benachrichtigung später in Discord wirkt."
+          />
+          <FieldLabel hint="Die Vorschau aktualisiert sich automatisch während du schreibst. @Nutzer und Discord-Mentions werden als Mention hervorgehoben.">
+            Nachrichtentext
+          </FieldLabel>
+          <ModuleTextInput
+              value={levelMessage}
+              onChange={(e) => setLevelMessage(e.currentTarget.value)}
+              placeholder="Weiter so @Username! Du hast Level 1 erreicht"
+          />
+          <div className="mt-3 flex items-start gap-2 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 p-3 text-xs leading-relaxed text-[#7c83a8]">
+            <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-[#7de3ff]" />
+            <span>
+            Ein leerer Text wird als <code className="text-[#b8f0ff]">null</code>{' '}
+              gespeichert und entfernt die bisherige benutzerdefinierte Nachricht.
+          </span>
+          </div>
+
+          <div className="mt-6 border-t border-[#2a2f45] pt-5">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h4 className="text-sm font-semibold text-white">Live-Vorschau</h4>
+                <p className="mt-1 text-xs text-[#7c83a8]">
+                  Discord-Nachricht im Stil deines Bots
+                </p>
+              </div>
+              <span className="rounded-full border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#7de3ff]">
+              Live
+            </span>
+            </div>
+            <DiscordLevelPreview
+                message={levelMessage}
+                username={previewUsername}
+                avatarUrl={user?.avatar_url}
+            />
+          </div>
+        </SettingsCard>
+
+        <div className="sticky bottom-4 z-10 flex justify-end">
+          <div className="flex items-center gap-3 rounded-2xl border border-[#343956] bg-[#171a2a]/95 p-2 shadow-2xl shadow-black/30 backdrop-blur-xl">
+          <span className="hidden pl-2 text-xs text-[#7c83a8] sm:inline">
+            Änderungen übernehmen
+          </span>
+            <ModuleActionButton onClick={handleSave} disabled={saving || !guildId}>
+            <span className="inline-flex items-center gap-2">
+              <Save className="h-4 w-4" />
+              {saving ? 'Speichern …' : 'Einstellungen speichern'}
+            </span>
+            </ModuleActionButton>
           </div>
         </div>
-      </SettingsCard>
-    </div>
+      </div>
   );
 };
 
