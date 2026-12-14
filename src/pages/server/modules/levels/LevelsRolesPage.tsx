@@ -8,6 +8,7 @@ import SettingsCard from '@/components/settings/SettingsCard';
 import { levelsApi } from '@/services/levels-api';
 import { serversApi, type GuildRole } from '@/services/servers-api';
 import { ModuleNumberInput, ModuleActionButton } from '@/components/module-ui/controls';
+import DiscordSelect from '@/components/ui/DiscordSelect';
 
 const Field: React.FC<{
   label: string;
@@ -59,7 +60,14 @@ const LevelsRolesPage: React.FC = () => {
       .finally(() => setRolesLoading(false));
   }, [guildId]);
 
-  const roleOptions = useMemo(() => roles.map(r => ({ value: r.id, label: r.name })), [roles]);
+  // Für unser bestehendes Discord-Rollen-Select aufbereiten
+  const roleEntities = useMemo(
+    () =>
+      roles
+        .filter((r) => r.name !== '@everyone')
+        .map((r) => ({ id: r.id, name: r.name, type: 0, color: r.color })),
+    [roles],
+  );
   const roleNameById = useMemo(() => Object.fromEntries(roles.map(r => [r.id, r.name])), [roles]);
 
   async function handleAdd() {
@@ -145,21 +153,16 @@ const LevelsRolesPage: React.FC = () => {
 
             <div className="space-y-5">
               <Field label="Discord-Rolle" hint={rolesError ?? (rolesLoading ? 'Rollen werden geladen…' : 'Wähle eine Rolle aus der Liste')}>
-                <select
-                  className="w-full rounded-lg border border-[#2a2f45] bg-[#0f1324] px-3 py-2 text-sm text-white outline-none focus:border-[#7de3ff]/50"
-                  value={addRoleId}
-                  disabled={rolesLoading || !!rolesError}
-                  onChange={(e) => setAddRoleId(e.currentTarget.value)}
-                >
-                  <option value="" disabled>
-                    {rolesLoading ? 'Lade Rollen…' : '— Rolle auswählen —'}
-                  </option>
-                  {roleOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                <DiscordSelect
+                  kind="role"
+                  items={roleEntities}
+                  value={addRoleId || ''}
+                  onChange={(val) => setAddRoleId(val || '')}
+                  loading={rolesLoading}
+                  error={rolesError}
+                  placeholder="— Rolle auswählen —"
+                  disabled={!!rolesError}
+                />
               </Field>
               <Field label="Erforderliches Level" hint="Ab diesem Level wird die konfigurierte Rolle vergeben.">
                 <ModuleNumberInput
