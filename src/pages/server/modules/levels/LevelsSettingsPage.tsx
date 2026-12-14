@@ -117,7 +117,7 @@ const DiscordLevelPreview: React.FC<{
   const hasMessage = message.length > 0;
 
   return (
-      <div className="overflow-hidden rounded-lg border border-[#3f4147] bg-[#313338] shadow-inner">
+      <div className="w-full max-w-[520px] overflow-hidden rounded-lg border border-[#3f4147] bg-[#313338] shadow-inner">
         <div className="flex gap-2.5 p-3">
           <img
               src={botAvatar}
@@ -287,6 +287,64 @@ const LevelsSettingsPage: React.FC = () => {
           </SettingsCard>
         </div>
 
+        <SettingsCard>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+                  enabled
+                      ? 'border-emerald-400/25 bg-emerald-400/10 text-emerald-300'
+                      : 'border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]'
+              }`}>
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-semibold text-white">Levelsystem aktivieren</h3>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                      enabled
+                          ? 'bg-emerald-400/10 text-emerald-300'
+                          : 'bg-white/[0.06] text-[#9299b5]'
+                  }`}>
+                  {enabled ? 'Aktiv' : 'Deaktiviert'}
+                </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#8a90ad]">
+                  {enabled
+                      ? 'Mitglieder sammeln XP und können durch ihre Aktivität Level aufsteigen.'
+                      : 'Aktiviere das Levelsystem, damit Mitglieder XP sammeln und Level erreichen können.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex shrink-0 items-center justify-between gap-4 rounded-xl border border-[#343956] bg-[#111424]/70 px-4 py-3 sm:min-w-[220px]">
+              <div>
+                <p className="text-xs font-medium text-[#cbd1e8]">Modulstatus</p>
+                <p className={`mt-0.5 text-[11px] font-semibold ${enabled ? 'text-emerald-300' : 'text-[#9299b5]'}`}>
+                  {enabled ? 'Eingeschaltet' : 'Ausgeschaltet'}
+                </p>
+              </div>
+              <button
+                  type="button"
+                  role="switch"
+                  aria-checked={enabled}
+                  aria-label="Levelsystem aktivieren oder deaktivieren"
+                  onClick={() => setEnabled((current) => !current)}
+                  className={`relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111424] ${
+                      enabled
+                          ? 'border-[#4b46c8] bg-[#4b46c8]'
+                          : 'border-[#414761] bg-[#252a3d]'
+                  }`}
+              >
+              <span
+                  className={`inline-block h-6 w-6 rounded-full bg-white shadow-md transition-transform duration-200 ${
+                      enabled ? 'translate-x-[26px]' : 'translate-x-1'
+                  }`}
+              />
+              </button>
+            </div>
+          </div>
+        </SettingsCard>
+
         <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
           <div className="space-y-3">
             <SettingsCard>
@@ -377,7 +435,7 @@ const LevelsSettingsPage: React.FC = () => {
             </SettingsCard>
 
             <SettingsCard>
-              <div className="mb-2 flex items-center justify-between gap-3">
+              <div className="mb-2 flex max-w-[520px] items-center justify-between gap-3">
                 <div>
                   <h4 className="text-[13px] font-semibold text-white">Discord-Vorschau</h4>
                   <p className="mt-0.5 text-[11px] text-[#7c83a8]">
@@ -395,17 +453,6 @@ const LevelsSettingsPage: React.FC = () => {
               />
             </SettingsCard>
 
-            <SettingsCard>
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white">Levelsystem aktiv</p>
-                  <p className="mt-0.5 text-[11px] text-[#7c83a8]">
-                    Mitglieder sammeln XP durch Aktivität.
-                  </p>
-                </div>
-                <ModuleToggle checked={enabled} onChange={setEnabled} />
-              </div>
-            </SettingsCard>
           </div>
         </div>
 
