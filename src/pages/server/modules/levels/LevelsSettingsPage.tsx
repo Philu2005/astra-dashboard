@@ -220,7 +220,7 @@ const LevelsSettingsPage: React.FC = () => {
   }
 
   return (
-      <div className="space-y-4 pb-6">
+      <div className="mx-auto w-full max-w-5xl space-y-4 pb-6">
         <SettingsPageHeader
             heading="Levelsystem"
             description="Steuere den XP-Fortschritt deines Servers und passe Boosts sowie Level-Benachrichtigungen an."
@@ -245,7 +245,7 @@ const LevelsSettingsPage: React.FC = () => {
         )}
 
         <SettingsCard>
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-gradient-to-br from-[#4b46c8]/25 to-[#7de3ff]/10 text-[#b9b5ff]">
                 <Sparkles className="h-6 w-6" />
@@ -269,7 +269,7 @@ const LevelsSettingsPage: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-lg border border-[#2a2f45] bg-[#171a2a]/70 px-3 py-2 sm:min-w-[160px]">
+            <div className="flex shrink-0 items-center gap-3 rounded-lg border border-[#2a2f45] bg-[#171a2a]/70 px-3 py-2">
             <span className="text-xs font-medium text-[#cbd1e8]">
               Modulstatus
             </span>
@@ -278,7 +278,7 @@ const LevelsSettingsPage: React.FC = () => {
           </div>
         </SettingsCard>
 
-        <div className="grid gap-3 xl:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2">
           <SettingsCard>
             <SectionHeading
                 icon={<Zap className="h-4 w-4" />}
@@ -348,41 +348,47 @@ const LevelsSettingsPage: React.FC = () => {
           <SectionHeading
               icon={<MessageSquareText className="h-4 w-4" />}
               title="Level-Nachricht"
-              description="Passe den Text an und sieh direkt, wie die Benachrichtigung später in Discord wirkt."
+              description="Nachricht bearbeiten und Discord-Vorschau direkt daneben prüfen."
           />
-          <FieldLabel hint="Die Vorschau aktualisiert sich automatisch während du schreibst. @Nutzer und Discord-Mentions werden als Mention hervorgehoben.">
-            Nachrichtentext
-          </FieldLabel>
-          <ModuleTextInput
-              value={levelMessage}
-              onChange={(e) => setLevelMessage(e.currentTarget.value)}
-              placeholder="Weiter so @Username! Du hast Level 1 erreicht"
-          />
-          <div className="mt-2 flex items-start gap-2 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 p-2.5 text-[11px] leading-snug text-[#7c83a8]">
-            <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-[#7de3ff]" />
-            <span>
-            Ein leerer Text wird als <code className="text-[#b8f0ff]">null</code>{' '}
-              gespeichert und entfernt die bisherige benutzerdefinierte Nachricht.
-          </span>
-          </div>
 
-          <div className="mt-4 border-t border-[#2a2f45] pt-3">
-            <div className="mb-2 flex items-center justify-between gap-3">
-              <div>
-                <h4 className="text-[13px] font-semibold text-white">Live-Vorschau</h4>
-                <p className="mt-0.5 text-[11px] text-[#7c83a8]">
-                  Discord-Nachricht im Stil deines Bots
-                </p>
+          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+            <div className="min-w-0">
+              <FieldLabel hint="@Nutzer und Discord-Mentions werden in der Vorschau hervorgehoben.">
+                Nachrichtentext
+              </FieldLabel>
+              <ModuleTextInput
+                  value={levelMessage}
+                  onChange={(e) => setLevelMessage(e.currentTarget.value)}
+                  placeholder="Weiter so @Username! Du hast Level 1 erreicht"
+              />
+
+              <div className="mt-2 flex items-start gap-2 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 p-2.5 text-[11px] leading-snug text-[#7c83a8]">
+                <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-[#7de3ff]" />
+                <span>
+                Ein leerer Text wird als <code className="text-[#b8f0ff]">null</code>{' '}
+                  gespeichert und entfernt die bisherige benutzerdefinierte Nachricht.
+              </span>
               </div>
-              <span className="rounded-full border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[#7de3ff]">
-              Live
-            </span>
             </div>
-            <DiscordLevelPreview
-                message={levelMessage}
-                username={previewUsername}
-                avatarUrl={user?.avatar_url}
-            />
+
+            <div className="min-w-0 lg:border-l lg:border-[#2a2f45] lg:pl-4">
+              <div className="mb-2 flex items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-[13px] font-semibold text-white">Live-Vorschau</h4>
+                  <p className="mt-0.5 text-[11px] text-[#7c83a8]">
+                    Discord-Darstellung
+                  </p>
+                </div>
+                <span className="rounded-full border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#7de3ff]">
+                Live
+              </span>
+              </div>
+              <DiscordLevelPreview
+                  message={levelMessage}
+                  username={previewUsername}
+                  avatarUrl={user?.avatar_url}
+              />
+            </div>
           </div>
         </SettingsCard>
 
