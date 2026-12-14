@@ -464,6 +464,22 @@ class AstraClient:
 
     # --- Levels System ---
 
+    async def get_levels_status(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /guilds/{guild_id}/levels/status?user_id=<user_id>"""
+        return await self._request(
+            "GET",
+            f"/guilds/{guild_id}/levels/status",
+            params={"user_id": user_id},
+        )
+
+    async def get_levels_config(self, guild_id: str, user_id: str) -> dict[str, Any]:
+        """GET /guilds/{guild_id}/levels/config?user_id=<user_id>"""
+        return await self._request(
+            "GET",
+            f"/guilds/{guild_id}/levels/config",
+            params={"user_id": user_id},
+        )
+
     async def put_levels_status(self, guild_id: str, user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         """PUT /guilds/{guild_id}/levels/status?user_id=<user_id>
 
