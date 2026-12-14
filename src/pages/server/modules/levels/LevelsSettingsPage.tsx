@@ -220,7 +220,7 @@ const LevelsSettingsPage: React.FC = () => {
   }
 
   return (
-      <div className="mx-auto w-full max-w-5xl space-y-4 pb-6">
+      <div className="w-full space-y-4 pb-6">
         <SettingsPageHeader
             heading="Levelsystem"
             description="Steuere den XP-Fortschritt deines Servers und passe Boosts sowie Level-Benachrichtigungen an."
@@ -231,128 +231,137 @@ const LevelsSettingsPage: React.FC = () => {
         {(message || error) && (
             <div
                 role="status"
-                className={`flex items-start gap-3 rounded-xl border p-4 text-sm ${
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs ${
                     error
                         ? 'border-red-400/25 bg-red-400/[0.07] text-red-200'
                         : 'border-[#7de3ff]/25 bg-[#7de3ff]/[0.07] text-[#b8f0ff]'
                 }`}
             >
-          <span className="mt-0.5">
-            {error ? '!' : <Check className="h-4 w-4" />}
-          </span>
+              <span>{error ? '!' : <Check className="h-4 w-4" />}</span>
               <span>{error || message}</span>
             </div>
         )}
 
-        <SettingsCard>
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-gradient-to-br from-[#4b46c8]/25 to-[#7de3ff]/10 text-[#b9b5ff]">
-                <Sparkles className="h-6 w-6" />
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-sm font-semibold text-white">Levelsystem aktiv</h3>
-                  <span
-                      className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                          enabled
-                              ? 'bg-emerald-400/10 text-emerald-300'
-                              : 'bg-white/[0.06] text-[#8a90ad]'
-                      }`}
-                  >
-                  {enabled ? 'AKTIV' : 'DEAKTIVIERT'}
-                </span>
-                </div>
-                <p className="mt-0.5 max-w-xl text-xs leading-snug text-[#8a90ad]">
-                  Mitglieder sammeln Erfahrungspunkte und steigen durch
-                  Aktivität im Server auf.
-                </p>
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-3 rounded-lg border border-[#2a2f45] bg-[#171a2a]/70 px-3 py-2">
-            <span className="text-xs font-medium text-[#cbd1e8]">
-              Modulstatus
-            </span>
-              <ModuleToggle checked={enabled} onChange={setEnabled} />
-            </div>
-          </div>
-        </SettingsCard>
-
-        <div className="grid gap-3 lg:grid-cols-2">
+        {/* Overview cards, arranged like the AutoMod module */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <SettingsCard>
-            <SectionHeading
-                icon={<Zap className="h-4 w-4" />}
-                title="XP-Boost"
-                description="Passe den Erfahrungspunkte-Multiplikator für deinen Server an."
-            />
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3 rounded-lg border border-[#2a2f45] bg-[#171a2a]/60 p-3">
-                <div>
-                  <p className="text-sm font-medium text-white">
-                    XP-Boost aktivieren
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#7c83a8]">
-                    Verwendet den konfigurierten Multiplikator.
-                  </p>
-                </div>
-                <ModuleToggle checked={xpBoost} onChange={setXpBoost} />
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
+                <Sparkles className="h-4 w-4" />
               </div>
-              <div>
-                <FieldLabel hint="Beispiel: 1.5 entspricht 50 % mehr XP.">
-                  XP-Multiplikator
-                </FieldLabel>
-                <ModuleNumberInput
-                    min={0}
-                    step={0.1}
-                    value={xpMultiplier}
-                    onChange={(e) =>
-                        setXpMultiplier(
-                            e.currentTarget.value === ''
-                                ? ''
-                                : Number(e.currentTarget.value),
-                        )
-                    }
-                    placeholder="z. B. 1.5"
-                />
-                <p className="mt-1.5 text-[11px] text-[#697293]">
-                  {xpBoost
-                      ? 'Der Boost ist aktiviert.'
-                      : 'Der Wert wird erst verwendet, wenn der XP-Boost aktiv ist.'}
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#aeb4cc]">Levelsystem</p>
+                <p className="mt-0.5 text-lg font-bold leading-tight text-white">
+                  {enabled ? 'Aktiv' : 'Deaktiviert'}
                 </p>
               </div>
             </div>
           </SettingsCard>
 
           <SettingsCard>
-            <SectionHeading
-                icon={<Radio className="h-4 w-4" />}
-                title="Kanal-Konfiguration"
-                description="Lege fest, welcher Kanaltyp für die Level-Funktion verwendet werden soll."
-            />
-            <FieldLabel hint="Trage den gewünschten Kanaltyp entsprechend deiner Bot-Konfiguration ein.">
-              Kanaltyp
-            </FieldLabel>
-            <ModuleTextInput
-                value={channelType}
-                onChange={(e) => setChannelType(e.currentTarget.value)}
-                placeholder="z. B. Last Channel"
-            />
-            <div className="mt-2 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 p-2.5 text-[11px] leading-snug text-[#7c83a8]">
-              Lass das Feld leer, wenn kein bestimmter Kanaltyp gesetzt werden
-              soll.
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
+                <Zap className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#aeb4cc]">XP-Boost</p>
+                <p className="mt-0.5 text-lg font-bold leading-tight text-white">
+                  {xpBoost ? `${xpMultiplier || 1}× aktiv` : 'Deaktiviert'}
+                </p>
+              </div>
+            </div>
+          </SettingsCard>
+
+          <SettingsCard>
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/30 bg-[#4b46c8]/15 text-[#aaa5ff]">
+                <Radio className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-[#aeb4cc]">Kanaltyp</p>
+                <p className="mt-0.5 truncate text-base font-semibold leading-tight text-white">
+                  {channelType.trim() || 'Standard'}
+                </p>
+              </div>
             </div>
           </SettingsCard>
         </div>
 
-        <SettingsCard>
-          <SectionHeading
-              icon={<MessageSquareText className="h-4 w-4" />}
-              title="Level-Nachricht"
-              description="Nachricht bearbeiten und Discord-Vorschau direkt daneben prüfen."
-          />
+        <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(360px,0.85fr)]">
+          <div className="space-y-3">
+            <SettingsCard>
+              <SectionHeading
+                  icon={<Zap className="h-4 w-4" />}
+                  title="XP-Boost"
+                  description="Passe den Erfahrungspunkte-Multiplikator für deinen Server an."
+              />
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-3 rounded-lg border border-[#2a2f45] bg-[#171a2a]/60 px-3 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-white">XP-Boost aktivieren</p>
+                    <p className="mt-0.5 text-[11px] text-[#7c83a8]">
+                      Verwendet den konfigurierten Multiplikator.
+                    </p>
+                  </div>
+                  <ModuleToggle checked={xpBoost} onChange={setXpBoost} />
+                </div>
 
-          <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-            <div className="min-w-0">
+                <div>
+                  <FieldLabel hint="Beispiel: 1.5 entspricht 50 % mehr XP.">
+                    XP-Multiplikator
+                  </FieldLabel>
+                  <ModuleNumberInput
+                      min={0}
+                      step={0.1}
+                      value={xpMultiplier}
+                      onChange={(e) =>
+                          setXpMultiplier(
+                              e.currentTarget.value === '' ? '' : Number(e.currentTarget.value),
+                          )
+                      }
+                      placeholder="z. B. 1.5"
+                  />
+                  <p className="mt-1.5 text-[11px] text-[#697293]">
+                    {xpBoost
+                        ? 'Der Boost ist aktiviert.'
+                        : 'Der Wert wird erst verwendet, wenn der XP-Boost aktiv ist.'}
+                  </p>
+                </div>
+              </div>
+            </SettingsCard>
+
+            <SettingsCard>
+              <SectionHeading
+                  icon={<Radio className="h-4 w-4" />}
+                  title="Kanal-Konfiguration"
+                  description="Lege fest, welcher Kanaltyp für die Level-Funktion verwendet werden soll."
+              />
+              <FieldLabel hint="Trage den gewünschten Kanaltyp entsprechend deiner Bot-Konfiguration ein.">
+                Kanaltyp
+              </FieldLabel>
+              <ModuleTextInput
+                  value={channelType}
+                  onChange={(e) => setChannelType(e.currentTarget.value)}
+                  placeholder="z. B. Last Channel"
+              />
+              <p className="mt-2 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 px-3 py-2 text-[11px] leading-snug text-[#7c83a8]">
+                Lass das Feld leer, wenn kein bestimmter Kanaltyp gesetzt werden soll.
+              </p>
+            </SettingsCard>
+          </div>
+
+          <div className="space-y-3">
+            <SettingsCard>
+              <div className="flex items-center justify-between gap-3">
+                <SectionHeading
+                    icon={<MessageSquareText className="h-4 w-4" />}
+                    title="Level-Nachricht"
+                    description="Passe die Nachricht an und prüfe die Darstellung."
+                />
+                <span className="shrink-0 rounded-full border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#7de3ff]">
+                Live
+              </span>
+              </div>
               <FieldLabel hint="@Nutzer und Discord-Mentions werden in der Vorschau hervorgehoben.">
                 Nachrichtentext
               </FieldLabel>
@@ -361,26 +370,22 @@ const LevelsSettingsPage: React.FC = () => {
                   onChange={(e) => setLevelMessage(e.currentTarget.value)}
                   placeholder="Weiter so @Username! Du hast Level 1 erreicht"
               />
-
-              <div className="mt-2 flex items-start gap-2 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 p-2.5 text-[11px] leading-snug text-[#7c83a8]">
-                <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-[#7de3ff]" />
-                <span>
+              <p className="mt-2 rounded-lg border border-[#2a2f45] bg-[#171a2a]/50 px-3 py-2 text-[11px] leading-snug text-[#7c83a8]">
                 Ein leerer Text wird als <code className="text-[#b8f0ff]">null</code>{' '}
-                  gespeichert und entfernt die bisherige benutzerdefinierte Nachricht.
-              </span>
-              </div>
-            </div>
+                gespeichert und entfernt die bisherige benutzerdefinierte Nachricht.
+              </p>
+            </SettingsCard>
 
-            <div className="min-w-0 lg:border-l lg:border-[#2a2f45] lg:pl-4">
+            <SettingsCard>
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div>
-                  <h4 className="text-[13px] font-semibold text-white">Live-Vorschau</h4>
+                  <h4 className="text-[13px] font-semibold text-white">Discord-Vorschau</h4>
                   <p className="mt-0.5 text-[11px] text-[#7c83a8]">
-                    Discord-Darstellung
+                    So erscheint die Benachrichtigung
                   </p>
                 </div>
-                <span className="rounded-full border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#7de3ff]">
-                Live
+                <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7de3ff]">
+                Astra
               </span>
               </div>
               <DiscordLevelPreview
@@ -388,9 +393,21 @@ const LevelsSettingsPage: React.FC = () => {
                   username={previewUsername}
                   avatarUrl={user?.avatar_url}
               />
-            </div>
+            </SettingsCard>
+
+            <SettingsCard>
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-white">Levelsystem aktiv</p>
+                  <p className="mt-0.5 text-[11px] text-[#7c83a8]">
+                    Mitglieder sammeln XP durch Aktivität.
+                  </p>
+                </div>
+                <ModuleToggle checked={enabled} onChange={setEnabled} />
+              </div>
+            </SettingsCard>
           </div>
-        </SettingsCard>
+        </div>
 
         <div className="sticky bottom-3 z-10 flex justify-end">
           <div className="flex items-center gap-2 rounded-xl border border-[#343956] bg-[#171a2a]/95 p-1.5 shadow-2xl shadow-black/30 backdrop-blur-xl">
