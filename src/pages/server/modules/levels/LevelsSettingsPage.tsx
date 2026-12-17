@@ -7,7 +7,6 @@ import {
   Hash,
   Info,
   Loader2,
-  LockKeyhole,
   MessageSquareText,
   Radio,
   Send,
@@ -104,14 +103,14 @@ const DiscordLevelPreview: React.FC<{
             <span className="text-xs text-[#949ba4]">Heute um 13:43</span>
           </div>
           {/* Ping als echte Mention */}
-          <p className="mt-1 text-[13px] text-[#dbdee1]">
+          <p className="mt-1 text-sm text-[#dbdee1]">
             <span className="inline rounded-[4px] bg-[#5865f2]/30 px-1 py-[2px] font-medium text-[#c9cdfb]">@{username}</span>
           </p>
           {/* Embed */}
-          <div className="mt-1.5 overflow-hidden rounded-r-md border border-[#3f4149] bg-[#2b2d31]">
-            <div className="border-l-[3px] border-[#3498db] px-3 py-2.5">
-              <div className="text-sm font-semibold text-[#f2f3f5]">Level-UP</div>
-              <p className="mt-1.5 whitespace-pre-wrap break-words text-[13px] leading-snug text-[#dbdee1]">
+          <div className="mt-2 overflow-hidden rounded-r-md border border-[#3f4149] bg-[#2b2d31]">
+            <div className="border-l-[3px] border-[#3498db] px-3.5 py-3">
+              <div className="text-[15px] font-semibold text-[#f2f3f5]">Level-UP</div>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#dbdee1]">
                 {hasMessage ? (
                   renderPreviewMessage(message, username)
                 ) : (
@@ -336,7 +335,7 @@ const LevelsSettingsPage: React.FC = () => {
       )}
 
       {/* Hauptlayout */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-stretch">
 
         {/* Linke Spalte */}
         <div className="flex flex-col gap-5 min-w-0">
@@ -405,7 +404,7 @@ const LevelsSettingsPage: React.FC = () => {
                   </span>
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[#8a90ad]">
-                  Passe den Erfahrungspunkte-Multiplikator für deinen Server an.
+                  Aktiviere einen XP-Boost, um die XP-Vergabe zu beschleunigen. Ohne Boost erhalten Mitglieder die normale Menge (×1).
                 </p>
               </div>
             }
@@ -414,40 +413,44 @@ const LevelsSettingsPage: React.FC = () => {
               <div className="flex items-center justify-between gap-3 py-1">
                 <div>
                   <p className="text-sm font-medium text-[#c1c7de]">XP-Boost aktivieren</p>
-                  <p className="mt-0.5 text-xs text-[#737b98]">Verwendet den konfigurierten Multiplikator.</p>
+                  <p className="mt-0.5 text-xs text-[#737b98]">
+                    Erhöht die XP-Vergabe pro Nachricht um den eingestellten Multiplikator. Standard ist ×1 (kein Boost).
+                  </p>
                 </div>
-                <StyledSwitch checked={xpBoost} onChange={setXpBoost} />
-              </div>
-
-              <div className="h-px bg-[#292e46]" />
-
-              <div className="space-y-2.5">
-                <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8a90ad]">
-                  <Zap className="h-3.5 w-3.5" />
-                  XP-Multiplikator
-                </label>
-                <ModuleNumberInput
-                  min={0}
-                  step={0.1}
-                  value={xpMultiplier}
-                  onChange={(e) =>
-                    setXpMultiplier(e.currentTarget.value === '' ? '' : Number(e.currentTarget.value))
-                  }
-                  placeholder="z. B. 1.5"
+                <StyledSwitch
+                  checked={xpBoost}
+                  onChange={(val) => {
+                    setXpBoost(val);
+                    if (!val) setXpMultiplier(1);
+                  }}
                 />
-                {!xpBoost && (
-                  <p className="flex items-center gap-1.5 text-xs text-[#737b98]">
-                    <LockKeyhole className="h-3.5 w-3.5" />
-                    Aktiviere den XP-Boost, um den Multiplikator zu verwenden.
-                  </p>
-                )}
-                {xpBoost && (
-                  <p className="flex items-center gap-1.5 text-xs text-emerald-300/80">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    Boost ist aktiv – Multiplikator wird angewendet.
-                  </p>
-                )}
               </div>
+
+              {xpBoost && (
+                <>
+                  <div className="h-px bg-[#292e46]" />
+
+                  <div className="space-y-2.5">
+                    <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8a90ad]">
+                      <Zap className="h-3.5 w-3.5" />
+                      XP-Multiplikator
+                    </label>
+                    <ModuleNumberInput
+                      min={0}
+                      step={0.1}
+                      value={xpMultiplier}
+                      onChange={(e) =>
+                        setXpMultiplier(e.currentTarget.value === '' ? '' : Number(e.currentTarget.value))
+                      }
+                      placeholder="z. B. 1.5"
+                    />
+                    <p className="flex items-center gap-1.5 text-xs text-emerald-300/80">
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Mitglieder erhalten ×{xpMultiplier || 1} XP pro Nachricht.
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           </SettingsCard>
 
