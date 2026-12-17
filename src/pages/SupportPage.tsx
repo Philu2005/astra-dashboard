@@ -175,7 +175,7 @@ export const SupportPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 2xl:max-w-[1680px] h-full flex flex-col min-h-0">
+      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-10 lg:pb-6 2xl:max-w-[1680px] h-full flex flex-col min-h-0">
         {/* Hero / Header */}
         <div className="mb-6 rounded-2xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] shrink-0">
           <div className="relative px-6 py-6 md:px-8 md:py-7">
@@ -200,7 +200,7 @@ export const SupportPage: React.FC = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] xl:grid-cols-[3fr_1.4fr] gap-6 flex-1 min-h-0 lg:grid-rows-[1fr]">
           {/* Linke Spalte: eigene Tickets */}
-          <div className="lg:h-full lg:min-h-0 lg:overflow-y-auto scrollbar-hide">
+          <div className={cn('lg:h-full lg:min-h-0 lg:overflow-y-auto scrollbar-hide min-w-0', selected && 'hidden lg:block')}>
             {/* Aktive Tickets */}
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)]">
@@ -265,7 +265,7 @@ export const SupportPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail oder Formular */}
           {/* Auf Mobile darf keine feste Mindestbreite ein horizontales Scrollen erzwingen. */}
-          <div className="min-w-0 sm:min-w-[360px] lg:h-full lg:min-h-0 flex flex-col">
+          <div className={cn('min-w-0 sm:min-w-[360px] lg:h-full lg:min-h-0 flex flex-col', !selected && 'hidden lg:flex')}>
             {!selected ? (
               <div ref={formRef} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <h2 className="text-white font-semibold mb-1">Neues Ticket</h2>
@@ -334,7 +334,7 @@ export const SupportPage: React.FC = () => {
                 </form>
               </div>
             ) : (
-              <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+              <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 min-h-[68vh] lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <div className="px-5 pt-5 pb-2 shrink-0 space-y-3">
                   <button
                     onClick={() => setSelected(null)}
@@ -349,7 +349,7 @@ export const SupportPage: React.FC = () => {
                 {!detailLoading && !detail && <div className="text-[#9ca2bd] px-5">Ticket konnte nicht geladen werden.</div>}
                 {detail && (
                   <>
-                    <div className="flex items-center justify-between gap-4 px-5 pb-2 shrink-0">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 pb-2 shrink-0">
                       <div className="min-w-0">
                         <p className="text-white font-semibold truncate">{detail.subject}</p>
                         <p className="text-[#9ca2bd] text-[0.85rem] truncate">#{detail.ticket_number} • {detail.category}</p>
@@ -366,7 +366,7 @@ export const SupportPage: React.FC = () => {
                             onClick={handleReopen}
                             disabled={reopening}
                             className={cn(
-                              'inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200',
+                              'inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200',
                               reopening
                                 ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-wait'
                                 : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]'
@@ -392,7 +392,7 @@ export const SupportPage: React.FC = () => {
                             }}
                           />
                           <CharCounter current={reply.length} max={8000} warn={200} />
-                          <button disabled={sending || !reply.trim()} className={cn('inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
+                          <button disabled={sending || !reply.trim()} className={cn('inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
                         </form>
                       )}
                     </div>

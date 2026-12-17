@@ -1,39 +1,34 @@
 # API-Routing-Architektur
 
-## Zielarchitektur (Soll-Struktur)
+## Ziel
+Diese Datei beschreibt die **aktuelle Routing-Logik** zwischen Frontend, Reverse-Proxy und FastAPI-Backend.
 
-### FastAPI-Routen (Backend, Uvicorn auf Port 8000)
+## Backend-Routing (FastAPI)
 
-| Pfad                                      | Router          | Beschreibung                  |
-|-------------------------------------------|-----------------|-------------------------------|
-| `/health`                                 | main.py         | Health-Check (lokal)          |
-| `/api/health`                             | main.py         | Health-Check (via Proxy)      |
-| `/auth/discord/login`                     | auth_router     | OAuth2 Login-Start            |
-| `/auth/discord/callback`                  | auth_router     | OAuth2 Callback               |
-| `/auth/me`                                | auth_router     | Session-Info                  |
-| `/auth/logout`                            | auth_router     | Logout                        |
-| `/api/servers`                            | servers_router  | Serverliste                   |
-| `/api/servers/{guild_id}`                 | servers_router  | Serverdetails                 |
-| `/api/servers/{guild_id}/roles`           | servers_router  | Serverrollen                  |
-| `/api/dashboard/stats`                    | servers_router  | Dashboard-Statistiken         |
-| `/api/status`                             | servers_router  | Astra-Bot-Status              |
-| `/api/support/tickets`                    | support_router  | Tickets (GET/POST)            |
-| `/api/support/tickets/{id}`               | support_router  | Ticket-Detail                 |
-| `/api/support/tickets/{id}/reply`         | support_router  | Ticket-Antwort                |
-| `/api/support/admin/counters`             | support_router  | Admin-Zähler                  |
-| `/api/support/admin/tickets`              | support_router  | Admin-Ticketliste             |
-| `/api/support/admin/tickets/{id}/status`  | support_router  | Admin-Statusänderung          |
-| `/api/support/admin/tickets/{id}/priority`| support_router  | Admin-Priorität setzen        |
-| `/api/support/admin/tickets/{id}`         | support_router  | Admin: Ticket löschen         |
-| `/api/support/admin/tickets/{id}/user-info` | support_router| Admin: Benutzerinfo zum Ticket|
-| `/api/support/admin/tickets/{id}/user-history` | support_router | Admin: User-Ticket-Historie |
-| `/api/tickets/config/{guild_id}`              | tickets_router  | Ticket-Konfiguration laden (GET) / speichern (PUT) |
-| `/api/tickets/panels/{guild_id}`              | tickets_router  | Ticket-Panels auflisten (GET) |
-| `/api/tickets/panels/{guild_id}/publish`      | tickets_router  | Ticket-Panel veröffentlichen (POST) |
-| `/api/tickets/panels/{guild_id}/{channel_id}/update` | tickets_router | Veröffentlichtes Panel aktualisieren (PUT) |
-| `/api/tickets/panels/{guild_id}/status`       | tickets_router  | Veröffentlichungsstatus abrufen (GET) |
-| `/api/tickets/status/{guild_id}`              | tickets_router  | Offene Tickets abrufen (GET) |
-| `/api/tickets/log/{guild_id}`                 | tickets_router  | Ticket-Log laden (GET) / setzen (PUT) / entfernen (DELETE) |
+### Basisprinzip
+- Auth-Endpunkte laufen **ohne** `/api`-Prefix:
+  - `/auth/*`
+- Modul-Endpunkte laufen **mit** `/api`-Prefix:
+  - `/api/*`
+- Health-Checks existieren doppelt:
+  - `/health` (direkt)
+  - `/api/health` (Proxy-konform)
+
+### Wichtige öffentliche Pfade (Auszug)
+
+| Pfad | Zweck |
+|------|------|
+| `/auth/discord/login` | OAuth2-Login starten |
+| `/auth/discord/callback` | OAuth2-Callback |
+| `/auth/me` | Session/User prüfen |
+| `/auth/logout` | Session beenden |
+| `/api/servers` | Serverliste |
+| `/api/support/*` | User-/Admin-Ticketsystem |
+| `/api/status/*` | Monitoring- und Statusdaten |
+| `/api/tickets/*` | Ticket-Panel-Konfiguration |
+| `/api/guilds/{guild_id}/autorole` | Autorole-Endpunkte |
+| `/api/docs` | Swagger UI |
+| `/api/openapi.json` | OpenAPI-Spezifikation |
 
 ### Frontend API-Client
 
