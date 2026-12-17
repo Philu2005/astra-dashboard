@@ -52,12 +52,14 @@ Basierend auf der forensischen Analyse der Referenzdatei:
 - **Aktivitätslog:** Einträge mit Hover-Effekt (Background-Change & Border-Glow).
 - **Diagramm:** Area-Chart mit Datenpunkten, Grid-Lines (horizontal) und sanftem Gradient.
 
+## 5. Responsive-Verhalten
+- **Tablet (< 1024px):** Sidebar einklappbar, Stat-Cards 2-spaltig.
+- **Mobile (< 768px):** Vollständiges Stacking, Sidebar via Hamburger-Menü, reduzierte Paddings.
+- **Ticket-Seiten (Mobile):** Bei ausgewähltem Ticket Fokusansicht auf den Detail-/Chat-Bereich; Listen/Filter werden auf kleinen Viewports ausgeblendet, um Lesbarkeit und Eingabe zu verbessern.
+
 ## 6. Zustände & Effekte (Desktop)
 - **Active Nav:** lila Verlauf (`rgba(75,70,200,0.34 -> 0.14)`), leichter Outer-Glow.
 - **Hover Cards:** Border-Aufhellung Richtung `astra-purple`/`astra-cyan`, kein starker Größen-Sprung.
 - **Top-Right Glow:** Kombinierter Purple/Cyan-Glow mit kreisförmigen Arc-Anmutungen hinter dem Inhalt.
 - **Chart:** sichtbare Linie + Punkte (weiß konturiert), violette Verlauf-Fläche, y-Grid gut lesbar, x-Tage (Di–Mo).
 
-## 5. Responsive-Verhalten
-- **Tablet (< 1024px):** Sidebar einklappbar, Stat-Cards 2-spaltig.
-- **Mobile (< 768px):** Vollständiges Stacking, Sidebar via Hamburger-Menü, reduzierte Paddings.

@@ -166,9 +166,9 @@ export const AdminTicketsPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 2xl:max-w-[1800px] h-full grid grid-cols-1 gap-6 lg:grid-rows-[1fr] lg:min-h-0 lg:grid-cols-[320px_1fr_1.6fr] xl:grid-cols-[340px_1.1fr_1.8fr] 2xl:grid-cols-[360px_1.2fr_2fr]">
+      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-10 lg:pb-6 2xl:max-w-[1800px] h-full grid grid-cols-1 gap-6 lg:grid-rows-[1fr] lg:min-h-0 lg:grid-cols-[320px_1fr_1.6fr] xl:grid-cols-[340px_1.1fr_1.8fr] 2xl:grid-cols-[360px_1.2fr_2fr]">
         {/* Linke Spalte: Kennzahlen + Filter */}
-        <div className="space-y-5 lg:overflow-y-auto lg:h-full scrollbar-hide">
+        <div className={cn('space-y-5 lg:overflow-y-auto lg:h-full scrollbar-hide', selected && 'hidden lg:block')}>
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
             <h2 className="text-white font-semibold mb-3">Übersicht</h2>
             {counters ? (
@@ -241,7 +241,7 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Mittlere Spalte: Liste */}
-        <div className="lg:h-full lg:min-h-0 flex flex-col min-w-0">
+        <div className={cn('lg:h-full lg:min-h-0 flex flex-col min-w-0', selected && 'hidden lg:flex')}>
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col lg:h-full lg:min-h-0">
             <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
               <h2 className="text-white font-semibold">Tickets</h2>
@@ -284,8 +284,8 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Rechte Spalte: Detail/Antwort/Status */}
-        <div className="lg:h-full lg:min-h-0 flex flex-col min-w-0">
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col lg:h-full lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+        <div className={cn('lg:h-full lg:min-h-0 flex flex-col min-w-0', !selected && 'hidden lg:flex')}>
+          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-h-[68vh] lg:h-full lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
             {!selected ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                 <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -314,7 +314,7 @@ export const AdminTicketsPage: React.FC = () => {
                     <p className="text-white font-semibold truncate">{detail.subject}</p>
                     <p className="text-[#9ca2bd] text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name} • {detail.category}</p>
                   </div>
-                  <div className="flex items-center gap-2 w-full md:w-auto">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
                     <AstraSelectMenu
                       value={detail.priority}
                       onChange={(v) => handleSetPriority(detail.id, v as TicketPriority)}
@@ -435,7 +435,7 @@ export const AdminTicketsPage: React.FC = () => {
                         }}
                       />
                       <CharCounter current={reply.length} max={8000} warn={200} />
-                      <button disabled={sending || !reply.trim()} className={cn('inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
+                      <button disabled={sending || !reply.trim()} className={cn('inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
                     </form>
                   )}
                 </div>

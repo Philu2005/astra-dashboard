@@ -12,10 +12,12 @@ Entwicklung eines modernen, hochwertigen und vollständig responsiven Web-Dashbo
 ## Architektur
 Das Projekt besteht aus einem React-Frontend und einem FastAPI-Backend.
 - **Authentifizierung:** Discord OAuth2 (identify scope).
-- **Session-Management:** Serverseitige In-Memory Sessions mit HttpOnly-Cookies.
-- **Sicherheit:** State-Validierung, CORS-Protection, Secure-Cookies (in Produktion).
+- **Session-Management:** Serverseitige, persistente MySQL-Sessions mit HttpOnly-Cookies.
+- **Sicherheit:** OAuth2-State-Validierung, CORS-Whitelist, konfigurierbare Secure-Cookies.
 - **Zustand:** Das Frontend nutzt einen zentralen `AuthContext` zur Verwaltung des Authentifizierungsstatus.
 - **Consent-Management:** Zentrales Cookie-Consent-System mit Banner, Einstellungsdialog, Versionierung und Widerrufmöglichkeit über „Cookie-Einstellungen".
+- **Monitoring:** Öffentliche Statusseite und Monitoring-Backend mit periodischen Service-Checks.
+- **Dokumentation im Produkt:** Eigene `/docs`-Plattform im Frontend sowie OpenAPI/Swagger unter `/api/docs`.
 
 ## Infrastruktur (Ziel)
 - **Betriebssystem:** Ubuntu 24.04 LTS

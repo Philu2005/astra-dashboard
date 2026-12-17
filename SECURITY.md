@@ -7,8 +7,8 @@
 - **HttpOnly Cookies**: Session-IDs werden ausschließlich in HttpOnly-Cookies gespeichert, wodurch sie für clientseitiges JavaScript (XSS) unzugänglich sind.
 - **Serverseitige Sessions**: Alle sicherheitsrelevanten Daten verbleiben auf dem Server.
 - **State-Validierung**: OAuth2-State wird serverseitig und zusätzlich in einem kurzlebigen Cookie validiert (Double-Submit).
-- **Inaktivitäts-Timeout**: Sessions werden nach konfigurierbarer Inaktivitätszeit automatisch invalidiert (Standard: 1 Stunde).
-- **Session-Ablaufzeit**: Absolute Session-Lebensdauer begrenzt (Standard: 7 Tage).
+- **Inaktivitäts-Timeout**: Sessions werden nach konfigurierbarer Inaktivitätszeit automatisch invalidiert (Standard: 30 Tage).
+- **Session-Ablaufzeit**: Absolute Session-Lebensdauer begrenzt (Standard: 30 Tage).
 - **Session-Fixation-Schutz**: Neue Session-ID bei jedem Login, kryptografisch sichere IDs via `secrets.token_urlsafe(32)`.
 - **Session-Invalidierung**: Logout löscht Session serverseitig und entfernt Cookie.
 - **Exchange-Token**: Einmalig verwendbar, 60 Sekunden Ablaufzeit, verhindert Replay-Angriffe.
@@ -19,7 +19,7 @@
 - **Kein unsicherer Default**: SESSION_SECRET hat keinen Fallback-Wert mehr.
 
 ### API-Sicherheit
-- **CORS**: Streng konfigurierte Whitelist für Origins, eingeschränkte HTTP-Methoden (GET, POST, OPTIONS) und Headers (Content-Type, Accept).
+- **CORS**: Streng konfigurierte Whitelist für Origins, eingeschränkte HTTP-Methoden (GET, POST, PUT, DELETE, OPTIONS) und Headers (Content-Type, Accept).
 - **Origin-Validierung**: Logout-Endpunkt prüft Origin gegen CORS-Whitelist.
 - **Credentials-Handling**: Cookies werden nur an explizit erlaubte Origins gesendet.
 - **Sichere Fehlerbehandlung**: Keine internen Details in API-Fehlermeldungen.
@@ -45,11 +45,11 @@
 ### Priorität Hoch
 - **Rate Limiting**: Für Login-, Exchange- und Callback-Endpunkte (z.B. via slowapi).
 - **CSRF-Token**: Expliziter CSRF-Schutz für POST-Endpunkte (aktuell nur Origin-Check beim Logout).
-- **Persistente Sessions**: Migration von In-Memory auf Datenbank (Sessions gehen bei Neustart verloren).
+- ~~**Persistente Sessions**: Migration von In-Memory auf Datenbank (Sessions gehen bei Neustart verloren).~~ ✅ umgesetzt (MySQL).
 
 ### Priorität Mittel
 - **HTTPS**: Erzwungene Verschlüsselung in Produktion (Secure-Attribut für Cookies).
-- **Datenbank**: Migration auf MySQL/PostgreSQL mit SQLAlchemy.
+- **DB-Härtung**: Weiterführende Maßnahmen wie Backups, Rotation und Rollen-/Rechtekonzept dokumentieren und automatisieren.
 
 ### Priorität Niedrig
 - **Autorisierung**: Prüfung von Server-Berechtigungen (Discord Permissions) für Dashboard-Funktionen.

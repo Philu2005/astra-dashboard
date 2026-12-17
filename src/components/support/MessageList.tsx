@@ -134,8 +134,8 @@ export const MessageList: React.FC<MessageListProps> = ({ messages, currentUserI
   }, [onScrolledToBottom]);
 
   return (
-    <div className="relative flex-1 min-h-0">
-      <div ref={containerRef} className="h-full p-5 space-y-3 overflow-y-auto overscroll-contain scrollbar-hide" data-testid="messages-container">
+    <div className="relative flex-1 min-h-0 min-w-0">
+      <div ref={containerRef} className="h-full px-3 sm:px-5 py-4 sm:py-5 space-y-3 overflow-y-auto overscroll-contain scrollbar-hide" data-testid="messages-container">
         {messages.map((m) => {
           // Systemnachricht
           if (m.message_type === 'system') {

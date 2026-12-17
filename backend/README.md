@@ -1,23 +1,27 @@
 # Astra Backend - Setup & Dokumentation
 
-Dieses Backend stellt die OAuth2-Authentifizierung über Discord für das Astra Dashboard bereit.
+Dieses Backend stellt die API- und Authentifizierungsfunktionen für das Astra Dashboard bereit (Discord OAuth2, Session-Management, Modul-Endpoints, Monitoring).
 
 ## Voraussetzungen
 
 - Python 3.9+
+- MySQL-Datenbank
 - Discord Developer Application
 
 ## Installation
 
-1. Navigiere in das `backend` Verzeichnis:
+1. Navigiere in das `backend`-Verzeichnis:
    ```bash
    cd backend
    ```
 
-2. Erstelle eine virtuelle Umgebung (optional aber empfohlen):
+2. Erstelle eine virtuelle Umgebung (optional, empfohlen):
    ```bash
    python -m venv .venv
-   source .venv/bin/activate  # Unter Windows: .venv\Scripts\activate
+   # Linux/macOS
+   source .venv/bin/activate
+   # Windows (PowerShell)
+   .\.venv\Scripts\Activate.ps1
    ```
 
 3. Installiere die Abhängigkeiten:
@@ -26,7 +30,8 @@ Dieses Backend stellt die OAuth2-Authentifizierung über Discord für das Astra 
    ```
 
 4. Konfiguriere die Umgebungsvariablen:
-   Kopiere `.env.example` zu `.env` und trage deine Discord-Zugangsdaten ein.
+   - Kopiere `.env.example` nach `.env`
+   - Setze mindestens Discord OAuth-Daten, `SESSION_SECRET` (>= 32 Zeichen) und DB-Zugangsdaten
 
 ## Discord Developer Portal Einstellungen
 
@@ -46,12 +51,25 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
 Das Backend ist dann unter `http://127.0.0.1:8000` erreichbar.
 
-## API Endpunkte
+## API-Endpunkte (Auszug)
 
-- `GET /auth/discord/login`: Startet den OAuth2-Flow (Weiterleitung zu Discord).
-- `GET /auth/discord/callback`: Callback für Discord (setzt Session-Cookie).
-- `GET /auth/me`: Liefert das aktuelle Benutzerprofil (erfordert Session).
-- `POST /auth/logout`: Invalidiert die Session und löscht das Cookie.
+### Auth
+- `GET /auth/discord/login`
+- `GET /auth/discord/callback`
+- `GET /auth/me`
+- `POST /auth/logout`
+
+### Health & Doku
+- `GET /health`
+- `GET /api/health`
+- `GET /api/docs`
+- `GET /api/openapi.json`
+
+### Module (Auszug)
+- `GET /api/servers`
+- `GET /api/support/tickets`
+- `GET /api/status/services`
+- `GET /api/guilds/{guild_id}/autorole`
 
 ## Sicherheit
 
@@ -59,3 +77,6 @@ Das Backend ist dann unter `http://127.0.0.1:8000` erreichbar.
 - **State-Validierung**: Schutz gegen CSRF während des OAuth-Flows.
 - **MySQL Sessions**: Sessions werden persistent in MySQL gespeichert (SHA-256 Token-Hashing, TTL, Inaktivitäts-Timeout).
 - **CORS**: Streng konfigurierte Origins (nur das Frontend hat Zugriff).
+
+## Hinweis
+- Die vollständige und aktuelle API-Übersicht befindet sich in `docs/api-routing.md` sowie in der OpenAPI-Doku unter `/api/docs`.
