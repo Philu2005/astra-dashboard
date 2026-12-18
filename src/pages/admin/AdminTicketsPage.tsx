@@ -1,3 +1,4 @@
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
 import { useAuth } from '@/contexts/AuthContext';
@@ -75,8 +76,8 @@ export const AdminTicketsPage: React.FC = () => {
     if (!selected) { setDetail(null); return; }
     let mounted = true;
     supportApi.getTicket(selected.id)
-      .then((d) => { if (mounted) setDetail(d); })
-      .catch(() => { if (mounted) setDetail(null); });
+        .then((d) => { if (mounted) setDetail(d); })
+        .catch(() => { if (mounted) setDetail(null); });
     setUserInfo(null);
     setUserHistory(null);
     supportApi.getUserInfoForTicket(selected.id).then((info) => { if (mounted) setUserInfo(info); }).catch(() => {});
@@ -165,301 +166,302 @@ export const AdminTicketsPage: React.FC = () => {
   }
 
   return (
-    <>
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-10 lg:pb-6 2xl:max-w-[1800px] 2xl:h-full grid grid-cols-1 gap-6 2xl:grid-rows-[1fr] lg:min-h-0 lg:grid-cols-[320px_1fr_1.6fr] xl:grid-cols-[340px_1.1fr_1.8fr] 2xl:grid-cols-[360px_1.2fr_2fr]">
-        {/* Linke Spalte: Kennzahlen + Filter */}
-        <div className={cn('space-y-5 2xl:overflow-y-auto 2xl:h-full scrollbar-hide 2xl:pr-1', selected && 'hidden lg:block')}>
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
-            <h2 className="text-white font-semibold mb-3">Übersicht</h2>
-            {counters ? (
-              <div className="grid grid-cols-2 gap-3 text-[0.95rem]">
-                <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Gesamt</div><div className="text-white text-xl font-bold">{counters.total}</div></div>
-                <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Offen</div><div className="text-white text-xl font-bold">{counters.open}</div></div>
-                <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">In Bearbeitung</div><div className="text-white text-xl font-bold">{counters.in_progress}</div></div>
-                <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Gelöst</div><div className="text-white text-xl font-bold">{counters.resolved}</div></div>
-              </div>
-            ) : error ? (
-              <div className="text-red-400 text-[0.9rem]">{error}</div>
-            ) : loadingList ? (
-              <div className="text-[#8a90ad]">Laden…</div>
-            ) : (
-              <div className="text-[#8a90ad]">Keine Daten verfügbar.</div>
-            )}
-          </div>
-
-          <form onSubmit={handleApplyFilters} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 space-y-3 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
-            <h2 className="text-white font-semibold">Filter</h2>
-            <div>
-              <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
-              <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40" placeholder="Ticketnummer, Nutzer, Betreff" />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Status</label>
-                <AstraSelectMenu
-                  value={status}
-                  onChange={(v) => setStatus(v as TicketStatus | '')}
-                  items={[
-                    { value: '', label: 'Auswählen' },
-                    { value: 'open', label: 'Offen' },
-                    { value: 'in_progress', label: 'Wird bearbeitet' },
-                    { value: 'resolved', label: 'Gelöst' },
-                  ]}
-                  aria-label="Status filtern"
-                />
-              </div>
-              <div>
-                <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Kategorie</label>
-                <AstraSelectMenu
-                  value={category}
-                  onChange={(v) => setCategory(v)}
-                  items={[{ value: '', label: 'Alle' }, ...SUPPORT_CATEGORIES.map((c) => ({ value: c, label: c }))]}
-                  aria-label="Kategorie filtern"
-                />
-              </div>
-              <div>
-                <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Priorität</label>
-                <AstraSelectMenu
-                  value={priorityFilter}
-                  onChange={(v) => setPriorityFilter(v as TicketPriority | '')}
-                  items={[
-                    { value: '', label: 'Alle' },
-                    { value: 'low', label: 'Niedrig' },
-                    { value: 'normal', label: 'Normal' },
-                    { value: 'high', label: 'Hoch' },
-                    { value: 'critical', label: 'Kritisch' },
-                  ]}
-                  aria-label="Priorität filtern"
-                />
-              </div>
-            </div>
-            <div className="flex items-center gap-3 pt-1">
-              <button className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]">Anwenden</button>
-              <button type="button" onClick={() => { setSearch(''); setStatus(''); setCategory(''); setPriorityFilter(''); }} className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[#171a2b] border-[#2a2f45] text-[#d6dbf0]">Zurücksetzen</button>
-            </div>
-          </form>
-        </div>
-
-        {/* Mittlere Spalte: Liste */}
-        <div className={cn('2xl:h-full 2xl:min-h-0 flex flex-col min-w-0', selected && 'hidden lg:flex')}>
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col 2xl:h-full 2xl:min-h-0">
-            <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
-              <h2 className="text-white font-semibold">Tickets</h2>
-              {loadingList && <span className="text-[0.8rem] text-[#8a90ad]">Laden…</span>}
-            </div>
-            <div className="p-3 space-y-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide min-w-0">
-              {tickets.map((t) => (
-                <button key={t.id} onClick={() => setSelected(t)} className={cn('w-full text-left p-3 rounded-xl border transition-colors', selected?.id === t.id ? 'border-astra-purple/40 bg-astra-purple/10 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.08)]' : 'border-[#2a2f45] bg-[#131625] hover:bg-[#171a2b] hover:border-astra-purple/40 hover:shadow-[0_0_0_1px_rgba(125,227,255,0.06)]')}>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[#d6dbf0] font-medium truncate">{t.subject}</p>
-                    <p className="text-[#9ca2bd] text-[0.78rem] truncate">{t.user_name} • {t.category}</p>
+      <>
+        <div className="mx-auto w-full max-w-[1800px] px-3 sm:px-5 lg:px-6 xl:px-8 2xl:px-10 pt-4 sm:pt-6 pb-8 lg:pb-6 grid grid-cols-1 gap-4 sm:gap-6 min-w-0 xl:min-h-0 xl:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.5fr)] 2xl:grid-cols-[minmax(280px,0.9fr)_minmax(280px,1fr)_minmax(380px,1.5fr)]">
+          {/* Linke Spalte: Kennzahlen + Filter */}
+          <div className={cn('space-y-5 min-w-0 2xl:overflow-y-auto 2xl:h-full scrollbar-hide 2xl:pr-1', selected && 'hidden 2xl:block')}>
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+              <h2 className="text-white font-semibold mb-3">Übersicht</h2>
+              {counters ? (
+                  <div className="grid grid-cols-2 gap-3 text-[0.95rem]">
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Gesamt</div><div className="text-white text-xl font-bold">{counters.total}</div></div>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Offen</div><div className="text-white text-xl font-bold">{counters.open}</div></div>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">In Bearbeitung</div><div className="text-white text-xl font-bold">{counters.in_progress}</div></div>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Gelöst</div><div className="text-white text-xl font-bold">{counters.resolved}</div></div>
                   </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className={cn('px-2 py-1 rounded-md text-[0.72rem] border',
-                      t.status === 'open' && 'border-[#35406a] bg-[#171e33] text-[#a5c0ff]',
-                      t.status === 'in_progress' && 'border-[#5b4cc8]/40 bg-astra-purple/10 text-[#c4b5fd]',
-                      t.status === 'resolved' && 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-                    )}>{STATUS_LABELS[t.status] ?? t.status}</span>
-                      <span className={cn('px-2 py-1 rounded-md text-[0.72rem] border',
-                        t.priority === 'low' && 'border-[#2f3a55] bg-[#0f162a] text-[#8aa2ff]',
-                        t.priority === 'normal' && 'border-[#2a2f45] bg-[#131625] text-[#cdd2ea]',
-                        t.priority === 'high' && 'border-amber-500/30 bg-amber-500/10 text-amber-400',
-                        t.priority === 'critical' && 'border-rose-500/30 bg-rose-500/10 text-rose-400'
-                      )}>{PRIORITY_LABELS[t.priority] ?? t.priority}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 text-[#8a90ad] text-[0.72rem] mt-1.5">
-                    <span>#{t.ticket_number}</span>
-                    <span>•</span>
-                    <span>Aktualisiert {new Date(t.updated_at).toLocaleString('de-DE')}</span>
-                  </div>
-                </button>
-              ))}
-              {tickets.length === 0 && (
-                <div className="text-center text-[#9ca2bd] py-6">Keine Tickets gefunden.</div>
+              ) : error ? (
+                  <div className="text-red-400 text-[0.9rem]">{error}</div>
+              ) : loadingList ? (
+                  <div className="text-[#8a90ad]">Laden…</div>
+              ) : (
+                  <div className="text-[#8a90ad]">Keine Daten verfügbar.</div>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Rechte Spalte: Detail/Antwort/Status */}
-        <div className={cn('2xl:h-full 2xl:min-h-0 flex flex-col min-w-0', !selected && 'hidden lg:flex')}>
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-h-[68vh] lg:h-full lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
-            {!selected ? (
-              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
-                <h3 className="text-[#d6dbf0] font-semibold text-[1.05rem] mb-2">Wähle ein Ticket aus</h3>
-                <p className="text-[#6b7194] text-[0.85rem] max-w-[280px] leading-relaxed">Klicke auf ein Ticket in der Liste, um die Details und den Nachrichtenverlauf anzuzeigen.</p>
+            <form onSubmit={handleApplyFilters} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 space-y-3 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+              <h2 className="text-white font-semibold">Filter</h2>
+              <div>
+                <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
+                <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40" placeholder="Ticketnummer, Nutzer, Betreff" />
               </div>
-            ) : (
-            <>
-            <div className="px-5 py-4 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 space-y-3">
-              <button
-                onClick={() => { setSelected(null); setDetail(null); }}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#1e2235] bg-transparent px-4 py-2 text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                Zurück zur Übersicht
-              </button>
-              <h2 className="text-white font-semibold">Details</h2>
-            </div>
-            {!detail ? (
-              <div className="p-5 text-[#8a90ad]">Laden…</div>
-            ) : (
-              <div className="flex flex-col flex-1 min-h-0">
-                <div className="p-5 space-y-4 shrink-0">
-                <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
-                  <div className="min-w-0">
-                    <p className="text-white font-semibold truncate">{detail.subject}</p>
-                    <p className="text-[#9ca2bd] text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name} • {detail.category}</p>
-                  </div>
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
-                    <AstraSelectMenu
-                      value={detail.priority}
-                      onChange={(v) => handleSetPriority(detail.id, v as TicketPriority)}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Status</label>
+                  <AstraSelectMenu
+                      value={status}
+                      onChange={(v) => setStatus(v as TicketStatus | '')}
                       items={[
+                        { value: '', label: 'Auswählen' },
+                        { value: 'open', label: 'Offen' },
+                        { value: 'in_progress', label: 'Wird bearbeitet' },
+                        { value: 'resolved', label: 'Gelöst' },
+                      ]}
+                      aria-label="Status filtern"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Kategorie</label>
+                  <AstraSelectMenu
+                      value={category}
+                      onChange={(v) => setCategory(v)}
+                      items={[{ value: '', label: 'Alle' }, ...SUPPORT_CATEGORIES.map((c) => ({ value: c, label: c }))]}
+                      aria-label="Kategorie filtern"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Priorität</label>
+                  <AstraSelectMenu
+                      value={priorityFilter}
+                      onChange={(v) => setPriorityFilter(v as TicketPriority | '')}
+                      items={[
+                        { value: '', label: 'Alle' },
                         { value: 'low', label: 'Niedrig' },
                         { value: 'normal', label: 'Normal' },
                         { value: 'high', label: 'Hoch' },
                         { value: 'critical', label: 'Kritisch' },
                       ]}
-                      aria-label="Priorität setzen"
-                      className="h-9 w-full sm:w-auto"
-                    />
-                    <AstraSelectMenu
-                      value={detail.status}
-                      onChange={(v) => handleSetStatus(detail.id, v as TicketStatus)}
-                      items={[
-                        { value: 'open', label: 'Offen' },
-                        { value: 'in_progress', label: 'In Bearbeitung' },
-                        { value: 'resolved', label: 'Gelöst' },
-                      ]}
-                      aria-label="Status setzen"
-                      className="h-9 w-full sm:w-auto"
-                    />
-                    <button onClick={() => { setDeleteError(null); setDeleteDialogOpen(true); }} disabled={deleting} className={cn('h-9 px-3 rounded-lg border text-[0.9rem] w-full sm:w-auto', deleting ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad]' : 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:translate-y-[-1px]')}>{deleting ? 'Lösche…' : 'Löschen'}</button>
-                  </div>
-                </div>
-
-                {/* Nutzerinfo */}
-                <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3">
-                  <div className="flex items-center justify-between">
-                    <div className="text-[#8a90ad] text-[0.85rem]">Nutzerprofil</div>
-                    {userInfo ? <div className="text-[0.8rem] text-[#9ca2bd]">ID {userInfo.user_id}</div> : <div className="text-[0.8rem] text-[#8a90ad]">Laden…</div>}
-                  </div>
-                  {userInfo && (
-                    <div className="mt-2 grid grid-cols-2 gap-2 text-[0.9rem]">
-                      <div className="col-span-2 flex items-center gap-3">
-                        {userInfo.avatar_url ? (
-                          <img src={userInfo.avatar_url} alt="Avatar" className="w-10 h-10 rounded-full border border-[#2a2f45]" />
-                        ) : (
-                          <div className="w-10 h-10 rounded-full border border-[#2a2f45] bg-[#131625]" />
-                        )}
-                        <div className="min-w-0">
-                          <div className="text-white font-medium truncate">{userInfo.display_name || userInfo.username || 'Unbekannt'}</div>
-                          <div className="text-[#8a90ad] text-[0.8rem] truncate">{userInfo.username || '—'}</div>
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[#8a90ad] text-[0.8rem]">Tickets gesamt</div>
-                        <div className="text-white">{userInfo.total_tickets}</div>
-                      </div>
-                      <div>
-                        <div className="text-[#8a90ad] text-[0.8rem]">Offen</div>
-                        <div className="text-white">{userInfo.open_tickets}</div>
-                      </div>
-                      <div>
-                        <div className="text-[#8a90ad] text-[0.8rem]">In Bearbeitung</div>
-                        <div className="text-white">{userInfo.in_progress_tickets}</div>
-                      </div>
-                      <div>
-                        <div className="text-[#8a90ad] text-[0.8rem]">Gelöst</div>
-                        <div className="text-white">{userInfo.resolved_tickets}</div>
-                      </div>
-                      <div className="col-span-2">
-                        <div className="text-[#8a90ad] text-[0.8rem]">Letzte Aktivität</div>
-                        <div className="text-white">{userInfo.last_support_activity ? new Date(userInfo.last_support_activity).toLocaleString('de-DE') : '—'}</div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Nutzerhistorie */}
-                <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3">
-                  <div className="text-[#8a90ad] text-[0.85rem] mb-2">Weitere Tickets des Nutzers</div>
-                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
-                    {!userHistory ? (
-                      <div className="text-[#8a90ad] text-[0.9rem]">Laden…</div>
-                    ) : userHistory.length === 0 ? (
-                      <div className="text-[#9ca2bd] text-[0.9rem]">Keine weiteren Tickets.</div>
-                    ) : (
-                      userHistory.map((h) => (
-                        <button key={h.id} onClick={() => setSelected({ ...selected!, id: h.id, ticket_number: h.ticket_number, user_id: selected!.user_id, user_name: selected!.user_name, subject: h.subject, category: h.category, status: h.status, priority: h.priority, created_at: h.created_at, updated_at: h.updated_at })} className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[#131625]">
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-[#d6dbf0] text-[0.9rem] truncate">{h.subject}</div>
-                              <div className="text-[#8a90ad] text-[0.75rem] truncate">#{h.ticket_number} • {h.category}</div>
-                            </div>
-                            <span className={cn('px-2 py-0.5 rounded-md text-[0.72rem] border',
-                              h.status === 'open' && 'border-[#35406a] bg-[#171e33] text-[#a5c0ff]',
-                              h.status === 'in_progress' && 'border-[#5b4cc8]/40 bg-astra-purple/10 text-[#c4b5fd]',
-                              h.status === 'resolved' && 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-                            )}>{STATUS_LABELS[h.status] ?? h.status}</span>
-                          </div>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </div>
-
-                </div>
-                <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
-                <div className="px-5 pb-[env(safe-area-inset-bottom)] pb-5 pt-2 shrink-0">
-                  {detail.status === 'resolved' ? (
-                    <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
-                  ) : (
-                    <form onSubmit={handleReply} className="space-y-2">
-                      <label className="block text-[0.82rem] text-[#8a90ad]">Antwort</label>
-                      <textarea
-                        value={reply}
-                        onChange={(e) => { if (e.target.value.length <= 8000) setReply(e.target.value); }}
-                        maxLength={8000}
-                        className="w-full min-h-24 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40"
-                        placeholder="Schreibe deine Nachricht…"
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) {
-                            e.preventDefault();
-                            if (reply.trim() && !sending) handleReply(e as unknown as React.FormEvent);
-                          }
-                        }}
-                      />
-                      <CharCounter current={reply.length} max={8000} warn={200} />
-                      <button disabled={sending || !reply.trim()} className={cn('inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
-                    </form>
-                  )}
+                      aria-label="Priorität filtern"
+                  />
                 </div>
               </div>
-            )}
-            </>
-            )}
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 pt-1">
+                <button className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]">Anwenden</button>
+                <button type="button" onClick={() => { setSearch(''); setStatus(''); setCategory(''); setPriorityFilter(''); }} className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[#171a2b] border-[#2a2f45] text-[#d6dbf0]">Zurücksetzen</button>
+              </div>
+            </form>
+          </div>
+
+          {/* Mittlere Spalte: Liste */}
+          <div className={cn('2xl:h-full 2xl:min-h-0 flex flex-col min-w-0', selected && 'hidden 2xl:flex')}>
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col 2xl:h-full 2xl:min-h-0">
+              <div className="px-4 sm:px-5 py-4 border-b border-[#212131] flex flex-wrap items-center justify-between gap-2 bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
+                <h2 className="text-white font-semibold">Tickets</h2>
+                {loadingList && <span className="text-[0.8rem] text-[#8a90ad]">Laden…</span>}
+              </div>
+              <div className="p-3 space-y-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide min-w-0">
+                {tickets.map((t) => (
+                    <button key={t.id} onClick={() => setSelected(t)} className={cn('w-full text-left p-3 rounded-xl border transition-colors', selected?.id === t.id ? 'border-astra-purple/40 bg-astra-purple/10 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.08)]' : 'border-[#2a2f45] bg-[#131625] hover:bg-[#171a2b] hover:border-astra-purple/40 hover:shadow-[0_0_0_1px_rgba(125,227,255,0.06)]')}>
+                      <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 sm:gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[#d6dbf0] font-medium truncate">{t.subject}</p>
+                          <p className="text-[#9ca2bd] text-[0.78rem] truncate">{t.user_name} • {t.category}</p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <span className={cn('px-2 py-1 rounded-md text-[0.72rem] border',
+                          t.status === 'open' && 'border-[#35406a] bg-[#171e33] text-[#a5c0ff]',
+                          t.status === 'in_progress' && 'border-[#5b4cc8]/40 bg-astra-purple/10 text-[#c4b5fd]',
+                          t.status === 'resolved' && 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+                      )}>{STATUS_LABELS[t.status] ?? t.status}</span>
+                          <span className={cn('px-2 py-1 rounded-md text-[0.72rem] border',
+                              t.priority === 'low' && 'border-[#2f3a55] bg-[#0f162a] text-[#8aa2ff]',
+                              t.priority === 'normal' && 'border-[#2a2f45] bg-[#131625] text-[#cdd2ea]',
+                              t.priority === 'high' && 'border-amber-500/30 bg-amber-500/10 text-amber-400',
+                              t.priority === 'critical' && 'border-rose-500/30 bg-rose-500/10 text-rose-400'
+                          )}>{PRIORITY_LABELS[t.priority] ?? t.priority}</span>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[#8a90ad] text-[0.72rem] mt-1.5">
+                        <span>#{t.ticket_number}</span>
+                        <span>•</span>
+                        <span>Aktualisiert {new Date(t.updated_at).toLocaleString('de-DE')}</span>
+                      </div>
+                    </button>
+                ))}
+                {tickets.length === 0 && (
+                    <div className="text-center text-[#9ca2bd] py-6">Keine Tickets gefunden.</div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Rechte Spalte: Detail/Antwort/Status */}
+          <div className={cn('2xl:h-full 2xl:min-h-0 flex flex-col min-w-0', !selected && 'hidden 2xl:flex')}>
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-h-[min(68vh,760px)] 2xl:h-full 2xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+              {!selected ? (
+                  <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                    <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
+                    <h3 className="text-[#d6dbf0] font-semibold text-[1.05rem] mb-2">Wähle ein Ticket aus</h3>
+                    <p className="text-[#6b7194] text-[0.85rem] max-w-[280px] leading-relaxed">Klicke auf ein Ticket in der Liste, um die Details und den Nachrichtenverlauf anzuzeigen.</p>
+                  </div>
+              ) : (
+                  <>
+                    <div className="px-4 sm:px-5 py-4 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 space-y-3">
+                      <button
+                          onClick={() => { setSelected(null); setDetail(null); }}
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#1e2235] bg-transparent px-4 py-2 text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                        Zurück zur Übersicht
+                      </button>
+                      <h2 className="text-white font-semibold">Details</h2>
+                    </div>
+                    {!detail ? (
+                        <div className="p-5 text-[#8a90ad]">Laden…</div>
+                    ) : (
+                        <div className="flex flex-col flex-1 min-h-0">
+                          <div className="p-4 sm:p-5 space-y-4 shrink-0 min-w-0">
+                            <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
+                              <div className="min-w-0">
+                                <p className="text-white font-semibold truncate">{detail.subject}</p>
+                                <p className="text-[#9ca2bd] text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name} • {detail.category}</p>
+                              </div>
+                              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                                <AstraSelectMenu
+                                    value={detail.priority}
+                                    onChange={(v) => handleSetPriority(detail.id, v as TicketPriority)}
+                                    items={[
+                                      { value: 'low', label: 'Niedrig' },
+                                      { value: 'normal', label: 'Normal' },
+                                      { value: 'high', label: 'Hoch' },
+                                      { value: 'critical', label: 'Kritisch' },
+                                    ]}
+                                    aria-label="Priorität setzen"
+                                    className="h-9 w-full sm:w-auto"
+                                />
+                                <AstraSelectMenu
+                                    value={detail.status}
+                                    onChange={(v) => handleSetStatus(detail.id, v as TicketStatus)}
+                                    items={[
+                                      { value: 'open', label: 'Offen' },
+                                      { value: 'in_progress', label: 'In Bearbeitung' },
+                                      { value: 'resolved', label: 'Gelöst' },
+                                    ]}
+                                    aria-label="Status setzen"
+                                    className="h-9 w-full sm:w-auto"
+                                />
+                                <button onClick={() => { setDeleteError(null); setDeleteDialogOpen(true); }} disabled={deleting} className={cn('h-9 px-3 rounded-lg border text-[0.9rem] w-full sm:w-auto', deleting ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad]' : 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:translate-y-[-1px]')}>{deleting ? 'Lösche…' : 'Löschen'}</button>
+                              </div>
+                            </div>
+
+                            {/* Nutzerinfo */}
+                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3">
+                              <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
+                                <div className="text-[#8a90ad] text-[0.85rem]">Nutzerprofil</div>
+                                {userInfo ? <div className="max-w-full break-all text-[0.75rem] text-[#9ca2bd]">ID {userInfo.user_id}</div> : <div className="text-[0.8rem] text-[#8a90ad]">Laden…</div>}
+                              </div>
+                              {userInfo && (
+                                  <div className="mt-2 grid grid-cols-2 gap-2 text-[0.9rem]">
+                                    <div className="col-span-2 flex items-center gap-3">
+                                      {userInfo.avatar_url ? (
+                                          <img src={userInfo.avatar_url} alt="Avatar" className="w-10 h-10 rounded-full border border-[#2a2f45]" />
+                                      ) : (
+                                          <div className="w-10 h-10 rounded-full border border-[#2a2f45] bg-[#131625]" />
+                                      )}
+                                      <div className="min-w-0">
+                                        <div className="text-white font-medium truncate">{userInfo.display_name || userInfo.username || 'Unbekannt'}</div>
+                                        <div className="text-[#8a90ad] text-[0.8rem] truncate">{userInfo.username || '—'}</div>
+                                      </div>
+                                    </div>
+                                    <div>
+                                      <div className="text-[#8a90ad] text-[0.8rem]">Tickets gesamt</div>
+                                      <div className="text-white">{userInfo.total_tickets}</div>
+                                    </div>
+                                    <div>
+                                      <div className="text-[#8a90ad] text-[0.8rem]">Offen</div>
+                                      <div className="text-white">{userInfo.open_tickets}</div>
+                                    </div>
+                                    <div>
+                                      <div className="text-[#8a90ad] text-[0.8rem]">In Bearbeitung</div>
+                                      <div className="text-white">{userInfo.in_progress_tickets}</div>
+                                    </div>
+                                    <div>
+                                      <div className="text-[#8a90ad] text-[0.8rem]">Gelöst</div>
+                                      <div className="text-white">{userInfo.resolved_tickets}</div>
+                                    </div>
+                                    <div className="col-span-2">
+                                      <div className="text-[#8a90ad] text-[0.8rem]">Letzte Aktivität</div>
+                                      <div className="text-white break-words">{userInfo.last_support_activity ? new Date(userInfo.last_support_activity).toLocaleString('de-DE') : '—'}</div>
+                                    </div>
+                                  </div>
+                              )}
+                            </div>
+
+                            {/* Nutzerhistorie */}
+                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3">
+                              <div className="text-[#8a90ad] text-[0.85rem] mb-2">Weitere Tickets des Nutzers</div>
+                              <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                                {!userHistory ? (
+                                    <div className="text-[#8a90ad] text-[0.9rem]">Laden…</div>
+                                ) : userHistory.length === 0 ? (
+                                    <div className="text-[#9ca2bd] text-[0.9rem]">Keine weiteren Tickets.</div>
+                                ) : (
+                                    userHistory.map((h) => (
+                                        <button key={h.id} onClick={() => setSelected({ ...selected!, id: h.id, ticket_number: h.ticket_number, user_id: selected!.user_id, user_name: selected!.user_name, subject: h.subject, category: h.category, status: h.status, priority: h.priority, created_at: h.created_at, updated_at: h.updated_at })} className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[#131625]">
+                                          <div className="flex items-center justify-between gap-2">
+                                            <div className="min-w-0">
+                                              <div className="text-[#d6dbf0] text-[0.9rem] truncate">{h.subject}</div>
+                                              <div className="text-[#8a90ad] text-[0.75rem] truncate">#{h.ticket_number} • {h.category}</div>
+                                            </div>
+                                            <span className={cn('px-2 py-0.5 rounded-md text-[0.72rem] border',
+                                                h.status === 'open' && 'border-[#35406a] bg-[#171e33] text-[#a5c0ff]',
+                                                h.status === 'in_progress' && 'border-[#5b4cc8]/40 bg-astra-purple/10 text-[#c4b5fd]',
+                                                h.status === 'resolved' && 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
+                                            )}>{STATUS_LABELS[h.status] ?? h.status}</span>
+                                          </div>
+                                        </button>
+                                    ))
+                                )}
+                              </div>
+                            </div>
+
+                          </div>
+                          <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
+                          <div className="px-4 sm:px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 shrink-0 min-w-0">
+                            {detail.status === 'resolved' ? (
+                                <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
+                            ) : (
+                                <form onSubmit={handleReply} className="space-y-2">
+                                  <label className="block text-[0.82rem] text-[#8a90ad]">Antwort</label>
+                                  <textarea
+                                      value={reply}
+                                      onChange={(e) => { if (e.target.value.length <= 8000) setReply(e.target.value); }}
+                                      maxLength={8000}
+                                      className="w-full min-h-24 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40"
+                                      placeholder="Schreibe deine Nachricht…"
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) {
+                                          e.preventDefault();
+                                          if (reply.trim() && !sending) handleReply(e as unknown as React.FormEvent);
+                                        }
+                                      }}
+                                  />
+                                  <CharCounter current={reply.length} max={8000} warn={200} />
+                                  <button disabled={sending || !reply.trim()} className={cn('inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
+                                </form>
+                            )}
+                          </div>
+                        </div>
+                    )}
+                  </>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-      <AstraConfirmDialog
-        open={deleteDialogOpen}
-        title="Ticket endgültig löschen?"
-        description={detail ? `Ticket #${detail.ticket_number} – ${detail.subject}` : undefined}
-        warning="Möchtest du dieses Ticket wirklich endgültig löschen? Das Ticket und alle zugehörigen Nachrichten werden dauerhaft entfernt. Dieser Vorgang kann nicht rückgängig gemacht werden."
-        confirmLabel="Endgültig löschen"
-        cancelLabel="Abbrechen"
-        loading={deleting}
-        error={deleteError}
-        onCancel={() => { if (!deleting) setDeleteDialogOpen(false); }}
-        onConfirm={confirmDelete}
-      />
-    </>
+        <AstraConfirmDialog
+            open={deleteDialogOpen}
+            title="Ticket endgültig löschen?"
+            description={detail ? `Ticket #${detail.ticket_number} – ${detail.subject}` : undefined}
+            warning="Möchtest du dieses Ticket wirklich endgültig löschen? Das Ticket und alle zugehörigen Nachrichten werden dauerhaft entfernt. Dieser Vorgang kann nicht rückgängig gemacht werden."
+            confirmLabel="Endgültig löschen"
+            cancelLabel="Abbrechen"
+            loading={deleting}
+            error={deleteError}
+            onCancel={() => { if (!deleting) setDeleteDialogOpen(false); }}
+            onConfirm={confirmDelete}
+        />
+      </>
   );
 };
 
 export default AdminTicketsPage;
+
