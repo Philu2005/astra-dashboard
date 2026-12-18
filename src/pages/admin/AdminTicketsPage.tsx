@@ -43,7 +43,6 @@ export const AdminTicketsPage: React.FC = () => {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Refs für Polling-Cleanup
   const listPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -194,13 +193,9 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Linke Spalte: Kennzahlen + Filter */}
-          <div className={cn(
-              "space-y-5 px-4 sm:px-0 lg:px-0 lg:block xl:block",
-              selected && "hidden lg:block" // Auf Mobile: Verstecke Filter, wenn Ticket ausgewählt ist
-          )}>
+          <div className="space-y-5 px-4 sm:px-0 lg:px-0">
             <div className={cn(
-                "rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]",
-                "hidden lg:block" // Auf kleinen Schirmen verstecken wir die Übersicht standardmäßig, da sie Platz frisst
+                "rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]"
             )}>
               <h2 className="text-white font-semibold mb-3">Übersicht</h2>
               {counters ? (
@@ -220,18 +215,9 @@ export const AdminTicketsPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleApplyFilters} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 space-y-3 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
-              <div className="flex items-center justify-between lg:block">
-                <h2 className="text-white font-semibold">Filter</h2>
-                <button
-                    type="button"
-                    onClick={() => setShowMobileFilters(!showMobileFilters)}
-                    className="lg:hidden text-[#8a90ad] text-sm hover:text-white transition-colors"
-                >
-                  {showMobileFilters ? 'Einklappen' : 'Ausklappen'}
-                </button>
-              </div>
+              <h2 className="text-white font-semibold">Filter</h2>
 
-              <div className={cn("space-y-3", !showMobileFilters && "hidden lg:block")}>
+              <div className="space-y-3">
                 <div>
                   <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
                   <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40" placeholder="Ticketnummer, Nutzer, Betreff" />
@@ -285,10 +271,7 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Mittlere Spalte: Liste */}
-          <div className={cn(
-              "flex flex-col min-w-0 px-4 sm:px-0 lg:px-0",
-              selected && "hidden lg:flex" // Auf Mobile: Verstecke Liste, wenn Ticket ausgewählt ist
-          )}>
+          <div className="flex flex-col min-w-0 px-4 sm:px-0 lg:px-0">
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col h-[500px] lg:h-[calc(100dvh-10rem)] overflow-hidden">
               <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
                 <h2 className="text-white font-semibold">Tickets</h2>
@@ -337,7 +320,7 @@ export const AdminTicketsPage: React.FC = () => {
           )}>
             <div className={cn(
                 "w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end bg-[#131625] flex flex-col shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden",
-                "h-[calc(100dvh-12rem)] min-h-[480px] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px]",
+                "min-h-[600px] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px]",
                 "rounded-2xl border border-[#2a2f45]"
             )}>
               {!selected ? (

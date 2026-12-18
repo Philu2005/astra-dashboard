@@ -215,7 +215,7 @@ export const SupportPage: React.FC = () => {
 
           <div className="grid min-w-0 grid-cols-1 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,3fr)_minmax(0,1.4fr)] gap-6">
             {/* Linke Spalte: eigene Tickets */}
-            <div className={cn(selected && "hidden xl:block")}>
+            <div>
               {/* Aktive Tickets */}
               <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)]">
@@ -348,7 +348,7 @@ export const SupportPage: React.FC = () => {
                     </form>
                   </div>
               ) : (
-                  <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[calc(100dvh-12rem)] min-h-[480px] xl:h-[min(820px,max(680px,calc(100dvh-8rem)))] xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+                  <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-h-[600px] xl:h-[min(820px,max(680px,calc(100dvh-8rem)))] xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
                     <div className="px-5 pt-5 pb-2 shrink-0 space-y-3">
                       <button
                           onClick={() => setSelected(null)}
