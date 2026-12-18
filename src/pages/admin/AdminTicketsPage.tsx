@@ -282,7 +282,7 @@ export const AdminTicketsPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
           <div className="flex flex-col min-w-0 self-start">
-            <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[760px] xl:h-[min(860px,calc(100dvh-5rem))] xl:min-h-[680px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+            <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[760px] xl:h-[min(900px,calc(100dvh-5rem))] xl:min-h-[680px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
