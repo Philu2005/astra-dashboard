@@ -198,9 +198,9 @@ export const SupportPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] xl:grid-cols-[3fr_1.4fr] gap-6 flex-1 min-h-0 lg:grid-rows-[1fr]">
+        <div className="grid grid-cols-1 xl:grid-cols-[2.2fr_1fr] 2xl:grid-cols-[3fr_1.4fr] gap-6 flex-1 min-h-0 xl:grid-rows-[1fr]">
           {/* Linke Spalte: eigene Tickets */}
-          <div className="lg:h-full lg:min-h-0 lg:overflow-y-auto scrollbar-hide">
+          <div className="xl:h-full xl:min-h-0 xl:overflow-y-auto scrollbar-hide">
             {/* Aktive Tickets */}
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)]">
@@ -265,8 +265,7 @@ export const SupportPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail oder Formular */}
           {/* Auf Mobile darf keine feste Mindestbreite ein horizontales Scrollen erzwingen. */}
-          <div className="min-w-0 sm:min-w-[360px] lg:h-full lg:min-h-0 flex flex-col">
-            {/* Mobile: Chat-Container braucht feste Höhe damit Scroll funktioniert */}
+          <div className="min-w-0 xl:h-full xl:min-h-0 flex flex-col overflow-hidden">
             {!selected ? (
               <div ref={formRef} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <h2 className="text-white font-semibold mb-1">Neues Ticket</h2>
@@ -335,7 +334,7 @@ export const SupportPage: React.FC = () => {
                 </form>
               </div>
             ) : (
-              <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 min-h-[400px] max-h-[80dvh] lg:max-h-none lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+              <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 min-h-[400px] max-h-[80dvh] xl:max-h-none xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
                 <div className="px-5 pt-5 pb-2 shrink-0 space-y-3">
                   <button
                     onClick={() => setSelected(null)}
