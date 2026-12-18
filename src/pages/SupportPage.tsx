@@ -175,7 +175,7 @@ export const SupportPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-10 lg:pb-6 2xl:max-w-[1680px] h-full flex flex-col min-h-0">
+      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6 pb-10 lg:pb-6 2xl:max-w-[1680px] 2xl:h-full flex flex-col min-h-0">
         {/* Hero / Header */}
         <div className="mb-6 rounded-2xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] shrink-0">
           <div className="relative px-6 py-6 md:px-8 md:py-7">
@@ -198,9 +198,9 @@ export const SupportPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] xl:grid-cols-[3fr_1.4fr] gap-6 flex-1 min-h-0 lg:grid-rows-[1fr]">
+        <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] xl:grid-cols-[3fr_1.4fr] gap-6 flex-1 min-h-0 2xl:grid-rows-[1fr]">
           {/* Linke Spalte: eigene Tickets */}
-          <div className={cn('lg:h-full lg:min-h-0 lg:overflow-y-auto scrollbar-hide min-w-0', selected && 'hidden lg:block')}>
+          <div className={cn('lg:min-h-0 min-w-0 2xl:h-full 2xl:overflow-y-auto scrollbar-hide 2xl:pr-1', selected && 'hidden lg:block')}>
             {/* Aktive Tickets */}
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)]">
@@ -265,7 +265,7 @@ export const SupportPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail oder Formular */}
           {/* Auf Mobile darf keine feste Mindestbreite ein horizontales Scrollen erzwingen. */}
-          <div className={cn('min-w-0 sm:min-w-[360px] lg:h-full lg:min-h-0 flex flex-col', !selected && 'hidden lg:flex')}>
+          <div className={cn('min-w-0 sm:min-w-[360px] 2xl:h-full 2xl:min-h-0 flex flex-col', !selected && 'hidden lg:flex')}>
             {!selected ? (
               <div ref={formRef} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <h2 className="text-white font-semibold mb-1">Neues Ticket</h2>
