@@ -84,12 +84,24 @@ export const AdminTicketsPage: React.FC = () => {
     if (found) {
       if (!selected || selected.id !== found.id) {
         setSelected(found);
+        // Scroll to detail on mobile
+        if (window.innerWidth < 1024) {
+          setTimeout(() => {
+            document.getElementById('ticket-detail')?.scrollIntoView({ behavior: 'smooth' });
+          }, 100);
+        }
       }
     }
   }, [tickets, searchParams, selected]);
 
   useEffect(() => {
     if (!selected) { setDetail(null); return; }
+    
+    // Scroll to detail on mobile when manually selecting
+    if (window.innerWidth < 1024) {
+      document.getElementById('ticket-detail')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
     let mounted = true;
     supportApi.getTicket(selected.id)
         .then((d) => { if (mounted) setDetail(d); })
@@ -185,29 +197,19 @@ export const AdminTicketsPage: React.FC = () => {
             "mx-auto w-full min-w-0 py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6",
             "lg:grid lg:items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]",
             "xl:grid-cols-[280px_minmax(0,1fr)_minmax(0,1.6fr)]",
-            "2xl:grid-cols-[320px_minmax(0,1.2fr)_minmax(0,2fr)]",
-            selected && "max-lg:pb-0" // Auf Mobilgeräten kein Padding unten, wenn Ticket offen (wegen Fullscreen-Feeling)
+            "2xl:grid-cols-[320px_minmax(0,1.2fr)_minmax(0,2fr)]"
         )}>
-          {/* Mobile Filter Toggle */}
+          {/* Mobile Header */}
           <div className="lg:hidden flex items-center justify-between px-4 sm:px-0">
             <h1 className="text-xl font-bold text-white">Support Tickets</h1>
-            {!selected && (
-                <button
-                    onClick={() => setShowMobileFilters(!showMobileFilters)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#2a2f45] bg-[#131625] px-4 py-2 text-sm font-medium text-[#d6dbf0] transition-all hover:bg-[#171a2b]"
-                >
-                  {showMobileFilters ? 'Filter schließen' : 'Filter anzeigen'}
-                </button>
-            )}
           </div>
 
           {/* Linke Spalte: Kennzahlen + Filter */}
-          <div className={cn(
-              "space-y-5 hidden xl:block",
-              selected && "max-xl:hidden",
-              showMobileFilters && !selected && "block lg:hidden"
-          )}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+          <div className="space-y-5 px-4 sm:px-0 lg:px-0 lg:block xl:block">
+            <div className={cn(
+                "rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]",
+                "hidden lg:block" // Auf kleinen Schirmen verstecken wir die Übersicht standardmäßig, da sie Platz frisst
+            )}>
               <h2 className="text-white font-semibold mb-3">Übersicht</h2>
               {counters ? (
                   <div className="grid grid-cols-2 gap-3 text-[0.95rem]">
@@ -226,61 +228,73 @@ export const AdminTicketsPage: React.FC = () => {
             </div>
 
             <form onSubmit={handleApplyFilters} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 space-y-3 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
-              <h2 className="text-white font-semibold">Filter</h2>
-              <div>
-                <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
-                <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40" placeholder="Ticketnummer, Nutzer, Betreff" />
+              <div className="flex items-center justify-between lg:block">
+                <h2 className="text-white font-semibold">Filter</h2>
+                <button
+                    type="button"
+                    onClick={() => setShowMobileFilters(!showMobileFilters)}
+                    className="lg:hidden text-[#8a90ad] text-sm hover:text-white transition-colors"
+                >
+                  {showMobileFilters ? 'Einklappen' : 'Ausklappen'}
+                </button>
               </div>
-              <div className="grid grid-cols-1 gap-3">
+
+              <div className={cn("space-y-3", !showMobileFilters && "hidden lg:block")}>
                 <div>
-                  <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Status</label>
-                  <AstraSelectMenu
-                      value={status}
-                      onChange={(v) => setStatus(v as TicketStatus | '')}
-                      items={[
-                        { value: '', label: 'Auswählen' },
-                        { value: 'open', label: 'Offen' },
-                        { value: 'in_progress', label: 'Wird bearbeitet' },
-                        { value: 'resolved', label: 'Gelöst' },
-                      ]}
-                      aria-label="Status filtern"
-                  />
+                  <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
+                  <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40" placeholder="Ticketnummer, Nutzer, Betreff" />
                 </div>
-                <div>
-                  <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Kategorie</label>
-                  <AstraSelectMenu
-                      value={category}
-                      onChange={(v) => setCategory(v)}
-                      items={[{ value: '', label: 'Alle' }, ...SUPPORT_CATEGORIES.map((c) => ({ value: c, label: c }))]}
-                      aria-label="Kategorie filtern"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                  <div>
+                    <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Status</label>
+                    <AstraSelectMenu
+                        value={status}
+                        onChange={(v) => setStatus(v as TicketStatus | '')}
+                        items={[
+                          { value: '', label: 'Auswählen' },
+                          { value: 'open', label: 'Offen' },
+                          { value: 'in_progress', label: 'Wird bearbeitet' },
+                          { value: 'resolved', label: 'Gelöst' },
+                        ]}
+                        aria-label="Status filtern"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Kategorie</label>
+                    <AstraSelectMenu
+                        value={category}
+                        onChange={(v) => setCategory(v)}
+                        items={[{ value: '', label: 'Alle' }, ...SUPPORT_CATEGORIES.map((c) => ({ value: c, label: c }))]}
+                        aria-label="Kategorie filtern"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 lg:col-span-1">
+                    <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Priorität</label>
+                    <AstraSelectMenu
+                        value={priorityFilter}
+                        onChange={(v) => setPriorityFilter(v as TicketPriority | '')}
+                        items={[
+                          { value: '', label: 'Alle' },
+                          { value: 'low', label: 'Niedrig' },
+                          { value: 'normal', label: 'Normal' },
+                          { value: 'high', label: 'Hoch' },
+                          { value: 'critical', label: 'Kritisch' },
+                        ]}
+                        aria-label="Priorität filtern"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Priorität</label>
-                  <AstraSelectMenu
-                      value={priorityFilter}
-                      onChange={(v) => setPriorityFilter(v as TicketPriority | '')}
-                      items={[
-                        { value: '', label: 'Alle' },
-                        { value: 'low', label: 'Niedrig' },
-                        { value: 'normal', label: 'Normal' },
-                        { value: 'high', label: 'Hoch' },
-                        { value: 'critical', label: 'Kritisch' },
-                      ]}
-                      aria-label="Priorität filtern"
-                  />
+                <div className="flex items-center gap-3 pt-1">
+                  <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]">Anwenden</button>
+                  <button type="button" onClick={() => { setSearch(''); setStatus(''); setCategory(''); setPriorityFilter(''); }} className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[#171a2b] border-[#2a2f45] text-[#d6dbf0]">Zurücksetzen</button>
                 </div>
-              </div>
-              <div className="flex items-center gap-3 pt-1">
-                <button type="submit" onClick={() => setShowMobileFilters(false)} className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]">Anwenden</button>
-                <button type="button" onClick={() => { setSearch(''); setStatus(''); setCategory(''); setPriorityFilter(''); }} className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[#171a2b] border-[#2a2f45] text-[#d6dbf0]">Zurücksetzen</button>
               </div>
             </form>
           </div>
 
           {/* Mittlere Spalte: Liste */}
-          <div className={cn("flex flex-col min-w-0", selected && "max-lg:hidden")}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col lg:max-h-[calc(100dvh-10rem)] overflow-hidden">
+          <div className="flex flex-col min-w-0 px-4 sm:px-0 lg:px-0">
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col h-[500px] lg:h-[calc(100dvh-10rem)] overflow-hidden">
               <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
                 <h2 className="text-white font-semibold">Tickets</h2>
                 {loadingList && <span className="text-[0.8rem] text-[#8a90ad]">Laden…</span>}
@@ -322,8 +336,8 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
-          <div className={cn("flex flex-col min-w-0 self-start", !selected && "max-lg:hidden")}>
-            <div className="w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[500px] sm:min-h-[780px] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div id="ticket-detail" className="flex flex-col min-w-0 self-start px-4 sm:px-0 lg:px-0 w-full">
+            <div className="w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[600px] sm:h-[780px] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -352,7 +366,7 @@ export const AdminTicketsPage: React.FC = () => {
                                 <p className="text-white font-semibold truncate">{detail.subject}</p>
                                 <p className="text-[#9ca2bd] text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name} • {detail.category}</p>
                               </div>
-                              <div className="flex items-center gap-2 w-full md:w-auto">
+                              <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-hide">
                                 <AstraSelectMenu
                                     value={detail.priority}
                                     onChange={(v) => handleSetPriority(detail.id, v as TicketPriority)}
@@ -363,7 +377,7 @@ export const AdminTicketsPage: React.FC = () => {
                                       { value: 'critical', label: 'Kritisch' },
                                     ]}
                                     aria-label="Priorität setzen"
-                                    className="h-9 flex-1 sm:flex-none sm:min-w-[120px]"
+                                    className="h-9 flex-1 min-w-[110px] sm:flex-none sm:min-w-[120px]"
                                 />
                                 <AstraSelectMenu
                                     value={detail.status}
@@ -374,7 +388,7 @@ export const AdminTicketsPage: React.FC = () => {
                                       { value: 'resolved', label: 'Gelöst' },
                                     ]}
                                     aria-label="Status setzen"
-                                    className="h-9 flex-1 sm:flex-none sm:min-w-[140px]"
+                                    className="h-9 flex-1 min-w-[130px] sm:flex-none sm:min-w-[140px]"
                                 />
                                 <button onClick={() => { setDeleteError(null); setDeleteDialogOpen(true); }} disabled={deleting} className={cn('h-9 px-3 rounded-lg border text-[0.9rem] shrink-0 sm:flex-none', deleting ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad]' : 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:translate-y-[-1px]')}>{deleting ? 'Lösche…' : 'Löschen'}</button>
                               </div>
