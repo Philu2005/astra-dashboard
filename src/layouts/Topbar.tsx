@@ -15,7 +15,7 @@ const DiscordIcon = () => (
 );
 
 export const Topbar = () => {
-  const { user, logout } = useAuth();
+  const { user, logout, authenticated } = useAuth();
   const { openSettings } = useConsent();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -64,7 +64,7 @@ export const Topbar = () => {
         <span className="sm:hidden">Invite</span>
       </a>
 
-      <NotificationsBell />
+      {authenticated && <NotificationsBell />}
 
       {/* User Profile */}
       <div

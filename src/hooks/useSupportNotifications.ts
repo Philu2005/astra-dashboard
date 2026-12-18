@@ -36,6 +36,13 @@ function isSupportReplyForUser(msg: TicketMessage, currentUserId: string | null)
 function toNotification(currentUserId: string, ticket: TicketDetail, msg: TicketMessage): SupportReplyNotification {
   const title = 'Neue Antwort im Support-Thread';
   const preview = msg.message.length > 140 ? `${msg.message.slice(0, 140)}…` : msg.message;
+  
+  // Bestimme Ziel-Pfad basierend auf Admin-Status (Admin-ID-Check analog zu AdminTicketsPage)
+  const ADMIN_ID = '789555434201677824';
+  const isAdmin = currentUserId === ADMIN_ID;
+  const baseUrl = isAdmin ? '/dashboard/tickets' : '/support';
+  const href = `${baseUrl}?ticket=${ticket.id}`;
+
   return {
     id: `${ticket.id}-${msg.id}`,
     type: 'support-reply',
@@ -43,7 +50,7 @@ function toNotification(currentUserId: string, ticket: TicketDetail, msg: Ticket
     userId: currentUserId,
     title,
     message: preview,
-    link: { label: 'Thread öffnen', href: `/support/tickets/${ticket.id}` },
+    link: { label: 'Thread öffnen', href },
     source: 'support',
     createdAt: msg.created_at,
     readAt: null,
