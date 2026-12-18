@@ -335,7 +335,7 @@ export const SupportPage: React.FC = () => {
                     </form>
                   </div>
               ) : (
-                  <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 min-h-[min(68vh,720px)] xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+                  <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 h-[72vh] lg:h-[78vh] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                     <div className="px-4 sm:px-5 pt-4 sm:pt-5 pb-2 shrink-0 space-y-3 min-w-0">
                       <button
                           onClick={() => setSelected(null)}
