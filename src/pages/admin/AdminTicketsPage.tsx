@@ -166,9 +166,9 @@ export const AdminTicketsPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6 lg:h-full lg:grid lg:grid-cols-[320px_1fr_1.6fr] xl:grid-cols-[340px_1.1fr_1.8fr] 2xl:grid-cols-[360px_1.2fr_2fr] lg:grid-rows-[1fr] lg:min-h-0">
-        {/* Linke Spalte: Kennzahlen + Filter */}
-        <div className="space-y-5 lg:overflow-y-auto lg:h-full scrollbar-hide">
+      <div className="mx-auto py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6 lg:h-full lg:grid lg:grid-cols-[1fr_1.4fr] xl:grid-cols-[280px_1fr_1.6fr] 2xl:grid-cols-[320px_1.2fr_2fr] lg:grid-rows-[1fr] lg:min-h-0">
+        {/* Linke Spalte: Kennzahlen + Filter – auf lg (1024-1279px) ausgeblendet, ab xl sichtbar */}
+        <div className="space-y-5 hidden xl:block xl:overflow-y-auto xl:h-full scrollbar-hide">
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
             <h2 className="text-white font-semibold mb-3">Übersicht</h2>
             {counters ? (
@@ -193,7 +193,7 @@ export const AdminTicketsPage: React.FC = () => {
               <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
               <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40" placeholder="Ticketnummer, Nutzer, Betreff" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3">
               <div>
                 <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Status</label>
                 <AstraSelectMenu
@@ -241,7 +241,7 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Mittlere Spalte: Liste */}
-        <div className="min-h-[300px] lg:h-full lg:min-h-0 flex flex-col min-w-0">
+        <div className="min-h-[300px] lg:h-full lg:min-h-0 flex flex-col min-w-0 overflow-hidden">
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col lg:h-full lg:min-h-0">
             <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
               <h2 className="text-white font-semibold">Tickets</h2>
@@ -284,8 +284,8 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Rechte Spalte: Detail/Antwort/Status */}
-        <div className="min-h-[400px] max-h-[80dvh] lg:max-h-none lg:h-full lg:min-h-0 flex flex-col min-w-0">
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col lg:h-full lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+        <div className="min-h-[400px] max-h-[80dvh] lg:max-h-none lg:h-full lg:min-h-0 flex flex-col min-w-0 overflow-hidden">
+          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-full min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
             {!selected ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                 <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -308,7 +308,7 @@ export const AdminTicketsPage: React.FC = () => {
               <div className="p-5 text-[#8a90ad]">Laden…</div>
             ) : (
               <div className="flex flex-col flex-1 min-h-0">
-                <div className="p-5 space-y-4 shrink-0">
+                <div className="p-5 space-y-4 shrink-0 overflow-x-hidden overflow-y-auto max-h-[40%] scrollbar-hide">
                 <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
                   <div className="min-w-0">
                     <p className="text-white font-semibold truncate">{detail.subject}</p>
@@ -414,7 +414,9 @@ export const AdminTicketsPage: React.FC = () => {
                 </div>
 
                 </div>
+                <div className="flex-1 min-h-0">
                 <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
+                </div>
                 <div className="px-5 pb-5 pt-2 shrink-0" style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
                   {detail.status === 'resolved' ? (
                     <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
