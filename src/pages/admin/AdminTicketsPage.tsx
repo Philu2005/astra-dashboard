@@ -205,7 +205,10 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Linke Spalte: Kennzahlen + Filter */}
-          <div className="space-y-5 px-4 sm:px-0 lg:px-0 lg:block xl:block">
+          <div className={cn(
+              "space-y-5 px-4 sm:px-0 lg:px-0 lg:block xl:block",
+              selected && "hidden lg:block" // Auf Mobile: Verstecke Filter, wenn Ticket ausgewählt ist
+          )}>
             <div className={cn(
                 "rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]",
                 "hidden lg:block" // Auf kleinen Schirmen verstecken wir die Übersicht standardmäßig, da sie Platz frisst
@@ -293,7 +296,10 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Mittlere Spalte: Liste */}
-          <div className="flex flex-col min-w-0 px-4 sm:px-0 lg:px-0">
+          <div className={cn(
+              "flex flex-col min-w-0 px-4 sm:px-0 lg:px-0",
+              selected && "hidden lg:flex" // Auf Mobile: Verstecke Liste, wenn Ticket ausgewählt ist
+          )}>
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col h-[500px] lg:h-[calc(100dvh-10rem)] overflow-hidden">
               <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
                 <h2 className="text-white font-semibold">Tickets</h2>
@@ -336,8 +342,11 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
-          <div id="ticket-detail" className="flex flex-col min-w-0 self-start px-4 sm:px-0 lg:px-0 w-full">
-            <div className="w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[600px] sm:h-[780px] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div id="ticket-detail" className={cn(
+              "flex flex-col min-w-0 self-start px-4 sm:px-0 lg:px-0 w-full",
+              !selected && "hidden lg:flex" // Auf Mobile: Verstecke Details, wenn kein Ticket ausgewählt ist
+          )}>
+            <div className="w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[calc(100dvh-12rem)] sm:h-[calc(100dvh-10rem)] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -346,27 +355,28 @@ export const AdminTicketsPage: React.FC = () => {
                   </div>
               ) : (
                   <>
-                    <div className="px-5 py-4 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 space-y-3">
+                    <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 flex items-center justify-between gap-4">
                       <button
                           onClick={() => { setSelected(null); setDetail(null); }}
-                          className="inline-flex items-center gap-2 rounded-xl border border-[#1e2235] bg-transparent px-4 py-2 text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#1e2235] bg-transparent px-3 py-1.5 sm:px-4 sm:py-2 text-[0.8rem] sm:text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
                       >
                         <ArrowLeft className="h-4 w-4" />
-                        Zurück zur Übersicht
+                        <span className="hidden xs:inline">Zurück</span>
+                        <span className="inline xs:hidden">Zurück</span>
                       </button>
-                      <h2 className="text-white font-semibold">Details</h2>
+                      <h2 className="text-white font-semibold text-sm sm:text-base">Ticket Details</h2>
                     </div>
                     {!detail ? (
                         <div className="p-5 text-[#8a90ad]">Laden…</div>
                     ) : (
                         <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                          <div className="px-5 pt-4 pb-2 space-y-3 shrink-0 border-b border-[#212131]">
-                            <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
-                              <div className="min-w-0">
-                                <p className="text-white font-semibold truncate">{detail.subject}</p>
-                                <p className="text-[#9ca2bd] text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name} • {detail.category}</p>
+                          <div className="px-4 sm:px-5 pt-3 sm:pt-4 pb-2 space-y-3 shrink-0 border-b border-[#212131]">
+                            <div className="flex items-center justify-between gap-3 flex-wrap md:flex-nowrap">
+                              <div className="min-w-0 flex-1">
+                                <p className="text-white font-semibold truncate text-sm sm:text-base">{detail.subject}</p>
+                                <p className="text-[#9ca2bd] text-[0.75rem] sm:text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name}</p>
                               </div>
-                              <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-hide">
+                              <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-hide shrink-0">
                                 <AstraSelectMenu
                                     value={detail.priority}
                                     onChange={(v) => handleSetPriority(detail.id, v as TicketPriority)}
@@ -395,14 +405,14 @@ export const AdminTicketsPage: React.FC = () => {
                             </div>
 
                             {/* Nutzerinfo */}
-                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden">
+                            <div className={cn("rounded-xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden", !showUserInfo && "mb-1")}>
                               <button
                                   onClick={() => setShowUserInfo(!showUserInfo)}
-                                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#131625] transition-colors"
+                                  className="w-full px-3 py-1.5 sm:py-2 flex items-center justify-between hover:bg-[#131625] transition-colors"
                               >
-                                <div className="text-[#8a90ad] text-[0.85rem] font-medium">Nutzerprofil</div>
+                                <div className="text-[#8a90ad] text-[0.75rem] sm:text-[0.85rem] font-medium">Nutzerprofil</div>
                                 <div className="flex items-center gap-2">
-                                  {userInfo && <div className="text-[0.8rem] text-[#9ca2bd]">ID {userInfo.user_id}</div>}
+                                  {userInfo && <div className="text-[0.7rem] sm:text-[0.8rem] text-[#9ca2bd]">ID {userInfo.user_id}</div>}
                                   <span className={cn("text-[#8a90ad] transition-transform duration-200", showUserInfo && "rotate-180")}>
                                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                                       <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -464,17 +474,20 @@ export const AdminTicketsPage: React.FC = () => {
                                 onScrolledToBottom={() => setJustSent(false)}
                             />
                           </div>
-                          <div className="px-4 sm:px-5 pb-4 pt-2 shrink-0" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+                          <div className="px-4 sm:px-5 pb-3 sm:pb-4 pt-2 shrink-0" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
                             {detail.status === 'resolved' ? (
-                                <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
+                                <div className="text-[#9ca2bd] text-[0.85rem] sm:text-[0.9rem] py-2">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
                             ) : (
                                 <form onSubmit={handleReply} className="space-y-1.5">
-                                  <label className="block text-[0.82rem] text-[#8a90ad]">Antwort</label>
+                                  <div className="flex items-center justify-between">
+                                    <label className="block text-[0.75rem] sm:text-[0.82rem] text-[#8a90ad]">Antwort</label>
+                                    <CharCounter current={reply.length} max={8000} warn={200} className="text-[0.7rem]" />
+                                  </div>
                                   <textarea
                                       value={reply}
                                       onChange={(e) => { if (e.target.value.length <= 8000) setReply(e.target.value); }}
                                       maxLength={8000}
-                                      className="w-full min-h-20 max-h-32 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40 resize-y"
+                                      className="w-full min-h-[60px] sm:min-h-20 max-h-32 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40 resize-none sm:resize-y text-sm sm:text-base"
                                       placeholder="Schreibe deine Nachricht…"
                                       onKeyDown={(e) => {
                                         if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) {
@@ -483,8 +496,7 @@ export const AdminTicketsPage: React.FC = () => {
                                         }
                                       }}
                                   />
-                                  <CharCounter current={reply.length} max={8000} warn={200} />
-                                  <button disabled={sending || !reply.trim()} className={cn('inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
+                                  <button disabled={sending || !reply.trim()} className={cn('w-full sm:w-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 text-sm sm:text-base', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
                                 </form>
                             )}
                           </div>
