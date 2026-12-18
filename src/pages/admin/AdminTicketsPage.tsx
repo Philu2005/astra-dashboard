@@ -173,15 +173,15 @@ export const AdminTicketsPage: React.FC = () => {
                 : "xl:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.5fr)] 2xl:h-[calc(100dvh-10.5rem)] 2xl:min-h-0 2xl:overflow-hidden 2xl:grid-cols-[minmax(280px,0.9fr)_minmax(280px,1fr)_minmax(380px,1.5fr)]"
         )}>
           {/* Linke Spalte: Kennzahlen + Filter */}
-          <div className={cn('space-y-5 min-w-0 2xl:min-h-0 2xl:overflow-y-auto 2xl:overscroll-contain scrollbar-hide 2xl:pr-1', selected && 'hidden 2xl:block')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
-              <h2 className="text-white font-semibold mb-3">Übersicht</h2>
+          <div className={cn('space-y-4 min-w-0 2xl:h-full 2xl:min-h-0 2xl:overflow-y-auto 2xl:overscroll-contain 2xl:pr-2', selected && 'hidden 2xl:block')}>
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-4 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+              <h2 className="text-white font-semibold mb-2">Übersicht</h2>
               {counters ? (
-                  <div className="grid grid-cols-2 gap-3 text-[0.95rem]">
-                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Gesamt</div><div className="text-white text-xl font-bold">{counters.total}</div></div>
-                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Offen</div><div className="text-white text-xl font-bold">{counters.open}</div></div>
-                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">In Bearbeitung</div><div className="text-white text-xl font-bold">{counters.in_progress}</div></div>
-                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad]">Gelöst</div><div className="text-white text-xl font-bold">{counters.resolved}</div></div>
+                  <div className="grid grid-cols-2 gap-2 text-[0.9rem]">
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad] text-sm whitespace-nowrap">Gesamt</div><div className="text-white text-xl font-bold">{counters.total}</div></div>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad] text-sm whitespace-nowrap">Offen</div><div className="text-white text-xl font-bold">{counters.open}</div></div>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad] text-xs sm:text-sm whitespace-nowrap">In Bearbeitung</div><div className="text-white text-xl font-bold">{counters.in_progress}</div></div>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.06)]"><div className="text-[#8a90ad] text-sm whitespace-nowrap">Gelöst</div><div className="text-white text-xl font-bold">{counters.resolved}</div></div>
                   </div>
               ) : error ? (
                   <div className="text-red-400 text-[0.9rem]">{error}</div>
@@ -192,7 +192,7 @@ export const AdminTicketsPage: React.FC = () => {
               )}
             </div>
 
-            <form onSubmit={handleApplyFilters} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 space-y-3 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+            <form onSubmit={handleApplyFilters} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-4 space-y-2.5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <h2 className="text-white font-semibold">Filter</h2>
               <div>
                 <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
@@ -202,6 +202,7 @@ export const AdminTicketsPage: React.FC = () => {
                 <div className="col-span-2 min-w-0">
                   <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Status</label>
                   <AstraSelectMenu
+                      className="w-full"
                       value={status}
                       onChange={(v) => setStatus(v as TicketStatus | '')}
                       items={[
@@ -216,6 +217,7 @@ export const AdminTicketsPage: React.FC = () => {
                 <div>
                   <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Kategorie</label>
                   <AstraSelectMenu
+                      className="w-full"
                       value={category}
                       onChange={(v) => setCategory(v)}
                       items={[{ value: '', label: 'Alle' }, ...SUPPORT_CATEGORIES.map((c) => ({ value: c, label: c }))]}
@@ -225,6 +227,7 @@ export const AdminTicketsPage: React.FC = () => {
                 <div>
                   <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Priorität</label>
                   <AstraSelectMenu
+                      className="w-full"
                       value={priorityFilter}
                       onChange={(v) => setPriorityFilter(v as TicketPriority | '')}
                       items={[
