@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
 import { useAuth } from '@/contexts/AuthContext';
 import { supportApi } from '@/services/support-api';
@@ -19,6 +20,7 @@ const LIST_POLL_INTERVAL = 8000;
 
 export const AdminTicketsPage: React.FC = () => {
   const { authenticated, loading, user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const isAdmin = authenticated && user?.id === ADMIN_ID;
 
   const [counters, setCounters] = useState<TicketCounters | null>(null);
@@ -69,6 +71,18 @@ export const AdminTicketsPage: React.FC = () => {
       if (listPollRef.current) clearInterval(listPollRef.current);
     };
   }, [isAdmin, load]);
+
+  // Handle URL param for ticket selection
+  useEffect(() => {
+    if (tickets.length === 0) return;
+    const ticketId = searchParams.get('ticket');
+    if (ticketId) {
+      const found = tickets.find(t => String(t.id) === ticketId);
+      if (found && (!selected || selected.id !== found.id)) {
+        setSelected(found);
+      }
+    }
+  }, [tickets, searchParams, selected]);
 
   useEffect(() => {
     if (!selected) { setDetail(null); return; }

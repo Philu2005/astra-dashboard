@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supportApi } from '@/services/support-api';
 import type { TicketSummary, TicketCreate, TicketDetail } from '@/types/support';
 import { SUPPORT_CATEGORIES, STATUS_LABELS } from '@/types/support';
@@ -13,6 +14,7 @@ import { ArrowLeft } from 'lucide-react';
 
 export const SupportPage: React.FC = () => {
   const { authenticated, loading, user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [tickets, setTickets] = useState<TicketSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadingList, setLoadingList] = useState(false);
@@ -59,6 +61,18 @@ export const SupportPage: React.FC = () => {
         .finally(() => mounted && setLoadingList(false));
     return () => { mounted = false };
   }, [authenticated]);
+
+  // Handle URL param for ticket selection
+  useEffect(() => {
+    if (!tickets || tickets.length === 0) return;
+    const ticketId = searchParams.get('ticket');
+    if (ticketId) {
+      const found = tickets.find(t => String(t.id) === ticketId);
+      if (found && (!selected || selected.id !== found.id)) {
+        setSelected(found);
+      }
+    }
+  }, [tickets, searchParams, selected]);
 
   useEffect(() => {
     if (!selected) { setDetail(null); return; }
