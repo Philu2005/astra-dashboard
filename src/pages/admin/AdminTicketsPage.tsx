@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
 import { useAuth } from '@/contexts/AuthContext';
 import { supportApi } from '@/services/support-api';
-import type { TicketCounters, TicketDetail, TicketStatus, TicketSummary, TicketPriority, UserHistoryItem, UserInfo } from '@/types/support';
+import type { TicketCounters, TicketDetail, TicketStatus, TicketSummary, TicketPriority, UserInfo } from '@/types/support';
 import { SUPPORT_CATEGORIES, STATUS_LABELS, PRIORITY_LABELS } from '@/types/support';
 import { cn } from '@/lib/utils';
 import { CharCounter } from '@/components/support/CharCounter';
@@ -36,7 +36,6 @@ export const AdminTicketsPage: React.FC = () => {
   const [justSent, setJustSent] = useState(false);
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | ''>('');
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
-  const [userHistory, setUserHistory] = useState<UserHistoryItem[] | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -78,9 +77,7 @@ export const AdminTicketsPage: React.FC = () => {
         .then((d) => { if (mounted) setDetail(d); })
         .catch(() => { if (mounted) setDetail(null); });
     setUserInfo(null);
-    setUserHistory(null);
     supportApi.getUserInfoForTicket(selected.id).then((info) => { if (mounted) setUserInfo(info); }).catch(() => {});
-    supportApi.getUserHistoryForTicket(selected.id).then((hist) => { if (mounted) setUserHistory(hist); }).catch(() => {});
     return () => { mounted = false };
   }, [selected]);
 
@@ -285,7 +282,7 @@ export const AdminTicketsPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
           <div className="flex flex-col min-w-0 self-start">
-            <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[820px] xl:h-[min(860px,max(820px,calc(100dvh-7rem)))] xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+            <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[760px] xl:h-[min(860px,calc(100dvh-5rem))] xl:min-h-[680px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -384,37 +381,8 @@ export const AdminTicketsPage: React.FC = () => {
                                   </div>
                               )}
                             </div>
-
-                            {/* Nutzerhistorie */}
-                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3">
-                              <div className="text-[#8a90ad] text-[0.85rem] mb-2">Weitere Tickets des Nutzers</div>
-                              <div className="space-y-1 pr-1">
-                                {!userHistory ? (
-                                    <div className="text-[#8a90ad] text-[0.9rem]">Laden…</div>
-                                ) : userHistory.length === 0 ? (
-                                    <div className="text-[#9ca2bd] text-[0.9rem]">Keine weiteren Tickets.</div>
-                                ) : (
-                                    userHistory.map((h) => (
-                                        <button key={h.id} onClick={() => setSelected({ ...selected!, id: h.id, ticket_number: h.ticket_number, user_id: selected!.user_id, user_name: selected!.user_name, subject: h.subject, category: h.category, status: h.status, priority: h.priority, created_at: h.created_at, updated_at: h.updated_at })} className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-[#131625]">
-                                          <div className="flex items-center justify-between gap-2">
-                                            <div className="min-w-0">
-                                              <div className="text-[#d6dbf0] text-[0.9rem] truncate">{h.subject}</div>
-                                              <div className="text-[#8a90ad] text-[0.75rem] truncate">#{h.ticket_number} • {h.category}</div>
-                                            </div>
-                                            <span className={cn('px-2 py-0.5 rounded-md text-[0.72rem] border',
-                                                h.status === 'open' && 'border-[#35406a] bg-[#171e33] text-[#a5c0ff]',
-                                                h.status === 'in_progress' && 'border-[#5b4cc8]/40 bg-astra-purple/10 text-[#c4b5fd]',
-                                                h.status === 'resolved' && 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-                                            )}>{STATUS_LABELS[h.status] ?? h.status}</span>
-                                          </div>
-                                        </button>
-                                    ))
-                                )}
-                              </div>
-                            </div>
-
                           </div>
-                          <div className="flex flex-col flex-[1_1_0%] min-h-[180px] min-w-0 overflow-hidden">
+                          <div className="flex flex-col flex-[1_1_0%] min-h-[72px] min-w-0 overflow-hidden">
                             <MessageList
                                 messages={detail.messages}
                                 currentUserId={user?.id ?? null}
@@ -424,17 +392,17 @@ export const AdminTicketsPage: React.FC = () => {
                                 onScrolledToBottom={() => setJustSent(false)}
                             />
                           </div>
-                          <div className="px-5 pb-5 pt-2 shrink-0" style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
+                          <div className="px-4 sm:px-5 pb-4 pt-2 shrink-0" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
                             {detail.status === 'resolved' ? (
                                 <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
                             ) : (
-                                <form onSubmit={handleReply} className="space-y-2">
+                                <form onSubmit={handleReply} className="space-y-1.5">
                                   <label className="block text-[0.82rem] text-[#8a90ad]">Antwort</label>
                                   <textarea
                                       value={reply}
                                       onChange={(e) => { if (e.target.value.length <= 8000) setReply(e.target.value); }}
                                       maxLength={8000}
-                                      className="w-full min-h-24 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40"
+                                      className="w-full min-h-20 max-h-32 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40 resize-y"
                                       placeholder="Schreibe deine Nachricht…"
                                       onKeyDown={(e) => {
                                         if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) {
@@ -444,7 +412,7 @@ export const AdminTicketsPage: React.FC = () => {
                                       }}
                                   />
                                   <CharCounter current={reply.length} max={8000} warn={200} />
-                                  <button disabled={sending || !reply.trim()} className={cn('inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
+                                  <button disabled={sending || !reply.trim()} className={cn('inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
                                 </form>
                             )}
                           </div>
