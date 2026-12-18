@@ -163,9 +163,15 @@ export const AdminTicketsPage: React.FC = () => {
 
   return (
       <>
-        <div className="mx-auto w-full min-w-0 py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6 lg:grid lg:items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] xl:grid-cols-[280px_minmax(0,1fr)_minmax(0,1.6fr)] 2xl:grid-cols-[320px_minmax(0,1.2fr)_minmax(0,2fr)]">
+        <div className={cn(
+            "mx-auto w-full min-w-0 py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6",
+            "lg:grid lg:items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]",
+            "xl:grid-cols-[280px_minmax(0,1fr)_minmax(0,1.6fr)]",
+            "2xl:grid-cols-[320px_minmax(0,1.2fr)_minmax(0,2fr)]",
+            selected && "max-lg:pb-0" // Auf Mobilgeräten kein Padding unten, wenn Ticket offen (wegen Fullscreen-Feeling)
+        )}>
           {/* Linke Spalte: Kennzahlen + Filter – auf lg (1024-1279px) ausgeblendet, ab xl sichtbar */}
-          <div className="space-y-5 hidden xl:block">
+          <div className={cn("space-y-5 hidden xl:block", selected && "max-xl:hidden")}>
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <h2 className="text-white font-semibold mb-3">Übersicht</h2>
               {counters ? (
@@ -238,7 +244,7 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Mittlere Spalte: Liste */}
-          <div className="flex flex-col min-w-0">
+          <div className={cn("flex flex-col min-w-0", selected && "max-lg:hidden")}>
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col lg:max-h-[calc(100dvh-10rem)] overflow-hidden">
               <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
                 <h2 className="text-white font-semibold">Tickets</h2>
@@ -281,8 +287,8 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
-          <div className="flex flex-col min-w-0 self-start">
-            <div className="w-full min-w-0 xl:max-w-[760px] 2xl:max-w-[880px] xl:justify-self-end rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[780px] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div className={cn("flex flex-col min-w-0 self-start", !selected && "max-lg:hidden")}>
+            <div className="w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[500px] sm:min-h-[780px] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />

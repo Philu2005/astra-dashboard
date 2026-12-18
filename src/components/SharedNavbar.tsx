@@ -5,6 +5,7 @@ import { AstraLogo } from '@/components/AstraLogo';
 import { cn } from '@/lib/utils';
 import { ctaLinks, dropdownRessourcen, DropdownItem } from '@/lib/landing-content';
 import { withFrom } from '@/lib/returnTo';
+import { NotificationsBell } from '@/components/NotificationsBell';
 
 const buttonPrimary =
   'inline-flex items-center justify-center gap-2.5 rounded-xl border border-[#7770f5] bg-[linear-gradient(138deg,#6662e8_0%,#4b46c8_52%,#b14fff_100%)] px-5 py-2.5 text-sm font-semibold text-white tracking-wide transition-all duration-300 hover:-translate-y-0.5 hover:border-[#9f95ff] hover:shadow-[0_14px_28px_-16px_rgba(168,85,247,0.9)]';
@@ -252,6 +253,7 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
 
         <div className="hidden items-center gap-3 lg:flex">
           {customRightContent}
+          {authenticated && <NotificationsBell />}
           {variant === 'landing' && (
             <>
               {!isAdmin && (
@@ -269,6 +271,7 @@ export const SharedNavbar = ({ activeRoute, variant = 'landing', customLeftConte
 
         <div className="flex items-center gap-3 lg:hidden">
           {customRightContent}
+          {authenticated && <NotificationsBell />}
           {variant === 'landing' && (
             <button
               className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-layout-divider bg-layout-topbar text-[#cfd4ec]"
