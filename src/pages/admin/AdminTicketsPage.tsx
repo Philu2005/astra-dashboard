@@ -257,7 +257,7 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Mittlere Spalte: Liste */}
-          <div className={cn('min-w-0 flex flex-col', selected && 'hidden 2xl:flex')}>
+          <div className={cn('min-w-0 flex flex-col', selected && 'hidden lg:flex')}>
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col min-w-0">
               <div className="px-4 sm:px-5 py-4 border-b border-[#212131] flex flex-wrap items-center justify-between gap-2 bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
                 <h2 className="text-white font-semibold">Tickets</h2>
@@ -300,8 +300,8 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
-          <div className={cn('min-w-0 flex flex-col', !selected && 'hidden 2xl:flex')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 h-full min-h-0 overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+          <div className={cn('min-w-0 flex flex-col', !selected && 'hidden lg:flex')}>
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 min-h-[72vh] lg:min-h-[78vh] 2xl:h-full 2xl:min-h-0 overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -404,7 +404,7 @@ export const AdminTicketsPage: React.FC = () => {
                             {/* Nutzerhistorie */}
                             <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 min-w-0 overflow-hidden">
                               <div className="text-[#8a90ad] text-[0.85rem] mb-2">Weitere Tickets des Nutzers</div>
-                              <div className="space-y-1 max-h-20 overflow-hidden pr-1 min-w-0">
+                              <div className="space-y-1 max-h-28 overflow-y-auto scrollbar-hide pr-1 min-w-0">
                                 {!userHistory ? (
                                     <div className="text-[#8a90ad] text-[0.9rem]">Laden…</div>
                                 ) : userHistory.length === 0 ? (
@@ -430,7 +430,7 @@ export const AdminTicketsPage: React.FC = () => {
                             </div>
 
                           </div>
-                          <div ref={chatScrollRef} className="flex-1 basis-0 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-hide px-3 sm:px-4 [overflow-wrap:anywhere]">
+                          <div ref={chatScrollRef} className="flex-1 basis-0 min-h-0 min-w-0 overflow-hidden px-3 sm:px-4 [overflow-wrap:anywhere]">
                             <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
                           </div>
                           <div className="px-4 sm:px-5 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-2 shrink-0 min-w-0 border-t border-[#212131] bg-[#131625]">
