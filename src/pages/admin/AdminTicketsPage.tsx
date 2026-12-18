@@ -74,11 +74,12 @@ export const AdminTicketsPage: React.FC = () => {
 
   // Handle URL param for ticket selection
   useEffect(() => {
-    if (tickets.length === 0) return;
     const ticketId = searchParams.get('ticket');
-    if (ticketId) {
-      const found = tickets.find(t => String(t.id) === ticketId);
-      if (found && (!selected || selected.id !== found.id)) {
+    if (!ticketId || tickets.length === 0) return;
+    
+    const found = tickets.find(t => String(t.id) === ticketId);
+    if (found) {
+      if (!selected || selected.id !== found.id) {
         setSelected(found);
       }
     }

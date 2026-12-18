@@ -282,12 +282,6 @@ const router = createBrowserRouter([
             path: 'support',
             element: <SupportPage />,
           },
-          // DEV-Only Routes
-          // Dev-/Preview-Routen entfernt
-          {
-            path: 'support/ticket/:id',
-            element: <TicketDetailRoute />,
-          },
           {
             path: 'dashboard/tickets',
             element: <AdminTicketsPage />,
