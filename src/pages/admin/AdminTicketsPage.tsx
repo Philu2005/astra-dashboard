@@ -84,23 +84,12 @@ export const AdminTicketsPage: React.FC = () => {
     if (found) {
       if (!selected || selected.id !== found.id) {
         setSelected(found);
-        // Scroll to detail on mobile
-        if (window.innerWidth < 1024) {
-          setTimeout(() => {
-            document.getElementById('ticket-detail')?.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
-        }
       }
     }
   }, [tickets, searchParams, selected]);
 
   useEffect(() => {
     if (!selected) { setDetail(null); return; }
-    
-    // Scroll to detail on mobile when manually selecting
-    if (window.innerWidth < 1024) {
-      document.getElementById('ticket-detail')?.scrollIntoView({ behavior: 'smooth' });
-    }
 
     let mounted = true;
     supportApi.getTicket(selected.id)
@@ -343,10 +332,14 @@ export const AdminTicketsPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
           <div id="ticket-detail" className={cn(
-              "flex flex-col min-w-0 self-start px-4 sm:px-0 lg:px-0 w-full",
-              !selected && "hidden lg:flex" // Auf Mobile: Verstecke Details, wenn kein Ticket ausgewählt ist
+              "flex flex-col min-w-0 self-start w-full",
+              selected ? "fixed inset-0 z-50 bg-[#0b0e1a] lg:static lg:z-auto lg:bg-transparent lg:px-0" : "hidden lg:flex lg:px-0"
           )}>
-            <div className="w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[calc(100dvh-12rem)] sm:h-[calc(100dvh-10rem)] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+            <div className={cn(
+                "w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end bg-[#131625] flex flex-col shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden",
+                "h-[100dvh] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px]",
+                "lg:rounded-2xl lg:border lg:border-[#2a2f45]"
+            )}>
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -355,62 +348,61 @@ export const AdminTicketsPage: React.FC = () => {
                   </div>
               ) : (
                   <>
-                    <div className="px-4 py-3 sm:px-5 sm:py-4 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 flex items-center justify-between gap-4">
+                    <div className="px-3 py-2 sm:px-5 sm:py-3 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 flex items-center justify-between gap-3" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
                       <button
                           onClick={() => { setSelected(null); setDetail(null); }}
-                          className="inline-flex items-center gap-2 rounded-xl border border-[#1e2235] bg-transparent px-3 py-1.5 sm:px-4 sm:py-2 text-[0.8rem] sm:text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e2235] bg-transparent px-2.5 py-1 sm:px-4 sm:py-2 text-[0.78rem] sm:text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
                       >
-                        <ArrowLeft className="h-4 w-4" />
-                        <span className="hidden xs:inline">Zurück</span>
-                        <span className="inline xs:hidden">Zurück</span>
+                        <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                        Zurück
                       </button>
-                      <h2 className="text-white font-semibold text-sm sm:text-base">Ticket Details</h2>
+                      <h2 className="text-white font-semibold text-sm sm:text-base truncate">Ticket Details</h2>
                     </div>
                     {!detail ? (
                         <div className="p-5 text-[#8a90ad]">Laden…</div>
                     ) : (
                         <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                          <div className="px-4 sm:px-5 pt-3 sm:pt-4 pb-2 space-y-3 shrink-0 border-b border-[#212131]">
-                            <div className="flex items-center justify-between gap-3 flex-wrap md:flex-nowrap">
+                          <div className="px-3 sm:px-5 pt-2 sm:pt-4 pb-2 space-y-2 sm:space-y-3 shrink-0 border-b border-[#212131]">
+                            <div className="flex items-start justify-between gap-2 sm:gap-3">
                               <div className="min-w-0 flex-1">
-                                <p className="text-white font-semibold truncate text-sm sm:text-base">{detail.subject}</p>
-                                <p className="text-[#9ca2bd] text-[0.75rem] sm:text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name}</p>
+                                <p className="text-white font-semibold truncate text-[0.85rem] sm:text-base">{detail.subject}</p>
+                                <p className="text-[#9ca2bd] text-[0.72rem] sm:text-[0.85rem] truncate">#{detail.ticket_number} • {detail.user_name}</p>
                               </div>
-                              <div className="flex items-center gap-2 w-full md:w-auto overflow-x-auto pb-1 md:pb-0 scrollbar-hide shrink-0">
-                                <AstraSelectMenu
-                                    value={detail.priority}
-                                    onChange={(v) => handleSetPriority(detail.id, v as TicketPriority)}
-                                    items={[
-                                      { value: 'low', label: 'Niedrig' },
-                                      { value: 'normal', label: 'Normal' },
-                                      { value: 'high', label: 'Hoch' },
-                                      { value: 'critical', label: 'Kritisch' },
-                                    ]}
-                                    aria-label="Priorität setzen"
-                                    className="h-9 flex-1 min-w-[110px] sm:flex-none sm:min-w-[120px]"
-                                />
-                                <AstraSelectMenu
-                                    value={detail.status}
-                                    onChange={(v) => handleSetStatus(detail.id, v as TicketStatus)}
-                                    items={[
-                                      { value: 'open', label: 'Offen' },
-                                      { value: 'in_progress', label: 'In Bearbeitung' },
-                                      { value: 'resolved', label: 'Gelöst' },
-                                    ]}
-                                    aria-label="Status setzen"
-                                    className="h-9 flex-1 min-w-[130px] sm:flex-none sm:min-w-[140px]"
-                                />
-                                <button onClick={() => { setDeleteError(null); setDeleteDialogOpen(true); }} disabled={deleting} className={cn('h-9 px-3 rounded-lg border text-[0.9rem] shrink-0 sm:flex-none', deleting ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad]' : 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:translate-y-[-1px]')}>{deleting ? 'Lösche…' : 'Löschen'}</button>
-                              </div>
+                              <button onClick={() => { setDeleteError(null); setDeleteDialogOpen(true); }} disabled={deleting} className={cn('h-7 sm:h-9 px-2 sm:px-3 rounded-lg border text-[0.75rem] sm:text-[0.9rem] shrink-0', deleting ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad]' : 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:translate-y-[-1px]')}>{deleting ? '…' : 'Löschen'}</button>
+                            </div>
+                            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide">
+                              <AstraSelectMenu
+                                  value={detail.priority}
+                                  onChange={(v) => handleSetPriority(detail.id, v as TicketPriority)}
+                                  items={[
+                                    { value: 'low', label: 'Niedrig' },
+                                    { value: 'normal', label: 'Normal' },
+                                    { value: 'high', label: 'Hoch' },
+                                    { value: 'critical', label: 'Kritisch' },
+                                  ]}
+                                  aria-label="Priorität setzen"
+                                  className="h-8 sm:h-9 min-w-[100px] sm:min-w-[120px] text-[0.78rem] sm:text-sm"
+                              />
+                              <AstraSelectMenu
+                                  value={detail.status}
+                                  onChange={(v) => handleSetStatus(detail.id, v as TicketStatus)}
+                                  items={[
+                                    { value: 'open', label: 'Offen' },
+                                    { value: 'in_progress', label: 'In Bearbeitung' },
+                                    { value: 'resolved', label: 'Gelöst' },
+                                  ]}
+                                  aria-label="Status setzen"
+                                  className="h-8 sm:h-9 min-w-[120px] sm:min-w-[140px] text-[0.78rem] sm:text-sm"
+                              />
                             </div>
 
                             {/* Nutzerinfo */}
-                            <div className={cn("rounded-xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden", !showUserInfo && "mb-1")}>
+                            <div className={cn("rounded-xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden", !showUserInfo && "mb-0.5")}>
                               <button
                                   onClick={() => setShowUserInfo(!showUserInfo)}
-                                  className="w-full px-3 py-1.5 sm:py-2 flex items-center justify-between hover:bg-[#131625] transition-colors"
+                                  className="w-full px-3 py-1 sm:py-2 flex items-center justify-between hover:bg-[#131625] transition-colors"
                               >
-                                <div className="text-[#8a90ad] text-[0.75rem] sm:text-[0.85rem] font-medium">Nutzerprofil</div>
+                                <div className="text-[#8a90ad] text-[0.72rem] sm:text-[0.85rem] font-medium">Nutzerprofil</div>
                                 <div className="flex items-center gap-2">
                                   {userInfo && <div className="text-[0.7rem] sm:text-[0.8rem] text-[#9ca2bd]">ID {userInfo.user_id}</div>}
                                   <span className={cn("text-[#8a90ad] transition-transform duration-200", showUserInfo && "rotate-180")}>
@@ -474,21 +466,21 @@ export const AdminTicketsPage: React.FC = () => {
                                 onScrolledToBottom={() => setJustSent(false)}
                             />
                           </div>
-                          <div className="px-4 sm:px-5 pb-3 sm:pb-4 pt-2 shrink-0" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+                          <div className="px-3 sm:px-5 pb-2 sm:pb-4 pt-1.5 sm:pt-2 shrink-0" style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}>
                             {detail.status === 'resolved' ? (
                                 <div className="text-[#9ca2bd] text-[0.85rem] sm:text-[0.9rem] py-2">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
                             ) : (
-                                <form onSubmit={handleReply} className="space-y-1.5">
+                                <form onSubmit={handleReply} className="space-y-1">
                                   <div className="flex items-center justify-between">
-                                    <label className="block text-[0.75rem] sm:text-[0.82rem] text-[#8a90ad]">Antwort</label>
-                                    <CharCounter current={reply.length} max={8000} warn={200} className="text-[0.7rem]" />
+                                    <label className="block text-[0.7rem] sm:text-[0.82rem] text-[#8a90ad]">Antwort</label>
+                                    <CharCounter current={reply.length} max={8000} warn={200} className="text-[0.65rem] sm:text-[0.7rem]" />
                                   </div>
                                   <textarea
                                       value={reply}
                                       onChange={(e) => { if (e.target.value.length <= 8000) setReply(e.target.value); }}
                                       maxLength={8000}
-                                      className="w-full min-h-[60px] sm:min-h-20 max-h-32 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40 resize-none sm:resize-y text-sm sm:text-base"
-                                      placeholder="Schreibe deine Nachricht…"
+                                      className="w-full min-h-[48px] sm:min-h-20 max-h-28 sm:max-h-32 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-1.5 sm:py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40 resize-none sm:resize-y text-[0.85rem] sm:text-base"
+                                      placeholder="Nachricht…"
                                       onKeyDown={(e) => {
                                         if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) {
                                           e.preventDefault();
@@ -496,7 +488,7 @@ export const AdminTicketsPage: React.FC = () => {
                                         }
                                       }}
                                   />
-                                  <button disabled={sending || !reply.trim()} className={cn('w-full sm:w-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 text-sm sm:text-base', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Antwort senden'}</button>
+                                  <button disabled={sending || !reply.trim()} className={cn('w-full sm:w-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border px-3 py-1.5 sm:px-4 sm:py-2 font-semibold transition-all duration-200 text-[0.82rem] sm:text-base', sending || !reply.trim() ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad] cursor-not-allowed' : 'bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]')}>{sending ? 'Sende…' : 'Senden'}</button>
                                 </form>
                             )}
                           </div>
