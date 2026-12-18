@@ -307,8 +307,8 @@ export const AdminTicketsPage: React.FC = () => {
             {!detail ? (
               <div className="p-5 text-[#8a90ad]">Laden…</div>
             ) : (
-              <div className="flex flex-col flex-1 min-h-0">
-                <div className="p-5 space-y-4 shrink-0 overflow-y-auto max-h-[40%] scrollbar-hide">
+              <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
+                <div className="px-5 pt-4 pb-2 space-y-3 overflow-y-auto shrink min-h-0 max-h-[35%] scrollbar-hide border-b border-[#212131]">
                 <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
                   <div className="min-w-0">
                     <p className="text-white font-semibold truncate">{detail.subject}</p>

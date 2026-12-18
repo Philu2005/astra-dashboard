@@ -96,6 +96,24 @@ export const MessageList: React.FC<MessageListProps> = ({ messages, currentUserI
 
   const lastMessageKey = useMemo(() => messages.map((m) => m.id).join(','), [messages]);
 
+  // Initial scroll: beim ersten Laden direkt nach unten scrollen
+  const initialScrollDone = useRef(false);
+  useEffect(() => {
+    if (messages.length > 0 && !initialScrollDone.current) {
+      const el = containerRef.current;
+      if (el) {
+        el.scrollTop = el.scrollHeight;
+        initialScrollDone.current = true;
+        wasAtBottomRef.current = true;
+      }
+    }
+  }, [messages.length]);
+
+  // Reset initial scroll flag when ticket changes (messages array identity changes completely)
+  useEffect(() => {
+    initialScrollDone.current = false;
+  }, [messages.length === 0]);
+
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
