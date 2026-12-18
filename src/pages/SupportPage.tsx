@@ -215,7 +215,7 @@ export const SupportPage: React.FC = () => {
 
           <div className="grid min-w-0 grid-cols-1 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,3fr)_minmax(0,1.4fr)] gap-6">
             {/* Linke Spalte: eigene Tickets */}
-            <div>
+            <div className={cn(selected && "hidden xl:block")}>
               {/* Aktive Tickets */}
               <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)]">
@@ -279,7 +279,6 @@ export const SupportPage: React.FC = () => {
             </div>
 
             {/* Rechte Spalte: Detail oder Formular */}
-            {/* Auf Mobile darf keine feste Mindestbreite ein horizontales Scrollen erzwingen. */}
             <div className="min-w-0 flex flex-col">
               {!selected ? (
                   <div ref={formRef} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">

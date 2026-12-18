@@ -332,13 +332,13 @@ export const AdminTicketsPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
           <div id="ticket-detail" className={cn(
-              "flex flex-col min-w-0 self-start w-full",
-              selected ? "fixed inset-0 z-50 bg-[#0b0e1a] lg:static lg:z-auto lg:bg-transparent lg:px-0" : "hidden lg:flex lg:px-0"
+              "flex flex-col min-w-0 self-start w-full px-4 sm:px-0",
+              selected ? "lg:flex" : "hidden lg:flex"
           )}>
             <div className={cn(
                 "w-full min-w-0 lg:max-w-full xl:max-w-[1000px] 2xl:max-w-[1200px] xl:justify-self-end bg-[#131625] flex flex-col shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden",
-                "h-[100dvh] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px]",
-                "lg:rounded-2xl lg:border lg:border-[#2a2f45]"
+                "h-[calc(100dvh-12rem)] min-h-[480px] lg:h-[calc(100dvh-10rem)] xl:h-[min(940px,calc(100dvh-4rem))] xl:min-h-[700px]",
+                "rounded-2xl border border-[#2a2f45]"
             )}>
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
@@ -348,7 +348,7 @@ export const AdminTicketsPage: React.FC = () => {
                   </div>
               ) : (
                   <>
-                    <div className="px-3 py-2 sm:px-5 sm:py-3 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 flex items-center justify-between gap-3" style={{ paddingTop: 'max(0.5rem, env(safe-area-inset-top))' }}>
+                    <div className="px-3 py-2 sm:px-5 sm:py-3 border-b border-[#212131] bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0 flex items-center justify-between gap-3">
                       <button
                           onClick={() => { setSelected(null); setDetail(null); }}
                           className="inline-flex items-center gap-1.5 rounded-lg border border-[#1e2235] bg-transparent px-2.5 py-1 sm:px-4 sm:py-2 text-[0.78rem] sm:text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
