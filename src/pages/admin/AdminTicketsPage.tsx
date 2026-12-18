@@ -414,8 +414,15 @@ export const AdminTicketsPage: React.FC = () => {
                 </div>
 
                 </div>
-                <div className="flex-1 min-h-0">
-                <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
+                <div className="flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden">
+                  <MessageList
+                      messages={detail.messages}
+                      currentUserId={user?.id ?? null}
+                      adminView={true}
+                      ticket={detail}
+                      userJustSent={justSent}
+                      onScrolledToBottom={() => setJustSent(false)}
+                  />
                 </div>
                 <div className="px-5 pb-5 pt-2 shrink-0" style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
                   {detail.status === 'resolved' ? (
