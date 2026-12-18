@@ -175,7 +175,7 @@ export const SupportPage: React.FC = () => {
 
   return (
       <>
-        <div className="mx-auto w-full min-w-0 py-6 pb-8 2xl:max-w-[1680px] flex flex-col min-h-0">
+        <div className="mx-auto w-full min-w-0 py-6 pb-8 2xl:max-w-[1680px] flex flex-col min-h-0 h-full">
           {/* Hero / Header */}
           <div className="mb-6 rounded-2xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] shrink-0">
             <div className="relative px-6 py-6 md:px-8 md:py-7">
@@ -334,7 +334,7 @@ export const SupportPage: React.FC = () => {
                     </form>
                   </div>
               ) : (
-                  <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-auto min-h-[680px] xl:h-[min(820px,max(680px,calc(100dvh-8rem)))] xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+                  <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[calc(100dvh-12rem)] min-h-[480px] xl:h-[min(820px,max(680px,calc(100dvh-8rem)))] xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
                     <div className="px-5 pt-5 pb-2 shrink-0 space-y-3">
                       <button
                           onClick={() => setSelected(null)}

@@ -240,7 +240,7 @@ export const MessageList: React.FC<MessageListProps> = ({
       <div className="relative flex-[1_1_0%] min-h-0 min-w-0 overflow-hidden">
         <div
             ref={containerRef}
-            className="absolute inset-0 min-h-0 min-w-0 p-3 sm:p-5 space-y-3 overflow-y-auto overflow-x-hidden overscroll-y-contain touch-pan-y scrollbar-hide"
+            className="absolute inset-0 min-h-0 min-w-0 p-3 sm:p-5 space-y-3 overflow-y-auto overflow-x-hidden touch-pan-y scrollbar-hide"
             data-testid="messages-container"
         >
           {messages.map((message) => {
