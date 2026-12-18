@@ -175,7 +175,7 @@ export const SupportPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 2xl:max-w-[1680px] h-full flex flex-col min-h-0">
+      <div className="mx-auto py-6 pb-8 2xl:max-w-[1680px] flex flex-col min-h-0">
         {/* Hero / Header */}
         <div className="mb-6 rounded-2xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] shrink-0">
           <div className="relative px-6 py-6 md:px-8 md:py-7">
@@ -266,6 +266,7 @@ export const SupportPage: React.FC = () => {
           {/* Rechte Spalte: Detail oder Formular */}
           {/* Auf Mobile darf keine feste Mindestbreite ein horizontales Scrollen erzwingen. */}
           <div className="min-w-0 sm:min-w-[360px] lg:h-full lg:min-h-0 flex flex-col">
+            {/* Mobile: Chat-Container braucht feste Höhe damit Scroll funktioniert */}
             {!selected ? (
               <div ref={formRef} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <h2 className="text-white font-semibold mb-1">Neues Ticket</h2>
@@ -334,7 +335,7 @@ export const SupportPage: React.FC = () => {
                 </form>
               </div>
             ) : (
-              <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+              <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col flex-1 min-h-[400px] max-h-[80dvh] lg:max-h-none lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
                 <div className="px-5 pt-5 pb-2 shrink-0 space-y-3">
                   <button
                     onClick={() => setSelected(null)}
@@ -358,7 +359,7 @@ export const SupportPage: React.FC = () => {
                     </div>
                     <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={false} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
                     {/* Compose-Bereich: auf Mobile mit Safe-Area-Padding, damit nichts von der Tastatur verdeckt wird */}
-                    <div className="px-5 pb-[env(safe-area-inset-bottom)] pb-5 pt-2 shrink-0">
+                    <div className="px-5 pb-5 pt-2 shrink-0" style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
                       {detail.status === 'resolved' ? (
                         <div className="space-y-3">
                           <div className="text-[#9ca2bd] text-[0.9rem]">Dieses Ticket wurde als gelöst markiert.</div>

@@ -166,7 +166,7 @@ export const AdminTicketsPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 2xl:max-w-[1800px] h-full grid grid-cols-1 gap-6 lg:grid-rows-[1fr] lg:min-h-0 lg:grid-cols-[320px_1fr_1.6fr] xl:grid-cols-[340px_1.1fr_1.8fr] 2xl:grid-cols-[360px_1.2fr_2fr]">
+      <div className="mx-auto py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6 lg:h-full lg:grid lg:grid-cols-[320px_1fr_1.6fr] xl:grid-cols-[340px_1.1fr_1.8fr] 2xl:grid-cols-[360px_1.2fr_2fr] lg:grid-rows-[1fr] lg:min-h-0">
         {/* Linke Spalte: Kennzahlen + Filter */}
         <div className="space-y-5 lg:overflow-y-auto lg:h-full scrollbar-hide">
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
@@ -241,7 +241,7 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Mittlere Spalte: Liste */}
-        <div className="lg:h-full lg:min-h-0 flex flex-col min-w-0">
+        <div className="min-h-[300px] lg:h-full lg:min-h-0 flex flex-col min-w-0">
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col lg:h-full lg:min-h-0">
             <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
               <h2 className="text-white font-semibold">Tickets</h2>
@@ -284,7 +284,7 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Rechte Spalte: Detail/Antwort/Status */}
-        <div className="lg:h-full lg:min-h-0 flex flex-col min-w-0">
+        <div className="min-h-[400px] max-h-[80dvh] lg:max-h-none lg:h-full lg:min-h-0 flex flex-col min-w-0">
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col lg:h-full lg:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
             {!selected ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
@@ -415,7 +415,7 @@ export const AdminTicketsPage: React.FC = () => {
 
                 </div>
                 <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
-                <div className="px-5 pb-[env(safe-area-inset-bottom)] pb-5 pt-2 shrink-0">
+                <div className="px-5 pb-5 pt-2 shrink-0" style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}>
                   {detail.status === 'resolved' ? (
                     <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
                   ) : (
