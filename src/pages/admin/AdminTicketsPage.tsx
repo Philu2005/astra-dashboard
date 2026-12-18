@@ -169,12 +169,12 @@ export const AdminTicketsPage: React.FC = () => {
         <div className={cn(
             "mx-auto w-full max-w-[1800px] px-3 sm:px-5 lg:px-6 xl:px-8 2xl:px-10 pt-4 sm:pt-6 pb-8 lg:pb-6 grid grid-cols-1 gap-4 sm:gap-6 min-w-0",
             selected
-                ? "2xl:h-[calc(100dvh-10.5rem)] 2xl:min-h-0 2xl:overflow-hidden 2xl:grid-cols-[minmax(260px,0.9fr)_minmax(280px,1fr)_minmax(420px,1.5fr)]"
-                : "xl:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.5fr)] 2xl:h-[calc(100dvh-10.5rem)] 2xl:min-h-0 2xl:overflow-hidden 2xl:grid-cols-[minmax(280px,0.9fr)_minmax(280px,1fr)_minmax(380px,1.5fr)]"
+                ? "2xl:min-h-[calc(100dvh-10.5rem)] 2xl:items-stretch 2xl:grid-cols-[minmax(260px,0.9fr)_minmax(280px,1fr)_minmax(420px,1.5fr)]"
+                : "xl:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.5fr)] 2xl:min-h-[calc(100dvh-10.5rem)] 2xl:items-stretch 2xl:grid-cols-[minmax(280px,0.9fr)_minmax(280px,1fr)_minmax(380px,1.5fr)]"
         )}>
           {/* Linke Spalte: Kennzahlen + Filter */}
-          <div className={cn('space-y-4 min-w-0 2xl:h-full 2xl:min-h-0 2xl:overflow-y-auto 2xl:overscroll-contain 2xl:pr-2', selected && 'hidden 2xl:block')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-4 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+          <div className={cn('space-y-4 min-w-0 w-full', selected && 'hidden 2xl:block')}>
+            <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] p-4 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <h2 className="text-white font-semibold mb-2">Übersicht</h2>
               {counters ? (
                   <div className="grid grid-cols-2 gap-2 text-[0.9rem]">
@@ -192,7 +192,7 @@ export const AdminTicketsPage: React.FC = () => {
               )}
             </div>
 
-            <form onSubmit={handleApplyFilters} className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-4 space-y-2.5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+            <form onSubmit={handleApplyFilters} className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] p-4 space-y-2.5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <h2 className="text-white font-semibold">Filter</h2>
               <div>
                 <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
@@ -249,8 +249,8 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Mittlere Spalte: Liste */}
-          <div className={cn('2xl:h-full 2xl:min-h-0 flex flex-col min-w-0 overflow-hidden', selected && 'hidden 2xl:flex')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col min-w-0 2xl:h-full 2xl:min-h-0 2xl:overflow-hidden">
+          <div className={cn('min-w-0 flex flex-col', selected && 'hidden 2xl:flex')}>
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col min-w-0 min-h-[620px] 2xl:h-full 2xl:min-h-[620px]">
               <div className="px-4 sm:px-5 py-4 border-b border-[#212131] flex flex-wrap items-center justify-between gap-2 bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
                 <h2 className="text-white font-semibold">Tickets</h2>
                 {loadingList && <span className="text-[0.8rem] text-[#8a90ad]">Laden…</span>}
@@ -292,8 +292,8 @@ export const AdminTicketsPage: React.FC = () => {
           </div>
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
-          <div className={cn('2xl:h-full 2xl:min-h-0 flex flex-col min-w-0 overflow-hidden', !selected && 'hidden 2xl:flex')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 min-h-[min(68dvh,760px)] xl:h-full xl:min-h-0 xl:overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+          <div className={cn('min-w-0 flex flex-col', !selected && 'hidden 2xl:flex')}>
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -315,8 +315,8 @@ export const AdminTicketsPage: React.FC = () => {
                     {!detail ? (
                         <div className="p-5 text-[#8a90ad]">Laden…</div>
                     ) : (
-                        <div className="flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden">
-                          <div className="p-3 sm:p-4 space-y-3 shrink min-h-0 min-w-0 xl:max-h-[42%] xl:overflow-y-auto xl:overscroll-contain scrollbar-hide">
+                        <div className="flex flex-col flex-1 min-h-0 min-w-0">
+                          <div className="p-3 sm:p-4 space-y-3 shrink-0 min-w-0">
                             <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
                               <div className="min-w-0">
                                 <p className="text-white font-semibold truncate">{detail.subject}</p>
@@ -422,7 +422,7 @@ export const AdminTicketsPage: React.FC = () => {
                             </div>
 
                           </div>
-                          <div className="flex-[1_1_0%] min-h-[240px] xl:min-h-[220px] min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 sm:px-4 [overflow-wrap:anywhere]">
+                          <div className="flex-1 basis-0 min-h-[260px] min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 sm:px-4 [overflow-wrap:anywhere]">
                             <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
                           </div>
                           <div className="px-4 sm:px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shrink-0 min-w-0 border-t border-[#212131] bg-[#131625]">
