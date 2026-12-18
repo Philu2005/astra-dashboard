@@ -285,7 +285,7 @@ export const AdminTicketsPage: React.FC = () => {
 
         {/* Rechte Spalte: Detail/Antwort/Status */}
         <div className="flex flex-col min-w-0">
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[calc(100dvh-10rem)] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[760px] min-h-[760px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
             {!selected ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                 <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -414,7 +414,7 @@ export const AdminTicketsPage: React.FC = () => {
                 </div>
 
                 </div>
-                <div className="flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden">
+                <div className="flex flex-col flex-1 min-h-[180px] min-w-0 overflow-hidden">
                   <MessageList
                       messages={detail.messages}
                       currentUserId={user?.id ?? null}
