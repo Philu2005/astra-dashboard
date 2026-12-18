@@ -64,11 +64,12 @@ export const SupportPage: React.FC = () => {
 
   // Handle URL param for ticket selection
   useEffect(() => {
-    if (!tickets || tickets.length === 0) return;
     const ticketId = searchParams.get('ticket');
-    if (ticketId) {
-      const found = tickets.find(t => String(t.id) === ticketId);
-      if (found && (!selected || selected.id !== found.id)) {
+    if (!ticketId || !tickets || tickets.length === 0) return;
+    
+    const found = tickets.find(t => String(t.id) === ticketId);
+    if (found) {
+      if (!selected || selected.id !== found.id) {
         setSelected(found);
       }
     }
