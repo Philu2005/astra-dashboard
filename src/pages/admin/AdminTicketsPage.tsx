@@ -166,9 +166,9 @@ export const AdminTicketsPage: React.FC = () => {
 
   return (
     <>
-      <div className="mx-auto py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6 lg:h-full lg:grid lg:grid-cols-[1fr_1.4fr] xl:grid-cols-[280px_1fr_1.6fr] 2xl:grid-cols-[320px_1.2fr_2fr] lg:grid-rows-[1fr] lg:min-h-0">
+      <div className="mx-auto py-6 pb-8 2xl:max-w-[1800px] flex flex-col gap-6 lg:grid lg:grid-cols-[1fr_1.4fr] xl:grid-cols-[280px_1fr_1.6fr] 2xl:grid-cols-[320px_1.2fr_2fr]">
         {/* Linke Spalte: Kennzahlen + Filter – auf lg (1024-1279px) ausgeblendet, ab xl sichtbar */}
-        <div className="space-y-5 hidden xl:block xl:overflow-y-auto xl:h-full scrollbar-hide">
+        <div className="space-y-5 hidden xl:block">
           <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
             <h2 className="text-white font-semibold mb-3">Übersicht</h2>
             {counters ? (
@@ -241,8 +241,8 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Mittlere Spalte: Liste */}
-        <div className="min-h-[300px] lg:h-full lg:min-h-0 flex flex-col min-w-0 overflow-hidden">
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col lg:h-full lg:min-h-0">
+        <div className="flex flex-col min-w-0">
+          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col lg:max-h-[calc(100dvh-10rem)] overflow-hidden">
             <div className="px-5 py-4 border-b border-[#212131] flex items-center justify-between bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
               <h2 className="text-white font-semibold">Tickets</h2>
               {loadingList && <span className="text-[0.8rem] text-[#8a90ad]">Laden…</span>}
@@ -284,8 +284,8 @@ export const AdminTicketsPage: React.FC = () => {
         </div>
 
         {/* Rechte Spalte: Detail/Antwort/Status */}
-        <div className="min-h-[400px] max-h-[80dvh] lg:max-h-none lg:h-full lg:min-h-0 flex flex-col min-w-0 overflow-hidden">
-          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-full min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
+        <div className="flex flex-col min-w-0">
+          <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col h-[calc(100dvh-10rem)] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
             {!selected ? (
               <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                 <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -308,7 +308,7 @@ export const AdminTicketsPage: React.FC = () => {
               <div className="p-5 text-[#8a90ad]">Laden…</div>
             ) : (
               <div className="flex flex-col flex-1 min-h-0">
-                <div className="p-5 space-y-4 shrink-0 overflow-x-hidden overflow-y-auto max-h-[40%] scrollbar-hide">
+                <div className="p-5 space-y-4 shrink-0 overflow-y-auto max-h-[40%] scrollbar-hide">
                 <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
                   <div className="min-w-0">
                     <p className="text-white font-semibold truncate">{detail.subject}</p>
