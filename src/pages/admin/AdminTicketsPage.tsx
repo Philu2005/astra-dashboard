@@ -38,9 +38,12 @@ export const AdminTicketsPage: React.FC = () => {
   const [justSent, setJustSent] = useState(false);
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | ''>('');
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
+  const [showUserInfo, setShowUserInfo] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Refs für Polling-Cleanup
   const listPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -185,8 +188,25 @@ export const AdminTicketsPage: React.FC = () => {
             "2xl:grid-cols-[320px_minmax(0,1.2fr)_minmax(0,2fr)]",
             selected && "max-lg:pb-0" // Auf Mobilgeräten kein Padding unten, wenn Ticket offen (wegen Fullscreen-Feeling)
         )}>
-          {/* Linke Spalte: Kennzahlen + Filter – auf lg (1024-1279px) ausgeblendet, ab xl sichtbar */}
-          <div className={cn("space-y-5 hidden xl:block", selected && "max-xl:hidden")}>
+          {/* Mobile Filter Toggle */}
+          <div className="lg:hidden flex items-center justify-between px-4 sm:px-0">
+            <h1 className="text-xl font-bold text-white">Support Tickets</h1>
+            {!selected && (
+                <button
+                    onClick={() => setShowMobileFilters(!showMobileFilters)}
+                    className="inline-flex items-center gap-2 rounded-xl border border-[#2a2f45] bg-[#131625] px-4 py-2 text-sm font-medium text-[#d6dbf0] transition-all hover:bg-[#171a2b]"
+                >
+                  {showMobileFilters ? 'Filter schließen' : 'Filter anzeigen'}
+                </button>
+            )}
+          </div>
+
+          {/* Linke Spalte: Kennzahlen + Filter */}
+          <div className={cn(
+              "space-y-5 hidden xl:block",
+              selected && "max-xl:hidden",
+              showMobileFilters && !selected && "block lg:hidden"
+          )}>
             <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] p-5 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               <h2 className="text-white font-semibold mb-3">Übersicht</h2>
               {counters ? (
@@ -252,7 +272,7 @@ export const AdminTicketsPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex items-center gap-3 pt-1">
-                <button className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]">Anwenden</button>
+                <button type="submit" onClick={() => setShowMobileFilters(false)} className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[linear-gradient(138deg,#6460e6_0%,#4b46c8_58%,#3e3aa2_100%)] border-[#6861e1] text-white hover:translate-y-[-1px]">Anwenden</button>
                 <button type="button" onClick={() => { setSearch(''); setStatus(''); setCategory(''); setPriorityFilter(''); }} className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 font-semibold transition-all duration-200 bg-[#171a2b] border-[#2a2f45] text-[#d6dbf0]">Zurücksetzen</button>
               </div>
             </form>
@@ -343,7 +363,7 @@ export const AdminTicketsPage: React.FC = () => {
                                       { value: 'critical', label: 'Kritisch' },
                                     ]}
                                     aria-label="Priorität setzen"
-                                    className="h-9 w-full sm:w-auto"
+                                    className="h-9 flex-1 sm:flex-none sm:min-w-[120px]"
                                 />
                                 <AstraSelectMenu
                                     value={detail.status}
@@ -354,51 +374,68 @@ export const AdminTicketsPage: React.FC = () => {
                                       { value: 'resolved', label: 'Gelöst' },
                                     ]}
                                     aria-label="Status setzen"
-                                    className="h-9 w-full sm:w-auto"
+                                    className="h-9 flex-1 sm:flex-none sm:min-w-[140px]"
                                 />
-                                <button onClick={() => { setDeleteError(null); setDeleteDialogOpen(true); }} disabled={deleting} className={cn('h-9 px-3 rounded-lg border text-[0.9rem] w-full sm:w-auto', deleting ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad]' : 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:translate-y-[-1px]')}>{deleting ? 'Lösche…' : 'Löschen'}</button>
+                                <button onClick={() => { setDeleteError(null); setDeleteDialogOpen(true); }} disabled={deleting} className={cn('h-9 px-3 rounded-lg border text-[0.9rem] shrink-0 sm:flex-none', deleting ? 'bg-[#171a2b] border-[#2a2f45] text-[#8a90ad]' : 'bg-rose-500/10 border-rose-500/40 text-rose-300 hover:translate-y-[-1px]')}>{deleting ? 'Lösche…' : 'Löschen'}</button>
                               </div>
                             </div>
 
                             {/* Nutzerinfo */}
-                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3">
-                              <div className="flex items-center justify-between">
-                                <div className="text-[#8a90ad] text-[0.85rem]">Nutzerprofil</div>
-                                {userInfo ? <div className="text-[0.8rem] text-[#9ca2bd]">ID {userInfo.user_id}</div> : <div className="text-[0.8rem] text-[#8a90ad]">Laden…</div>}
-                              </div>
-                              {userInfo && (
-                                  <div className="mt-2 grid grid-cols-2 gap-2 text-[0.9rem]">
-                                    <div className="col-span-2 flex items-center gap-3">
-                                      {userInfo.avatar_url ? (
-                                          <img src={userInfo.avatar_url} alt="Avatar" className="w-10 h-10 rounded-full border border-[#2a2f45]" />
-                                      ) : (
-                                          <div className="w-10 h-10 rounded-full border border-[#2a2f45] bg-[#131625]" />
-                                      )}
-                                      <div className="min-w-0">
-                                        <div className="text-white font-medium truncate">{userInfo.display_name || userInfo.username || 'Unbekannt'}</div>
-                                        <div className="text-[#8a90ad] text-[0.8rem] truncate">{userInfo.username || '—'}</div>
-                                      </div>
-                                    </div>
-                                    <div>
-                                      <div className="text-[#8a90ad] text-[0.8rem]">Tickets gesamt</div>
-                                      <div className="text-white">{userInfo.total_tickets}</div>
-                                    </div>
-                                    <div>
-                                      <div className="text-[#8a90ad] text-[0.8rem]">Offen</div>
-                                      <div className="text-white">{userInfo.open_tickets}</div>
-                                    </div>
-                                    <div>
-                                      <div className="text-[#8a90ad] text-[0.8rem]">In Bearbeitung</div>
-                                      <div className="text-white">{userInfo.in_progress_tickets}</div>
-                                    </div>
-                                    <div>
-                                      <div className="text-[#8a90ad] text-[0.8rem]">Gelöst</div>
-                                      <div className="text-white">{userInfo.resolved_tickets}</div>
-                                    </div>
-                                    <div className="col-span-2">
-                                      <div className="text-[#8a90ad] text-[0.8rem]">Letzte Aktivität</div>
-                                      <div className="text-white">{userInfo.last_support_activity ? new Date(userInfo.last_support_activity).toLocaleString('de-DE') : '—'}</div>
-                                    </div>
+                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden">
+                              <button
+                                  onClick={() => setShowUserInfo(!showUserInfo)}
+                                  className="w-full px-3 py-2 flex items-center justify-between hover:bg-[#131625] transition-colors"
+                              >
+                                <div className="text-[#8a90ad] text-[0.85rem] font-medium">Nutzerprofil</div>
+                                <div className="flex items-center gap-2">
+                                  {userInfo && <div className="text-[0.8rem] text-[#9ca2bd]">ID {userInfo.user_id}</div>}
+                                  <span className={cn("text-[#8a90ad] transition-transform duration-200", showUserInfo && "rotate-180")}>
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                      <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                                    </svg>
+                                  </span>
+                                </div>
+                              </button>
+
+                              {showUserInfo && (
+                                  <div className="px-3 pb-3 border-t border-[#2a2f45]/50 animate-in fade-in slide-in-from-top-1 duration-200">
+                                    {userInfo ? (
+                                        <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-3 text-[0.9rem]">
+                                          <div className="col-span-2 sm:col-span-4 flex items-center gap-3 mb-1">
+                                            {userInfo.avatar_url ? (
+                                                <img src={userInfo.avatar_url} alt="Avatar" className="w-10 h-10 rounded-full border border-[#2a2f45]" />
+                                            ) : (
+                                                <div className="w-10 h-10 rounded-full border border-[#2a2f45] bg-[#131625]" />
+                                            )}
+                                            <div className="min-w-0">
+                                              <div className="text-white font-medium truncate">{userInfo.display_name || userInfo.username || 'Unbekannt'}</div>
+                                              <div className="text-[#8a90ad] text-[0.8rem] truncate">{userInfo.username || '—'}</div>
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <div className="text-[#8a90ad] text-[0.75rem] uppercase tracking-wider font-semibold">Gesamt</div>
+                                            <div className="text-white font-medium">{userInfo.total_tickets}</div>
+                                          </div>
+                                          <div>
+                                            <div className="text-[#8a90ad] text-[0.75rem] uppercase tracking-wider font-semibold">Offen</div>
+                                            <div className="text-white font-medium">{userInfo.open_tickets}</div>
+                                          </div>
+                                          <div>
+                                            <div className="text-[#8a90ad] text-[0.75rem] uppercase tracking-wider font-semibold">Wird bearbeitet</div>
+                                            <div className="text-white font-medium">{userInfo.in_progress_tickets}</div>
+                                          </div>
+                                          <div>
+                                            <div className="text-[#8a90ad] text-[0.75rem] uppercase tracking-wider font-semibold">Gelöst</div>
+                                            <div className="text-white font-medium">{userInfo.resolved_tickets}</div>
+                                          </div>
+                                          <div className="col-span-2 sm:col-span-4 pt-1 border-t border-[#2a2f45]/30">
+                                            <div className="text-[#8a90ad] text-[0.75rem] uppercase tracking-wider font-semibold">Letzte Aktivität</div>
+                                            <div className="text-white font-medium">{userInfo.last_support_activity ? new Date(userInfo.last_support_activity).toLocaleString('de-DE') : '—'}</div>
+                                          </div>
+                                        </div>
+                                    ) : (
+                                        <div className="py-2 text-[0.85rem] text-[#8a90ad]">Laden…</div>
+                                    )}
                                   </div>
                               )}
                             </div>
