@@ -1,4 +1,3 @@
-
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
 import { useAuth } from '@/contexts/AuthContext';
@@ -199,8 +198,8 @@ export const AdminTicketsPage: React.FC = () => {
                 <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Suche</label>
                 <input value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40" placeholder="Ticketnummer, Nutzer, Betreff" />
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-                <div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="col-span-2 min-w-0">
                   <label className="block text-[0.82rem] text-[#8a90ad] mb-1">Status</label>
                   <AstraSelectMenu
                       value={status}
@@ -291,7 +290,7 @@ export const AdminTicketsPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
           <div className={cn('2xl:h-full 2xl:min-h-0 flex flex-col min-w-0 overflow-hidden', !selected && 'hidden 2xl:flex')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 min-h-[min(78dvh,900px)] 2xl:h-full 2xl:min-h-0 2xl:overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 min-h-[min(68dvh,760px)] xl:h-full xl:min-h-0 xl:overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -314,7 +313,7 @@ export const AdminTicketsPage: React.FC = () => {
                         <div className="p-5 text-[#8a90ad]">Laden…</div>
                     ) : (
                         <div className="flex flex-col flex-1 min-h-0 min-w-0 overflow-hidden">
-                          <div className="p-4 sm:p-5 space-y-3 sm:space-y-4 shrink-0 min-w-0 2xl:max-h-[43%] 2xl:overflow-y-auto 2xl:overscroll-contain scrollbar-hide">
+                          <div className="p-3 sm:p-4 space-y-3 shrink min-h-0 min-w-0 xl:max-h-[42%] xl:overflow-y-auto xl:overscroll-contain scrollbar-hide">
                             <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
                               <div className="min-w-0">
                                 <p className="text-white font-semibold truncate">{detail.subject}</p>
@@ -349,13 +348,13 @@ export const AdminTicketsPage: React.FC = () => {
                             </div>
 
                             {/* Nutzerinfo */}
-                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 min-w-0 overflow-hidden">
+                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 min-w-0 overflow-hidden">
                               <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
                                 <div className="text-[#8a90ad] text-[0.85rem]">Nutzerprofil</div>
                                 {userInfo ? <div className="max-w-full break-all text-[0.75rem] text-[#9ca2bd]">ID {userInfo.user_id}</div> : <div className="text-[0.8rem] text-[#8a90ad]">Laden…</div>}
                               </div>
                               {userInfo && (
-                                  <div className="mt-2 grid grid-cols-2 gap-2 text-[0.9rem]">
+                                  <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[0.85rem]">
                                     <div className="col-span-2 flex items-center gap-3">
                                       {userInfo.avatar_url ? (
                                           <img src={userInfo.avatar_url} alt="Avatar" className="w-10 h-10 rounded-full border border-[#2a2f45]" />
@@ -392,9 +391,9 @@ export const AdminTicketsPage: React.FC = () => {
                             </div>
 
                             {/* Nutzerhistorie */}
-                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3 min-w-0 overflow-hidden">
+                            <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 min-w-0 overflow-hidden">
                               <div className="text-[#8a90ad] text-[0.85rem] mb-2">Weitere Tickets des Nutzers</div>
-                              <div className="space-y-1 max-h-32 overflow-y-auto overflow-x-hidden overscroll-contain pr-1 min-w-0">
+                              <div className="space-y-1 max-h-24 overflow-y-auto overflow-x-hidden overscroll-contain pr-1 min-w-0">
                                 {!userHistory ? (
                                     <div className="text-[#8a90ad] text-[0.9rem]">Laden…</div>
                                 ) : userHistory.length === 0 ? (
@@ -420,10 +419,10 @@ export const AdminTicketsPage: React.FC = () => {
                             </div>
 
                           </div>
-                          <div className="flex-1 min-h-[260px] 2xl:min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 sm:px-4 [overflow-wrap:anywhere]">
+                          <div className="flex-[1_1_0%] min-h-[240px] xl:min-h-[220px] min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 sm:px-4 [overflow-wrap:anywhere]">
                             <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
                           </div>
-                          <div className="px-4 sm:px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 shrink-0 min-w-0 border-t border-[#212131] bg-[#131625]">
+                          <div className="px-4 sm:px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shrink-0 min-w-0 border-t border-[#212131] bg-[#131625]">
                             {detail.status === 'resolved' ? (
                                 <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
                             ) : (
@@ -433,7 +432,7 @@ export const AdminTicketsPage: React.FC = () => {
                                       value={reply}
                                       onChange={(e) => { if (e.target.value.length <= 8000) setReply(e.target.value); }}
                                       maxLength={8000}
-                                      className="w-full min-w-0 min-h-24 max-h-40 resize-y rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40"
+                                      className="w-full min-w-0 min-h-20 max-h-32 resize-y rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40"
                                       placeholder="Schreibe deine Nachricht…"
                                       onKeyDown={(e) => {
                                         if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) {
@@ -471,4 +470,3 @@ export const AdminTicketsPage: React.FC = () => {
 };
 
 export default AdminTicketsPage;
-
