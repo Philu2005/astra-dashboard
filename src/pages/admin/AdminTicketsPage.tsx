@@ -308,7 +308,7 @@ export const AdminTicketsPage: React.FC = () => {
               <div className="p-5 text-[#8a90ad]">Laden…</div>
             ) : (
               <div className="flex flex-col flex-1 min-h-0 overflow-hidden">
-                <div className="px-5 pt-4 pb-2 space-y-3 overflow-y-auto shrink min-h-0 max-h-[35%] scrollbar-hide border-b border-[#212131]">
+                <div className="px-5 pt-4 pb-2 space-y-3 shrink-0 border-b border-[#212131]">
                 <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
                   <div className="min-w-0">
                     <p className="text-white font-semibold truncate">{detail.subject}</p>
@@ -388,7 +388,7 @@ export const AdminTicketsPage: React.FC = () => {
                 {/* Nutzerhistorie */}
                 <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-3">
                   <div className="text-[#8a90ad] text-[0.85rem] mb-2">Weitere Tickets des Nutzers</div>
-                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                  <div className="space-y-1 pr-1">
                     {!userHistory ? (
                       <div className="text-[#8a90ad] text-[0.9rem]">Laden…</div>
                     ) : userHistory.length === 0 ? (
