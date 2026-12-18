@@ -43,6 +43,7 @@ export const AdminTicketsPage: React.FC = () => {
 
   // Refs für Polling-Cleanup
   const listPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   const load = useCallback(async (silent = false) => {
     try {
@@ -83,6 +84,13 @@ export const AdminTicketsPage: React.FC = () => {
     supportApi.getUserHistoryForTicket(selected.id).then((hist) => { if (mounted) setUserHistory(hist); }).catch(() => {});
     return () => { mounted = false };
   }, [selected]);
+
+  // Chat beim Öffnen und bei jeder Nachrichtenaktualisierung automatisch unten halten.
+  useEffect(() => {
+    const viewport = chatScrollRef.current;
+    if (!viewport) return;
+    viewport.scrollTop = viewport.scrollHeight;
+  }, [detail?.id, detail?.messages]);
 
   // Polling neuer Nachrichten für ausgewähltes Ticket
   useTicketMessagesPolling(detail?.id ?? null, {
@@ -169,8 +177,8 @@ export const AdminTicketsPage: React.FC = () => {
         <div className={cn(
             "mx-auto w-full max-w-[1800px] px-3 sm:px-5 lg:px-6 xl:px-8 2xl:px-10 pt-4 sm:pt-6 pb-8 lg:pb-6 grid grid-cols-1 gap-4 sm:gap-6 min-w-0",
             selected
-                ? "2xl:min-h-[calc(100dvh-10.5rem)] 2xl:items-stretch 2xl:grid-cols-[minmax(260px,0.9fr)_minmax(280px,1fr)_minmax(420px,1.5fr)]"
-                : "xl:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.5fr)] 2xl:min-h-[calc(100dvh-10.5rem)] 2xl:items-stretch 2xl:grid-cols-[minmax(280px,0.9fr)_minmax(280px,1fr)_minmax(380px,1.5fr)]"
+                ? "2xl:items-stretch 2xl:grid-cols-[minmax(260px,0.9fr)_minmax(280px,1fr)_minmax(420px,1.5fr)]"
+                : "xl:grid-cols-[minmax(240px,0.85fr)_minmax(0,1.5fr)] 2xl:items-stretch 2xl:grid-cols-[minmax(280px,0.9fr)_minmax(280px,1fr)_minmax(380px,1.5fr)]"
         )}>
           {/* Linke Spalte: Kennzahlen + Filter */}
           <div className={cn('space-y-4 min-w-0 w-full', selected && 'hidden 2xl:block')}>
@@ -250,12 +258,12 @@ export const AdminTicketsPage: React.FC = () => {
 
           {/* Mittlere Spalte: Liste */}
           <div className={cn('min-w-0 flex flex-col', selected && 'hidden 2xl:flex')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col min-w-0 min-h-[620px] 2xl:h-full 2xl:min-h-[620px]">
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] flex flex-col min-w-0">
               <div className="px-4 sm:px-5 py-4 border-b border-[#212131] flex flex-wrap items-center justify-between gap-2 bg-[linear-gradient(180deg,rgba(75,70,200,0.08)_0%,rgba(75,70,200,0)_100%)] shrink-0">
                 <h2 className="text-white font-semibold">Tickets</h2>
                 {loadingList && <span className="text-[0.8rem] text-[#8a90ad]">Laden…</span>}
               </div>
-              <div className="p-3 space-y-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide min-w-0">
+              <div className="p-3 space-y-2 min-w-0">
                 {tickets.map((t) => (
                     <button key={t.id} onClick={() => setSelected(t)} className={cn('w-full text-left p-3 rounded-xl border transition-colors', selected?.id === t.id ? 'border-astra-purple/40 bg-astra-purple/10 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.08)]' : 'border-[#2a2f45] bg-[#131625] hover:bg-[#171a2b] hover:border-astra-purple/40 hover:shadow-[0_0_0_1px_rgba(125,227,255,0.06)]')}>
                       <div className="flex flex-wrap items-start sm:items-center justify-between gap-2 sm:gap-3">
@@ -293,7 +301,7 @@ export const AdminTicketsPage: React.FC = () => {
 
           {/* Rechte Spalte: Detail/Antwort/Status */}
           <div className={cn('min-w-0 flex flex-col', !selected && 'hidden 2xl:flex')}>
-            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 min-h-[700px] shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
+            <div className="rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-w-0 h-full min-h-0 overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)]">
               {!selected ? (
                   <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
                     <Ticket className="h-10 w-10 text-[#3a3f5c] mb-4" />
@@ -316,7 +324,7 @@ export const AdminTicketsPage: React.FC = () => {
                         <div className="p-5 text-[#8a90ad]">Laden…</div>
                     ) : (
                         <div className="flex flex-col flex-1 min-h-0 min-w-0">
-                          <div className="p-3 sm:p-4 space-y-3 shrink-0 min-w-0">
+                          <div className="p-3 sm:p-4 space-y-2.5 shrink-0 min-w-0">
                             <div className="flex items-center justify-between gap-4 flex-wrap md:flex-nowrap">
                               <div className="min-w-0">
                                 <p className="text-white font-semibold truncate">{detail.subject}</p>
@@ -396,7 +404,7 @@ export const AdminTicketsPage: React.FC = () => {
                             {/* Nutzerhistorie */}
                             <div className="rounded-xl border border-[#2a2f45] bg-[#0f1220] p-2.5 min-w-0 overflow-hidden">
                               <div className="text-[#8a90ad] text-[0.85rem] mb-2">Weitere Tickets des Nutzers</div>
-                              <div className="space-y-1 max-h-24 overflow-y-auto overflow-x-hidden overscroll-contain pr-1 min-w-0">
+                              <div className="space-y-1 max-h-20 overflow-hidden pr-1 min-w-0">
                                 {!userHistory ? (
                                     <div className="text-[#8a90ad] text-[0.9rem]">Laden…</div>
                                 ) : userHistory.length === 0 ? (
@@ -422,10 +430,10 @@ export const AdminTicketsPage: React.FC = () => {
                             </div>
 
                           </div>
-                          <div className="flex-1 basis-0 min-h-[260px] min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 sm:px-4 [overflow-wrap:anywhere]">
+                          <div ref={chatScrollRef} className="flex-1 basis-0 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-hide px-3 sm:px-4 [overflow-wrap:anywhere]">
                             <MessageList messages={detail.messages} currentUserId={user?.id ?? null} adminView={true} ticket={detail} userJustSent={justSent} onScrolledToBottom={() => setJustSent(false)} />
                           </div>
-                          <div className="px-4 sm:px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shrink-0 min-w-0 border-t border-[#212131] bg-[#131625]">
+                          <div className="px-4 sm:px-5 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-2 shrink-0 min-w-0 border-t border-[#212131] bg-[#131625]">
                             {detail.status === 'resolved' ? (
                                 <div className="text-[#9ca2bd] text-[0.9rem]">Ticket ist als gelöst markiert. Status kann oben geändert werden.</div>
                             ) : (
@@ -435,7 +443,7 @@ export const AdminTicketsPage: React.FC = () => {
                                       value={reply}
                                       onChange={(e) => { if (e.target.value.length <= 8000) setReply(e.target.value); }}
                                       maxLength={8000}
-                                      className="w-full min-w-0 min-h-20 max-h-32 resize-y rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40"
+                                      className="w-full min-w-0 min-h-24 max-h-36 resize-y rounded-lg bg-[#0f1220] border border-[#2a2f45] px-3 py-2 text-white placeholder:text-[#596189] focus:outline-none focus:border-astra-purple/40"
                                       placeholder="Schreibe deine Nachricht…"
                                       onKeyDown={(e) => {
                                         if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) {
