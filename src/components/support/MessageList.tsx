@@ -109,10 +109,13 @@ export const MessageList: React.FC<MessageListProps> = ({ messages, currentUserI
     }
   }, [messages.length]);
 
-  // Reset initial scroll flag when ticket changes (messages array identity changes completely)
+  // Reset initial scroll flag when all messages are cleared (ticket switch)
+  const msgCount = messages.length;
   useEffect(() => {
-    initialScrollDone.current = false;
-  }, [messages.length === 0]);
+    if (msgCount === 0) {
+      initialScrollDone.current = false;
+    }
+  }, [msgCount]);
 
   useEffect(() => {
     const el = containerRef.current;
