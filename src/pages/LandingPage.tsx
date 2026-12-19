@@ -1,3 +1,4 @@
+
 import {
     ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight,
     Shield, Ticket, Zap, Trophy, UserPlus, Bell, Coins, Gamepad2,
@@ -984,50 +985,39 @@ const FinalCTA = () => (
    ANIMATED ASTRA SIGNAL FIELD
 ───────────────────────────────────────────── */
 
-const atmosphereStars = Array.from({ length: 22 }, (_, index) => ({
-    id: index,
-    left: (index * 43 + 9) % 100,
-    top: (index * 67 + 13) % 100,
-    delay: `${(index % 9) * -1.4}s`,
-    duration: `${5 + (index % 6) * 1.8}s`,
-    size: index % 6 === 0 ? 3 : 2,
-}));
+const signalNodes = [
+    { x: 8, y: 22 }, { x: 22, y: 37 }, { x: 36, y: 18 },
+    { x: 51, y: 43 }, { x: 66, y: 25 }, { x: 82, y: 48 },
+    { x: 94, y: 20 }, { x: 14, y: 76 }, { x: 32, y: 62 },
+    { x: 48, y: 83 }, { x: 69, y: 68 }, { x: 88, y: 84 },
+];
 
 const AnimatedBackground = () => (
     <div aria-hidden="true" className="astra-signal-field pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="astra-field-base absolute inset-0" />
-        <div className="astra-field-glow astra-field-glow-purple" />
-        <div className="astra-field-glow astra-field-glow-cyan" />
-        <div className="astra-light-ribbon astra-light-ribbon-one" />
-        <div className="astra-light-ribbon astra-light-ribbon-two" />
+        <div className="astra-field-light astra-field-light-one" />
+        <div className="astra-field-light astra-field-light-two" />
 
-        <div className="astra-orbit astra-orbit-one">
-            <span />
-        </div>
-        <div className="astra-orbit astra-orbit-two">
-            <span />
-        </div>
-        <div className="astra-orbit astra-orbit-three">
-            <span />
-        </div>
+        <div className="astra-grid absolute inset-0" />
+        <svg className="astra-network absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <g className="astra-network-lines">
+                <path d="M8 22 L22 37 L36 18 L51 43 L66 25 L82 48 L94 20" />
+                <path d="M14 76 L32 62 L48 83 L69 68 L88 84" />
+                <path d="M22 37 L32 62 M36 18 L48 83 M51 43 L69 68 M66 25 L88 84 M82 48 L94 20" />
+            </g>
+            <g className="astra-network-pulse">
+                <path d="M8 22 L22 37 L36 18 L51 43 L66 25 L82 48 L94 20" />
+                <path d="M14 76 L32 62 L48 83 L69 68 L88 84" />
+            </g>
+            <g className="astra-network-nodes">
+                {signalNodes.map((node, index) => (
+                    <circle key={index} cx={node.x} cy={node.y} r={index % 3 === 0 ? 0.34 : 0.22} />
+                ))}
+            </g>
+        </svg>
 
-        <div className="astra-star-layer absolute inset-0">
-            {atmosphereStars.map((star) => (
-                <span
-                    key={star.id}
-                    className="astra-star"
-                    style={{
-                        left: `${star.left}%`,
-                        top: `${star.top}%`,
-                        width: `${star.size}px`,
-                        height: `${star.size}px`,
-                        animationDelay: star.delay,
-                        animationDuration: star.duration,
-                    }}
-                />
-            ))}
-        </div>
-
+        <div className="astra-signal-sweep astra-signal-sweep-one" />
+        <div className="astra-signal-sweep astra-signal-sweep-two" />
         <div className="astra-field-vignette absolute inset-0" />
     </div>
 );
@@ -1133,170 +1123,119 @@ export const LandingPage = () => {
           .server-card, .server-card * { transition-duration: .01ms !important; }
         }
 
-        /* Astra violet atmosphere: brand-first purple with restrained ice-blue accents */
+        /* Astra animated signal network */
         .astra-signal-field {
           isolation: isolate;
           background: #080713;
         }
         .astra-field-base {
           background:
-            radial-gradient(ellipse at 50% -8%, rgba(105,75,225,.30), transparent 52%),
-            radial-gradient(ellipse at 8% 38%, rgba(75,55,180,.20), transparent 43%),
-            radial-gradient(ellipse at 92% 72%, rgba(46,91,164,.13), transparent 44%),
-            linear-gradient(180deg, #100c24 0%, #0c0b1c 42%, #080713 100%);
+            radial-gradient(ellipse at 50% 0%, rgba(91,67,205,.22), transparent 48%),
+            radial-gradient(ellipse at 8% 62%, rgba(75,55,180,.12), transparent 38%),
+            linear-gradient(180deg, #100c24 0%, #0b091a 48%, #080713 100%);
         }
-        .astra-field-glow {
+        .astra-field-light {
           position: absolute;
-          width: clamp(340px, 52vw, 820px);
-          aspect-ratio: 1;
-          border-radius: 50%;
+          width: 58vw;
+          height: 58vw;
+          max-width: 900px;
+          max-height: 900px;
           filter: blur(115px);
-          opacity: .20;
+          opacity: .16;
           will-change: transform;
         }
-        .astra-field-glow-purple {
-          top: -30%;
-          left: 3%;
-          background: radial-gradient(circle, rgba(125,91,255,.95), rgba(75,70,200,.25) 48%, transparent 72%);
-          animation: astraGlowDrift 34s ease-in-out infinite alternate;
+        .astra-field-light-one {
+          top: -34%;
+          left: -18%;
+          background: radial-gradient(circle, rgba(111,79,240,.9), rgba(75,70,200,.22) 42%, transparent 70%);
+          animation: astraLightDrift 32s ease-in-out infinite alternate;
         }
-        .astra-field-glow-cyan {
-          right: -22%;
-          top: 38%;
-          width: clamp(300px, 42vw, 680px);
-          opacity: .11;
-          background: radial-gradient(circle, rgba(77,154,220,.85), rgba(53,105,185,.18) 48%, transparent 72%);
-          animation: astraGlowDrift 44s ease-in-out -13s infinite alternate-reverse;
+        .astra-field-light-two {
+          right: -24%;
+          bottom: -40%;
+          background: radial-gradient(circle, rgba(82,91,204,.8), rgba(69,53,161,.18) 44%, transparent 70%);
+          animation: astraLightDrift 39s ease-in-out -12s infinite alternate-reverse;
         }
-        .astra-light-ribbon {
+        .astra-grid {
+          opacity: .17;
+          background-image: linear-gradient(rgba(159,145,255,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(159,145,255,.075) 1px, transparent 1px);
+          background-size: 76px 76px;
+          mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+          -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 78%, transparent);
+        }
+        .astra-network {
+          opacity: .42;
+          overflow: visible;
+        }
+        .astra-network-lines path {
+          fill: none;
+          stroke: rgba(139,121,255,.23);
+          stroke-width: .12;
+          vector-effect: non-scaling-stroke;
+        }
+        .astra-network-pulse path {
+          fill: none;
+          stroke: url(#astraSignalGradient);
+          stroke: rgba(157,139,255,.78);
+          stroke-width: .22;
+          stroke-linecap: round;
+          stroke-dasharray: 1 5;
+          vector-effect: non-scaling-stroke;
+          animation: astraDataFlow 18s linear infinite;
+        }
+        .astra-network-nodes circle {
+          fill: #b6a9ff;
+          filter: drop-shadow(0 0 3px rgba(151,126,255,.9));
+          animation: astraNodePulse 5s ease-in-out infinite;
+        }
+        .astra-network-nodes circle:nth-child(3n) {
+          fill: #8d7aff;
+          animation-delay: -2.5s;
+        }
+        .astra-signal-sweep {
           position: absolute;
           left: -30%;
           width: 160%;
-          height: 27vh;
-          min-height: 170px;
-          border-radius: 50%;
-          filter: blur(58px);
-          opacity: .12;
-          transform: rotate(-19deg);
-          will-change: transform;
+          height: 1px;
+          opacity: .0;
+          background: linear-gradient(90deg, transparent, rgba(154,132,255,.55), rgba(107,112,226,.18), transparent);
+          box-shadow: 0 0 22px 2px rgba(117,91,230,.16);
+          transform: rotate(-17deg);
+          animation: astraSweep 17s ease-in-out infinite;
         }
-        .astra-light-ribbon-one {
-          top: 13%;
-          background: linear-gradient(90deg, transparent 4%, rgba(91,65,215,.12) 24%, rgba(132,105,255,.78) 51%, rgba(85,145,220,.22) 75%, transparent 96%);
-          animation: astraRibbonFlow 36s ease-in-out infinite alternate;
-        }
-        .astra-light-ribbon-two {
-          top: 65%;
-          opacity: .075;
-          transform: rotate(12deg);
-          background: linear-gradient(90deg, transparent 5%, rgba(80,73,190,.10) 25%, rgba(83,126,207,.58) 54%, rgba(128,101,239,.16) 78%, transparent 96%);
-          animation: astraRibbonFlow 46s ease-in-out -17s infinite alternate-reverse;
-        }
-        .astra-orbit {
-          position: absolute;
-          left: 50%;
-          top: 47%;
-          width: min(112vw, 1700px);
-          height: min(62vw, 820px);
-          border: 1px solid rgba(151,133,255,.10);
-          border-radius: 50%;
-          transform: translate(-50%, -50%) rotate(-18deg);
-          will-change: transform;
-        }
-        .astra-orbit::before,
-        .astra-orbit::after {
-          content: "";
-          position: absolute;
-          inset: 8%;
-          border: 1px solid rgba(126,112,226,.065);
-          border-radius: inherit;
-        }
-        .astra-orbit::after {
-          inset: 18%;
-          border-color: rgba(103,157,225,.055);
-        }
-        .astra-orbit > span {
-          position: absolute;
-          top: 14%;
-          left: 21%;
-          width: 5px;
-          height: 5px;
-          border-radius: 50%;
-          background: #9c8bff;
-          box-shadow: 0 0 14px 4px rgba(132,105,255,.58);
-        }
-        .astra-orbit-one { animation: astraOrbitRotate 100s linear infinite; }
-        .astra-orbit-two {
-          width: min(92vw, 1380px);
-          height: min(48vw, 650px);
-          border-color: rgba(91,145,220,.075);
-          transform: translate(-50%, -50%) rotate(32deg);
-          animation: astraOrbitRotateReverse 125s linear infinite;
-        }
-        .astra-orbit-two > span {
-          top: auto;
-          bottom: 17%;
-          left: 73%;
-          width: 4px;
-          height: 4px;
-          background: #7de3ff;
-          box-shadow: 0 0 12px 3px rgba(125,227,255,.42);
-        }
-        .astra-orbit-three {
-          width: min(72vw, 1080px);
-          height: min(38vw, 510px);
-          border-style: dashed;
-          border-color: rgba(151,133,255,.045);
-          animation: astraOrbitRotate 155s linear infinite reverse;
-        }
-        .astra-orbit-three > span { display: none; }
-        .astra-star {
-          position: absolute;
-          display: block;
-          border-radius: 50%;
-          background: #c9c0ff;
-          opacity: 0;
-          box-shadow: 0 0 10px 2px rgba(155,132,255,.55);
-          animation: astraStarTwinkle ease-in-out infinite;
-        }
-        .astra-star:nth-child(4n) {
-          background: #9edfff;
-          box-shadow: 0 0 10px 2px rgba(125,196,255,.42);
-        }
+        .astra-signal-sweep-one { top: 34%; }
+        .astra-signal-sweep-two { top: 72%; animation-delay: -8s; animation-duration: 23s; }
         .astra-field-vignette {
-          background: radial-gradient(ellipse at 50% 40%, transparent 24%, rgba(8,7,19,.28) 72%, rgba(8,7,19,.72) 100%);
+          background: linear-gradient(90deg, rgba(8,7,19,.35), transparent 30%, transparent 70%, rgba(8,7,19,.35)),
+                      linear-gradient(180deg, rgba(8,7,19,.12), transparent 28%, transparent 72%, rgba(8,7,19,.45));
         }
-        @keyframes astraGlowDrift {
-          0% { transform: translate3d(-2vw, -1vh, 0) scale(.94); }
-          50% { transform: translate3d(5vw, 4vh, 0) scale(1.08); }
-          100% { transform: translate3d(-1vw, 7vh, 0) scale(1); }
+        @keyframes astraLightDrift {
+          0% { transform: translate3d(-2vw, 0, 0) scale(.92); }
+          100% { transform: translate3d(8vw, 7vh, 0) scale(1.12); }
         }
-        @keyframes astraRibbonFlow {
-          0% { translate: -4vw -2vh; scale: .96 1; }
-          100% { translate: 7vw 5vh; scale: 1.05 1.12; }
+        @keyframes astraDataFlow {
+          from { stroke-dashoffset: 0; opacity: .25; }
+          50% { opacity: .9; }
+          to { stroke-dashoffset: -120; opacity: .25; }
         }
-        @keyframes astraOrbitRotate {
-          from { rotate: 0deg; }
-          to { rotate: 360deg; }
+        @keyframes astraNodePulse {
+          0%, 100% { opacity: .35; transform: scale(.8); }
+          50% { opacity: .95; transform: scale(1.35); }
         }
-        @keyframes astraOrbitRotateReverse {
-          from { rotate: 0deg; }
-          to { rotate: -360deg; }
-        }
-        @keyframes astraStarTwinkle {
-          0%, 100% { opacity: .08; transform: scale(.65); }
-          45% { opacity: .62; transform: scale(1.15); }
-          70% { opacity: .25; transform: scale(.85); }
+        @keyframes astraSweep {
+          0%, 15% { translate: -10vw -8vh; opacity: 0; }
+          35% { opacity: .55; }
+          75% { opacity: .18; }
+          100% { translate: 12vw 8vh; opacity: 0; }
         }
         @media (max-width: 640px) {
-          .astra-field-glow { filter: blur(88px); opacity: .14; }
-          .astra-light-ribbon { filter: blur(66px); opacity: .07; }
-          .astra-orbit { width: 150vw; height: 90vw; }
-          .astra-orbit-three { display: none; }
-          .astra-star { box-shadow: 0 0 7px 1px rgba(155,132,255,.38); }
+          .astra-field-light { filter: blur(85px); opacity: .12; }
+          .astra-grid { background-size: 54px 54px; opacity: .12; }
+          .astra-network { opacity: .26; }
+          .astra-signal-sweep { display: none; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .astra-field-glow, .astra-light-ribbon, .astra-orbit, .astra-star {
+          .astra-field-light, .astra-network-pulse path, .astra-network-nodes circle, .astra-signal-sweep {
             animation: none !important;
           }
         }
@@ -1328,3 +1267,4 @@ export const LandingPage = () => {
         </div>
     );
 };
+
