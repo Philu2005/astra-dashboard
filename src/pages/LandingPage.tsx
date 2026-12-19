@@ -161,71 +161,180 @@ const MiniSpark = () => (
 ───────────────────────────────────────────── */
 
 const servers = [
-  { name: 'Nexus Gaming', tag: 'GAMING', members: '12.8K', online: '2.4K', color: '#7068E8', initials: 'NG', icon: '🎮', level: '42', activity: 88 },
-  { name: 'Pixel Paradise', tag: 'COMMUNITY', members: '8.2K', online: '1.6K', color: '#D46CFF', initials: 'PP', icon: '🌌', level: '28', activity: 76 },
-  { name: 'Code Collective', tag: 'TECH', members: '4.6K', online: '820', color: '#45BFCF', initials: 'CC', icon: '💻', level: '19', activity: 68 },
-  { name: 'Night Owls', tag: 'SOCIAL', members: '6.1K', online: '1.2K', color: '#DCA65F', initials: 'NO', icon: '🌙', level: '34', activity: 92 },
-  { name: 'Creator Space', tag: 'CREATOR', members: '9.4K', online: '1.9K', color: '#E47C9E', initials: 'CS', icon: '🎨', level: '51', activity: 82 },
-  { name: 'Beyond Reality', tag: 'GAMING', members: '15.2K', online: '3.1K', color: '#56A8E8', initials: 'BR', icon: '🚀', level: '63', activity: 96 },
+  {
+    name: 'Nexus Gaming', tag: 'GAMING', members: '12.8K', online: '2.4K',
+    color: '#5865F2', initials: 'NG', icon: '🎮', level: '42', activity: 88,
+    channels: [
+      { name: 'willkommen', type: 'text', unread: true },
+      { name: 'allgemein', type: 'text', unread: false },
+      { name: 'looking-for-game', type: 'text', unread: false },
+      { name: 'Gaming Lounge', type: 'voice', unread: false },
+    ],
+    avatars: ['JD', 'MK', 'AL', 'TS'],
+  },
+  {
+    name: 'Pixel Paradise', tag: 'COMMUNITY', members: '8.2K', online: '1.6K',
+    color: '#D46CFF', initials: 'PP', icon: '🌌', level: '28', activity: 76,
+    channels: [
+      { name: 'announcements', type: 'text', unread: true },
+      { name: 'community-chat', type: 'text', unread: false },
+      { name: 'showcase', type: 'text', unread: false },
+      { name: 'Chill Zone', type: 'voice', unread: false },
+    ],
+    avatars: ['LS', 'NO', 'EM', 'KA'],
+  },
+  {
+    name: 'Code Collective', tag: 'TECH', members: '4.6K', online: '820',
+    color: '#45BFCF', initials: 'CC', icon: '💻', level: '19', activity: 68,
+    channels: [
+      { name: 'start-here', type: 'text', unread: false },
+      { name: 'programming', type: 'text', unread: true },
+      { name: 'help-and-feedback', type: 'text', unread: false },
+      { name: 'Study Room', type: 'voice', unread: false },
+    ],
+    avatars: ['FH', 'JM', 'PW', 'SK'],
+  },
+  {
+    name: 'Night Owls', tag: 'SOCIAL', members: '6.1K', online: '1.2K',
+    color: '#DCA65F', initials: 'NO', icon: '🌙', level: '34', activity: 92,
+    channels: [
+      { name: 'general', type: 'text', unread: false },
+      { name: 'late-night-talks', type: 'text', unread: true },
+      { name: 'memes', type: 'text', unread: false },
+      { name: 'After Hours', type: 'voice', unread: false },
+    ],
+    avatars: ['AR', 'MB', 'JL', 'TN'],
+  },
+  {
+    name: 'Creator Space', tag: 'CREATOR', members: '9.4K', online: '1.9K',
+    color: '#E47C9E', initials: 'CS', icon: '🎨', level: '51', activity: 82,
+    channels: [
+      { name: 'introductions', type: 'text', unread: false },
+      { name: 'share-your-work', type: 'text', unread: true },
+      { name: 'resources', type: 'text', unread: false },
+      { name: 'Creator Corner', type: 'voice', unread: false },
+    ],
+    avatars: ['CA', 'EL', 'VM', 'RS'],
+  },
+  {
+    name: 'Beyond Reality', tag: 'GAMING', members: '15.2K', online: '3.1K',
+    color: '#56A8E8', initials: 'BR', icon: '🚀', level: '63', activity: 96,
+    channels: [
+      { name: 'server-news', type: 'text', unread: true },
+      { name: 'general-chat', type: 'text', unread: false },
+      { name: 'clips-and-highlights', type: 'text', unread: false },
+      { name: 'Squad Voice', type: 'voice', unread: false },
+    ],
+    avatars: ['NX', 'DK', 'YT', 'VL'],
+  },
 ];
 
-const ServerCard = ({ server, index }: {
+const ServerCard = ({ server }: {
   server: typeof servers[number];
   index: number;
 }) => (
-    <div className="server-card group relative w-[270px] shrink-0 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#11152a]/95 p-4 shadow-[0_15px_50px_rgba(0,0,0,0.3)] transition-colors hover:border-[#7de3ff]/35 sm:w-[300px]">
-      <div className="absolute -right-12 -top-16 h-40 w-40 rounded-full blur-[55px] opacity-20"
-           style={{ backgroundColor: server.color }} />
-
-      <div className="relative flex items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl shadow-lg"
-             style={{ background: `linear-gradient(135deg, ${server.color}, #17182f)` }}>
+    <div className="server-card group relative w-[310px] shrink-0 overflow-hidden rounded-xl border border-[#3f4148] bg-[#313338] shadow-[0_12px_36px_rgba(0,0,0,0.32)] transition-all duration-300 hover:-translate-y-1 hover:border-[#5865F2]/70 hover:shadow-[0_18px_48px_rgba(0,0,0,0.42)] sm:w-[340px]">
+      <div className="flex items-center gap-3 border-b border-black/20 bg-[#2b2d31] px-4 py-3">
+        <div
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] text-xl shadow-sm transition-all duration-300 group-hover:rounded-xl"
+            style={{ background: `linear-gradient(145deg, ${server.color}, #20222a)` }}
+        >
           {server.icon}
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-white">{server.name}</p>
-          <p className="mt-1 text-[10px] font-semibold tracking-[.15em] text-[#838ca9]">{server.tag}</p>
+          <div className="flex items-center gap-1.5">
+            <p className="truncate text-[13px] font-bold text-[#f2f3f5]">{server.name}</p>
+            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#b5bac1]" fill="currentColor" aria-hidden="true">
+              <path d="M5.2 6.1 8 8.9l2.8-2.8.9.9L8 10.7 4.3 7z" />
+            </svg>
+          </div>
+          <p className="mt-0.5 text-[10px] text-[#949ba4]">{server.tag} · Community-Server</p>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-1">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          <span className="text-[10px] font-medium text-emerald-300">Online</span>
-        </div>
-      </div>
-
-      <div className="relative mt-5 grid grid-cols-3 gap-2">
-        <div className="rounded-xl bg-white/[0.035] p-2.5">
-          <Users className="mb-2 h-3.5 w-3.5 text-[#7de3ff]" />
-          <p className="text-sm font-bold text-white">{server.members}</p>
-          <p className="mt-0.5 text-[10px] text-[#858eaa]">Mitglieder</p>
-        </div>
-        <div className="rounded-xl bg-white/[0.035] p-2.5">
-          <Activity className="mb-2 h-3.5 w-3.5 text-emerald-400" />
-          <p className="text-sm font-bold text-white">{server.online}</p>
-          <p className="mt-0.5 text-[10px] text-[#858eaa]">Online</p>
-        </div>
-        <div className="rounded-xl bg-white/[0.035] p-2.5">
-          <Trophy className="mb-2 h-3.5 w-3.5 text-amber-400" />
-          <p className="text-sm font-bold text-white">{server.level}</p>
-          <p className="mt-0.5 text-[10px] text-[#858eaa]">Top-Level</p>
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg text-[#b5bac1] transition-colors group-hover:bg-white/[0.06]">
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
+            <circle cx="4" cy="10" r="1.5" /><circle cx="10" cy="10" r="1.5" /><circle cx="16" cy="10" r="1.5" />
+          </svg>
         </div>
       </div>
 
-      <div className="relative mt-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-[10px] font-medium text-[#929bb8]">Community-Aktivität</span>
-          <span className="text-[10px] font-semibold text-[#7de3ff]">{server.activity}%</span>
+      <div className="grid grid-cols-[1fr_104px]">
+        <div className="min-w-0 px-3 py-3">
+          <div className="mb-2 flex items-center justify-between px-1">
+            <span className="text-[9px] font-bold uppercase tracking-[.12em] text-[#949ba4]">Textkanäle</span>
+            <span className="text-[9px] text-[#6d737c]">⌄</span>
+          </div>
+          <div className="space-y-0.5">
+            {server.channels.filter(channel => channel.type === 'text').map((channel) => (
+                <div
+                    key={channel.name}
+                    className={`flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors ${
+                        channel.unread
+                            ? 'bg-[#404249] text-[#f2f3f5]'
+                            : 'text-[#949ba4] group-hover:bg-[#383a40]'
+                    }`}
+                >
+                  <span className={`text-[16px] leading-none ${channel.unread ? 'text-[#c6c9ce]' : 'text-[#777d86]'}`}>#</span>
+                  <span className={`truncate text-[11px] ${channel.unread ? 'font-semibold' : 'font-medium'}`}>{channel.name}</span>
+                  {channel.unread && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-white" />}
+                </div>
+            ))}
+          </div>
+
+          <div className="mb-2 mt-3 flex items-center justify-between px-1">
+            <span className="text-[9px] font-bold uppercase tracking-[.12em] text-[#949ba4]">Sprachkanäle</span>
+            <span className="text-[9px] text-[#6d737c]">⌄</span>
+          </div>
+          {server.channels.filter(channel => channel.type === 'voice').map((channel) => (
+              <div key={channel.name} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[#949ba4]">
+                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-[#777d86]" fill="currentColor" aria-hidden="true">
+                  <path d="M3 8a1 1 0 0 1 1-1h2.2l3.1-2.5A1 1 0 0 1 11 5.3v9.4a1 1 0 0 1-1.7.8L6.2 13H4a1 1 0 0 1-1-1V8Zm11.1-.7a1 1 0 0 1 1.4 0 3.8 3.8 0 0 1 0 5.4 1 1 0 1 1-1.4-1.4 1.8 1.8 0 0 0 0-2.6 1 1 0 0 1 0-1.4Z" />
+                </svg>
+                <span className="truncate text-[11px] font-medium">{channel.name}</span>
+              </div>
+          ))}
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
-          <div className="h-full rounded-full transition-all duration-500"
-               style={{ width: `${server.activity}%`, background: `linear-gradient(90deg, ${server.color}, #7de3ff)` }} />
+
+        <div className="flex flex-col border-l border-black/15 bg-[#2b2d31] px-3 py-3">
+          <p className="text-[9px] font-bold uppercase tracking-[.1em] text-[#949ba4]">Mitglieder</p>
+          <div className="mt-3 flex -space-x-2">
+            {server.avatars.map((avatar, i) => (
+                <div
+                    key={avatar}
+                    className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#2b2d31] text-[8px] font-bold text-white"
+                    style={{ backgroundColor: [server.color, '#5865F2', '#3ba55c', '#d977a8'][i] }}
+                >
+                  {avatar}
+                </div>
+            ))}
+          </div>
+          <div className="mt-4 space-y-2.5">
+            <div>
+              <p className="text-[15px] font-bold leading-none text-[#f2f3f5]">{server.members}</p>
+              <p className="mt-1 text-[9px] text-[#949ba4]">Mitglieder</p>
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#23a559]" />
+                <p className="text-[13px] font-bold leading-none text-[#f2f3f5]">{server.online}</p>
+              </div>
+              <p className="mt-1 text-[9px] text-[#949ba4]">Online</p>
+            </div>
+          </div>
+          <div className="mt-auto pt-4">
+            <div className="h-1 overflow-hidden rounded-full bg-[#41434a]">
+              <div className="h-full rounded-full" style={{ width: `${server.activity}%`, backgroundColor: server.color }} />
+            </div>
+            <p className="mt-1.5 text-[8px] text-[#777d86]">Community aktiv</p>
+          </div>
         </div>
       </div>
 
-      <div className="relative mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
-        <span className="text-[10px] text-[#77819f]">Astra Dashboard</span>
-        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#7de3ff]">
-        Verbunden <CircleCheck className="h-3 w-3" />
-      </span>
+      <div className="flex items-center justify-between border-t border-black/20 bg-[#2b2d31] px-4 py-2.5">
+        <div className="flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#23a559]" />
+          <span className="text-[9px] font-medium text-[#b5bac1]">Astra ist verbunden</span>
+        </div>
+        <span className="rounded bg-[#5865F2]/15 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-[#aeb7ff]">ASTRA</span>
       </div>
     </div>
 );
