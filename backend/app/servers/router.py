@@ -398,7 +398,7 @@ async def get_dashboard_stats(request: Request):
 
 
 @router.get(
-    "/public/servers",
+    "/servers/public",
     summary="Öffentliche Serverliste für die Landing Page",
     description="Gibt eine Liste von Discord-Servern zurück, auf denen Astra aktiv ist. Kein Login erforderlich.",
     responses={
