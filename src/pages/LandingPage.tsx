@@ -661,7 +661,7 @@ const featureGroups = [
         tag: 'UNTERHALTUNG',
         title: 'Economy & Minispiele',
         description: 'Ergänze deinen Server um spielerische Systeme und interaktive Funktionen.',
-        items: ['Economy-System', 'Jobs', 'Minispiele', 'Fox-RPG'],
+        items: ['Economy-System', 'Jobs', 'Minispiele', 'Emojiquiz'],
     },
     {
         icon: HardDrive,
@@ -874,56 +874,110 @@ const FAQSection = () => {
     const [active, setActive] = useState<number | null>(0);
 
     return (
-        <Section id="faq">
+        <Section id="faq" className="overflow-hidden">
+            <div className="pointer-events-none absolute -left-48 top-24 h-[420px] w-[420px] rounded-full bg-[#4b46c8]/[0.09] blur-[120px]" />
             <Container>
-                <SectionHeading
-                    eyebrow="Gut zu wissen"
-                    title={<>Noch Fragen? <GradientText>Wir haben Antworten.</GradientText></>}
-                    description="Die wichtigsten Informationen rund um Astra, das Dashboard und die Einrichtung."
-                />
+                <div className="grid items-start gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:gap-16">
+                    <div className="lg:sticky lg:top-28">
+                        <Eyebrow>FAQ · HILFE & ANTWORTEN</Eyebrow>
+                        <h2 className="max-w-lg text-[clamp(2rem,4vw,3.15rem)] font-bold leading-[1.12] tracking-[-0.045em] text-white">
+                            Gut zu wissen.
+                            <br />
+                            <GradientText>Einfach erklärt.</GradientText>
+                        </h2>
+                        <p className="mt-5 max-w-md text-[15px] leading-7 text-[#929bb8]">
+                            Du möchtest mehr über Astra erfahren? Hier findest du Antworten
+                            zu Einrichtung, Dashboard und den wichtigsten Funktionen.
+                        </p>
 
-                <div className="mx-auto mt-12 max-w-[780px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1325]/80 px-5 sm:px-7">
-                    {faqItems.map((item, index) => {
-                        const open = active === index;
-
-                        return (
-                            <div key={item.q} className={cn(
-                                'border-b border-white/[0.07] last:border-0',
-                                open && 'bg-white/[0.015]'
-                            )}>
-                                <button
-                                    type="button"
-                                    onClick={() => setActive(open ? null : index)}
-                                    aria-expanded={open}
-                                    className="flex w-full items-center justify-between gap-4 py-5 text-left"
-                                >
-                  <span className={cn(
-                      'text-sm font-semibold transition-colors sm:text-base',
-                      open ? 'text-white' : 'text-[#c2cbe3] hover:text-white'
-                  )}>
-                    {item.q}
-                  </span>
-                                    <span className={cn(
-                                        'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.025] text-[#8993af] transition-all duration-300',
-                                        open && 'rotate-180 border-[#7de3ff]/20 bg-[#7de3ff]/10 text-[#7de3ff]'
-                                    )}>
-                    <ChevronDown className="h-4 w-4" />
-                  </span>
-                                </button>
-
-                                <div className={cn(
-                                    'grid transition-all duration-300',
-                                    open ? 'grid-rows-[1fr] pb-5 opacity-100' : 'grid-rows-[0fr] opacity-0'
-                                )}>
-                                    <div className="overflow-hidden">
-                                        <p className="max-w-[680px] text-sm leading-7 text-[#929bb8]">
-                                            {item.a}
-                                        </p>
-                                    </div>
-                                </div>
+                        <div className="mt-8 flex items-center gap-3 rounded-2xl border border-[#7de3ff]/10 bg-[#101629]/75 p-4">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#7de3ff]">
+                                <MessageSquare className="h-[18px] w-[18px]" />
                             </div>
-                        );
-                    })}
+                            <div>
+                                <p className="text-sm font-semibold text-[#e8edff]">Noch etwas unklar?</p>
+                                <p className="mt-1 text-xs leading-5 text-[#8490ad]">
+                                    Weitere Informationen findest du auf unserem Discord-Supportserver.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-3">
+                        {faqItems.map((item, index) => {
+                            const open = active === index;
+                            const answerId = `astra-faq-answer-${index}`;
+
+                            return (
+                                <article
+                                    key={item.q}
+                                    className={cn(
+                                        'group relative overflow-hidden rounded-2xl border transition-all duration-300',
+                                        open
+                                            ? 'border-[#716be0]/35 bg-[#14182d]/95 shadow-[0_14px_45px_rgba(0,0,0,0.18)]'
+                                            : 'border-white/[0.075] bg-[#0f1325]/75 hover:border-white/[0.14] hover:bg-[#12172a]/90'
+                                    )}
+                                >
+                                    {open && (
+                                        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#7de3ff]/45 to-transparent" />
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setActive(open ? null : index)}
+                                        aria-expanded={open}
+                                        aria-controls={answerId}
+                                        className="flex w-full items-center gap-4 px-4 py-5 text-left sm:px-6"
+                                    >
+                                        <span className={cn(
+                                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-[11px] font-bold tabular-nums transition-colors duration-300',
+                                            open
+                                                ? 'border-[#7de3ff]/20 bg-[#7de3ff]/[0.09] text-[#7de3ff]'
+                                                : 'border-white/[0.07] bg-white/[0.025] text-[#74809e] group-hover:text-[#b8c2df]'
+                                        )}>
+                                            {String(index + 1).padStart(2, '0')}
+                                        </span>
+
+                                        <span className={cn(
+                                            'min-w-0 flex-1 text-sm font-semibold leading-6 transition-colors sm:text-[15px]',
+                                            open ? 'text-white' : 'text-[#c2cbe3] group-hover:text-white'
+                                        )}>
+                                            {item.q}
+                                        </span>
+
+                                        <span className={cn(
+                                            'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-all duration-300',
+                                            open
+                                                ? 'rotate-180 border-[#7de3ff]/20 bg-[#7de3ff]/[0.08] text-[#7de3ff]'
+                                                : 'border-white/[0.08] bg-white/[0.025] text-[#7f8aa7] group-hover:border-white/[0.16] group-hover:text-white'
+                                        )}>
+                                            <ChevronDown className="h-4 w-4" />
+                                        </span>
+                                    </button>
+
+                                    <div
+                                        id={answerId}
+                                        aria-hidden={!open}
+                                        className={cn(
+                                            'grid transition-[grid-template-rows,opacity] duration-300 ease-out',
+                                            open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                                        )}
+                                    >
+                                        <div className="overflow-hidden">
+                                            <div className="ml-[4.25rem] mr-5 border-t border-white/[0.065] pb-5 pt-4 sm:ml-[5.25rem] sm:mr-6 sm:pb-6">
+                                                <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.18em] text-[#7de3ff]/75">
+                                                    Antwort
+                                                </p>
+                                                <p className="max-w-[620px] text-[13px] leading-7 text-[#9ba6c4] sm:text-sm">
+                                                    {item.a}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            );
+                        })}
+                    </div>
                 </div>
             </Container>
         </Section>
