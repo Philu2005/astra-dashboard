@@ -1,478 +1,1044 @@
-import { ArrowRight, Check, ChevronDown, ChevronRight, Shield, Ticket, Zap, Trophy, UserPlus, Star, ClipboardList, Bell, Coins, Gamepad2, HardDrive, Monitor, Settings, MessageSquare, Bot, Layout, Users } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { AstraLogo } from '@/components/AstraLogo';
-import { SharedNavbar } from '@/components/SharedNavbar';
-import { CookieSettingsTrigger } from '@/components/consent/CookieSettingsTrigger';
-import { cn } from '@/lib/utils';
+
 import {
-  ctaLinks,
-} from '@/lib/landing-content';
+  ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight,
+  Shield, Ticket, Zap, Trophy, UserPlus, Bell, Coins, Gamepad2,
+  HardDrive, Monitor, Settings, MessageSquare, Bot, Layout, Users,
+  Activity, Sparkles, Globe2, Lock, ChartNoAxesCombined, Cpu,
+  Clock3, Terminal, Star, CircleCheck, Command, Layers3,
+  Gauge, Radio, Heart, WandSparkles
+} from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { SharedNavbar } from '@/components/SharedNavbar';
+import { cn } from '@/lib/utils';
+import { ctaLinks } from '@/lib/landing-content';
 import { LandingFooter } from '@/components/landing/LandingFooter';
-import { AstraLandingLoader } from '@/components/landing/AstraLandingLoader';
-import heroWinterBackground from '@/assets/astra-winter-background.webp?url';
-import heroWinterFx from '@/assets/astra-winter-fx.svg?url';
-import heroWinterMascot from '@/assets/astra-winter-mascot.svg?url';
 
-/* ─── shared button styles ─── */
-const btnPrimary =
-    'inline-flex items-center justify-center gap-2 rounded-xl border border-[#6d62d6] bg-[#4b46c8] px-6 py-3 text-sm font-semibold text-white tracking-wide transition-colors duration-200 hover:bg-[#5a54d4] hover:border-[#7f78e0]';
-const btnSecondary =
-    'inline-flex items-center justify-center gap-2 rounded-xl border border-[#2c3248] bg-[#13162a]/80 px-6 py-3 text-sm font-semibold text-[#d0d6ec] tracking-wide transition-colors duration-200 hover:border-[#4a5180] hover:bg-[#1a1e36]';
+const A = {
+  purple: '#4b46c8',
+  cyan: '#7de3ff',
+  bg: '#070912',
+};
 
-/* ─── section wrapper ─── */
-const Section = ({ id, children, className }: { id?: string; children: ReactNode; className?: string }) => (
-    <section id={id} className={cn('py-16 sm:py-20', className)}>
+const buttonPrimary =
+    'group inline-flex items-center justify-center gap-2 rounded-xl border border-[#7068e2] bg-[#4b46c8] px-6 py-3.5 text-sm font-semibold text-white shadow-[0_8px_35px_rgba(75,70,200,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#928cff] hover:bg-[#5a54d4] hover:shadow-[0_12px_40px_rgba(75,70,200,0.4)]';
+
+const buttonSecondary =
+    'inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.10] bg-white/[0.035] px-6 py-3.5 text-sm font-semibold text-[#d0d6ec] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#7de3ff]/30 hover:bg-white/[0.07]';
+
+const Section = ({
+                   children,
+                   id,
+                   className,
+                 }: {
+  children: ReactNode;
+  id?: string;
+  className?: string;
+}) => (
+    <section id={id} className={cn('relative py-20 sm:py-28', className)}>
       {children}
     </section>
 );
 
-/* ─── hero ─── */
-const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
-    <section className="relative isolate flex flex-col pb-12 pt-10 sm:pb-16 sm:pt-14 lg:block lg:min-h-[700px] lg:pb-20 lg:pt-16 xl:min-h-[760px]">
-      {/* Winter artwork: full-size, viewport-right aligned, never cropped. */}
-      <div
-          aria-hidden="true"
-          className="pointer-events-none relative z-0 order-2 left-1/2 -translate-x-1/2 mt-6 w-screen max-w-none lg:absolute lg:order-none lg:left-auto lg:top-[calc(50%_-_3.5rem)] lg:mt-0 lg:w-[min(58vw,1100px)] lg:translate-x-0 lg:-translate-y-1/2 lg:right-[calc((100vw-100%)/-2)]"
-      >
-        <div className="relative w-full">
-          <img
-              src={heroWinterBackground}
-              alt=""
-              className="block h-auto w-full object-contain"
-              width="2400"
-              height="1350"
-              fetchPriority="high"
-              decoding="async"
-          />
-          <img
-              src={heroWinterMascot}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
-              width="1600"
-              height="900"
-              loading="eager"
-              decoding="async"
-          />
-          <img
-              src={heroWinterFx}
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 block h-full w-full object-contain"
-              width="1600"
-              height="900"
-              loading="eager"
-              decoding="async"
-          />
+const Container = ({ children, className }: {
+  children: ReactNode;
+  className?: string;
+}) => (
+    <div className={cn('mx-auto w-full max-w-[1200px] px-5 sm:px-7 lg:px-8', className)}>
+      {children}
+    </div>
+);
+
+const Eyebrow = ({ children }: { children: ReactNode }) => (
+    <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#7de3ff]/15 bg-[#7de3ff]/[0.055] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7de3ff]">
+    <span className="relative flex h-2 w-2">
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7de3ff] opacity-40" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7de3ff]" />
+    </span>
+      {children}
+    </div>
+);
+
+const GradientText = ({ children }: { children: ReactNode }) => (
+    <span className="bg-gradient-to-r from-[#8580ff] via-[#716cf0] to-[#7de3ff] bg-clip-text text-transparent">
+    {children}
+  </span>
+);
+
+const SectionHeading = ({
+                          eyebrow,
+                          title,
+                          description,
+                        }: {
+  eyebrow: string;
+  title: ReactNode;
+  description: string;
+}) => (
+    <div className="mx-auto max-w-2xl text-center">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="text-[clamp(2rem,4vw,3.15rem)] font-bold leading-[1.12] tracking-[-0.045em] text-white">
+        {title}
+      </h2>
+      <p className="mx-auto mt-5 max-w-xl text-[15px] leading-7 text-[#929bb8] sm:text-base">
+        {description}
+      </p>
+    </div>
+);
+
+/* ─────────────────────────────────────────────
+   SVG ILLUSTRATIONS
+───────────────────────────────────────────── */
+
+const AstraOrb = () => (
+    <svg viewBox="0 0 500 450" fill="none" className="h-full w-full" aria-hidden="true">
+      <defs>
+        <radialGradient id="orbGlow">
+          <stop stopColor="#746DFF" stopOpacity=".32" />
+          <stop offset="1" stopColor="#4B46C8" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="orbStroke" x1="90" y1="50" x2="410" y2="400">
+          <stop stopColor="#8B85FF" />
+          <stop offset=".5" stopColor="#4B46C8" />
+          <stop offset="1" stopColor="#7DE3FF" />
+        </linearGradient>
+        <linearGradient id="orbFill" x1="160" y1="100" x2="350" y2="360">
+          <stop stopColor="#25245C" />
+          <stop offset="1" stopColor="#10152D" />
+        </linearGradient>
+        <filter id="orbBlur">
+          <feGaussianBlur stdDeviation="25" />
+        </filter>
+      </defs>
+
+      <circle cx="250" cy="220" r="180" fill="url(#orbGlow)" filter="url(#orbBlur)" />
+      <ellipse cx="250" cy="225" rx="202" ry="76" stroke="#7DE3FF" strokeOpacity=".25" strokeWidth="1.2" transform="rotate(-27 250 225)" />
+      <ellipse cx="250" cy="225" rx="202" ry="76" stroke="#817BFF" strokeOpacity=".35" strokeWidth="1.2" transform="rotate(42 250 225)" />
+      <circle cx="250" cy="225" r="130" stroke="url(#orbStroke)" strokeOpacity=".55" strokeDasharray="3 9" />
+
+      <path d="M250 92C323 92 383 152 383 225S323 358 250 358 117 298 117 225 177 92 250 92Z"
+            fill="url(#orbFill)" stroke="url(#orbStroke)" strokeWidth="1.5" />
+
+      <path d="M250 132L328 174V266L250 310L172 266V174L250 132Z"
+            fill="#17193C" stroke="#7D78F0" strokeOpacity=".5" strokeWidth="1.5" />
+
+      <path d="M250 166L302 194V252L250 281L198 252V194L250 166Z"
+            fill="#24225C" stroke="#8E89FF" strokeWidth="1.5" />
+
+      <path d="M250 188L283 207V240L250 259L217 240V207L250 188Z"
+            fill="url(#orbStroke)" fillOpacity=".85" />
+
+      <path d="M250 205L267 215V232L250 242L233 232V215L250 205Z"
+            fill="#D9F9FF" />
+
+      <circle cx="250" cy="225" r="5" fill="white" />
+
+      <circle cx="75" cy="145" r="5" fill="#7DE3FF" />
+      <circle cx="416" cy="160" r="4" fill="#8A83FF" />
+      <circle cx="390" cy="340" r="5" fill="#7DE3FF" />
+      <circle cx="110" cy="335" r="3" fill="#8A83FF" />
+
+      <path d="M75 145L95 132" stroke="#7DE3FF" strokeOpacity=".5" />
+      <path d="M390 340L365 325" stroke="#7DE3FF" strokeOpacity=".5" />
+
+      <path d="M350 85L354 97L366 101L354 105L350 117L346 105L334 101L346 97L350 85Z" fill="#7DE3FF" />
+      <path d="M120 260L123 269L132 272L123 275L120 284L117 275L108 272L117 269L120 260Z" fill="#8C85FF" />
+
+      <rect x="317" y="286" width="100" height="42" rx="11" fill="#10152D" stroke="#7DE3FF" strokeOpacity=".4" />
+      <circle cx="333" cy="307" r="4" fill="#7DE3FF" />
+      <path d="M345 302H398M345 310H381" stroke="#B6C2E8" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+);
+
+const MiniSpark = () => (
+    <svg viewBox="0 0 80 80" fill="none" className="h-full w-full">
+      <path d="M40 5L47 31L73 40L47 49L40 75L33 49L7 40L33 31L40 5Z" fill="#7DE3FF" fillOpacity=".18" stroke="#7DE3FF" strokeWidth="1.5" />
+      <circle cx="40" cy="40" r="7" fill="#7DE3FF" />
+      <path d="M65 8L67 15L74 17L67 19L65 26L63 19L56 17L63 15L65 8Z" fill="#A39EFF" />
+    </svg>
+);
+
+/* ─────────────────────────────────────────────
+   SERVER CAROUSEL
+───────────────────────────────────────────── */
+
+const servers = [
+  { name: 'Nexus Gaming', tag: 'GAMING', members: '12.8K', online: '2.4K', color: '#7068E8', initials: 'NG', icon: '🎮', level: '42', activity: 88 },
+  { name: 'Pixel Paradise', tag: 'COMMUNITY', members: '8.2K', online: '1.6K', color: '#D46CFF', initials: 'PP', icon: '🌌', level: '28', activity: 76 },
+  { name: 'Code Collective', tag: 'TECH', members: '4.6K', online: '820', color: '#45BFCF', initials: 'CC', icon: '💻', level: '19', activity: 68 },
+  { name: 'Night Owls', tag: 'SOCIAL', members: '6.1K', online: '1.2K', color: '#DCA65F', initials: 'NO', icon: '🌙', level: '34', activity: 92 },
+  { name: 'Creator Space', tag: 'CREATOR', members: '9.4K', online: '1.9K', color: '#E47C9E', initials: 'CS', icon: '🎨', level: '51', activity: 82 },
+  { name: 'Beyond Reality', tag: 'GAMING', members: '15.2K', online: '3.1K', color: '#56A8E8', initials: 'BR', icon: '🚀', level: '63', activity: 96 },
+];
+
+const ServerCard = ({ server, index }: {
+  server: typeof servers[number];
+  index: number;
+}) => (
+    <div className="server-card group relative w-[270px] shrink-0 overflow-hidden rounded-2xl border border-white/[0.09] bg-[#11152a]/95 p-4 shadow-[0_15px_50px_rgba(0,0,0,0.3)] transition-colors hover:border-[#7de3ff]/35 sm:w-[300px]">
+      <div className="absolute -right-12 -top-16 h-40 w-40 rounded-full blur-[55px] opacity-20"
+           style={{ backgroundColor: server.color }} />
+
+      <div className="relative flex items-center gap-3">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl shadow-lg"
+             style={{ background: `linear-gradient(135deg, ${server.color}, #17182f)` }}>
+          {server.icon}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-white">{server.name}</p>
+          <p className="mt-1 text-[10px] font-semibold tracking-[.15em] text-[#838ca9]">{server.tag}</p>
+        </div>
+        <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/15 bg-emerald-400/[0.07] px-2 py-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <span className="text-[10px] font-medium text-emerald-300">Online</span>
         </div>
       </div>
 
-      {/* Text remains above the transparent left fade of the illustration. */}
-      <div className="relative z-10 order-1 space-y-6 lg:order-none lg:max-w-[47%]">
-        <h1 className="text-[clamp(2rem,4.8vw,3.75rem)] font-bold leading-[1.08] tracking-[-0.025em] text-white">
-          Mehr{' '}
-          <span className="bg-gradient-to-r from-[#6b63e8] via-[#4b46c8] to-[#7de3ff] bg-clip-text text-transparent">
-          Kontrolle
-        </span>{' '}
-          über deinen Discord‑Server.
-        </h1>
-        <p className="max-w-xl text-[1.05rem] leading-relaxed text-[#b0b8d4] sm:text-[1.15rem]">
-          Moderation, Tickets, Automatisierung, Levelsystem und vieles mehr – mit Astra verwaltest du die wichtigsten Bereiche deines Discord‑Servers an einem Ort. Über das Dashboard richtest du deine Funktionen bequem ein und behältst den Überblick.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <a href={ctaLinks.invite} className={btnPrimary}>
-            Astra zu Discord hinzufügen <ArrowRight className="h-4 w-4" />
-          </a>
-          <a href={ctaLinks.dashboard} className={btnSecondary}>
-            Dashboard entdecken
-          </a>
+      <div className="relative mt-5 grid grid-cols-3 gap-2">
+        <div className="rounded-xl bg-white/[0.035] p-2.5">
+          <Users className="mb-2 h-3.5 w-3.5 text-[#7de3ff]" />
+          <p className="text-sm font-bold text-white">{server.members}</p>
+          <p className="mt-0.5 text-[10px] text-[#858eaa]">Mitglieder</p>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-[#9ca4c0]">
-          {['Moderation', 'Ticketsystem', 'Automatisierung', 'Level & Community'].map((t) => (
-              <span key={t} className="inline-flex items-center gap-1.5">
-            <Check className="h-3.5 w-3.5 text-[#7de3ff]" />
-                {t}
-          </span>
+        <div className="rounded-xl bg-white/[0.035] p-2.5">
+          <Activity className="mb-2 h-3.5 w-3.5 text-emerald-400" />
+          <p className="text-sm font-bold text-white">{server.online}</p>
+          <p className="mt-0.5 text-[10px] text-[#858eaa]">Online</p>
+        </div>
+        <div className="rounded-xl bg-white/[0.035] p-2.5">
+          <Trophy className="mb-2 h-3.5 w-3.5 text-amber-400" />
+          <p className="text-sm font-bold text-white">{server.level}</p>
+          <p className="mt-0.5 text-[10px] text-[#858eaa]">Top-Level</p>
+        </div>
+      </div>
+
+      <div className="relative mt-4">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-[10px] font-medium text-[#929bb8]">Community-Aktivität</span>
+          <span className="text-[10px] font-semibold text-[#7de3ff]">{server.activity}%</span>
+        </div>
+        <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+          <div className="h-full rounded-full transition-all duration-500"
+               style={{ width: `${server.activity}%`, background: `linear-gradient(90deg, ${server.color}, #7de3ff)` }} />
+        </div>
+      </div>
+
+      <div className="relative mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
+        <span className="text-[10px] text-[#77819f]">Astra Dashboard</span>
+        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#7de3ff]">
+        Verbunden <CircleCheck className="h-3 w-3" />
+      </span>
+      </div>
+    </div>
+);
+
+const ServerCarousel = () => (
+    <div className="relative mt-12 space-y-4 overflow-hidden py-2">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#070912] to-transparent sm:w-32" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#070912] to-transparent sm:w-32" />
+
+      <div className="server-marquee">
+        <div className="server-track server-track-right">
+          {[...servers, ...servers].map((server, i) => (
+              <ServerCard key={`top-${server.name}-${i}`} server={server} index={i} />
           ))}
         </div>
       </div>
+
+      <div className="server-marquee">
+        <div className="server-track server-track-left">
+          {[...servers.slice().reverse(), ...servers.slice().reverse()].map((server, i) => (
+              <ServerCard key={`bottom-${server.name}-${i}`} server={server} index={i} />
+          ))}
+        </div>
+      </div>
+    </div>
+);
+
+/* ─────────────────────────────────────────────
+   HERO
+───────────────────────────────────────────── */
+
+const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
+    <section className="relative isolate overflow-hidden pb-12 pt-16 sm:pb-20 sm:pt-24 lg:pb-24 lg:pt-28">
+      <div className="pointer-events-none absolute -left-48 top-0 h-[500px] w-[500px] rounded-full bg-[#4b46c8]/[0.13] blur-[120px]" />
+      <div className="pointer-events-none absolute -right-32 top-20 h-[450px] w-[450px] rounded-full bg-[#7de3ff]/[0.07] blur-[120px]" />
+
+      <Container className="relative">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-6">
+          <div className="relative z-10">
+            <Eyebrow>Dein Discord. Deine Kontrolle.</Eyebrow>
+
+            <h1 className="max-w-[720px] text-[clamp(2.9rem,6.2vw,5.25rem)] font-bold leading-[1.04] tracking-[-0.065em] text-white">
+              Dein Server.
+              <br />
+              <GradientText>Deine Regeln.</GradientText>
+              <br />
+              <span className="text-white">Dein Astra.</span>
+            </h1>
+
+            <p className="mt-7 max-w-[570px] text-base leading-8 text-[#a1aac6] sm:text-lg">
+              Mehr als nur ein Discord-Bot. Astra vereint Moderation,
+              Support, Community und Automatisierung in einem zentralen
+              System – damit du dich auf das konzentrieren kannst, was
+              wirklich zählt: deine Community.
+            </p>
+
+            <div className="mt-9 flex flex-wrap gap-3">
+              <a href={ctaLinks.invite} className={buttonPrimary}>
+                Astra hinzufügen
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </a>
+              <a href={ctaLinks.dashboard} className={buttonSecondary}>
+                <Layout className="h-4 w-4" />
+                Dashboard entdecken
+              </a>
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-xs text-[#8d96b2]">
+              {['Kostenlos nutzbar', 'Zentrale Verwaltung', 'Aktive Entwicklung'].map(item => (
+                  <span key={item} className="flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 text-[#7de3ff]" />
+                    {item}
+              </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="relative mx-auto flex aspect-square w-full max-w-[510px] items-center justify-center">
+            <div className="absolute inset-[8%] rounded-full border border-[#4b46c8]/20" />
+            <div className="absolute inset-[17%] rounded-full border border-dashed border-[#7de3ff]/20" />
+            <div className="absolute inset-[26%] rounded-full bg-[#4b46c8]/10 blur-[65px]" />
+
+            <div className="relative z-10 h-full w-full">
+              <AstraOrb />
+            </div>
+
+            <div className="absolute left-0 top-[23%] z-20 rounded-xl border border-white/10 bg-[#11152a]/90 p-3 shadow-xl backdrop-blur-xl">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4b46c8]/25 text-[#a49fff]">
+                  <Shield className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold text-white">Moderation aktiv</p>
+                  <p className="text-[9px] text-[#8993af]">Automatische Überwachung</p>
+                </div>
+                <span className="ml-1 h-2 w-2 rounded-full bg-emerald-400" />
+              </div>
+            </div>
+
+            <div className="absolute bottom-[18%] right-0 z-20 rounded-xl border border-white/10 bg-[#11152a]/90 p-3 shadow-xl backdrop-blur-xl">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#7de3ff]/10 text-[#7de3ff]">
+                  <Activity className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-[11px] font-semibold text-white">Alles im Überblick</p>
+                  <p className="text-[9px] text-[#8993af]">Ein Dashboard. Viele Möglichkeiten.</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="absolute right-[13%] top-[12%] h-10 w-10 opacity-70">
+              <MiniSpark />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-20 border-t border-white/[0.07] pt-7">
+          <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[.17em] text-[#7983a1]">
+                Ein System. Viele Möglichkeiten.
+              </p>
+              <p className="mt-1 text-sm text-[#b3bdd8]">
+                Alles Wichtige für deinen Discord-Server.
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-center gap-x-7 gap-y-3">
+              {[
+                [Shield, 'Moderation'],
+                [Ticket, 'Support'],
+                [Trophy, 'Levelsystem'],
+                [Zap, 'Automatisierung'],
+              ].map(([Icon, name]: any) => (
+                  <span key={name} className="flex items-center gap-2 text-xs font-medium text-[#a3acc7]">
+                <Icon className="h-4 w-4 text-[#7de3ff]" />
+                    {name}
+              </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </Container>
     </section>
 );
 
-/* ─── trust / what astra offers ─── */
-const TrustSection = () => (
-    <Section>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { icon: Bot, title: 'Vielseitiger Bot', desc: 'Moderation, Tickets, Levels, Economy und mehr in einem einzigen Bot.' },
-          { icon: Layout, title: 'Zentrales Dashboard', desc: 'Alle Module übersichtlich über eine moderne Weboberfläche verwalten.' },
-          { icon: Settings, title: 'Konfigurierbar', desc: 'Funktionen individuell an die Anforderungen deines Servers anpassen.' },
-          { icon: Zap, title: 'Aktive Entwicklung', desc: 'Regelmäßige Updates, neue Module und kontinuierliche Verbesserungen.' },
-        ].map((item) => (
-            <div key={item.title} className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-5">
-              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#7de3ff]">
-                <item.icon className="h-5 w-5" />
-              </div>
-              <h3 className="text-[1.05rem] font-semibold text-white">{item.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-[#9ca4c0]">{item.desc}</p>
-            </div>
-        ))}
-      </div>
-    </Section>
-);
+/* ─────────────────────────────────────────────
+   SERVER SHOWCASE
+───────────────────────────────────────────── */
 
-/* ─── dashboard section ─── */
-const DashboardSection = () => (
-    <Section id="dashboard">
-      <div className="text-center">
-        <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
-          Ein Dashboard.{' '}
-          <span className="bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] bg-clip-text text-transparent">Dein gesamter Server.</span>
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-[1.02rem] leading-relaxed text-[#a8b0cc]">
-          Ich wollte die Verwaltung von Astra nicht dauerhaft auf einzelne Discord‑Befehle beschränken. Deshalb entwickle ich ein eigenes Dashboard, über das du deine Serverkonfiguration übersichtlich verwalten kannst. Die verschiedenen Module bekommen eine einheitliche Oberfläche und sollen dir die tägliche Arbeit deutlich erleichtern.
-        </p>
-      </div>
-
-
-      {/* dashboard modules */}
-      <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {/* Moderation & Automod */}
-        <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6">
-          <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#a78bfa]">
-            <Shield className="h-5 w-5" />
-          </div>
-          <h3 className="text-lg font-semibold text-white">Moderation & Automod</h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#9ca4c0]">
-            Konfiguriere Moderationsregeln, verwalte die Wort‑Blacklist und richte automatische Eskalationsstufen ein. Der Automod reagiert auf Verstöße und protokolliert alles im Modlog.
-          </p>
-          <ul className="mt-3 space-y-1.5 text-sm text-[#b0b8d4]">
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Automod‑Konfiguration</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Wort‑Blacklist</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Caps‑Filter</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Warn‑ und Eskalationssystem</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Modlog</li>
-          </ul>
-        </div>
-
-        {/* Ticketsystem */}
-        <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6">
-          <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#7de3ff]">
-            <Ticket className="h-5 w-5" />
-          </div>
-          <h3 className="text-lg font-semibold text-white">Ticketsystem</h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#9ca4c0]">
-            Erstelle konfigurierbare Ticket‑Panels, verwalte offene Supportanfragen und behalte den Überblick über alle Tickets deines Servers.
-          </p>
-          <ul className="mt-3 space-y-1.5 text-sm text-[#b0b8d4]">
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Konfiguration</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Panels</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Übersicht</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Ticket‑Logs</li>
-          </ul>
-        </div>
-
-        {/* Weitere Module */}
-        <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6">
-          <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34] text-[#34d399]">
-            <Monitor className="h-5 w-5" />
-          </div>
-          <h3 className="text-lg font-semibold text-white">Serverübersicht & Module</h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#9ca4c0]">
-            Die zentrale Serverübersicht zeigt dir die wichtigsten Informationen auf einen Blick. Weitere Module werden Schritt für Schritt in das Dashboard integriert.
-          </p>
-          <ul className="mt-3 space-y-1.5 text-sm text-[#b0b8d4]">
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Serverauswahl</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Modulbasierte Navigation</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Moderne Formulare & Auswahlmenüs</li>
-            <li className="flex items-center gap-2"><Check className="h-3.5 w-3.5 text-[#7de3ff]" />Einheitliche Bedienoberfläche</li>
-          </ul>
-        </div>
-      </div>
-
-      <p className="mt-8 text-center text-sm text-[#8b93b3]">
-        Das Dashboard wird kontinuierlich erweitert. Weitere Module und Verbesserungen folgen.
-      </p>
-    </Section>
-);
-
-/* ─── features section ─── */
-type FeatureGroup = {
-  title: string;
-  icon: typeof Shield;
-  iconColor: string;
-  features: string[];
-};
-
-const featureGroups: FeatureGroup[] = [
-  {
-    title: 'Moderation & Sicherheit',
-    icon: Shield,
-    iconColor: '#a78bfa',
-    features: ['Automod mit Eskalationsstufen', 'Wort‑Blacklist', 'Caps‑Filter', 'Warn‑System', 'Modlog', 'Kick / Ban / Timeout'],
-  },
-  {
-    title: 'Community & Engagement',
-    icon: Trophy,
-    iconColor: '#fbbf24',
-    features: ['XP‑ und Levelsystem', 'Ranglisten', 'Automatische Rollenbelohnungen', 'Reaction Roles', 'Join Roles & Bot Roles'],
-  },
-  {
-    title: 'Support & Organisation',
-    icon: Ticket,
-    iconColor: '#7de3ff',
-    features: ['Ticketsystem', 'Konfigurierbare Ticket‑Panels', 'Ticket‑Logs', 'Supportorganisation'],
-  },
-  {
-    title: 'Benachrichtigungen',
-    icon: Bell,
-    iconColor: '#f472b6',
-    features: ['YouTube‑Benachrichtigungen', 'Twitch‑Benachrichtigungen', 'Konfigurierbare Ereignisse'],
-  },
-  {
-    title: 'Economy & Unterhaltung',
-    icon: Coins,
-    iconColor: '#34d399',
-    features: ['Economy‑System', 'Jobs', 'Minispiele', 'Fox‑RPG'],
-  },
-  {
-    title: 'Weitere Funktionen',
-    icon: HardDrive,
-    iconColor: '#60a5fa',
-    features: ['Backup‑System', 'Reaction Roles', 'Automatische Rollenvergabe', 'Serverautomatisierung'],
-  },
-];
-
-const FeaturesSection = () => (
-    <Section id="features">
-      <div className="text-center">
-        <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
-          Alles, was dein Server braucht.
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl text-[1.02rem] leading-relaxed text-[#a8b0cc]">
-          Von Moderation über Tickets bis hin zu Levelsystem und Economy – Astra bringt ein umfassendes Set an Werkzeugen für moderne Discord‑Server mit.
-        </p>
-      </div>
-
-      <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {featureGroups.map((group) => (
-            <div key={group.title} className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-5 transition-colors duration-200 hover:border-[#353d60]">
-              <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#2c3350] bg-[#171c34]" style={{ color: group.iconColor }}>
-                <group.icon className="h-5 w-5" />
-              </div>
-              <h3 className="text-[1.05rem] font-semibold text-white">{group.title}</h3>
-              <ul className="mt-3 space-y-1.5">
-                {group.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-[#b0b8d4]">
-                      <Check className="h-3.5 w-3.5 shrink-0 text-[#7de3ff]" />
-                      {f}
-                    </li>
-                ))}
-              </ul>
-            </div>
-        ))}
-      </div>
-    </Section>
-);
-
-/* ─── steps section ─── */
-const StepsSection = () => (
-    <Section>
-      <div className="text-center">
-        <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
-          So einfach funktioniert Astra.
-        </h2>
-      </div>
-
-      <div className="mx-auto mt-10 grid max-w-3xl grid-cols-1 gap-6 sm:grid-cols-3">
-        {[
-          {
-            step: '01',
-            title: 'Bot hinzufügen',
-            desc: 'Lade Astra auf deinen Discord‑Server ein und erteile die benötigten Berechtigungen.',
-            icon: UserPlus,
-          },
-          {
-            step: '02',
-            title: 'Dashboard öffnen',
-            desc: 'Melde dich an und wähle den Server aus, den du verwalten möchtest.',
-            icon: Monitor,
-          },
-          {
-            step: '03',
-            title: 'Funktionen konfigurieren',
-            desc: 'Richte deine Module ein und passe Astra an die Anforderungen deiner Community an.',
-            icon: Settings,
-          },
-        ].map((s, i) => (
-            <div key={s.step} className="relative text-center">
-              {i < 2 && (
-                  <div className="absolute right-0 top-8 hidden h-px w-6 translate-x-full bg-[#2c3350] sm:block" />
-              )}
-              <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl border border-[#2c3350] bg-[#171c34] text-[#7de3ff]">
-                <s.icon className="h-6 w-6" />
-              </div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#4b46c8]">{s.step}</p>
-              <h3 className="mt-1 text-lg font-semibold text-white">{s.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#9ca4c0]">{s.desc}</p>
-            </div>
-        ))}
-      </div>
-    </Section>
-);
-
-/* ─── roadmap / development section ─── */
-const DevelopmentSection = () => (
-    <Section>
-      <div className="rounded-2xl border border-[#222842] bg-[#0f1225]/80 p-6 sm:p-10">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
-            Das ist erst der Anfang.
+const ServerShowcase = () => (
+    <Section className="overflow-hidden py-16 sm:py-24">
+      <Container>
+        <div className="flex flex-col items-center text-center">
+          <Eyebrow>Eine zentrale Plattform</Eyebrow>
+          <h2 className="max-w-3xl text-[clamp(2rem,4vw,3.2rem)] font-bold leading-tight tracking-[-0.045em] text-white">
+            Egal wie groß deine Community wird.
+            <br />
+            <GradientText>Astra wächst mit dir.</GradientText>
           </h2>
-          <p className="mt-4 text-[1.02rem] leading-relaxed text-[#a8b0cc]">
-            Das neue Astra Dashboard ist die Grundlage für eine deutlich übersichtlichere Verwaltung. Ich arbeite daran, weitere Funktionen und Module Schritt für Schritt in die Oberfläche zu integrieren. Dabei sollen nicht nur neue Möglichkeiten entstehen – auch die Bedienung und die bestehenden Bereiche werden kontinuierlich verbessert.
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-[#929bb8] sm:text-base">
+            Von kleinen Freundesgruppen bis zu großen Communitys:
+            Behalte deine Server im Blick und verwalte die wichtigsten
+            Funktionen zentral an einem Ort.
           </p>
-          <a href={ctaLinks.updates} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#7de3ff] transition-colors duration-200 hover:text-white">
-            Alle Updates ansehen <ChevronRight className="h-4 w-4" />
-          </a>
         </div>
-      </div>
+      </Container>
+
+      <ServerCarousel />
+
+      <Container>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-[#7f89a6]">
+          <span className="flex items-center gap-2"><CircleCheck className="h-4 w-4 text-[#7de3ff]" /> Zentrale Verwaltung</span>
+          <span className="flex items-center gap-2"><Activity className="h-4 w-4 text-[#7de3ff]" /> Community-Übersicht</span>
+          <span className="flex items-center gap-2"><Layers3 className="h-4 w-4 text-[#7de3ff]" /> Modulare Funktionen</span>
+        </div>
+      </Container>
     </Section>
 );
 
-/* ─── FAQ ─── */
-const faqItems = [
-  {
-    q: 'Wie füge ich Astra zu meinem Server hinzu?',
-    a: 'Klicke auf „Astra zu Discord hinzufügen", wähle deinen Server aus und erteile die benötigten Berechtigungen. Astra ist danach sofort einsatzbereit.',
-  },
-  {
-    q: 'Wie funktioniert das Dashboard?',
-    a: 'Melde dich über Discord an und wähle den Server aus, den du verwalten möchtest. Im Dashboard findest du die verschiedenen Module wie Moderation, Tickets und weitere Einstellungen übersichtlich aufbereitet.',
-  },
-  {
-    q: 'Welche Funktionen kann ich konfigurieren?',
-    a: 'Über das Dashboard lassen sich unter anderem Automod‑Regeln, Ticket‑Panels, Moderationseinstellungen und weitere Module konfigurieren. Zusätzliche Funktionen wie Levels, Economy und Reaction Roles werden über Discord‑Befehle eingerichtet.',
-  },
-  {
-    q: 'Ist Astra kostenlos?',
-    a: 'Ja, Astra kann kostenlos genutzt werden. Alle grundlegenden Funktionen stehen ohne Einschränkungen zur Verfügung.',
-  },
-  {
-    q: 'Welche Berechtigungen benötigt der Bot?',
-    a: 'Astra benötigt je nach aktivierten Modulen unterschiedliche Berechtigungen – beispielsweise Nachrichten verwalten für die Moderation oder Kanäle verwalten für das Ticketsystem. Beim Einladen werden die empfohlenen Berechtigungen automatisch vorgeschlagen.',
-  },
-  {
-    q: 'Wie kann ich Hilfe bekommen?',
-    a: 'Über den Support‑Server auf Discord erreichst du mich direkt. Außerdem findest du in der Dokumentation Anleitungen zu den wichtigsten Funktionen.',
-  },
-  {
-    q: 'Wie werden neue Funktionen angekündigt?',
-    a: 'Alle Neuigkeiten und Updates werden auf der Updates‑Seite veröffentlicht. Dort findest du ausführliche Artikel zu neuen Funktionen und Verbesserungen.',
-  },
-];
+/* ─────────────────────────────────────────────
+   DASHBOARD PREVIEW
+───────────────────────────────────────────── */
 
-const FAQItem = ({ q, a }: { q: string; a: string }) => {
-  const [open, setOpen] = useState(false);
+const DashboardPreview = () => {
+  const bars = [35, 54, 43, 69, 51, 82, 61, 93, 72, 58, 84, 100, 74, 91];
+
   return (
-      <div className="border-b border-[#222842]">
-        <button
-            onClick={() => setOpen(!open)}
-            className="flex w-full items-center justify-between gap-4 py-4 text-left transition-colors duration-200 hover:text-white"
-        >
-          <span className="text-[0.95rem] font-medium text-[#d0d6ec]">{q}</span>
-          <ChevronDown className={cn('h-4 w-4 shrink-0 text-[#7b83a3] transition-transform duration-200', open && 'rotate-180')} />
-        </button>
-        <div className={cn('overflow-hidden transition-all duration-200', open ? 'max-h-60 pb-4' : 'max-h-0')}>
-          <p className="text-sm leading-relaxed text-[#9ca4c0]">{a}</p>
+      <div className="relative mx-auto mt-14 max-w-[1050px]">
+        <div className="pointer-events-none absolute -inset-12 rounded-[50%] bg-[#4b46c8]/[0.10] blur-[100px]" />
+
+        <div className="relative overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0c1020] shadow-[0_35px_100px_rgba(0,0,0,0.45)]">
+          <div className="flex h-12 items-center justify-between border-b border-white/[0.07] bg-[#11162a] px-4 sm:px-6">
+            <div className="flex items-center gap-2">
+              <div className="flex gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#f07178]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#e6bb65]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#65c68b]" />
+              </div>
+              <span className="ml-3 text-[10px] font-semibold tracking-wide text-[#8992ae]">
+              ASTRA / DASHBOARD
+            </span>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="text-[9px] text-[#a5aec9]">System online</span>
+            </div>
+          </div>
+
+          <div className="grid min-h-[420px] grid-cols-[52px_1fr] sm:grid-cols-[190px_1fr]">
+            <aside className="border-r border-white/[0.06] bg-[#0a0e1c] p-2 sm:p-4">
+              <div className="mb-7 hidden items-center gap-2 sm:flex">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4b46c8]">
+                  <Bot className="h-4 w-4 text-white" />
+                </div>
+                <span className="text-sm font-bold text-white">Astra</span>
+              </div>
+
+              <div className="mb-4 hidden text-[9px] font-bold uppercase tracking-[.15em] text-[#68728f] sm:block">
+                Workspace
+              </div>
+
+              {[
+                [Layout, 'Übersicht'],
+                [Shield, 'Moderation'],
+                [Ticket, 'Tickets'],
+                [Users, 'Community'],
+                [Settings, 'Einstellungen'],
+              ].map(([Icon, name]: any, i) => (
+                  <div key={name} className={cn(
+                      'mb-1 flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 sm:justify-start',
+                      i === 0 ? 'bg-[#4b46c8]/20 text-[#9b96ff]' : 'text-[#75809e]'
+                  )}>
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="hidden text-[11px] font-medium sm:block">{name}</span>
+                  </div>
+              ))}
+
+              <div className="mt-9 hidden text-[9px] font-bold uppercase tracking-[.15em] text-[#68728f] sm:block">
+                Dein Server
+              </div>
+              <div className="mt-3 hidden items-center gap-2 rounded-lg bg-white/[0.035] p-2 sm:flex">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-[#4b46c8] to-[#7de3ff] text-xs font-bold text-white">N</div>
+                <div>
+                  <p className="text-[10px] font-semibold text-[#dce3f9]">Nexus Gaming</p>
+                  <p className="text-[9px] text-[#75809e]">Server ausgewählt</p>
+                </div>
+              </div>
+            </aside>
+
+            <main className="min-w-0 p-4 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-[9px] font-semibold uppercase tracking-[.15em] text-[#75809e]">Serverübersicht</p>
+                  <h3 className="mt-1 text-lg font-bold tracking-tight text-white sm:text-2xl">Willkommen zurück.</h3>
+                  <p className="mt-1 text-[10px] text-[#8490ad]">Hier findest du alles Wichtige zu deinem Server.</p>
+                </div>
+                <div className="hidden rounded-lg border border-white/[0.08] bg-white/[0.035] px-3 py-2 text-[10px] text-[#a7b0cb] sm:block">
+                  Nexus Gaming <ChevronDown className="ml-2 inline h-3 w-3" />
+                </div>
+              </div>
+
+              <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {[
+                  [Users, 'Mitglieder', '12.840', '+12.5%', '#7de3ff'],
+                  [Activity, 'Online', '2.416', 'Aktuell', '#34d399'],
+                  [Shield, 'Moderation', 'Aktiv', 'Geschützt', '#a49aff'],
+                  [Ticket, 'Tickets', '08', 'Offen', '#e7a5d0'],
+                ].map(([Icon, label, value, note, color]: any) => (
+                    <div key={label} className="rounded-xl border border-white/[0.07] bg-[#12182b] p-3 sm:p-4">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[9px] text-[#8993b0] sm:text-[10px]">{label}</span>
+                        <Icon className="h-4 w-4" style={{ color }} />
+                      </div>
+                      <p className="mt-3 text-lg font-bold text-white sm:text-2xl">{value}</p>
+                      <p className="mt-1 text-[9px] text-[#7de3ff]">{note}</p>
+                    </div>
+                ))}
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-[1.5fr_1fr]">
+                <div className="rounded-xl border border-white/[0.07] bg-[#12182b] p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-semibold text-white">Server-Aktivität</p>
+                      <p className="mt-1 text-[9px] text-[#7e89a6]">Nachrichten im Zeitverlauf</p>
+                    </div>
+                    <span className="rounded-md bg-[#4b46c8]/15 px-2 py-1 text-[9px] text-[#aaa5ff]">7 Tage</span>
+                  </div>
+
+                  <div className="mt-5 flex h-[115px] items-end gap-1.5 sm:gap-2">
+                    {bars.map((height, i) => (
+                        <div key={i} className="relative flex h-full flex-1 items-end overflow-hidden rounded-t-sm bg-white/[0.025]">
+                          <div className="w-full rounded-t-sm bg-gradient-to-t from-[#4b46c8] to-[#7de3ff]"
+                               style={{ height: `${height}%`, opacity: .55 + (i % 3) * .15 }} />
+                        </div>
+                    ))}
+                  </div>
+                  <div className="mt-2 flex justify-between text-[8px] text-[#65708d]">
+                    <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-white/[0.07] bg-[#12182b] p-4">
+                  <p className="text-xs font-semibold text-white">Letzte Aktivitäten</p>
+                  <div className="mt-4 space-y-4">
+                    {[
+                      [Shield, 'Automod', 'Regel angewendet', '#a49aff'],
+                      [UserPlus, 'Mitglied', 'Neuer Beitritt', '#7de3ff'],
+                      [Ticket, 'Support', 'Ticket erstellt', '#e7a5d0'],
+                    ].map(([Icon, title, desc, color]: any) => (
+                        <div key={title} className="flex items-center gap-2.5">
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.045]">
+                            <Icon className="h-3.5 w-3.5" style={{ color }} />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-[10px] font-semibold text-[#dce3f9]">{title}</p>
+                            <p className="text-[9px] text-[#7985a3]">{desc}</p>
+                          </div>
+                          <span className="ml-auto text-[8px] text-[#65708d]">Jetzt</span>
+                        </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#4b46c8]/20 bg-[#4b46c8]/[0.08] p-3">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-[#7de3ff]" />
+                  <span className="text-[10px] font-medium text-[#c8d0eb]">Dein Astra Dashboard – alles an einem Ort.</span>
+                </div>
+                <span className="text-[9px] text-[#7de3ff]">Vorschau</span>
+              </div>
+            </main>
+          </div>
         </div>
       </div>
   );
 };
 
-const FAQSection = () => (
-    <Section id="faq">
-      <div className="mx-auto max-w-2xl">
-        <h2 className="text-center text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
-          Häufige Fragen
-        </h2>
-        <div className="mt-8">
-          {faqItems.map((item) => (
-              <FAQItem key={item.q} {...item} />
+const DashboardSection = () => (
+    <Section id="dashboard">
+      <Container>
+        <SectionHeading
+            eyebrow="Das Herzstück von Astra"
+            title={<>Ein Dashboard. <GradientText>Dein gesamter Server.</GradientText></>}
+            description="Keine endlosen Befehle und keine unübersichtlichen Einstellungen. Verwalte deine Serverfunktionen über eine moderne, zentrale Oberfläche."
+        />
+        <DashboardPreview />
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-3">
+          {[
+            [Command, 'Alles zentral', 'Eine Oberfläche für deine wichtigsten Serverfunktionen.'],
+            [Gauge, 'Übersichtlich', 'Wichtige Informationen und Einstellungen schnell finden.'],
+            [Lock, 'Volle Kontrolle', 'Passe die Module an deine Community an.'],
+          ].map(([Icon, title, desc]: any) => (
+              <div key={title} className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.025] p-4">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#4b46c8]/20 text-[#8e89ff]">
+                  <Icon className="h-4 w-4" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-white">{title}</p>
+                  <p className="mt-1 text-xs leading-5 text-[#8993af]">{desc}</p>
+                </div>
+              </div>
           ))}
         </div>
-      </div>
+      </Container>
     </Section>
 );
 
-/* ─── final CTA ─── */
-const FinalCTA = () => (
-    <Section>
-      <div className="relative overflow-hidden rounded-2xl border border-[#2c2a5e] bg-[#0f1225] p-8 sm:p-12">
-        <div className="absolute -right-20 -top-20 h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(75,70,200,0.2),transparent_70%)]" />
-        <div className="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(125,227,255,0.1),transparent_70%)]" />
-        <div className="relative text-center">
-          <h2 className="text-[clamp(1.6rem,3vw,2.5rem)] font-bold tracking-tight text-white">
-            Mach mehr aus deinem Discord‑Server.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-[1.02rem] leading-relaxed text-[#a8b0cc]">
-            Starte mit Astra und verwalte Moderation, Support und Community‑Funktionen an einem zentralen Ort.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <a href={ctaLinks.invite} className={btnPrimary}>
-              Astra jetzt hinzufügen <ArrowRight className="h-4 w-4" />
-            </a>
-            <a href={ctaLinks.dashboard} className={btnSecondary}>
-              Dashboard entdecken
-            </a>
+/* ─────────────────────────────────────────────
+   FEATURE GRID
+───────────────────────────────────────────── */
+
+const featureGroups = [
+  {
+    icon: Shield,
+    color: '#a49aff',
+    tag: 'SICHERHEIT',
+    title: 'Moderation & Sicherheit',
+    description: 'Schütze deine Community mit intelligenten Regeln und automatisierten Moderationsabläufen.',
+    items: ['Automod mit Eskalationsstufen', 'Wort-Blacklist & Caps-Filter', 'Warn-, Kick- und Ban-System', 'Modlog'],
+  },
+  {
+    icon: Trophy,
+    color: '#f5c46b',
+    tag: 'ENGAGEMENT',
+    title: 'Community & Level',
+    description: 'Belohne Aktivität, motiviere Mitglieder und bringe mehr Leben in deinen Server.',
+    items: ['XP- und Levelsystem', 'Ranglisten', 'Rollenbelohnungen', 'Reaction Roles & Join Roles'],
+  },
+  {
+    icon: Ticket,
+    color: '#7de3ff',
+    tag: 'SUPPORT',
+    title: 'Tickets & Organisation',
+    description: 'Organisiere Supportanfragen und schaffe klare Strukturen für dein Team.',
+    items: ['Konfigurierbare Ticket-Panels', 'Ticket-Übersicht', 'Ticket-Logs', 'Supportorganisation'],
+  },
+  {
+    icon: Bell,
+    color: '#f18fb8',
+    tag: 'UPDATES',
+    title: 'Benachrichtigungen',
+    description: 'Halte deine Community über wichtige Ereignisse und neue Inhalte auf dem Laufenden.',
+    items: ['YouTube-Benachrichtigungen', 'Twitch-Benachrichtigungen', 'Konfigurierbare Ereignisse'],
+  },
+  {
+    icon: Coins,
+    color: '#54dca5',
+    tag: 'UNTERHALTUNG',
+    title: 'Economy & Minispiele',
+    description: 'Ergänze deinen Server um spielerische Systeme und interaktive Funktionen.',
+    items: ['Economy-System', 'Jobs', 'Minispiele', 'Fox-RPG'],
+  },
+  {
+    icon: HardDrive,
+    color: '#70b7ff',
+    tag: 'AUTOMATISIERUNG',
+    title: 'Weitere Werkzeuge',
+    description: 'Nutze zusätzliche Funktionen, die dir die tägliche Serververwaltung erleichtern.',
+    items: ['Backup-System', 'Automatische Rollenvergabe', 'Serverautomatisierung', 'Weitere Module'],
+  },
+];
+
+const FeaturesSection = () => (
+    <Section id="features" className="overflow-hidden">
+      <div className="pointer-events-none absolute -right-48 top-40 h-[500px] w-[500px] rounded-full bg-[#4b46c8]/[0.07] blur-[120px]" />
+
+      <Container>
+        <SectionHeading
+            eyebrow="Ein Bot. Unzählige Möglichkeiten."
+            title={<>Alles, was deine <GradientText>Community</GradientText> braucht.</>}
+            description="Astra bringt eine Vielzahl von Werkzeugen zusammen. Aktiviere die Funktionen, die zu deinem Server passen, und gestalte deine Community nach deinen Vorstellungen."
+        />
+
+        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {featureGroups.map((group, i) => (
+              <div
+                  key={group.title}
+                  className="group relative overflow-hidden rounded-2xl border border-white/[0.075] bg-[#0f1325]/85 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/[0.16] hover:bg-[#13182d]"
+              >
+                <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full opacity-0 blur-[55px] transition-opacity duration-500 group-hover:opacity-20"
+                     style={{ backgroundColor: group.color }} />
+
+                <div className="relative flex items-start justify-between">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.035]"
+                       style={{ color: group.color }}>
+                    <group.icon className="h-5 w-5" />
+                  </div>
+                  <span className="rounded-md border border-white/[0.06] bg-white/[0.025] px-2 py-1 text-[9px] font-semibold tracking-[.13em] text-[#77829f]">
+                {group.tag}
+              </span>
+                </div>
+
+                <h3 className="relative mt-6 text-lg font-bold tracking-tight text-white">
+                  {group.title}
+                </h3>
+                <p className="relative mt-2 min-h-[60px] text-sm leading-6 text-[#929bb8]">
+                  {group.description}
+                </p>
+
+                <div className="relative mt-5 space-y-3 border-t border-white/[0.07] pt-5">
+                  {group.items.map(item => (
+                      <div key={item} className="flex items-center gap-2.5 text-xs text-[#bac3df]">
+                        <Check className="h-3.5 w-3.5 shrink-0" style={{ color: group.color }} />
+                        {item}
+                      </div>
+                  ))}
+                </div>
+
+                <div className="pointer-events-none absolute bottom-0 right-0 h-20 w-20 opacity-[0.035]">
+                  <group.icon className="h-full w-full" />
+                </div>
+              </div>
+          ))}
+        </div>
+      </Container>
+    </Section>
+);
+
+/* ─────────────────────────────────────────────
+   HOW IT WORKS
+───────────────────────────────────────────── */
+
+const steps = [
+  {
+    number: '01',
+    icon: UserPlus,
+    title: 'Astra hinzufügen',
+    description: 'Lade Astra auf deinen Discord-Server ein und erteile die benötigten Berechtigungen.',
+    accent: '#a49aff',
+  },
+  {
+    number: '02',
+    icon: Layout,
+    title: 'Dashboard öffnen',
+    description: 'Melde dich über Discord an und wähle den Server aus, den du verwalten möchtest.',
+    accent: '#7de3ff',
+  },
+  {
+    number: '03',
+    icon: WandSparkles,
+    title: 'Loslegen',
+    description: 'Konfiguriere deine Module und gestalte Astra passend zu deiner Community.',
+    accent: '#54dca5',
+  },
+];
+
+const StepsSection = () => (
+    <Section className="overflow-hidden">
+      <Container>
+        <SectionHeading
+            eyebrow="In wenigen Schritten startklar"
+            title={<>Weniger Aufwand. <GradientText>Mehr Überblick.</GradientText></>}
+            description="Der Einstieg ist unkompliziert. Richte Astra einmal ein und verwalte deine Funktionen anschließend zentral."
+        />
+
+        <div className="relative mt-16 grid gap-5 md:grid-cols-3">
+          <div className="pointer-events-none absolute left-[16%] right-[16%] top-[40px] hidden h-px bg-gradient-to-r from-[#a49aff]/10 via-[#7de3ff]/40 to-[#54dca5]/10 md:block" />
+
+          {steps.map(step => (
+              <div key={step.number} className="relative rounded-2xl border border-white/[0.07] bg-[#0f1325]/70 p-7 text-center">
+                <div className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-white/[0.1] bg-[#171c35] shadow-[0_0_35px_rgba(75,70,200,0.12)]">
+                  <step.icon className="h-7 w-7" style={{ color: step.accent }} />
+                  <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[#34345f] bg-[#1a1b3d] text-[10px] font-bold text-white">
+                {step.number}
+              </span>
+                </div>
+                <h3 className="text-lg font-bold text-white">{step.title}</h3>
+                <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-[#919bb8]">{step.description}</p>
+              </div>
+          ))}
+        </div>
+      </Container>
+    </Section>
+);
+
+/* ─────────────────────────────────────────────
+   DEVELOPMENT
+───────────────────────────────────────────── */
+
+const DevelopmentSection = () => (
+    <Section className="py-12 sm:py-20">
+      <Container>
+        <div className="relative overflow-hidden rounded-[28px] border border-[#4b46c8]/30 bg-[#101329] px-6 py-12 sm:px-12 sm:py-16">
+          <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-[#4b46c8]/20 blur-[100px]" />
+          <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#7de3ff]/[0.07] blur-[100px]" />
+
+          <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
+            <div className="max-w-2xl">
+              <Eyebrow>In ständiger Weiterentwicklung</Eyebrow>
+              <h2 className="text-[clamp(2rem,4vw,3.2rem)] font-bold leading-tight tracking-[-0.045em] text-white">
+                Astra ist noch lange nicht fertig.
+              </h2>
+              <p className="mt-5 text-sm leading-7 text-[#a0aac7] sm:text-base">
+                Neue Module, Verbesserungen und Erweiterungen: Astra wird
+                kontinuierlich weiterentwickelt. Das Dashboard bildet dabei
+                die Grundlage für eine immer umfangreichere und angenehmere
+                Serververwaltung.
+              </p>
+              <a href={ctaLinks.updates} className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#7de3ff] transition-colors hover:text-white">
+                Alle Updates entdecken
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+
+            <div className="relative mx-auto flex h-48 w-48 items-center justify-center sm:h-56 sm:w-56">
+              <div className="absolute inset-0 rounded-full border border-[#7de3ff]/15" />
+              <div className="absolute inset-5 rounded-full border border-dashed border-[#8d85ff]/25" />
+              <div className="absolute inset-10 rounded-full bg-[#4b46c8]/20 blur-2xl" />
+              <div className="relative flex h-24 w-24 items-center justify-center rounded-[28px] border border-[#8a84ff]/40 bg-gradient-to-br from-[#4b46c8] to-[#171b3b] shadow-[0_0_55px_rgba(75,70,200,0.4)]">
+                <Bot className="h-12 w-12 text-white" />
+              </div>
+              <div className="absolute right-2 top-7 rounded-lg border border-white/10 bg-[#181d37] p-2.5 text-[#7de3ff]">
+                <Zap className="h-4 w-4" />
+              </div>
+              <div className="absolute bottom-7 left-2 rounded-lg border border-white/10 bg-[#181d37] p-2.5 text-[#a49aff]">
+                <Layers3 className="h-4 w-4" />
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </Container>
     </Section>
 );
 
+/* ─────────────────────────────────────────────
+   FAQ
+───────────────────────────────────────────── */
 
-/* ─── main page ─── */
+const faqItems = [
+  {
+    q: 'Wie füge ich Astra zu meinem Server hinzu?',
+    a: 'Klicke auf „Astra zu Discord hinzufügen“, wähle deinen Server aus und erteile die benötigten Berechtigungen. Danach kannst du direkt mit der Einrichtung beginnen.',
+  },
+  {
+    q: 'Wie funktioniert das Dashboard?',
+    a: 'Melde dich über Discord an und wähle deinen Server aus. Im Dashboard findest du die verfügbaren Module und kannst die jeweiligen Einstellungen bequem über die Weboberfläche verwalten.',
+  },
+  {
+    q: 'Welche Funktionen kann ich konfigurieren?',
+    a: 'Unter anderem kannst du Moderationsregeln, Automod-Einstellungen und Ticket-Panels konfigurieren. Weitere Funktionen wie Levels, Economy und Reaction Roles werden über die entsprechenden Discord-Funktionen eingerichtet.',
+  },
+  {
+    q: 'Ist Astra kostenlos?',
+    a: 'Ja, Astra kann kostenlos genutzt werden. Die grundlegenden Funktionen stehen ohne kostenpflichtiges Abonnement zur Verfügung.',
+  },
+  {
+    q: 'Welche Berechtigungen benötigt Astra?',
+    a: 'Die benötigten Berechtigungen hängen von den verwendeten Modulen ab. Beispielsweise benötigt die Moderation entsprechende Nachrichtenberechtigungen und das Ticketsystem Berechtigungen zur Kanalverwaltung.',
+  },
+  {
+    q: 'Wie kann ich Hilfe bekommen?',
+    a: 'Über den Support-Server auf Discord kannst du Hilfe erhalten. Zusätzlich findest du in der Dokumentation Anleitungen zu den wichtigsten Funktionen.',
+  },
+  {
+    q: 'Wie erfahre ich von neuen Funktionen?',
+    a: 'Alle Neuigkeiten und Verbesserungen werden auf der Updates-Seite veröffentlicht. Dort findest du Informationen zu neuen Funktionen und Änderungen.',
+  },
+];
+
+const FAQSection = () => {
+  const [active, setActive] = useState<number | null>(0);
+
+  return (
+      <Section id="faq">
+        <Container>
+          <SectionHeading
+              eyebrow="Gut zu wissen"
+              title={<>Noch Fragen? <GradientText>Wir haben Antworten.</GradientText></>}
+              description="Die wichtigsten Informationen rund um Astra, das Dashboard und die Einrichtung."
+          />
+
+          <div className="mx-auto mt-12 max-w-[780px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0f1325]/80 px-5 sm:px-7">
+            {faqItems.map((item, index) => {
+              const open = active === index;
+
+              return (
+                  <div key={item.q} className={cn(
+                      'border-b border-white/[0.07] last:border-0',
+                      open && 'bg-white/[0.015]'
+                  )}>
+                    <button
+                        type="button"
+                        onClick={() => setActive(open ? null : index)}
+                        aria-expanded={open}
+                        className="flex w-full items-center justify-between gap-4 py-5 text-left"
+                    >
+                  <span className={cn(
+                      'text-sm font-semibold transition-colors sm:text-base',
+                      open ? 'text-white' : 'text-[#c2cbe3] hover:text-white'
+                  )}>
+                    {item.q}
+                  </span>
+                      <span className={cn(
+                          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/[0.07] bg-white/[0.025] text-[#8993af] transition-all duration-300',
+                          open && 'rotate-180 border-[#7de3ff]/20 bg-[#7de3ff]/10 text-[#7de3ff]'
+                      )}>
+                    <ChevronDown className="h-4 w-4" />
+                  </span>
+                    </button>
+
+                    <div className={cn(
+                        'grid transition-all duration-300',
+                        open ? 'grid-rows-[1fr] pb-5 opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    )}>
+                      <div className="overflow-hidden">
+                        <p className="max-w-[680px] text-sm leading-7 text-[#929bb8]">
+                          {item.a}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+              );
+            })}
+          </div>
+        </Container>
+      </Section>
+  );
+};
+
+/* ─────────────────────────────────────────────
+   FINAL CTA
+───────────────────────────────────────────── */
+
+const FinalCTA = () => (
+    <Section className="pb-20 pt-10 sm:pb-28">
+      <Container>
+        <div className="relative overflow-hidden rounded-[28px] border border-[#635bd0]/40 bg-gradient-to-br from-[#17183d] via-[#11152c] to-[#101a2b] px-6 py-14 text-center sm:px-12 sm:py-20">
+          <div className="pointer-events-none absolute -left-32 -top-40 h-96 w-96 rounded-full bg-[#4b46c8]/25 blur-[100px]" />
+          <div className="pointer-events-none absolute -bottom-40 -right-24 h-96 w-96 rounded-full bg-[#7de3ff]/[0.12] blur-[100px]" />
+
+          <div className="relative mx-auto max-w-2xl">
+            <div className="mx-auto mb-7 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#8c85ff]/30 bg-[#4b46c8]/20 shadow-[0_0_35px_rgba(75,70,200,0.25)]">
+              <Bot className="h-7 w-7 text-[#a49aff]" />
+            </div>
+
+            <Eyebrow>Bereit für den nächsten Schritt?</Eyebrow>
+
+            <h2 className="text-[clamp(2.1rem,5vw,3.7rem)] font-bold leading-[1.1] tracking-[-0.05em] text-white">
+              Mach mehr aus
+              <br />
+              deinem <GradientText>Discord-Server.</GradientText>
+            </h2>
+
+            <p className="mx-auto mt-5 max-w-lg text-sm leading-7 text-[#a1aac7] sm:text-base">
+              Starte mit Astra und bringe Moderation, Support und
+              Community-Verwaltung auf ein neues Level.
+            </p>
+
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <a href={ctaLinks.invite} className={buttonPrimary}>
+                Astra jetzt hinzufügen
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </a>
+              <a href={ctaLinks.dashboard} className={buttonSecondary}>
+                Dashboard öffnen
+              </a>
+            </div>
+
+            <p className="mt-7 flex items-center justify-center gap-2 text-[11px] text-[#818ba8]">
+              <Heart className="h-3.5 w-3.5 text-[#d77ba9]" />
+              Entwickelt mit Leidenschaft für Discord-Communitys.
+            </p>
+          </div>
+        </div>
+      </Container>
+    </Section>
+);
+
+/* ─────────────────────────────────────────────
+   MAIN PAGE
+───────────────────────────────────────────── */
+
 export const LandingPage = () => {
   const { authenticated } = useAuth();
-  const [booting, setBooting] = useState(true);
 
-  useEffect(() => {
-    const onLoad = () => setBooting(false);
-    // Fallback: nach kurzer Zeit ausblenden, falls onLoad sehr spät kommt
-    const t = setTimeout(() => setBooting(false), 900);
-    window.addEventListener('load', onLoad);
-    return () => {
-      window.removeEventListener('load', onLoad);
-      clearTimeout(t);
-    };
-  }, []);
-
-  // @ts-ignore
   return (
-      <div className="min-h-screen bg-[#070912] text-white">
-        {/* Vollbild-Loader als Overlay (fadet automatisch aus) */}
-        <AstraLandingLoader visible={booting} />
-        {/* subtle static background glow */}
-        <div className="pointer-events-none fixed inset-0 z-0">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_10%,rgba(75,70,200,0.18)_0%,transparent_50%)]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,rgba(125,227,255,0.06)_0%,transparent_50%)]" />
+      <div className="relative min-h-screen overflow-hidden bg-[#070912] text-white selection:bg-[#4b46c8]/50">
+        <style>{`
+        @keyframes serverMoveRight {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+
+        @keyframes serverMoveLeft {
+          from { transform: translateX(-50%); }
+          to { transform: translateX(0); }
+        }
+
+        .server-marquee {
+          width: 100%;
+          overflow: hidden;
+        }
+
+        .server-track {
+          display: flex;
+          width: max-content;
+          gap: 16px;
+          will-change: transform;
+        }
+
+        .server-track-right {
+          animation: serverMoveRight 48s linear infinite;
+        }
+
+        .server-track-left {
+          animation: serverMoveLeft 55s linear infinite;
+        }
+
+        .server-marquee:hover .server-track {
+          animation-play-state: paused;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .server-track {
+            animation: none !important;
+          }
+        }
+      `}</style>
+
+        {/* Background atmosphere */}
+        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+          <div className="absolute -right-[20%] -top-[30%] h-[850px] w-[850px] rounded-full bg-[#4b46c8]/[0.075] blur-[150px]" />
+          <div className="absolute -bottom-[35%] -left-[20%] h-[800px] w-[800px] rounded-full bg-[#7de3ff]/[0.035] blur-[150px]" />
+          <div className="absolute inset-0 opacity-[0.025]"
+               style={{
+                 backgroundImage: 'radial-gradient(#9ba5d0 0.7px, transparent 0.7px)',
+                 backgroundSize: '28px 28px',
+               }}
+          />
         </div>
 
         <div className="relative z-10">
           <SharedNavbar activeRoute="/" />
-          <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+
+          <main>
             <HeroSection authenticated={authenticated} />
-            <TrustSection />
+            <ServerShowcase />
             <DashboardSection />
             <FeaturesSection />
             <StepsSection />
             <DevelopmentSection />
             <FAQSection />
             <FinalCTA />
-            <LandingFooter />
           </main>
+
+          <Container>
+            <LandingFooter />
+          </Container>
         </div>
       </div>
   );
