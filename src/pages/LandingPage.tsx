@@ -197,10 +197,10 @@ const ServerCard = ({ server }: { server: CarouselServer }) => (
         className="server-card group relative flex h-[112px] w-[292px] shrink-0 items-center gap-4 overflow-hidden rounded-[20px] border border-white/[0.085] bg-[#101426]/90 px-4 shadow-[0_12px_34px_rgba(0,0,0,0.22)] backdrop-blur-xl transition-all duration-500 sm:h-[122px] sm:w-[326px] sm:gap-4 sm:px-5"
         style={{ '--server-accent': server.color } as CSSProperties}
     >
-        <div className="server-card-glow pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full opacity-[0.12] blur-[42px] transition-all duration-700 group-hover:opacity-35 group-hover:scale-125" />
+        <div className="server-card-glow pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full opacity-[0.12] blur-[42px] transition-all duration-700 group-hover:opacity-35" />
         <div className="server-card-sheen pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
-        <div className="relative z-10 flex h-[58px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#171b30] shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-all duration-500 group-hover:-translate-y-0.5 group-hover:rotate-[-3deg] group-hover:scale-[1.04] sm:h-[64px] sm:w-[64px]">
+        <div className="relative z-10 flex h-[58px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#171b30] shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-colors duration-300 sm:h-[64px] sm:w-[64px]">
             <div className="absolute inset-0 opacity-80" style={{ background: `radial-gradient(circle at 30% 20%, ${server.color} 0%, #171b30 78%)` }} />
             {server.id && server.icon ? (
                 <img
@@ -1169,12 +1169,24 @@ export const LandingPage = () => {
         }
 
         .server-card:hover {
-          transform: translate3d(0, -5px, 0) scale(1.015);
-          border-color: color-mix(in srgb, var(--server-accent) 42%, rgba(255,255,255,.12));
-          box-shadow: 0 20px 50px rgba(0,0,0,.32), 0 0 34px color-mix(in srgb, var(--server-accent) 13%, transparent);
+          transform: translateZ(0);
+          border-color: rgba(125, 227, 255, .24);
+          box-shadow:
+            0 16px 42px rgba(0, 0, 0, .28),
+            0 0 0 1px rgba(125, 227, 255, .045),
+            0 0 28px color-mix(in srgb, var(--server-accent) 16%, transparent);
         }
 
-        .server-card:hover::before { opacity: 1; }
+        .server-card:hover::before {
+          opacity: 1;
+          background: linear-gradient(
+            125deg,
+            rgba(125, 227, 255, .88) 0%,
+            rgba(139, 132, 255, .72) 34%,
+            color-mix(in srgb, var(--server-accent) 76%, rgba(255, 255, 255, .28)) 68%,
+            rgba(125, 227, 255, .68) 100%
+          );
+        }
 
         .server-card-sheen {
           z-index: 1;
