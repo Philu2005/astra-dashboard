@@ -1,4 +1,3 @@
-
 import {
   ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight,
   Shield, Ticket, Zap, Trophy, UserPlus, Bell, Coins, Gamepad2,
@@ -959,6 +958,68 @@ const FinalCTA = () => (
     </Section>
 );
 
+
+/* ─────────────────────────────────────────────
+   ANIMATED ASTRA ATMOSPHERE
+───────────────────────────────────────────── */
+
+const atmosphereParticles = Array.from({ length:  30 }, (_, index) => ({
+  id: index,
+  left: (index * 37 + 11) % 100,
+  top: (index * 61 + 7) % 100,
+  delay: `${(index % 11) * -1.7}s`,
+  duration: `${18 + (index % 9) * 4}s`,
+  size: index % 7 === 0 ? 3 : index % 3 === 0 ? 2 : 1,
+}));
+
+const AnimatedBackground = () => (
+    <div aria-hidden="true" className="astra-atmosphere pointer-events-none fixed inset-0 z-0 overflow-hidden">
+      <div className="astra-atmosphere-base absolute inset-0" />
+
+      <div className="astra-aurora astra-aurora-one" />
+      <div className="astra-aurora astra-aurora-two" />
+      <div className="astra-aurora astra-aurora-three" />
+
+      <div className="astra-orb astra-orb-purple" />
+      <div className="astra-orb astra-orb-cyan" />
+      <div className="astra-orb astra-orb-blue" />
+
+      <div className="astra-grid absolute inset-0" />
+      <div className="astra-vignette absolute inset-0" />
+
+      <svg className="astra-energy absolute inset-0 h-full w-full" viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="astraEnergyGradient" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#4b46c8" stopOpacity="0" />
+            <stop offset="48%" stopColor="#8b85ff" stopOpacity=".55" />
+            <stop offset="100%" stopColor="#7de3ff" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path className="astra-energy-path astra-energy-path-one" d="M-100 610 C180 470 280 760 540 590 S930 330 1160 470 S1370 600 1540 390" />
+        <path className="astra-energy-path astra-energy-path-two" d="M-100 250 C180 390 360 120 610 270 S950 530 1190 300 S1400 180 1540 270" />
+      </svg>
+
+      <div className="astra-particles absolute inset-0">
+        {atmosphereParticles.map((particle) => (
+            <span
+                key={particle.id}
+                className="astra-particle"
+                style={{
+                  left: `${particle.left}%`,
+                  top: `${particle.top}%`,
+                  width: `${particle.size}px`,
+                  height: `${particle.size}px`,
+                  animationDelay: particle.delay,
+                  animationDuration: particle.duration,
+                }}
+            />
+        ))}
+      </div>
+
+      <div className="astra-scanline absolute inset-0" />
+    </div>
+);
+
 /* ─────────────────────────────────────────────
    MAIN PAGE
 ───────────────────────────────────────────── */
@@ -1008,19 +1069,146 @@ export const LandingPage = () => {
             animation: none !important;
           }
         }
+
+
+        /* Astra animated atmosphere */
+        .astra-atmosphere { isolation: isolate; background: #070912; }
+        .astra-atmosphere-base {
+          background:
+            radial-gradient(ellipse at 50% -15%, rgba(75,70,200,.16), transparent 55%),
+            radial-gradient(ellipse at 100% 55%, rgba(20,105,145,.08), transparent 48%),
+            linear-gradient(180deg, #070912 0%, #080b17 48%, #070912 100%);
+        }
+        .astra-aurora {
+          position: absolute;
+          width: 75vw;
+          height: 48vw;
+          min-width: 650px;
+          min-height: 430px;
+          border-radius: 50%;
+          filter: blur(95px);
+          mix-blend-mode: screen;
+          opacity: .15;
+          will-change: transform;
+        }
+        .astra-aurora-one {
+          top: -25%; left: -18%;
+          background: radial-gradient(ellipse, rgba(91,79,255,.9) 0%, rgba(75,70,200,.34) 35%, transparent 72%);
+          animation: astraAuroraOne 34s ease-in-out infinite alternate;
+        }
+        .astra-aurora-two {
+          top: 24%; right: -34%;
+          background: radial-gradient(ellipse, rgba(36,179,218,.75) 0%, rgba(55,117,205,.25) 38%, transparent 72%);
+          animation: astraAuroraTwo 42s ease-in-out infinite alternate;
+        }
+        .astra-aurora-three {
+          bottom: -34%; left: 10%;
+          background: radial-gradient(ellipse, rgba(117,76,230,.65) 0%, rgba(72,70,200,.2) 42%, transparent 72%);
+          animation: astraAuroraThree 38s ease-in-out infinite alternate;
+        }
+        .astra-orb {
+          position: absolute;
+          width: clamp(240px, 34vw, 560px);
+          aspect-ratio: 1;
+          border-radius: 50%;
+          filter: blur(85px);
+          opacity: .10;
+          will-change: transform;
+        }
+        .astra-orb-purple {
+          left: 12%; top: 16%;
+          background: radial-gradient(circle, #665cff 0%, rgba(75,70,200,.15) 48%, transparent 72%);
+          animation: astraOrbFloat 27s ease-in-out infinite;
+        }
+        .astra-orb-cyan {
+          right: 7%; top: 46%;
+          background: radial-gradient(circle, #42d9ff 0%, rgba(40,150,210,.13) 48%, transparent 72%);
+          animation: astraOrbFloat 33s ease-in-out -9s infinite reverse;
+        }
+        .astra-orb-blue {
+          left: 42%; bottom: -28%; width: clamp(220px, 27vw, 430px);
+          background: radial-gradient(circle, #454bda 0%, rgba(75,70,200,.12) 48%, transparent 72%);
+          animation: astraOrbFloat 39s ease-in-out -16s infinite;
+        }
+        .astra-grid {
+          opacity: .20;
+          background-image:
+            linear-gradient(rgba(147,157,205,.045) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(147,157,205,.045) 1px, transparent 1px);
+          background-size: 76px 76px;
+          mask-image: radial-gradient(ellipse at 50% 35%, black 0%, transparent 78%);
+        }
+        .astra-vignette {
+          background: radial-gradient(ellipse at center, transparent 30%, rgba(7,9,18,.38) 100%);
+        }
+        .astra-energy { opacity: .28; overflow: visible; }
+        .astra-energy-path {
+          fill: none;
+          stroke: url(#astraEnergyGradient);
+          stroke-width: 1.15;
+          stroke-dasharray: 7 20;
+          vector-effect: non-scaling-stroke;
+          animation: astraEnergyFlow 32s linear infinite;
+        }
+        .astra-energy-path-two { animation-duration: 39s; animation-direction: reverse; opacity: .7; }
+        .astra-particle { position: absolute; display: block; border-radius: 999px; background: #a9eaff; opacity: 0; box-shadow: 0 0 9px 2px rgba(125,227,255,.55); animation-name: astraParticleDrift; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+        .astra-particle:nth-child(3n) { background: #a49aff; box-shadow: 0 0 10px 2px rgba(132,123,255,.55); }
+        .astra-particle:nth-child(5n) { background: #7de3ff; box-shadow: 0 0 14px 3px rgba(125,227,255,.65); }
+        .astra-scanline {
+          opacity: .10;
+          background: linear-gradient(180deg, transparent 0%, rgba(125,227,255,.10) 48%, transparent 52%);
+          background-size: 100% 260px;
+          animation: astraScan 24s linear infinite;
+        }
+        @keyframes astraAuroraOne {
+          0% { transform: translate3d(0,0,0) rotate(-8deg) scale(1); }
+          50% { transform: translate3d(13vw,9vh,0) rotate(5deg) scale(1.13); }
+          100% { transform: translate3d(4vw,18vh,0) rotate(12deg) scale(.96); }
+        }
+        @keyframes astraAuroraTwo {
+          0% { transform: translate3d(0,0,0) rotate(8deg) scale(1); }
+          50% { transform: translate3d(-15vw,-8vh,0) rotate(-7deg) scale(1.12); }
+          100% { transform: translate3d(-5vw,12vh,0) rotate(-14deg) scale(.94); }
+        }
+        @keyframes astraAuroraThree {
+          0% { transform: translate3d(0,0,0) rotate(5deg) scale(.95); }
+          100% { transform: translate3d(18vw,-12vh,0) rotate(-10deg) scale(1.15); }
+        }
+        @keyframes astraOrbFloat {
+          0%, 100% { transform: translate3d(0,0,0) scale(1); }
+          33% { transform: translate3d(7vw,-5vh,0) scale(1.12); }
+          66% { transform: translate3d(-5vw,7vh,0) scale(.92); }
+        }
+        @keyframes astraParticleDrift {
+          0% { transform: translate3d(0,35px,0) scale(.45); opacity: 0; }
+          15% { opacity: .65; }
+          55% { opacity: .35; }
+          100% { transform: translate3d(45px,-115px,0) scale(1.1); opacity: 0; }
+        }
+        @keyframes astraEnergyFlow {
+          from { stroke-dashoffset: 0; }
+          to { stroke-dashoffset: -540; }
+        }
+        @keyframes astraScan {
+          from { background-position: 0 -260px; }
+          to { background-position: 0 100vh; }
+        }
+        @media (max-width: 640px) {
+          .astra-aurora { filter: blur(75px); opacity: .12; }
+          .astra-orb { filter: blur(70px); opacity: .075; }
+          .astra-grid { background-size: 54px 54px; opacity: .13; }
+          .astra-energy { opacity: .14; }
+          .astra-scanline { opacity: .055; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .astra-aurora, .astra-orb, .astra-particle, .astra-energy-path, .astra-scanline {
+            animation: none !important;
+          }
+        }
       `}</style>
 
-        {/* Background atmosphere */}
-        <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-          <div className="absolute -right-[20%] -top-[30%] h-[850px] w-[850px] rounded-full bg-[#4b46c8]/[0.075] blur-[150px]" />
-          <div className="absolute -bottom-[35%] -left-[20%] h-[800px] w-[800px] rounded-full bg-[#7de3ff]/[0.035] blur-[150px]" />
-          <div className="absolute inset-0 opacity-[0.025]"
-               style={{
-                 backgroundImage: 'radial-gradient(#9ba5d0 0.7px, transparent 0.7px)',
-                 backgroundSize: '28px 28px',
-               }}
-          />
-        </div>
+        {/* Animated full-page Astra atmosphere */}
+        <AnimatedBackground />
 
         <div className="relative z-10">
           <SharedNavbar activeRoute="/" />
