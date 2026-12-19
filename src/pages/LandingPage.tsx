@@ -981,55 +981,16 @@ const FinalCTA = () => (
 
 
 /* ─────────────────────────────────────────────
-   ANIMATED ASTRA AURORA FIELD
+   SUBTLE ASTRA AMBIENT BACKGROUND
 ───────────────────────────────────────────── */
 
 const AnimatedBackground = () => (
-    <div aria-hidden="true" className="astra-aurora-field pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="astra-aurora-base absolute inset-0" />
-        <div className="astra-aurora-haze astra-aurora-haze-one" />
-        <div className="astra-aurora-haze astra-aurora-haze-two" />
-
-        <svg className="astra-aurora-lines absolute inset-0 h-full w-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
-            <defs>
-                <linearGradient id="astraAuroraGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#4b46c8" stopOpacity="0" />
-                    <stop offset="28%" stopColor="#7770ff" stopOpacity=".48" />
-                    <stop offset="58%" stopColor="#7de3ff" stopOpacity=".72" />
-                    <stop offset="82%" stopColor="#8b80ff" stopOpacity=".38" />
-                    <stop offset="100%" stopColor="#4b46c8" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="astraAuroraFine" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#4b46c8" stopOpacity="0" />
-                    <stop offset="50%" stopColor="#9b94ff" stopOpacity=".52" />
-                    <stop offset="100%" stopColor="#7de3ff" stopOpacity="0" />
-                </linearGradient>
-                <filter id="astraAuroraBlur">
-                    <feGaussianBlur stdDeviation="13" />
-                </filter>
-            </defs>
-
-            <g className="astra-aurora-glow" filter="url(#astraAuroraBlur)" fill="none" stroke="url(#astraAuroraGradient)" strokeWidth="30">
-                <path d="M-180 690 C 130 520, 250 840, 560 650 S 1010 330, 1320 490 S 1600 620, 1800 390" />
-                <path d="M-160 820 C 160 650, 310 920, 640 735 S 1040 440, 1370 590 S 1620 710, 1810 520" />
-            </g>
-
-            <g className="astra-aurora-ribbons" fill="none" stroke="url(#astraAuroraGradient)" strokeLinecap="round">
-                <path className="astra-aurora-ribbon astra-aurora-ribbon-one" d="M-180 690 C 130 520, 250 840, 560 650 S 1010 330, 1320 490 S 1600 620, 1800 390" />
-                <path className="astra-aurora-ribbon astra-aurora-ribbon-two" d="M-160 820 C 160 650, 310 920, 640 735 S 1040 440, 1370 590 S 1620 710, 1810 520" />
-                <path className="astra-aurora-ribbon astra-aurora-ribbon-three" d="M-120 420 C 180 300, 360 520, 650 390 S 1080 170, 1370 310 S 1600 390, 1770 250" />
-            </g>
-
-            <g className="astra-aurora-filaments" fill="none" stroke="url(#astraAuroraFine)" strokeWidth="1.1">
-                <path d="M-100 735 C 180 565, 280 815, 590 625 S 1020 360, 1320 510 S 1600 635, 1740 425" />
-                <path d="M-80 775 C 190 605, 300 855, 610 665 S 1040 400, 1340 550 S 1620 675, 1760 465" />
-                <path d="M-90 455 C 190 335, 370 555, 660 425 S 1090 205, 1380 345 S 1610 425, 1780 285" />
-                <path d="M-120 865 C 180 715, 350 930, 690 770 S 1100 515, 1400 655 S 1640 760, 1800 610" />
-            </g>
-        </svg>
-
-        <div className="astra-aurora-grain absolute inset-0" />
-        <div className="astra-aurora-vignette absolute inset-0" />
+    <div aria-hidden="true" className="astra-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <div className="astra-ambient-base absolute inset-0" />
+        <div className="astra-ambient-light astra-ambient-light-one" />
+        <div className="astra-ambient-light astra-ambient-light-two" />
+        <div className="astra-ambient-grain absolute inset-0" />
+        <div className="astra-ambient-vignette absolute inset-0" />
     </div>
 );
 
@@ -1134,108 +1095,63 @@ export const LandingPage = () => {
           .server-card, .server-card * { transition-duration: .01ms !important; }
         }
 
-        /* Astra atmospheric aurora: flowing light ribbons instead of geometric blobs */
-        .astra-aurora-field {
+        /* Subtle ambient background – restrained, slow and low contrast */
+        .astra-ambient {
           isolation: isolate;
           background: #080713;
         }
-        .astra-aurora-base {
+        .astra-ambient-base {
           background:
-            radial-gradient(ellipse at 50% -18%, rgba(77,69,190,.22), transparent 58%),
-            linear-gradient(180deg, #0d0b1c 0%, #090a18 48%, #080713 100%);
+            radial-gradient(ellipse at 50% 0%, rgba(75,70,200,.105), transparent 58%),
+            linear-gradient(180deg, #0b0a18 0%, #090815 52%, #080713 100%);
         }
-        .astra-aurora-haze {
+        .astra-ambient-light {
           position: absolute;
-          width: 76vw;
-          height: 42vh;
-          min-height: 340px;
-          filter: blur(105px);
-          opacity: .15;
+          width: 58vw;
+          height: 58vw;
+          max-width: 760px;
+          max-height: 760px;
+          border-radius: 50%;
+          filter: blur(125px);
+          opacity: .075;
           will-change: transform;
-          transform: rotate(-17deg);
         }
-        .astra-aurora-haze-one {
-          top: 8%;
-          left: -28%;
-          background: linear-gradient(105deg, transparent 4%, rgba(83,68,205,.8) 38%, rgba(125,227,255,.48) 64%, transparent 92%);
-          animation: astraAuroraDriftOne 34s ease-in-out infinite alternate;
+        .astra-ambient-light-one {
+          top: -34%;
+          left: -24%;
+          background: radial-gradient(circle, rgba(91,80,210,.9) 0%, rgba(75,70,200,.22) 42%, transparent 70%);
+          animation: astraAmbientDriftOne 52s ease-in-out infinite alternate;
         }
-        .astra-aurora-haze-two {
-          right: -34%;
-          bottom: 3%;
-          background: linear-gradient(110deg, transparent 3%, rgba(125,227,255,.42) 36%, rgba(91,74,210,.78) 68%, transparent 96%);
-          animation: astraAuroraDriftTwo 42s ease-in-out infinite alternate;
+        .astra-ambient-light-two {
+          right: -28%;
+          bottom: -42%;
+          background: radial-gradient(circle, rgba(80,113,190,.72) 0%, rgba(75,70,200,.16) 45%, transparent 72%);
+          animation: astraAmbientDriftTwo 64s ease-in-out infinite alternate;
         }
-        .astra-aurora-lines {
-          opacity: .76;
-          overflow: visible;
-        }
-        .astra-aurora-glow {
-          opacity: .38;
-        }
-        .astra-aurora-ribbons {
-          stroke-width: 2.2;
-          opacity: .62;
-        }
-        .astra-aurora-ribbon {
-          stroke-dasharray: 460 1800;
-          animation: astraAuroraFlow 26s linear infinite;
-        }
-        .astra-aurora-ribbon-two {
-          stroke-width: 1.65;
-          opacity: .72;
-          stroke-dasharray: 320 1600;
-          animation-duration: 34s;
-          animation-delay: -12s;
-        }
-        .astra-aurora-ribbon-three {
-          stroke-width: 1.35;
-          opacity: .48;
-          stroke-dasharray: 260 1700;
-          animation-duration: 39s;
-          animation-delay: -21s;
-        }
-        .astra-aurora-filaments {
-          opacity: .34;
-          stroke-dasharray: 2 11;
-          animation: astraFilamentDrift 48s linear infinite;
-        }
-        .astra-aurora-grain {
-          opacity: .12;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+        .astra-ambient-grain {
+          opacity: .055;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
           mix-blend-mode: soft-light;
         }
-        .astra-aurora-vignette {
+        .astra-ambient-vignette {
           background:
-            linear-gradient(90deg, rgba(8,7,19,.28), transparent 24%, transparent 76%, rgba(8,7,19,.28)),
-            linear-gradient(180deg, rgba(8,7,19,.16), transparent 30%, transparent 72%, rgba(8,7,19,.38));
+            linear-gradient(90deg, rgba(8,7,19,.18), transparent 22%, transparent 78%, rgba(8,7,19,.18)),
+            linear-gradient(180deg, rgba(8,7,19,.08), transparent 35%, transparent 72%, rgba(8,7,19,.24));
         }
-        @keyframes astraAuroraFlow {
-          from { stroke-dashoffset: 0; }
-          to { stroke-dashoffset: -2260; }
+        @keyframes astraAmbientDriftOne {
+          from { transform: translate3d(0, 0, 0) scale(.96); }
+          to { transform: translate3d(7vw, 5vh, 0) scale(1.06); }
         }
-        @keyframes astraFilamentDrift {
-          from { stroke-dashoffset: 0; }
-          to { stroke-dashoffset: -420; }
-        }
-        @keyframes astraAuroraDriftOne {
-          0% { transform: translate3d(-2vw, -2vh, 0) rotate(-17deg) scale(.92); }
-          100% { transform: translate3d(12vw, 8vh, 0) rotate(-11deg) scale(1.12); }
-        }
-        @keyframes astraAuroraDriftTwo {
-          0% { transform: translate3d(4vw, 2vh, 0) rotate(-17deg) scale(1.08); }
-          100% { transform: translate3d(-10vw, -8vh, 0) rotate(-23deg) scale(.9); }
+        @keyframes astraAmbientDriftTwo {
+          from { transform: translate3d(0, 0, 0) scale(1.04); }
+          to { transform: translate3d(-6vw, -5vh, 0) scale(.96); }
         }
         @media (max-width: 640px) {
-          .astra-aurora-haze { filter: blur(78px); opacity: .12; }
-          .astra-aurora-lines { opacity: .48; }
-          .astra-aurora-ribbons { stroke-width: 1.5; }
-          .astra-aurora-filaments { opacity: .2; }
+          .astra-ambient-light { filter: blur(90px); opacity: .065; }
+          .astra-ambient-grain { opacity: .035; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .astra-aurora-haze, .astra-aurora-ribbon, .astra-aurora-filaments {
-            animation: none !important;
-          }
+          .astra-ambient-light { animation: none !important; }
         }
       `}</style>
 
