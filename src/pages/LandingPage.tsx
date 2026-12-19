@@ -224,7 +224,7 @@ const ServerCarousel = () => {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/public/servers')
+    fetch('/api/servers/public')
         .then((res) => (res.ok ? res.json() : Promise.reject(res)))
         .then((data) => {
           if (cancelled) return;
