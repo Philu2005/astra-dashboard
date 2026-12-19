@@ -89,7 +89,7 @@ const SectionHeading = ({
 ───────────────────────────────────────────── */
 
 const AstraOrb = () => (
-    <svg viewBox="0 0 500 450" fill="none" className="h-full w-full" aria-hidden="true">
+    <svg viewBox="0 0 500 450" fill="none" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid meet" shapeRendering="geometricPrecision">
         <defs>
             <radialGradient id="orbGlow">
                 <stop stopColor="#746DFF" stopOpacity=".32" />
@@ -149,7 +149,7 @@ const AstraOrb = () => (
 );
 
 const MiniSpark = () => (
-    <svg viewBox="0 0 80 80" fill="none" className="h-full w-full">
+    <svg viewBox="0 0 80 80" fill="none" className="h-full w-full" preserveAspectRatio="xMidYMid meet" shapeRendering="geometricPrecision">
         <path d="M40 5L47 31L73 40L47 49L40 75L33 49L7 40L33 31L40 5Z" fill="#7DE3FF" fillOpacity=".18" stroke="#7DE3FF" strokeWidth="1.5" />
         <circle cx="40" cy="40" r="7" fill="#7DE3FF" />
         <path d="M65 8L67 15L74 17L67 19L65 26L63 19L56 17L63 15L65 8Z" fill="#A39EFF" />
@@ -1076,6 +1076,7 @@ const AnimatedBackground = () => {
                 className="astra-network absolute inset-0 h-full w-full"
                 viewBox="0 0 1440 900"
                 preserveAspectRatio="xMidYMid slice"
+                shapeRendering="geometricPrecision"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
             >
@@ -1149,43 +1150,36 @@ export const LandingPage = () => {
 
         .server-card {
           isolation: isolate;
-          transform: translateZ(0);
-        }
-
-        .server-card::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          z-index: 0;
-          border-radius: inherit;
-          padding: 1px;
-          background: linear-gradient(135deg, rgba(255,255,255,.17), rgba(255,255,255,.025) 42%, color-mix(in srgb, var(--server-accent) 42%, transparent));
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-          pointer-events: none;
-          opacity: .7;
-          transition: opacity .5s ease;
+          border: 1px solid transparent;
+          background:
+            linear-gradient(rgba(16, 20, 38, .96), rgba(16, 20, 38, .96)) padding-box,
+            linear-gradient(
+              135deg,
+              rgba(255, 255, 255, .20) 0%,
+              rgba(255, 255, 255, .045) 42%,
+              color-mix(in srgb, var(--server-accent) 48%, transparent) 100%
+            ) border-box;
+          transition:
+            background .5s ease,
+            box-shadow .5s ease,
+            border-color .5s ease;
         }
 
         .server-card:hover {
-          transform: translateZ(0);
-          border-color: rgba(125, 227, 255, .24);
+          border-color: transparent;
+          background:
+            linear-gradient(rgba(16, 20, 38, .98), rgba(16, 20, 38, .98)) padding-box,
+            linear-gradient(
+              125deg,
+              rgba(125, 227, 255, .88) 0%,
+              rgba(139, 132, 255, .72) 34%,
+              color-mix(in srgb, var(--server-accent) 76%, rgba(255, 255, 255, .28)) 68%,
+              rgba(125, 227, 255, .68) 100%
+            ) border-box;
           box-shadow:
             0 16px 42px rgba(0, 0, 0, .28),
             0 0 0 1px rgba(125, 227, 255, .045),
             0 0 28px color-mix(in srgb, var(--server-accent) 16%, transparent);
-        }
-
-        .server-card:hover::before {
-          opacity: 1;
-          background: linear-gradient(
-            125deg,
-            rgba(125, 227, 255, .88) 0%,
-            rgba(139, 132, 255, .72) 34%,
-            color-mix(in srgb, var(--server-accent) 76%, rgba(255, 255, 255, .28)) 68%,
-            rgba(125, 227, 255, .68) 100%
-          );
         }
 
         .server-card-sheen {
