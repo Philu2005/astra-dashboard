@@ -1123,7 +1123,7 @@ export const LandingPage = () => {
     }, []);
 
     return (
-        <div className="relative min-h-screen overflow-x-hidden bg-[#080713] text-white selection:bg-[#4b46c8]/50">
+        <div className="relative min-h-screen bg-[#080713] text-white selection:bg-[#4b46c8]/50" style={{ overflowX: 'clip' }}>
             <style>{`
         @keyframes serverMoveRight {
           from { transform: translate3d(0, 0, 0); }
