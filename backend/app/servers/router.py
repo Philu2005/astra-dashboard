@@ -398,6 +398,27 @@ async def get_dashboard_stats(request: Request):
 
 
 @router.get(
+    "/public/servers",
+    summary="Öffentliche Serverliste für die Landing Page",
+    description="Gibt eine Liste von Discord-Servern zurück, auf denen Astra aktiv ist. Kein Login erforderlich.",
+    responses={
+        200: {"description": "Serverliste geladen."},
+        502: {"description": "Interner Fehler bei der Upstream-Kommunikation."},
+        503: {"description": "Upstream nicht verfügbar."},
+        504: {"description": "Upstream-Timeout."},
+    },
+)
+async def get_public_servers():
+    try:
+        data = await astra_client.get_public_servers()
+    except AstraApiError as exc:
+        logger.warning("Öffentliche Serverliste konnte nicht geladen werden: %s", exc)
+        raise _handle_astra_error(exc)
+
+    return data
+
+
+@router.get(
     "/status",
     summary="Astra Bot Status abrufen",
     description=(

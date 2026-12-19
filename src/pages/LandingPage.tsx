@@ -6,7 +6,7 @@ import {
   Clock3, Terminal, Star, CircleCheck, Command, Layers3,
   Gauge, Radio, Heart, WandSparkles
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { SharedNavbar } from '@/components/SharedNavbar';
 import { cn } from '@/lib/utils';
@@ -160,24 +160,54 @@ const MiniSpark = () => (
    SERVER CAROUSEL
 ───────────────────────────────────────────── */
 
-const servers = [
-  { name: 'Nexus Gaming', tag: 'GAMING', members: '12,8 Tsd.', online: '2,4 Tsd.', color: '#5865F2', icon: '🎮' },
-  { name: 'Pixel Paradise', tag: 'COMMUNITY', members: '8,2 Tsd.', online: '1,6 Tsd.', color: '#D46CFF', icon: '🌌' },
-  { name: 'Code Collective', tag: 'TECH', members: '4.640', online: '820', color: '#45BFCF', icon: '💻' },
-  { name: 'Night Owls', tag: 'SOCIAL', members: '6,1 Tsd.', online: '1,2 Tsd.', color: '#DCA65F', icon: '🌙' },
-  { name: 'Creator Space', tag: 'CREATOR', members: '9,4 Tsd.', online: '1,9 Tsd.', color: '#E47C9E', icon: '🎨' },
-  { name: 'Beyond Reality', tag: 'GAMING', members: '15,2 Tsd.', online: '3,1 Tsd.', color: '#56A8E8', icon: '🚀' },
-  { name: 'Chill Room', tag: 'COMMUNITY', members: '10,4 Tsd.', online: '1,8 Tsd.', color: '#8B7CF6', icon: '☕' },
-  { name: 'Street Café', tag: 'SOCIAL', members: '2.958', online: '436', color: '#B58BFF', icon: '☕' },
+interface CarouselServer {
+  name: string;
+  members: string;
+  icon: string | null;
+  color: string;
+  id?: string;
+}
+
+const FALLBACK_SERVERS: CarouselServer[] = [
+  { name: 'Nexus Gaming', members: '12,8 Tsd.', color: '#5865F2', icon: null },
+  { name: 'Pixel Paradise', members: '8,2 Tsd.', color: '#D46CFF', icon: null },
+  { name: 'Code Collective', members: '4.640', color: '#45BFCF', icon: null },
+  { name: 'Night Owls', members: '6,1 Tsd.', color: '#DCA65F', icon: null },
+  { name: 'Creator Space', members: '9,4 Tsd.', color: '#E47C9E', icon: null },
+  { name: 'Beyond Reality', members: '15,2 Tsd.', color: '#56A8E8', icon: null },
+  { name: 'Chill Room', members: '10,4 Tsd.', color: '#8B7CF6', icon: null },
+  { name: 'Street Café', members: '2.958', color: '#B58BFF', icon: null },
 ];
 
-const ServerCard = ({ server }: { server: typeof servers[number] }) => (
+const CARD_COLORS = ['#5865F2', '#D46CFF', '#45BFCF', '#DCA65F', '#E47C9E', '#56A8E8', '#8B7CF6', '#B58BFF'];
+
+function formatMemberCount(count: number | undefined | null): string {
+  if (!count) return '–';
+  if (count >= 1000) return `${(count / 1000).toFixed(1).replace('.', ',')} Tsd.`;
+  return count.toLocaleString('de-DE');
+}
+
+function discordIconUrl(serverId: string, iconHash: string): string {
+  const ext = iconHash.startsWith('a_') ? 'gif' : 'webp';
+  return `https://cdn.discordapp.com/icons/${serverId}/${iconHash}.${ext}?size=128`;
+}
+
+const ServerCard = ({ server }: { server: CarouselServer }) => (
     <div className="server-card group flex h-[106px] w-[280px] shrink-0 items-center gap-4 rounded-xl border border-white/[0.075] bg-[#151619]/95 px-5 shadow-[0_8px_28px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-[#1a1b1f] sm:w-[300px]">
       <div
-          className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full text-[25px] shadow-[0_3px_12px_rgba(0,0,0,0.28)] ring-1 ring-white/[0.08] transition-transform duration-300 group-hover:scale-105"
+          className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full text-[25px] shadow-[0_3px_12px_rgba(0,0,0,0.28)] ring-1 ring-white/[0.08] transition-transform duration-300 group-hover:scale-105 overflow-hidden"
           style={{ background: `radial-gradient(circle at 30% 25%, ${server.color}, #171820 82%)` }}
       >
-        {server.icon}
+        {server.id && server.icon ? (
+            <img
+                src={discordIconUrl(server.id, server.icon)}
+                alt={server.name}
+                className="h-full w-full object-cover rounded-full"
+                loading="lazy"
+            />
+        ) : (
+            <span className="text-lg font-bold text-white/70">{server.name.charAt(0)}</span>
+        )}
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[14px] font-bold tracking-[-0.02em] text-[#f1f1f2]">{server.name}</p>
@@ -189,22 +219,47 @@ const ServerCard = ({ server }: { server: typeof servers[number] }) => (
     </div>
 );
 
-const ServerCarousel = () => (
-    <div className="relative mt-11 space-y-4 overflow-hidden py-1 sm:mt-14">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#070912] via-[#070912]/80 to-transparent sm:w-28" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#070912] via-[#070912]/80 to-transparent sm:w-28" />
-      <div className="server-marquee">
-        <div className="server-track server-track-right">
-          {[...servers, ...servers].map((server, i) => <ServerCard key={`top-${server.name}-${i}`} server={server} />)}
+const ServerCarousel = () => {
+  const [servers, setServers] = useState<CarouselServer[]>(FALLBACK_SERVERS);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/public/servers')
+        .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+        .then((data) => {
+          if (cancelled) return;
+          const list: CarouselServer[] = (data.servers ?? data ?? [])
+              .filter((s: any) => s?.name)
+              .map((s: any, i: number) => ({
+                id: String(s.id ?? ''),
+                name: s.name,
+                members: formatMemberCount(s.member_count ?? s.memberCount ?? s.approximate_member_count),
+                icon: s.icon ?? null,
+                color: CARD_COLORS[i % CARD_COLORS.length],
+              }));
+          if (list.length >= 4) setServers(list);
+        })
+        .catch(() => { /* Fallback bleibt aktiv */ });
+    return () => { cancelled = true; };
+  }, []);
+
+  return (
+      <div className="relative mt-11 space-y-4 overflow-hidden py-1 sm:mt-14">
+        <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#070912] via-[#070912]/80 to-transparent sm:w-28" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#070912] via-[#070912]/80 to-transparent sm:w-28" />
+        <div className="server-marquee">
+          <div className="server-track server-track-right">
+            {[...servers, ...servers].map((server, i) => <ServerCard key={`top-${server.name}-${i}`} server={server} />)}
+          </div>
+        </div>
+        <div className="server-marquee">
+          <div className="server-track server-track-left">
+            {[...servers.slice().reverse(), ...servers.slice().reverse()].map((server, i) => <ServerCard key={`bottom-${server.name}-${i}`} server={server} />)}
+          </div>
         </div>
       </div>
-      <div className="server-marquee">
-        <div className="server-track server-track-left">
-          {[...servers.slice().reverse(), ...servers.slice().reverse()].map((server, i) => <ServerCard key={`bottom-${server.name}-${i}`} server={server} />)}
-        </div>
-      </div>
-    </div>
-);
+  );
+};
 
 /* ─────────────────────────────────────────────
    HERO

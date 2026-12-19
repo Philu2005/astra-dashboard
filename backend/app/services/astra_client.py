@@ -126,6 +126,10 @@ class AstraClient:
         """GET /servers?user_id=<user_id>"""
         return await self._request("GET", "/servers", params={"user_id": user_id})
 
+    async def get_public_servers(self) -> dict[str, Any]:
+        """GET /servers/public – Öffentliche Serverliste für die Landing Page."""
+        return await self._request("GET", "/servers/public")
+
 
     async def get_server(self, guild_id: str, user_id: str) -> dict[str, Any]:
         """GET /servers/{guild_id}?user_id=<user_id>"""
