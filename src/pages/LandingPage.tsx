@@ -190,7 +190,7 @@ function formatMemberCount(count: number | undefined | null): string {
 function discordIconUrl(serverId: string, iconHash: string): string {
     const ext = iconHash.startsWith('a_') ? 'gif' : 'webp';
     return `https://cdn.discordapp.com/icons/${serverId}/${iconHash}.${ext}?size=128`;
-    }
+}
 
 const ServerCard = ({ server }: { server: CarouselServer }) => (
     <article
@@ -987,9 +987,44 @@ const FinalCTA = () => (
 const AnimatedBackground = () => (
     <div aria-hidden="true" className="astra-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="astra-ambient-base absolute inset-0" />
-        <div className="astra-ambient-light astra-ambient-light-one" />
-        <div className="astra-ambient-light astra-ambient-light-two" />
-        <div className="astra-ambient-grain absolute inset-0" />
+
+        {/* Feine, animierte Verbindungslinien als dezentes Netzwerk */}
+        <svg
+            className="astra-network absolute inset-0 h-full w-full"
+            viewBox="0 0 1440 900"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+        >
+            <g className="astra-network-lines">
+                <path d="M-100 230 C 150 110, 260 360, 500 245 S 820 95, 1030 220 S 1320 370, 1540 190" />
+                <path d="M-120 610 C 120 470, 300 720, 520 590 S 850 410, 1060 560 S 1320 760, 1550 570" />
+                <path d="M180 -80 C 300 130, 170 280, 360 430 S 650 650, 540 980" />
+                <path d="M940 -100 C 820 120, 1030 300, 900 470 S 760 710, 900 980" />
+                <path d="M-80 420 C 180 360, 330 470, 520 420 S 900 300, 1120 420 S 1370 520, 1530 430" />
+            </g>
+            <g className="astra-network-secondary">
+                <path d="M40 95 L260 210 L470 150 L690 300 L930 205 L1160 335 L1410 250" />
+                <path d="M70 790 L290 650 L510 745 L740 590 L970 700 L1190 555 L1430 660" />
+                <path d="M350 -40 L470 150 L390 360 L560 530 L520 745" />
+                <path d="M1120 -40 L930 205 L1060 390 L970 700 L1110 940" />
+            </g>
+            <g className="astra-network-nodes">
+                <circle cx="260" cy="210" r="3" />
+                <circle cx="470" cy="150" r="2.5" />
+                <circle cx="690" cy="300" r="3" />
+                <circle cx="930" cy="205" r="3" />
+                <circle cx="1160" cy="335" r="2.5" />
+                <circle cx="290" cy="650" r="2.5" />
+                <circle cx="510" cy="745" r="3" />
+                <circle cx="740" cy="590" r="2.5" />
+                <circle cx="970" cy="700" r="3" />
+                <circle cx="1190" cy="555" r="2.5" />
+            </g>
+        </svg>
+
+        <div className="astra-ambient-glow astra-ambient-glow-one" />
+        <div className="astra-ambient-glow astra-ambient-glow-two" />
         <div className="astra-ambient-vignette absolute inset-0" />
     </div>
 );
@@ -1095,73 +1130,128 @@ export const LandingPage = () => {
           .server-card, .server-card * { transition-duration: .01ms !important; }
         }
 
-        /* Visible but restrained animated gradient atmosphere */
+        /* Dezentes Astra-Netzwerk: sichtbar, aber mit viel Ruhe im Hintergrund */
         .astra-ambient {
           isolation: isolate;
-          background: #080713;
+          background: #070912;
         }
+
         .astra-ambient-base {
           background:
-            radial-gradient(ellipse at 50% 0%, rgba(75,70,200,.16), transparent 62%),
-            linear-gradient(180deg, #0d0b1c 0%, #090815 54%, #080713 100%);
+            radial-gradient(ellipse at 50% 5%, rgba(75,70,200,.17), transparent 58%),
+            linear-gradient(180deg, #0b0d1b 0%, #080b17 52%, #070912 100%);
         }
-        .astra-ambient-light {
+
+        .astra-network {
+          opacity: .78;
+          overflow: visible;
+        }
+
+        .astra-network-lines path {
+          stroke: url(#astraNetworkGradient);
+          stroke: rgba(125, 137, 255, .23);
+          stroke-width: 1.15;
+          stroke-linecap: round;
+          stroke-dasharray: 5 13;
+          animation: astraLineFlow 34s linear infinite;
+        }
+
+        .astra-network-lines path:nth-child(even) {
+          stroke: rgba(125, 227, 255, .17);
+          stroke-dasharray: 2 17;
+          animation-duration: 42s;
+          animation-direction: reverse;
+        }
+
+        .astra-network-secondary path {
+          stroke: rgba(125, 227, 255, .11);
+          stroke-width: .8;
+          stroke-linecap: round;
+          stroke-dasharray: 2 10;
+          animation: astraLineFlow 48s linear infinite;
+        }
+
+        .astra-network-nodes circle {
+          fill: #8d89ff;
+          opacity: .38;
+          filter: drop-shadow(0 0 5px rgba(125, 115, 255, .65));
+          animation: astraNodePulse 5.5s ease-in-out infinite;
+        }
+
+        .astra-network-nodes circle:nth-child(3n) {
+          fill: #7de3ff;
+          animation-delay: -2.4s;
+        }
+
+        .astra-network-nodes circle:nth-child(2n) {
+          animation-delay: -1.2s;
+        }
+
+        .astra-ambient-glow {
           position: absolute;
-          width: 72vw;
-          height: 66vh;
-          min-width: 620px;
-          min-height: 480px;
+          width: 48vw;
+          height: 48vw;
+          max-width: 680px;
+          max-height: 680px;
           border-radius: 50%;
-          filter: blur(88px);
-          opacity: .22;
-          will-change: transform;
+          filter: blur(105px);
           pointer-events: none;
+          will-change: transform;
         }
-        .astra-ambient-light-one {
-          top: -25%;
-          left: -24%;
-          background:
-            radial-gradient(ellipse at 42% 48%, rgba(91,80,210,.62) 0%, rgba(75,70,200,.30) 34%, rgba(75,70,200,.08) 58%, transparent 76%);
-          animation: astraAmbientDriftOne  32s ease-in-out infinite alternate;
+
+        .astra-ambient-glow-one {
+          top: -34%;
+          left: -20%;
+          background: radial-gradient(circle, rgba(75,70,200,.22), rgba(75,70,200,.06) 48%, transparent 72%);
+          animation: astraGlowDriftOne 38s ease-in-out infinite alternate;
         }
-        .astra-ambient-light-two {
-          right: -30%;
-          bottom: -34%;
-          background:
-            radial-gradient(ellipse at 48% 48%, rgba(78,116,190,.48) 0%, rgba(75,70,200,.22) 36%, rgba(75,70,200,.06) 60%, transparent 78%);
-          animation: astraAmbientDriftTwo  44s ease-in-out infinite alternate;
+
+        .astra-ambient-glow-two {
+          right: -24%;
+          bottom: -38%;
+          background: radial-gradient(circle, rgba(65,145,190,.15), rgba(75,70,200,.05) 48%, transparent 72%);
+          animation: astraGlowDriftTwo 46s ease-in-out infinite alternate;
         }
-        .astra-ambient-grain {
-          opacity: .045;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
-          mix-blend-mode: soft-light;
-        }
+
         .astra-ambient-vignette {
           background:
-            linear-gradient(90deg, rgba(8,7,19,.14), transparent 18%, transparent 82%, rgba(8,7,19,.14)),
-            linear-gradient(180deg, rgba(8,7,19,.06), transparent 32%, transparent 74%, rgba(8,7,19,.22));
+            linear-gradient(90deg, rgba(7,9,18,.18), transparent 20%, transparent 80%, rgba(7,9,18,.18)),
+            linear-gradient(180deg, rgba(7,9,18,.08), transparent 35%, transparent 75%, rgba(7,9,18,.25));
         }
-        @keyframes astraAmbientDriftOne {
-          0% { transform: translate3d(0, 0, 0) scale(.92); }
-          50% { transform: translate3d(5vw, 4vh, 0) scale(1.04); }
-          100% { transform: translate3d(10vw, 1vh, 0) scale(1.08); }
+
+        @keyframes astraLineFlow {
+          from { stroke-dashoffset: 0; }
+          to { stroke-dashoffset: -180; }
         }
-        @keyframes astraAmbientDriftTwo {
-          0% { transform: translate3d(0, 0, 0) scale(1.04); }
-          50% { transform: translate3d(-5vw, -4vh, 0) scale(.96); }
-          100% { transform: translate3d(-9vw, -1vh, 0) scale(1.02); }
+
+        @keyframes astraNodePulse {
+          0%, 100% { opacity: .22; transform: scale(.85); transform-box: fill-box; transform-origin: center; }
+          50% { opacity: .68; transform: scale(1.25); transform-box: fill-box; transform-origin: center; }
         }
+
+        @keyframes astraGlowDriftOne {
+          from { transform: translate3d(0, 0, 0) scale(.96); }
+          to { transform: translate3d(7vw, 5vh, 0) scale(1.06); }
+        }
+
+        @keyframes astraGlowDriftTwo {
+          from { transform: translate3d(0, 0, 0) scale(1.04); }
+          to { transform: translate3d(-6vw, -5vh, 0) scale(.96); }
+        }
+
         @media (max-width: 640px) {
-          .astra-ambient-light {
-            min-width: 420px;
-            min-height: 360px;
-            filter: blur(76px);
-            opacity: .17;
-          }
-          .astra-ambient-grain { opacity: .03; }
+          .astra-network { opacity: .58; }
+          .astra-network-secondary { opacity: .55; }
+          .astra-ambient-glow { filter: blur(85px); }
         }
+
         @media (prefers-reduced-motion: reduce) {
-          .astra-ambient-light { animation: none !important; }
+          .astra-network-lines path,
+          .astra-network-secondary path,
+          .astra-network-nodes circle,
+          .astra-ambient-glow {
+            animation: none !important;
+          }
         }
       `}</style>
 
