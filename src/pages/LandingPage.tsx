@@ -6,7 +6,7 @@ import {
     Clock3, Terminal, Star, CircleCheck, Command, Layers3,
     Gauge, Radio, Heart, WandSparkles
 } from 'lucide-react';
-import { useState, useEffect, type ReactNode, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, type ReactNode, type CSSProperties } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { SharedNavbar } from '@/components/SharedNavbar';
 import { cn } from '@/lib/utils';
@@ -984,50 +984,69 @@ const FinalCTA = () => (
    SUBTLE ASTRA AMBIENT BACKGROUND
 ───────────────────────────────────────────── */
 
-const AnimatedBackground = () => (
-    <div aria-hidden="true" className="astra-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="astra-ambient-base absolute inset-0" />
+const AnimatedBackground = () => {
+    const networkRef = useRef<SVGSVGElement | null>(null);
+    const glowRef = useRef<HTMLDivElement | null>(null);
 
-        {/* Feine, animierte Verbindungslinien als dezentes Netzwerk */}
-        <svg
-            className="astra-network absolute inset-0 h-full w-full"
-            viewBox="0 0 1440 900"
-            preserveAspectRatio="xMidYMid slice"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-        >
-            <g className="astra-network-lines">
-                <path d="M-100 230 C 150 110, 260 360, 500 245 S 820 95, 1030 220 S 1320 370, 1540 190" />
-                <path d="M-120 610 C 120 470, 300 720, 520 590 S 850 410, 1060 560 S 1320 760, 1550 570" />
-                <path d="M180 -80 C 300 130, 170 280, 360 430 S 650 650, 540 980" />
-                <path d="M940 -100 C 820 120, 1030 300, 900 470 S 760 710, 900 980" />
-                <path d="M-80 420 C 180 360, 330 470, 520 420 S 900 300, 1120 420 S 1370 520, 1530 430" />
-            </g>
-            <g className="astra-network-secondary">
-                <path d="M40 95 L260 210 L470 150 L690 300 L930 205 L1160 335 L1410 250" />
-                <path d="M70 790 L290 650 L510 745 L740 590 L970 700 L1190 555 L1430 660" />
-                <path d="M350 -40 L470 150 L390 360 L560 530 L520 745" />
-                <path d="M1120 -40 L930 205 L1060 390 L970 700 L1110 940" />
-            </g>
-            <g className="astra-network-nodes">
-                <circle cx="260" cy="210" r="3" />
-                <circle cx="470" cy="150" r="2.5" />
-                <circle cx="690" cy="300" r="3" />
-                <circle cx="930" cy="205" r="3" />
-                <circle cx="1160" cy="335" r="2.5" />
-                <circle cx="290" cy="650" r="2.5" />
-                <circle cx="510" cy="745" r="3" />
-                <circle cx="740" cy="590" r="2.5" />
-                <circle cx="970" cy="700" r="3" />
-                <circle cx="1190" cy="555" r="2.5" />
-            </g>
-        </svg>
+    useEffect(() => {
+        const network = networkRef.current;
+        const glow = glowRef.current;
+        if (!network || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-        <div className="astra-ambient-glow astra-ambient-glow-one" />
-        <div className="astra-ambient-glow astra-ambient-glow-two" />
-        <div className="astra-ambient-vignette absolute inset-0" />
-    </div>
-);
+        let frame = 0;
+        const updateParallax = () => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const scroll = Math.min(window.scrollY, 4200);
+                const offset = scroll * -0.035;
+                network.style.transform = `translate3d(0, ${offset}px, 0) scale(1.12)`;
+                if (glow) {
+                    glow.style.transform = `translate3d(0, ${scroll * -0.012}px, 0)`;
+                }
+            });
+        };
+
+        updateParallax();
+        window.addEventListener('scroll', updateParallax, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', updateParallax);
+            cancelAnimationFrame(frame);
+        };
+    }, []);
+
+    return (
+        <div aria-hidden="true" className="astra-ambient pointer-events-none fixed inset-0 z-0 overflow-hidden">
+            <div className="astra-ambient-base absolute inset-0" />
+            <svg
+                ref={networkRef}
+                className="astra-network absolute inset-0 h-full w-full"
+                viewBox="0 0 1440 900"
+                preserveAspectRatio="xMidYMid slice"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+            >
+                <g className="astra-network-lines">
+                    <path d="M-100 230 C 150 110, 260 360, 500 245 S 820 95, 1030 220 S 1320 370, 1540 190" />
+                    <path d="M-120 650 C 150 500, 330 760, 570 610 S 900 440, 1120 590 S 1370 700, 1550 560" />
+                    <path d="M180 -80 C 300 130, 170 280, 360 430 S 650 650, 540 980" />
+                </g>
+                <g className="astra-network-nodes">
+                    <circle cx="260" cy="210" r="3" />
+                    <circle cx="690" cy="300" r="2.5" />
+                    <circle cx="1030" cy="220" r="3" />
+                    <circle cx="330" cy="690" r="2.5" />
+                    <circle cx="900" cy="520" r="3" />
+                    <circle cx="1190" cy="610" r="2.5" />
+                </g>
+            </svg>
+            <div ref={glowRef} className="astra-ambient-glows absolute inset-0">
+                <div className="astra-ambient-glow astra-ambient-glow-one" />
+                <div className="astra-ambient-glow astra-ambient-glow-two" />
+            </div>
+            <div className="astra-ambient-vignette absolute inset-0" />
+        </div>
+    );
+};
 
 /* ─────────────────────────────────────────────
    MAIN PAGE
@@ -1130,7 +1149,7 @@ export const LandingPage = () => {
           .server-card, .server-card * { transition-duration: .01ms !important; }
         }
 
-        /* Dezentes Astra-Netzwerk: sichtbar, aber mit viel Ruhe im Hintergrund */
+        /* Weniger Linien, dafür ein ruhiges Netzwerk mit Scroll-Parallax */
         .astra-ambient {
           isolation: isolate;
           background: #070912;
@@ -1138,44 +1157,46 @@ export const LandingPage = () => {
 
         .astra-ambient-base {
           background:
-            radial-gradient(ellipse at 50% 5%, rgba(75,70,200,.17), transparent 58%),
+            radial-gradient(ellipse at 50% 5%, rgba(75,70,200,.15), transparent 60%),
             linear-gradient(180deg, #0b0d1b 0%, #080b17 52%, #070912 100%);
         }
 
         .astra-network {
-          opacity: .78;
+          opacity: .68;
           overflow: visible;
+          transform: translate3d(0, 0, 0) scale(1.12);
+          transform-origin: center;
+          transition: transform .18s ease-out;
+          will-change: transform;
         }
 
         .astra-network-lines path {
-          stroke: url(#astraNetworkGradient);
-          stroke: rgba(125, 137, 255, .23);
+          stroke: rgba(125, 137, 255, .25);
           stroke-width: 1.15;
           stroke-linecap: round;
-          stroke-dasharray: 5 13;
-          animation: astraLineFlow 34s linear infinite;
+          stroke-dasharray: 4 18;
+          animation: astraLineFlow 38s linear infinite;
         }
 
-        .astra-network-lines path:nth-child(even) {
-          stroke: rgba(125, 227, 255, .17);
-          stroke-dasharray: 2 17;
-          animation-duration: 42s;
+        .astra-network-lines path:nth-child(2) {
+          stroke: rgba(125, 227, 255, .19);
+          stroke-dasharray: 2 20;
+          animation-duration: 46s;
           animation-direction: reverse;
         }
 
-        .astra-network-secondary path {
-          stroke: rgba(125, 227, 255, .11);
-          stroke-width: .8;
-          stroke-linecap: round;
-          stroke-dasharray: 2 10;
-          animation: astraLineFlow 48s linear infinite;
+        .astra-network-lines path:nth-child(3) {
+          stroke: rgba(125, 137, 255, .13);
+          stroke-width: .9;
+          stroke-dasharray: 2 22;
+          animation-duration: 52s;
         }
 
         .astra-network-nodes circle {
           fill: #8d89ff;
-          opacity: .38;
-          filter: drop-shadow(0 0 5px rgba(125, 115, 255, .65));
-          animation: astraNodePulse 5.5s ease-in-out infinite;
+          opacity: .32;
+          filter: drop-shadow(0 0 5px rgba(125, 115, 255, .55));
+          animation: astraNodePulse 6s ease-in-out infinite;
         }
 
         .astra-network-nodes circle:nth-child(3n) {
@@ -1185,6 +1206,11 @@ export const LandingPage = () => {
 
         .astra-network-nodes circle:nth-child(2n) {
           animation-delay: -1.2s;
+        }
+
+        .astra-ambient-glows {
+          will-change: transform;
+          transition: transform .22s ease-out;
         }
 
         .astra-ambient-glow {
@@ -1202,14 +1228,14 @@ export const LandingPage = () => {
         .astra-ambient-glow-one {
           top: -34%;
           left: -20%;
-          background: radial-gradient(circle, rgba(75,70,200,.22), rgba(75,70,200,.06) 48%, transparent 72%);
+          background: radial-gradient(circle, rgba(75,70,200,.20), rgba(75,70,200,.05) 48%, transparent 72%);
           animation: astraGlowDriftOne 38s ease-in-out infinite alternate;
         }
 
         .astra-ambient-glow-two {
           right: -24%;
           bottom: -38%;
-          background: radial-gradient(circle, rgba(65,145,190,.15), rgba(75,70,200,.05) 48%, transparent 72%);
+          background: radial-gradient(circle, rgba(65,145,190,.13), rgba(75,70,200,.04) 48%, transparent 72%);
           animation: astraGlowDriftTwo 46s ease-in-out infinite alternate;
         }
 
@@ -1226,7 +1252,7 @@ export const LandingPage = () => {
 
         @keyframes astraNodePulse {
           0%, 100% { opacity: .22; transform: scale(.85); transform-box: fill-box; transform-origin: center; }
-          50% { opacity: .68; transform: scale(1.25); transform-box: fill-box; transform-origin: center; }
+          50% { opacity: .62; transform: scale(1.2); transform-box: fill-box; transform-origin: center; }
         }
 
         @keyframes astraGlowDriftOne {
@@ -1240,17 +1266,19 @@ export const LandingPage = () => {
         }
 
         @media (max-width: 640px) {
-          .astra-network { opacity: .58; }
-          .astra-network-secondary { opacity: .55; }
+          .astra-network { opacity: .52; }
           .astra-ambient-glow { filter: blur(85px); }
         }
 
         @media (prefers-reduced-motion: reduce) {
           .astra-network-lines path,
-          .astra-network-secondary path,
           .astra-network-nodes circle,
           .astra-ambient-glow {
             animation: none !important;
+          }
+          .astra-network, .astra-ambient-glows {
+            transition: none !important;
+            transform: none !important;
           }
         }
       `}</style>
