@@ -1095,60 +1095,70 @@ export const LandingPage = () => {
           .server-card, .server-card * { transition-duration: .01ms !important; }
         }
 
-        /* Subtle ambient background – restrained, slow and low contrast */
+        /* Visible but restrained animated gradient atmosphere */
         .astra-ambient {
           isolation: isolate;
           background: #080713;
         }
         .astra-ambient-base {
           background:
-            radial-gradient(ellipse at 50% 0%, rgba(75,70,200,.105), transparent 58%),
-            linear-gradient(180deg, #0b0a18 0%, #090815 52%, #080713 100%);
+            radial-gradient(ellipse at 50% 0%, rgba(75,70,200,.16), transparent 62%),
+            linear-gradient(180deg, #0d0b1c 0%, #090815 54%, #080713 100%);
         }
         .astra-ambient-light {
           position: absolute;
-          width: 58vw;
-          height: 58vw;
-          max-width: 760px;
-          max-height: 760px;
+          width: 72vw;
+          height: 66vh;
+          min-width: 620px;
+          min-height: 480px;
           border-radius: 50%;
-          filter: blur(125px);
-          opacity: .075;
+          filter: blur(88px);
+          opacity: .22;
           will-change: transform;
+          pointer-events: none;
         }
         .astra-ambient-light-one {
-          top: -34%;
+          top: -25%;
           left: -24%;
-          background: radial-gradient(circle, rgba(91,80,210,.9) 0%, rgba(75,70,200,.22) 42%, transparent 70%);
-          animation: astraAmbientDriftOne 52s ease-in-out infinite alternate;
+          background:
+            radial-gradient(ellipse at 42% 48%, rgba(91,80,210,.62) 0%, rgba(75,70,200,.30) 34%, rgba(75,70,200,.08) 58%, transparent 76%);
+          animation: astraAmbientDriftOne  32s ease-in-out infinite alternate;
         }
         .astra-ambient-light-two {
-          right: -28%;
-          bottom: -42%;
-          background: radial-gradient(circle, rgba(80,113,190,.72) 0%, rgba(75,70,200,.16) 45%, transparent 72%);
-          animation: astraAmbientDriftTwo 64s ease-in-out infinite alternate;
+          right: -30%;
+          bottom: -34%;
+          background:
+            radial-gradient(ellipse at 48% 48%, rgba(78,116,190,.48) 0%, rgba(75,70,200,.22) 36%, rgba(75,70,200,.06) 60%, transparent 78%);
+          animation: astraAmbientDriftTwo  44s ease-in-out infinite alternate;
         }
         .astra-ambient-grain {
-          opacity: .055;
-          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.25'/%3E%3C/svg%3E");
+          opacity: .045;
+          background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
           mix-blend-mode: soft-light;
         }
         .astra-ambient-vignette {
           background:
-            linear-gradient(90deg, rgba(8,7,19,.18), transparent 22%, transparent 78%, rgba(8,7,19,.18)),
-            linear-gradient(180deg, rgba(8,7,19,.08), transparent 35%, transparent 72%, rgba(8,7,19,.24));
+            linear-gradient(90deg, rgba(8,7,19,.14), transparent 18%, transparent 82%, rgba(8,7,19,.14)),
+            linear-gradient(180deg, rgba(8,7,19,.06), transparent 32%, transparent 74%, rgba(8,7,19,.22));
         }
         @keyframes astraAmbientDriftOne {
-          from { transform: translate3d(0, 0, 0) scale(.96); }
-          to { transform: translate3d(7vw, 5vh, 0) scale(1.06); }
+          0% { transform: translate3d(0, 0, 0) scale(.92); }
+          50% { transform: translate3d(5vw, 4vh, 0) scale(1.04); }
+          100% { transform: translate3d(10vw, 1vh, 0) scale(1.08); }
         }
         @keyframes astraAmbientDriftTwo {
-          from { transform: translate3d(0, 0, 0) scale(1.04); }
-          to { transform: translate3d(-6vw, -5vh, 0) scale(.96); }
+          0% { transform: translate3d(0, 0, 0) scale(1.04); }
+          50% { transform: translate3d(-5vw, -4vh, 0) scale(.96); }
+          100% { transform: translate3d(-9vw, -1vh, 0) scale(1.02); }
         }
         @media (max-width: 640px) {
-          .astra-ambient-light { filter: blur(90px); opacity: .065; }
-          .astra-ambient-grain { opacity: .035; }
+          .astra-ambient-light {
+            min-width: 420px;
+            min-height: 360px;
+            filter: blur(76px);
+            opacity: .17;
+          }
+          .astra-ambient-grain { opacity: .03; }
         }
         @media (prefers-reduced-motion: reduce) {
           .astra-ambient-light { animation: none !important; }
