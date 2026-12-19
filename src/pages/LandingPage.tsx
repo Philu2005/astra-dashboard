@@ -12,6 +12,7 @@ import { SharedNavbar } from '@/components/SharedNavbar';
 import { cn } from '@/lib/utils';
 import { ctaLinks } from '@/lib/landing-content';
 import { LandingFooter } from '@/components/landing/LandingFooter';
+import { AstraLandingLoader } from '@/components/landing/AstraLandingLoader';
 
 const A = {
     purple: '#4b46c8',
@@ -1109,6 +1110,17 @@ const AnimatedBackground = () => {
 
 export const LandingPage = () => {
     const { authenticated } = useAuth();
+    const [booting, setBooting] = useState(true);
+
+    useEffect(() => {
+        const onLoad = () => setBooting(false);
+        const t = setTimeout(() => setBooting(false), 900);
+        window.addEventListener('load', onLoad);
+        return () => {
+            window.removeEventListener('load', onLoad);
+            clearTimeout(t);
+        };
+    }, []);
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-[#080713] text-white selection:bg-[#4b46c8]/50">
@@ -1342,6 +1354,9 @@ export const LandingPage = () => {
           }
         }
       `}</style>
+
+            {/* Vollbild-Loader als Overlay (fadet automatisch aus) */}
+            <AstraLandingLoader visible={booting} />
 
             {/* Animated full-page Astra atmosphere */}
             <AnimatedBackground />
