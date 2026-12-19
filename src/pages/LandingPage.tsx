@@ -161,202 +161,46 @@ const MiniSpark = () => (
 ───────────────────────────────────────────── */
 
 const servers = [
-  {
-    name: 'Nexus Gaming', tag: 'GAMING', members: '12.8K', online: '2.4K',
-    color: '#5865F2', initials: 'NG', icon: '🎮', level: '42', activity: 88,
-    channels: [
-      { name: 'willkommen', type: 'text', unread: true },
-      { name: 'allgemein', type: 'text', unread: false },
-      { name: 'looking-for-game', type: 'text', unread: false },
-      { name: 'Gaming Lounge', type: 'voice', unread: false },
-    ],
-    avatars: ['JD', 'MK', 'AL', 'TS'],
-  },
-  {
-    name: 'Pixel Paradise', tag: 'COMMUNITY', members: '8.2K', online: '1.6K',
-    color: '#D46CFF', initials: 'PP', icon: '🌌', level: '28', activity: 76,
-    channels: [
-      { name: 'announcements', type: 'text', unread: true },
-      { name: 'community-chat', type: 'text', unread: false },
-      { name: 'showcase', type: 'text', unread: false },
-      { name: 'Chill Zone', type: 'voice', unread: false },
-    ],
-    avatars: ['LS', 'NO', 'EM', 'KA'],
-  },
-  {
-    name: 'Code Collective', tag: 'TECH', members: '4.6K', online: '820',
-    color: '#45BFCF', initials: 'CC', icon: '💻', level: '19', activity: 68,
-    channels: [
-      { name: 'start-here', type: 'text', unread: false },
-      { name: 'programming', type: 'text', unread: true },
-      { name: 'help-and-feedback', type: 'text', unread: false },
-      { name: 'Study Room', type: 'voice', unread: false },
-    ],
-    avatars: ['FH', 'JM', 'PW', 'SK'],
-  },
-  {
-    name: 'Night Owls', tag: 'SOCIAL', members: '6.1K', online: '1.2K',
-    color: '#DCA65F', initials: 'NO', icon: '🌙', level: '34', activity: 92,
-    channels: [
-      { name: 'general', type: 'text', unread: false },
-      { name: 'late-night-talks', type: 'text', unread: true },
-      { name: 'memes', type: 'text', unread: false },
-      { name: 'After Hours', type: 'voice', unread: false },
-    ],
-    avatars: ['AR', 'MB', 'JL', 'TN'],
-  },
-  {
-    name: 'Creator Space', tag: 'CREATOR', members: '9.4K', online: '1.9K',
-    color: '#E47C9E', initials: 'CS', icon: '🎨', level: '51', activity: 82,
-    channels: [
-      { name: 'introductions', type: 'text', unread: false },
-      { name: 'share-your-work', type: 'text', unread: true },
-      { name: 'resources', type: 'text', unread: false },
-      { name: 'Creator Corner', type: 'voice', unread: false },
-    ],
-    avatars: ['CA', 'EL', 'VM', 'RS'],
-  },
-  {
-    name: 'Beyond Reality', tag: 'GAMING', members: '15.2K', online: '3.1K',
-    color: '#56A8E8', initials: 'BR', icon: '🚀', level: '63', activity: 96,
-    channels: [
-      { name: 'server-news', type: 'text', unread: true },
-      { name: 'general-chat', type: 'text', unread: false },
-      { name: 'clips-and-highlights', type: 'text', unread: false },
-      { name: 'Squad Voice', type: 'voice', unread: false },
-    ],
-    avatars: ['NX', 'DK', 'YT', 'VL'],
-  },
+  { name: 'Nexus Gaming', tag: 'GAMING', members: '12,8 Tsd.', online: '2,4 Tsd.', color: '#5865F2', icon: '🎮' },
+  { name: 'Pixel Paradise', tag: 'COMMUNITY', members: '8,2 Tsd.', online: '1,6 Tsd.', color: '#D46CFF', icon: '🌌' },
+  { name: 'Code Collective', tag: 'TECH', members: '4.640', online: '820', color: '#45BFCF', icon: '💻' },
+  { name: 'Night Owls', tag: 'SOCIAL', members: '6,1 Tsd.', online: '1,2 Tsd.', color: '#DCA65F', icon: '🌙' },
+  { name: 'Creator Space', tag: 'CREATOR', members: '9,4 Tsd.', online: '1,9 Tsd.', color: '#E47C9E', icon: '🎨' },
+  { name: 'Beyond Reality', tag: 'GAMING', members: '15,2 Tsd.', online: '3,1 Tsd.', color: '#56A8E8', icon: '🚀' },
+  { name: 'Chill Room', tag: 'COMMUNITY', members: '10,4 Tsd.', online: '1,8 Tsd.', color: '#8B7CF6', icon: '☕' },
+  { name: 'Street Café', tag: 'SOCIAL', members: '2.958', online: '436', color: '#B58BFF', icon: '☕' },
 ];
 
-const ServerCard = ({ server }: {
-  server: typeof servers[number];
-  index: number;
-}) => (
-    <div className="server-card group relative w-[310px] shrink-0 overflow-hidden rounded-xl border border-[#3f4148] bg-[#313338] shadow-[0_12px_36px_rgba(0,0,0,0.32)] transition-all duration-300 hover:-translate-y-1 hover:border-[#5865F2]/70 hover:shadow-[0_18px_48px_rgba(0,0,0,0.42)] sm:w-[340px]">
-      <div className="flex items-center gap-3 border-b border-black/20 bg-[#2b2d31] px-4 py-3">
-        <div
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] text-xl shadow-sm transition-all duration-300 group-hover:rounded-xl"
-            style={{ background: `linear-gradient(145deg, ${server.color}, #20222a)` }}
-        >
-          {server.icon}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <p className="truncate text-[13px] font-bold text-[#f2f3f5]">{server.name}</p>
-            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#b5bac1]" fill="currentColor" aria-hidden="true">
-              <path d="M5.2 6.1 8 8.9l2.8-2.8.9.9L8 10.7 4.3 7z" />
-            </svg>
-          </div>
-          <p className="mt-0.5 text-[10px] text-[#949ba4]">{server.tag} · Community-Server</p>
-        </div>
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg text-[#b5bac1] transition-colors group-hover:bg-white/[0.06]">
-          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-            <circle cx="4" cy="10" r="1.5" /><circle cx="10" cy="10" r="1.5" /><circle cx="16" cy="10" r="1.5" />
-          </svg>
-        </div>
+const ServerCard = ({ server }: { server: typeof servers[number] }) => (
+    <div className="server-card group flex h-[106px] w-[280px] shrink-0 items-center gap-4 rounded-xl border border-white/[0.075] bg-[#151619]/95 px-5 shadow-[0_8px_28px_rgba(0,0,0,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:border-white/[0.16] hover:bg-[#1a1b1f] sm:w-[300px]">
+      <div
+          className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full text-[25px] shadow-[0_3px_12px_rgba(0,0,0,0.28)] ring-1 ring-white/[0.08] transition-transform duration-300 group-hover:scale-105"
+          style={{ background: `radial-gradient(circle at 30% 25%, ${server.color}, #171820 82%)` }}
+      >
+        {server.icon}
       </div>
-
-      <div className="grid grid-cols-[1fr_104px]">
-        <div className="min-w-0 px-3 py-3">
-          <div className="mb-2 flex items-center justify-between px-1">
-            <span className="text-[9px] font-bold uppercase tracking-[.12em] text-[#949ba4]">Textkanäle</span>
-            <span className="text-[9px] text-[#6d737c]">⌄</span>
-          </div>
-          <div className="space-y-0.5">
-            {server.channels.filter(channel => channel.type === 'text').map((channel) => (
-                <div
-                    key={channel.name}
-                    className={`flex items-center gap-2 rounded-md px-2 py-1.5 transition-colors ${
-                        channel.unread
-                            ? 'bg-[#404249] text-[#f2f3f5]'
-                            : 'text-[#949ba4] group-hover:bg-[#383a40]'
-                    }`}
-                >
-                  <span className={`text-[16px] leading-none ${channel.unread ? 'text-[#c6c9ce]' : 'text-[#777d86]'}`}>#</span>
-                  <span className={`truncate text-[11px] ${channel.unread ? 'font-semibold' : 'font-medium'}`}>{channel.name}</span>
-                  {channel.unread && <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-white" />}
-                </div>
-            ))}
-          </div>
-
-          <div className="mb-2 mt-3 flex items-center justify-between px-1">
-            <span className="text-[9px] font-bold uppercase tracking-[.12em] text-[#949ba4]">Sprachkanäle</span>
-            <span className="text-[9px] text-[#6d737c]">⌄</span>
-          </div>
-          {server.channels.filter(channel => channel.type === 'voice').map((channel) => (
-              <div key={channel.name} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-[#949ba4]">
-                <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-[#777d86]" fill="currentColor" aria-hidden="true">
-                  <path d="M3 8a1 1 0 0 1 1-1h2.2l3.1-2.5A1 1 0 0 1 11 5.3v9.4a1 1 0 0 1-1.7.8L6.2 13H4a1 1 0 0 1-1-1V8Zm11.1-.7a1 1 0 0 1 1.4 0 3.8 3.8 0 0 1 0 5.4 1 1 0 1 1-1.4-1.4 1.8 1.8 0 0 0 0-2.6 1 1 0 0 1 0-1.4Z" />
-                </svg>
-                <span className="truncate text-[11px] font-medium">{channel.name}</span>
-              </div>
-          ))}
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-[14px] font-bold tracking-[-0.02em] text-[#f1f1f2]">{server.name}</p>
+        <div className="mt-2 flex items-center gap-2 text-[13px] text-[#92949b]">
+          <Users className="h-[15px] w-[15px] shrink-0 text-[#92949b]" />
+          <span className="truncate">{server.members}</span>
         </div>
-
-        <div className="flex flex-col border-l border-black/15 bg-[#2b2d31] px-3 py-3">
-          <p className="text-[9px] font-bold uppercase tracking-[.1em] text-[#949ba4]">Mitglieder</p>
-          <div className="mt-3 flex -space-x-2">
-            {server.avatars.map((avatar, i) => (
-                <div
-                    key={avatar}
-                    className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#2b2d31] text-[8px] font-bold text-white"
-                    style={{ backgroundColor: [server.color, '#5865F2', '#3ba55c', '#d977a8'][i] }}
-                >
-                  {avatar}
-                </div>
-            ))}
-          </div>
-          <div className="mt-4 space-y-2.5">
-            <div>
-              <p className="text-[15px] font-bold leading-none text-[#f2f3f5]">{server.members}</p>
-              <p className="mt-1 text-[9px] text-[#949ba4]">Mitglieder</p>
-            </div>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#23a559]" />
-                <p className="text-[13px] font-bold leading-none text-[#f2f3f5]">{server.online}</p>
-              </div>
-              <p className="mt-1 text-[9px] text-[#949ba4]">Online</p>
-            </div>
-          </div>
-          <div className="mt-auto pt-4">
-            <div className="h-1 overflow-hidden rounded-full bg-[#41434a]">
-              <div className="h-full rounded-full" style={{ width: `${server.activity}%`, backgroundColor: server.color }} />
-            </div>
-            <p className="mt-1.5 text-[8px] text-[#777d86]">Community aktiv</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex items-center justify-between border-t border-black/20 bg-[#2b2d31] px-4 py-2.5">
-        <div className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#23a559]" />
-          <span className="text-[9px] font-medium text-[#b5bac1]">Astra ist verbunden</span>
-        </div>
-        <span className="rounded bg-[#5865F2]/15 px-1.5 py-0.5 text-[8px] font-bold tracking-wide text-[#aeb7ff]">ASTRA</span>
       </div>
     </div>
 );
 
 const ServerCarousel = () => (
-    <div className="relative mt-12 space-y-4 overflow-hidden py-2">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#070912] to-transparent sm:w-32" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#070912] to-transparent sm:w-32" />
-
+    <div className="relative mt-11 space-y-4 overflow-hidden py-1 sm:mt-14">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#070912] via-[#070912]/80 to-transparent sm:w-28" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#070912] via-[#070912]/80 to-transparent sm:w-28" />
       <div className="server-marquee">
         <div className="server-track server-track-right">
-          {[...servers, ...servers].map((server, i) => (
-              <ServerCard key={`top-${server.name}-${i}`} server={server} index={i} />
-          ))}
+          {[...servers, ...servers].map((server, i) => <ServerCard key={`top-${server.name}-${i}`} server={server} />)}
         </div>
       </div>
-
       <div className="server-marquee">
         <div className="server-track server-track-left">
-          {[...servers.slice().reverse(), ...servers.slice().reverse()].map((server, i) => (
-              <ServerCard key={`bottom-${server.name}-${i}`} server={server} index={i} />
-          ))}
+          {[...servers.slice().reverse(), ...servers.slice().reverse()].map((server, i) => <ServerCard key={`bottom-${server.name}-${i}`} server={server} />)}
         </div>
       </div>
     </div>
@@ -489,16 +333,14 @@ const ServerShowcase = () => (
     <Section className="overflow-hidden py-16 sm:py-24">
       <Container>
         <div className="flex flex-col items-center text-center">
-          <Eyebrow>Eine zentrale Plattform</Eyebrow>
-          <h2 className="max-w-3xl text-[clamp(2rem,4vw,3.2rem)] font-bold leading-tight tracking-[-0.045em] text-white">
-            Egal wie groß deine Community wird.
-            <br />
-            <GradientText>Astra wächst mit dir.</GradientText>
+          <h2 className="max-w-4xl text-[clamp(1.9rem,4vw,3rem)] font-extrabold leading-[1.13] tracking-[-0.055em] text-[#f4f4f5]">
+            Für jede Community. <span className="text-[#a7a9b0]">Für deinen Discord.</span>
+            <br className="hidden sm:block" />
+            <GradientText>Ein Zuhause für deinen Server.</GradientText>
           </h2>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-[#929bb8] sm:text-base">
-            Von kleinen Freundesgruppen bis zu großen Communitys:
-            Behalte deine Server im Blick und verwalte die wichtigsten
-            Funktionen zentral an einem Ort.
+            Ob Gaming, Creator oder Community: Astra bringt die Funktionen mit,
+            die deinen Discord-Server einfacher zu verwalten machen.
           </p>
         </div>
       </Container>
