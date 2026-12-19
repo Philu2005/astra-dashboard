@@ -7,7 +7,7 @@ import {
 } from '@/lib/landing-content';
 
 export const LandingFooter = () => (
-    <footer className="border-t border-[#1c2038] pt-10 pb-6">
+    <footer className="border-t border-[#1c2038] bg-[#0f1220] pt-10 pb-6">
       <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1.9fr)]">
         <div>
           <a href={ctaLinks.home} className="inline-flex items-center gap-3 group">

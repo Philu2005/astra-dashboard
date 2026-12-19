@@ -1302,9 +1302,11 @@ export const LandingPage = () => {
                     <FinalCTA />
                 </main>
 
-                <Container>
-                    <LandingFooter />
-                </Container>
+                <div className="bg-[#0f1220]">
+                    <Container>
+                        <LandingFooter />
+                    </Container>
+                </div>
             </div>
         </div>
     );
