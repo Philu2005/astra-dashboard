@@ -35,7 +35,23 @@ def _handle_astra_error(exc: AstraApiError) -> HTTPException:
 
 
 # --- AutoMod ---
-@router.get("/automod/{guild_id}")
+@router.get(
+    "/automod/{guild_id}",
+    summary="AutoMod-Konfiguration abrufen",
+    description=(
+        "Lädt die aktuelle AutoMod-Konfiguration des Servers. "
+        "Erfordert eine gültige Dashboard-Session."
+    ),
+    responses={
+        200: {"description": "Konfiguration gefunden.", "content": {"application/json": {"example": {"success": True, "config": {"rules": [], "capslock": {"enabled": False, "percent": 70}}}}}},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server oder Ressource nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+        504: {"description": "Zeitüberschreitung bei Astra."},
+    },
+)
 async def get_automod(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
@@ -50,7 +66,23 @@ async def get_automod(guild_id: str, request: Request) -> dict[str, Any]:
     return data
 
 
-@router.put("/automod/{guild_id}")
+@router.put(
+    "/automod/{guild_id}",
+    summary="AutoMod-Konfiguration speichern",
+    description=(
+        "Speichert ausgewählte Felder der AutoMod-Konfiguration (z. B. rules, capslock)."
+    ),
+    responses={
+        200: {"description": "Konfiguration übernommen."},
+        400: {"description": "Ungültige Eingabedaten."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server oder Ressource nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+        504: {"description": "Zeitüberschreitung bei Astra."},
+    },
+)
 async def put_automod(guild_id: str, request: Request, body: dict[str, Any]) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
 
@@ -77,7 +109,20 @@ async def put_automod(guild_id: str, request: Request, body: dict[str, Any]) -> 
 
 
 # --- Blacklist ---
-@router.get("/blacklist/{guild_id}")
+@router.get(
+    "/blacklist/{guild_id}",
+    summary="Blacklist-Status abrufen",
+    description="Gibt zurück, ob die Blacklist aktuell aktiviert ist.",
+    responses={
+        200: {"description": "Status geliefert.", "content": {"application/json": {"example": {"success": True, "enabled": False}}}},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+        504: {"description": "Zeitüberschreitung bei Astra."},
+    },
+)
 async def get_blacklist(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
 
@@ -94,7 +139,21 @@ async def get_blacklist(guild_id: str, request: Request) -> dict[str, Any]:
     }
 
 
-@router.post("/blacklist/{guild_id}/status")
+@router.post(
+    "/blacklist/{guild_id}/status",
+    summary="Blacklist aktivieren/deaktivieren",
+    description="Setzt den Aktivierungsstatus der Blacklist. Body: { enabled: boolean }",
+    responses={
+        200: {"description": "Status geändert.", "content": {"application/json": {"example": {"success": True, "enabled": True}}}},
+        400: {"description": "Ungültiger Status (enabled fehlt/kein boolean)."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+        504: {"description": "Zeitüberschreitung bei Astra."},
+    },
+)
 async def post_blacklist_status(
     guild_id: str,
     request: Request,
@@ -122,7 +181,18 @@ async def post_blacklist_status(
     }
 
 
-@router.get("/blacklist/{guild_id}/words")
+@router.get(
+    "/blacklist/{guild_id}/words",
+    summary="Blacklist-Wörter auflisten",
+    description="Listet alle Wörter der Blacklist für den Server auf.",
+    responses={
+        200: {"description": "Liste geliefert."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def get_blacklist_words(
     guild_id: str,
     request: Request,
@@ -135,7 +205,19 @@ async def get_blacklist_words(
         raise _handle_astra_error(exc)
 
 
-@router.post("/blacklist/{guild_id}/words")
+@router.post(
+    "/blacklist/{guild_id}/words",
+    summary="Blacklist-Wörter hinzufügen",
+    description="Fügt Wörter zur Blacklist hinzu. Body: { words: string[] }",
+    responses={
+        200: {"description": "Aktualisierte Wortliste geliefert."},
+        400: {"description": "Ungültige Wortliste."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def post_blacklist_words(
     guild_id: str,
     request: Request,
@@ -156,7 +238,19 @@ async def post_blacklist_words(
         raise _handle_astra_error(exc)
 
 
-@router.delete("/blacklist/{guild_id}/words")
+@router.delete(
+    "/blacklist/{guild_id}/words",
+    summary="Blacklist-Wörter entfernen",
+    description="Entfernt Wörter aus der Blacklist. Body: { words: string[] }",
+    responses={
+        200: {"description": "Aktualisierte Wortliste geliefert."},
+        400: {"description": "Ungültige Wortliste."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def delete_blacklist_words(
     guild_id: str,
     request: Request,
@@ -179,7 +273,18 @@ async def delete_blacklist_words(
 
 
 # --- Modlog ---
-@router.get("/modlog/{guild_id}")
+@router.get(
+    "/modlog/{guild_id}",
+    summary="Modlog-Einstellungen abrufen",
+    description="Liefert die aktuelle Modlog-Konfiguration (z. B. Kanal).",
+    responses={
+        200: {"description": "Einstellungen geliefert."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def get_modlog(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
@@ -188,7 +293,19 @@ async def get_modlog(guild_id: str, request: Request) -> dict[str, Any]:
         raise _handle_astra_error(exc)
 
 
-@router.put("/modlog/{guild_id}")
+@router.put(
+    "/modlog/{guild_id}",
+    summary="Modlog-Kanal setzen",
+    description="Setzt den Modlog-Kanal. Body: { channel_id: string }",
+    responses={
+        200: {"description": "Kanal gespeichert."},
+        400: {"description": "Ungültige Kanal-ID."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def put_modlog(guild_id: str, request: Request, body: dict[str, Any]) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     channel_id = body.get("channel_id")
@@ -203,7 +320,18 @@ async def put_modlog(guild_id: str, request: Request, body: dict[str, Any]) -> d
         raise _handle_astra_error(exc)
 
 
-@router.delete("/modlog/{guild_id}")
+@router.delete(
+    "/modlog/{guild_id}",
+    summary="Modlog deaktivieren",
+    description="Entfernt die Modlog-Konfiguration für den Server.",
+    responses={
+        200: {"description": "Modlog deaktiviert."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def delete_modlog(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
@@ -216,7 +344,18 @@ async def delete_modlog(guild_id: str, request: Request) -> dict[str, Any]:
 
 
 # --- Warns ---
-@router.get("/warns/{guild_id}")
+@router.get(
+    "/warns/{guild_id}",
+    summary="Alle Verwarnungen eines Servers abrufen",
+    description="Listet Verwarnungen auf (Aggregation serverweit).",
+    responses={
+        200: {"description": "Verwarnungen geliefert."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def get_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
@@ -224,7 +363,17 @@ async def get_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
-@router.delete("/warns/{guild_id}")
+@router.delete(
+    "/warns/{guild_id}",
+    summary="Alle Verwarnungen eines Servers löschen",
+    responses={
+        200: {"description": "Verwarnungen gelöscht."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def delete_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
@@ -235,7 +384,17 @@ async def delete_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
     except AstraApiError as exc:
         raise _handle_astra_error(exc)
 
-@router.get("/warns/{guild_id}/{member_id}")
+@router.get(
+    "/warns/{guild_id}/{member_id}",
+    summary="Verwarnungen eines Mitglieds abrufen",
+    responses={
+        200: {"description": "Verwarnungen geliefert."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server/Mitglied nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def get_warns(guild_id: str, member_id: str, request: Request) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:
@@ -244,7 +403,18 @@ async def get_warns(guild_id: str, member_id: str, request: Request) -> dict[str
         raise _handle_astra_error(exc)
 
 
-@router.delete("/warns/{guild_id}/{member_id}")
+@router.delete(
+    "/warns/{guild_id}/{member_id}",
+    summary="Verwarnungen eines Mitglieds löschen",
+    description="Optional kann per Query 'warn_id' eine einzelne Verwarnung gelöscht oder mit 'all=true' alle gelöscht werden.",
+    responses={
+        200: {"description": "Verwarnung(en) gelöscht."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server/Mitglied/Verwarnung nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
+)
 async def delete_warns(guild_id: str, member_id: str, request: Request, warn_id: str | None = None, all: bool = False) -> dict[str, Any]:
     user_id = await _get_user_id_from_session(request)
     try:

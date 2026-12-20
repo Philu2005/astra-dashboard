@@ -48,7 +48,15 @@ class NicknamePayload(BaseModel):
 @router.get(
     "/personalization/{guild_id}",
     summary="Personalisierung abrufen",
-    description="Gibt die aktuelle Personalisierung einer Guild zurück.",
+    description="Gibt die aktuelle Bot-Personalisierung (Name, Bilder) eines Servers zurück.",
+    responses={
+        200: {"description": "Personalisierung geliefert."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+    },
 )
 async def get_personalization(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
@@ -62,6 +70,14 @@ async def get_personalization(guild_id: str, request: Request):
 @router.put(
     "/personalization/{guild_id}/name",
     summary="Nickname setzen oder zurücksetzen",
+    responses={
+        200: {"description": "Nickname gesetzt/zurückgesetzt."},
+        400: {"description": "Ungültiger Nickname."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
 )
 async def put_personalization_name(guild_id: str, payload: NicknamePayload, request: Request):
     user_id = await _get_user_id_from_session(request)
@@ -78,6 +94,13 @@ async def put_personalization_name(guild_id: str, payload: NicknamePayload, requ
 @router.post(
     "/personalization/{guild_id}/avatar",
     summary="Profilbild hochladen",
+    responses={
+        200: {"description": "Avatar aktualisiert."},
+        400: {"description": "Ungültige Datei."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
 )
 async def upload_avatar(guild_id: str, request: Request, file: UploadFile = File(...)):
     user_id = await _get_user_id_from_session(request)
@@ -94,6 +117,13 @@ async def upload_avatar(guild_id: str, request: Request, file: UploadFile = File
 @router.post(
     "/personalization/{guild_id}/banner",
     summary="Banner hochladen",
+    responses={
+        200: {"description": "Banner aktualisiert."},
+        400: {"description": "Ungültige Datei."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
 )
 async def upload_banner(guild_id: str, request: Request, file: UploadFile = File(...)):
     user_id = await _get_user_id_from_session(request)
@@ -110,6 +140,13 @@ async def upload_banner(guild_id: str, request: Request, file: UploadFile = File
 @router.delete(
     "/personalization/{guild_id}/avatar",
     summary="Profilbild entfernen",
+    responses={
+        200: {"description": "Avatar entfernt."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server/Avatar nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
 )
 async def delete_avatar(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
@@ -126,6 +163,13 @@ async def delete_avatar(guild_id: str, request: Request):
 @router.delete(
     "/personalization/{guild_id}/banner",
     summary="Banner entfernen",
+    responses={
+        200: {"description": "Banner entfernt."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server/Banner nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
 )
 async def delete_banner(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
@@ -142,6 +186,13 @@ async def delete_banner(guild_id: str, request: Request):
 @router.post(
     "/personalization/{guild_id}/reset",
     summary="Gesamte Personalisierung zurücksetzen",
+    responses={
+        200: {"description": "Zurückgesetzt."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Server nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
 )
 async def reset_personalization(guild_id: str, request: Request):
     user_id = await _get_user_id_from_session(request)
@@ -158,6 +209,13 @@ async def reset_personalization(guild_id: str, request: Request):
 @router.get(
     "/personalization/{guild_id}/image/{kind}",
     summary="Bild über Dashboard-Proxy abrufen (avatar|banner)",
+    responses={
+        200: {"description": "Bilddaten werden gestreamt."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Bild nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+    },
 )
 async def proxy_personalization_image(guild_id: str, kind: str, request: Request):
     """Proxy für Browser: validiert Session und lädt Bild serverseitig über astra_client.

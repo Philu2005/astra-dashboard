@@ -34,6 +34,13 @@ export const DocsPage: React.FC = () => {
   const [likeLoading, setLikeLoading] = useState<boolean>(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [readProgress, setReadProgress] = useState(0);
+  // OpenAPI Explorer state
+  const [openapi, setOpenapi] = useState<any | null>(null);
+  const [oaLoading, setOaLoading] = useState(false);
+  const [oaError, setOaError] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [methodFilter, setMethodFilter] = useState<string>('');
+  const [tagFilter, setTagFilter] = useState<string>('');
   const contentRef = useRef<HTMLDivElement>(null);
   const backTo = getReturnToFromUrl(undefined, '/');
 
@@ -69,6 +76,27 @@ export const DocsPage: React.FC = () => {
   }, []);
 
   const article = currentSlug ? getArticle(currentSlug) : null;
+
+  // Load OpenAPI only for API reference article
+  useEffect(() => {
+    if (article?.slug !== 'api-reference') return;
+    let cancelled = false;
+    setOaError(null);
+    setOaLoading(true);
+    (async () => {
+      try {
+        const res = await fetch('/api/openapi.json', { headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (!cancelled) setOpenapi(json);
+      } catch (e: any) {
+        if (!cancelled) setOaError('OpenAPI konnte nicht geladen werden.');
+      } finally {
+        if (!cancelled) setOaLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [article?.slug]);
 
   // Load like status for current article
   useEffect(() => {
@@ -265,6 +293,186 @@ export const DocsPage: React.FC = () => {
                   <MarkdownRenderer content={section.content} />
                 </div>
               ))
+            )}
+
+            {/* API Endpoint-Explorer (nur für api-reference) */}
+            {article.slug === 'api-reference' && (
+              <div className="mt-12">
+                {!!openapi && (
+                  <>
+                    <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                      <div className="w-1 h-6 rounded-full bg-astra-purple" />
+                      API‑Übersicht
+                    </h2>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1322] p-4 mb-8">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-[#cbd3ee]">
+                        <div>
+                          <div className="text-[#8a90ad] text-[0.8rem]">Name</div>
+                          <div className="font-medium">{openapi?.info?.title ?? 'Astra API'}</div>
+                        </div>
+                        <div>
+                          <div className="text-[#8a90ad] text-[0.8rem]">Version</div>
+                          <div className="font-medium">{openapi?.info?.version ?? '-'}</div>
+                        </div>
+                        <div>
+                          <div className="text-[#8a90ad] text-[0.8rem]">Basis‑URL</div>
+                          <div className="font-mono text-[0.82rem] break-all">{openapi?.servers?.[0]?.url ?? window.location.origin}</div>
+                        </div>
+                        <div>
+                          <div className="text-[#8a90ad] text-[0.8rem]">OpenAPI JSON</div>
+                          <a href="/api/openapi.json" className="text-astra-cyan hover:underline">/api/openapi.json</a>
+                        </div>
+                      </div>
+                    </div>
+
+                    <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                      <div className="w-1 h-6 rounded-full bg-astra-purple" />
+                      Erste Schritte
+                    </h2>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1322] p-4 mb-8 text-sm text-[#cbd3ee] space-y-4">
+                      <p>Authentifizierung erfolgt über das Session‑Cookie <code className="px-1.5 py-0.5 bg-[#11162a] rounded">session_id</code>. Sende es mit <code className="px-1.5 py-0.5 bg-[#11162a] rounded">credentials: 'include'</code> (Browser) bzw. mit dem Cookie‑Header.</p>
+                      <div>
+                        <div className="text-[#8a90ad] text-[0.8rem] mb-1">cURL</div>
+                        <pre className="rounded-lg bg-[#0b0f1e] border border-[#232947] p-3 overflow-x-auto text-[0.8rem]"><code>{`curl -sS \
+  -H 'Accept: application/json' \
+  -H 'Cookie: session_id=…' \
+  ${window.location.origin}/api/servers`}</code></pre>
+                      </div>
+                      <div>
+                        <div className="text-[#8a90ad] text-[0.8rem] mb-1">JavaScript/TypeScript (fetch)</div>
+                        <pre className="rounded-lg bg-[#0b0f1e] border border-[#232947] p-3 overflow-x-auto text-[0.8rem]"><code>{`const res = await fetch('/api/servers', {
+  headers: { 'Accept': 'application/json' },
+  credentials: 'include'
+});
+const data = await res.json();`}</code></pre>
+                      </div>
+                      <div>
+                        <div className="text-[#8a90ad] text-[0.8rem] mb-1">Python (requests)</div>
+                        <pre className="rounded-lg bg-[#0b0f1e] border border-[#232947] p-3 overflow-x-auto text-[0.8rem]"><code>{`import requests
+s = requests.Session()
+s.cookies.set('session_id', '…', domain='${window.location.hostname}')
+r = s.get('${window.location.origin}/api/servers', headers={'Accept': 'application/json'})
+print(r.json())`}</code></pre>
+                      </div>
+                    </div>
+
+                    <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                      <div className="w-1 h-6 rounded-full bg-astra-purple" />
+                      Fehlerbehandlung
+                    </h2>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1322] p-4 mb-8 text-sm text-[#cbd3ee]">
+                      <ul className="list-disc pl-6 space-y-1">
+                        <li><code className="px-1.5 py-0.5 bg-[#11162a] rounded">401</code> – Nicht angemeldet / Session abgelaufen</li>
+                        <li><code className="px-1.5 py-0.5 bg-[#11162a] rounded">403</code> – Keine Berechtigung</li>
+                        <li><code className="px-1.5 py-0.5 bg-[#11162a] rounded">404</code> – Nicht gefunden</li>
+                        <li><code className="px-1.5 py-0.5 bg-[#11162a] rounded">502</code> – Upstream‑Fehler (Astra)</li>
+                        <li><code className="px-1.5 py-0.5 bg-[#11162a] rounded">503</code> – Dienst vorübergehend nicht verfügbar</li>
+                        <li><code className="px-1.5 py-0.5 bg-[#11162a] rounded">504</code> – Zeitüberschreitung</li>
+                      </ul>
+                    </div>
+
+                    <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                      <div className="w-1 h-6 rounded-full bg-astra-purple" />
+                      Datenmodelle (Schemas)
+                    </h2>
+                    <div className="rounded-xl border border-[#2a2f45] bg-[#0f1322] p-4 mb-10 text-sm text-[#cbd3ee]">
+                      {!openapi?.components?.schemas && (
+                        <p className="text-[#9ca2bd]">Keine Schemas definiert.</p>
+                      )}
+                      {openapi?.components?.schemas && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {Object.keys(openapi.components.schemas).sort().map((name) => (
+                            <div key={name} className="rounded-lg border border-[#232947] bg-[#0b0f1e] px-3 py-2 font-mono text-[0.78rem] truncate" title={name}>{name}</div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+                <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                  <div className="w-1 h-6 rounded-full bg-astra-purple" />
+                  Endpoint‑Explorer (aus /api/openapi.json)
+                </h2>
+                <div className="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Suche nach Pfad oder Summary…"
+                    className="w-full rounded-lg border border-[#2a2f45] bg-[#0f1322] px-3 py-2 text-sm text-[#d6dbf0] placeholder-[#7a80a0] focus:outline-none focus:ring-2 focus:ring-astra-purple/50"
+                  />
+                  <select
+                    value={methodFilter}
+                    onChange={(e) => setMethodFilter(e.target.value)}
+                    className="w-full rounded-lg border border-[#2a2f45] bg-[#0f1322] px-3 py-2 text-sm text-[#d6dbf0] focus:outline-none focus:ring-2 focus:ring-astra-cyan/40"
+                  >
+                    <option value="">Alle Methoden</option>
+                    {['get','post','put','patch','delete'].map(m => (
+                      <option key={m} value={m}>{m.toUpperCase()}</option>
+                    ))}
+                  </select>
+                  <select
+                    value={tagFilter}
+                    onChange={(e) => setTagFilter(e.target.value)}
+                    className="w-full rounded-lg border border-[#2a2f45] bg-[#0f1322] px-3 py-2 text-sm text-[#d6dbf0] focus:outline-none focus:ring-2 focus:ring-astra-cyan/40"
+                  >
+                    <option value="">Alle Kategorien</option>
+                    {(openapi?.tags ?? []).map((t: any) => (
+                      <option key={t.name} value={t.name}>{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+                {oaLoading && <p className="text-[#9ca2bd] text-sm">Lade OpenAPI…</p>}
+                {oaError && <p className="text-red-400 text-sm">{oaError}</p>}
+                {!!openapi && (
+                  <div className="space-y-3">
+                    {Object.entries<any>(openapi.paths ?? {}).flatMap(([path, ops]) => {
+                      const methods = ['get','post','put','patch','delete'] as const;
+                      return methods
+                        .filter((m) => (ops as any)[m])
+                        .map((m) => ({ method: m, path, op: (ops as any)[m] }));
+                    })
+                    .filter(({ method, path, op }) => {
+                      if (methodFilter && method !== methodFilter) return false;
+                      if (tagFilter && !(op.tags ?? []).includes(tagFilter)) return false;
+                      const term = search.trim().toLowerCase();
+                      if (!term) return true;
+                      return path.toLowerCase().includes(term) || String(op.summary || '').toLowerCase().includes(term);
+                    })
+                    .map(({ method, path, op }, idx) => (
+                      <div key={`${method}:${path}:${idx}`} className="rounded-xl border border-[#2a2f45] bg-[#101425] p-4 hover:border-astra-purple/30 transition-colors">
+                        <div className="flex items-start gap-3">
+                          <span className={cn(
+                            'px-2 py-0.5 rounded-md text-[0.7rem] font-semibold shrink-0',
+                            method === 'get' && 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/30',
+                            method === 'post' && 'bg-blue-500/10 text-blue-300 border border-blue-500/30',
+                            method === 'put' && 'bg-amber-500/10 text-amber-300 border border-amber-500/30',
+                            method === 'patch' && 'bg-purple-500/10 text-purple-300 border border-purple-500/30',
+                            method === 'delete' && 'bg-red-500/10 text-red-300 border border-red-500/30',
+                          )}>{method.toUpperCase()}</span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <code className="text-[#dbe3ff] text-[0.86rem] bg-[#0b0f1c] px-2 py-1 rounded border border-[#1c2240]">{path}</code>
+                              {(op.tags ?? []).map((t: string) => (
+                                <span key={t} className="text-[0.68rem] rounded bg-astra-cyan/10 text-astra-cyan px-1.5 py-0.5 border border-astra-cyan/20">{t}</span>
+                              ))}
+                              <button
+                                onClick={() => navigator.clipboard.writeText(path)}
+                                className="ml-auto text-[0.75rem] text-[#8a90ad] hover:text-[#cbd2ff] transition-colors"
+                              >Pfad kopieren</button>
+                            </div>
+                            {op.summary && <p className="mt-2 text-[#d6dbf0] text-[0.92rem]">{op.summary}</p>}
+                            {op.description && <p className="mt-1 text-[#9ca2bd] text-[0.85rem] leading-relaxed">{op.description}</p>}
+                            {/* Beispiele */}
+                            {op.responses && op.responses['200'] && (op.responses['200'].content?.['application/json']?.example) && (
+                              <pre className="mt-3 text-[0.75rem] bg-[#0b0f1c] text-[#c9d3ff] p-3 rounded border border-[#1c2240] overflow-x-auto"><code>{JSON.stringify(op.responses['200'].content['application/json'].example, null, 2)}</code></pre>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Feedback */}

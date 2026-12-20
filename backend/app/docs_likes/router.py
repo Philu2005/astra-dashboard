@@ -91,7 +91,7 @@ def _get_or_create_visitor_id(request: Request, response: Optional[Response]) ->
             "description": "Zähler und persönlicher Status",
             "content": {
                 "application/json": {
-                    "example": {"count": 42, "liked": true, "disliked": false}
+                    "example": {"count": 42, "liked": True, "disliked": False}
                 }
             },
         },

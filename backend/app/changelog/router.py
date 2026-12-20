@@ -27,7 +27,12 @@ async def _get_user_id_from_session(request: Request) -> str:
 @router.get(
     "/changelog/{guild_id}",
     summary="Serverbezogene Änderungen abrufen",
-    description="Gibt die letzten Changelog-Einträge für einen Server zurück.",
+    description="Gibt die letzten Changelog-Einträge (paginiert) für einen Server zurück.",
+    responses={
+        200: {"description": "Einträge geliefert.", "content": {"application/json": {"example": {"success": True, "entries": [{"module": "Moderation", "action": "blacklist_status_changed", "description": "Blacklist aktiviert", "created_at": "2026-12-20T20:54:00Z"}]}}}},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        500: {"description": "Changelog konnte nicht geladen werden."},
+    },
 )
 async def get_server_changelog(
     guild_id: str,

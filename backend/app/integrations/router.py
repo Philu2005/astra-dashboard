@@ -63,12 +63,44 @@ async def _forward(
 
 
 # 1) Temporary Voice
-@router.get("/tempvoice/{guild_id}")
+@router.get(
+    "/tempvoice/{guild_id}",
+    summary="Temporary Voice – Konfiguration abrufen (Proxy)",
+    description=(
+        "Leitet den Request an die interne Astra‑API weiter und liefert deren Antwort 1:1 zurück. "
+        "Erfordert eine gültige Dashboard‑Session."
+    ),
+    responses={
+        200: {"description": "Antwort der internen API (JSON)."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Ressource nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+        504: {"description": "Zeitüberschreitung bei Astra."},
+    },
+)
 async def get_tempvoice(guild_id: str, request: Request):
     return await _forward(request, "GET", f"/tempvoice/{guild_id}")
 
 
-@router.post("/tempvoice/{guild_id}")
+@router.post(
+    "/tempvoice/{guild_id}",
+    summary="Temporary Voice – Konfiguration setzen (Proxy)",
+    description=(
+        "Leitet den Request 1:1 an die interne API weiter (Body/Query werden durchgereicht). "
+        "Bei Erfolg wird zusätzlich ein Changelog‑Eintrag erstellt."
+    ),
+    responses={
+        200: {"description": "Antwort der internen API (JSON)."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Ressource nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+        504: {"description": "Zeitüberschreitung bei Astra."},
+    },
+)
 async def post_tempvoice(guild_id: str, request: Request):
     body = (await request.json()) if request.headers.get("content-type", "").startswith("application/json") else None
     resp = await _forward(request, "POST", f"/tempvoice/{guild_id}", body)
@@ -88,7 +120,22 @@ async def post_tempvoice(guild_id: str, request: Request):
     return resp
 
 
-@router.delete("/tempvoice/{guild_id}")
+@router.delete(
+    "/tempvoice/{guild_id}",
+    summary="Temporary Voice – deaktivieren (Proxy)",
+    description=(
+        "Leitet den Request 1:1 an die interne API weiter. Optionaler JSON‑Body wird unterstützt."
+    ),
+    responses={
+        200: {"description": "Antwort der internen API (JSON)."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        403: {"description": "Keine Berechtigung / verweigert."},
+        404: {"description": "Ressource nicht gefunden."},
+        502: {"description": "Kommunikationsfehler mit Astra."},
+        503: {"description": "Astra vorübergehend nicht erreichbar."},
+        504: {"description": "Zeitüberschreitung bei Astra."},
+    },
+)
 async def delete_tempvoice(guild_id: str, request: Request):
     body = None
     if request.headers.get("content-type", "").startswith("application/json"):

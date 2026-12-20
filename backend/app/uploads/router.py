@@ -40,7 +40,21 @@ ALLOWED_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 MAX_SIZE = 10 * 1024 * 1024  # 10 MB
 
 
-@router.post("/uploads/reactionroles/{guild_id}")
+@router.post(
+    "/uploads/reactionroles/{guild_id}",
+    summary="Bild für Reaction-Role hochladen",
+    description=(
+        "Lädt ein Bild (PNG/JPG/GIF/WEBP, max. 10 MB) für Reaction-Role Embeds hoch und liefert eine öffentliche URL zurück. "
+        "Erfordert eine gültige Dashboard-Session."
+    ),
+    responses={
+        200: {"description": "Upload erfolgreich.", "content": {"application/json": {"example": {"success": True, "url": "/uploads/reactionroles/1234567890/image-abcdef.webp"}}}},
+        400: {"description": "Ungültiger Dateityp."},
+        401: {"description": "Nicht angemeldet oder Session abgelaufen."},
+        413: {"description": "Datei zu groß."},
+        500: {"description": "Speichern fehlgeschlagen."},
+    },
+)
 async def upload_rr_asset(
     guild_id: str,
     request: Request,
