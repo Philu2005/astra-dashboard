@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, Archive, Plus, Trash2, RotateCcw, Clock, HardDrive, Info, ChevronDown, ChevronUp, Hash } from 'lucide-react';
-import { backupsApi, BackupsApiError, type Backup } from '@/services/backups-api';
+import { Loader2, AlertTriangle, Archive, Plus, Trash2, RotateCcw, Clock, HardDrive, Info, ChevronDown, ChevronUp, Hash, Download, Shield, FolderTree, FileText } from 'lucide-react';
+import { backupsApi, BackupsApiError, type Backup, type FullBackupDataMeta, type BackupRoleEntry, type BackupCategoryEntry, type BackupChannelEntry } from '@/services/backups-api';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
@@ -16,7 +16,7 @@ const BackupsPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
-  const [detailMap, setDetailMap] = useState<Record<string, { loading: boolean; error: string | null; data: Backup | null }>>({});
+  const [detailMap, setDetailMap] = useState<Record<string, { loading: boolean; error: string | null; data: FullBackupDataMeta | null }>>({});
 
   // Create
   const [creating, setCreating] = useState(false);
@@ -108,13 +108,23 @@ const BackupsPage: React.FC = () => {
     // If expanding and we do not have details, fetch them
     setDetailMap((prev) => prev[code] ? prev : { ...prev, [code]: { loading: true, error: null, data: null } });
     try {
-      const res = await backupsApi.detail(guildId, code);
-      setDetailMap((prev) => ({ ...prev, [code]: { loading: false, error: null, data: res.backup } }));
+      const res = await backupsApi.detailFull(guildId, code);
+      setDetailMap((prev) => ({ ...prev, [code]: { loading: false, error: null, data: res.data } }));
     } catch (e) {
       const msg = e instanceof BackupsApiError ? e.message : 'Details konnten nicht geladen werden.';
       setDetailMap((prev) => ({ ...prev, [code]: { loading: false, error: msg, data: null } }));
     }
   };
+
+  const humanizeBytes = (n?: number) => {
+    if (!n && n !== 0) return '–';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    let i = 0; let val = n;
+    while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
+    return `${val.toFixed(val < 10 && i > 0 ? 1 : 0)} ${units[i]}`;
+  };
+
+  const channelTypeLabel = (t?: number) => (t === 2 ? 'Voice' : t === 0 ? 'Text' : `Typ ${t ?? '-'}`);
 
   if (loading) {
     return (
@@ -240,45 +250,149 @@ const BackupsPage: React.FC = () => {
                         {detailMap[b.code]?.error}
                       </div>
                     ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="flex items-center gap-2.5">
-                          <Hash className="h-4 w-4 text-[#7de3ff]" />
-                          <div className="min-w-0">
-                            <p className="text-xs text-[#8a90ad]">Code</p>
-                            <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.code}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2.5">
-                          <Info className="h-4 w-4 text-[#7de3ff]" />
-                          <div className="min-w-0">
-                            <p className="text-xs text-[#8a90ad]">Größe</p>
-                            <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.size ?? '–'} Bytes</p>
-                          </div>
-                        </div>
-                        {detailMap[b.code]?.data?.channels !== undefined && (
+                      <div className="space-y-3">
+                        {/* Meta grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                           <div className="flex items-center gap-2.5">
-                            <Info className="h-4 w-4 text-[#7de3ff]" />
+                            <Hash className="h-4 w-4 text-[#7de3ff]" />
                             <div className="min-w-0">
-                              <p className="text-xs text-[#8a90ad]">Kanäle</p>
-                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.channels}</p>
+                              <p className="text-xs text-[#8a90ad]">Code</p>
+                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.code}</p>
                             </div>
                           </div>
-                        )}
-                        {detailMap[b.code]?.data?.roles !== undefined && (
                           <div className="flex items-center gap-2.5">
-                            <Info className="h-4 w-4 text-[#7de3ff]" />
+                            <Clock className="h-4 w-4 text-[#7de3ff]" />
                             <div className="min-w-0">
-                              <p className="text-xs text-[#8a90ad]">Rollen</p>
-                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.roles}</p>
+                              <p className="text-xs text-[#8a90ad]">Erstellt</p>
+                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.created_at ? new Date(detailMap[b.code]!.data!.created_at).toLocaleString('de-DE') : '–'}</p>
                             </div>
                           </div>
-                        )}
-                        {detailMap[b.code]?.data?.status && (
                           <div className="flex items-center gap-2.5">
                             <Info className="h-4 w-4 text-[#7de3ff]" />
                             <div className="min-w-0">
-                              <p className="text-xs text-[#8a90ad]">Status</p>
-                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.status}</p>
+                              <p className="text-xs text-[#8a90ad]">Größe</p>
+                              <p className="truncate text-sm text-[#c1c7de]">{humanizeBytes(detailMap[b.code]?.data?.size_bytes)}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2.5">
+                            <Shield className="h-4 w-4 text-[#7de3ff]" />
+                            <div className="min-w-0">
+                              <p className="text-xs text-[#8a90ad]">Version</p>
+                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.version ?? '–'}</p>
+                            </div>
+                          </div>
+                          {detailMap[b.code]?.data?.hash && (
+                            <div className="flex items-center gap-2.5">
+                              <FileText className="h-4 w-4 text-[#7de3ff]" />
+                              <div className="min-w-0">
+                                <p className="text-xs text-[#8a90ad]">Hash</p>
+                                <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.hash?.slice(0, 16)}…</p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Includes chips */}
+                        {detailMap[b.code]?.data?.includes_list && detailMap[b.code]!.data!.includes_list!.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {detailMap[b.code]!.data!.includes_list!.map((inc) => (
+                              <span key={inc} className="text-[0.7rem] px-2 py-0.5 rounded-full border border-[#353c56] bg-[#1d2238] text-[#c1c7de]">{inc}</span>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Export links */}
+                        {(detailMap[b.code]?.data?.export?.urls) && (
+                          <div className="flex flex-wrap gap-2">
+                            {(['zst','gz','json'] as const).map((fmt) => {
+                              const url = detailMap[b.code]?.data?.export?.urls?.[fmt];
+                              return (
+                                <a
+                                  key={fmt}
+                                  href={url || (guildId ? backupsApi.getExportUrl(guildId, b.code, fmt) : '#')}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[0.78rem] px-2.5 py-1 rounded-md border border-[#2d3246] bg-[#13172a] text-[#c1c7de] hover:border-[#3a4161]"
+                                >
+                                  <Download className="h-3.5 w-3.5" /> Export {fmt.toUpperCase()}
+                                </a>
+                              );
+                            })}
+                          </div>
+                        )}
+
+                        {/* Payload preview */}
+                        {detailMap[b.code]?.data?.payload && (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {/* Roles */}
+                            <div className="rounded-lg border border-[#2d3246] bg-[#0e1120] p-3">
+                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#8b8fad]">Rollen</p>
+                              {detailMap[b.code]!.data!.payload!.roles && detailMap[b.code]!.data!.payload!.roles!.length > 0 ? (
+                                <ul className="space-y-1.5">
+                                  {detailMap[b.code]!.data!.payload!.roles!.slice(0, 6).map((r: BackupRoleEntry, idx: number) => (
+                                    <li key={`${r.name}-${idx}`} className="flex items-center gap-2 text-sm text-[#c1c7de]">
+                                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-astra-cyan" />
+                                      <span className="truncate">{r.name}</span>
+                                    </li>
+                                  ))}
+                                  {detailMap[b.code]!.data!.payload!.roles!.length > 6 && (
+                                    <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.roles!.length - 6} weitere</li>
+                                  )}
+                                </ul>
+                              ) : (
+                                <p className="text-xs text-[#8b8fad]">Keine Rollen im Backup.</p>
+                              )}
+                            </div>
+
+                            {/* Structure */}
+                            <div className="rounded-lg border border-[#2d3246] bg-[#0e1120] p-3">
+                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#8b8fad]">Kanalstruktur</p>
+                              {detailMap[b.code]!.data!.payload!.categories && detailMap[b.code]!.data!.payload!.categories!.length > 0 ? (
+                                <ul className="space-y-2">
+                                  {detailMap[b.code]!.data!.payload!.categories!.slice(0, 3).map((cat: BackupCategoryEntry, cidx: number) => (
+                                    <li key={`${cat.name}-${cidx}`}> 
+                                      <div className="flex items-center gap-2 text-sm text-[#c1c7de]">
+                                        <FolderTree className="h-4 w-4 text-[#7de3ff]" />
+                                        <span className="font-medium truncate">{cat.name}</span>
+                                      </div>
+                                      {cat.channels && cat.channels.length > 0 && (
+                                        <ul className="mt-1 ml-6 space-y-1">
+                                          {cat.channels.slice(0, 4).map((ch: BackupChannelEntry, chIdx: number) => (
+                                            <li key={`${cat.name}-ch-${chIdx}`} className="text-[0.85rem] text-[#aab1cf] truncate">
+                                              <span className="text-[#7de3ff] mr-1">{channelTypeLabel(ch.type)}:</span> {ch.name}
+                                            </li>
+                                          ))}
+                                          {cat.channels.length > 4 && (
+                                            <li className="text-xs text-[#8b8fad]">… und {cat.channels.length - 4} weitere Kanäle</li>
+                                          )}
+                                        </ul>
+                                      )}
+                                    </li>
+                                  ))}
+                                  {detailMap[b.code]!.data!.payload!.categories!.length > 3 && (
+                                    <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.categories!.length - 3} weitere Kategorien</li>
+                                  )}
+                                </ul>
+                              ) : (
+                                <p className="text-xs text-[#8b8fad]">Keine Kategorien im Backup.</p>
+                              )}
+
+                              {/* uncategorized */}
+                              {detailMap[b.code]!.data!.payload!.uncategorized && detailMap[b.code]!.data!.payload!.uncategorized!.length > 0 && (
+                                <div className="mt-2">
+                                  <p className="text-[0.75rem] text-[#8a90ad] mb-1">Ohne Kategorie</p>
+                                  <ul className="ml-1 space-y-1">
+                                    {detailMap[b.code]!.data!.payload!.uncategorized!.slice(0, 4).map((ch: BackupChannelEntry, i: number) => (
+                                      <li key={`uncat-${i}`} className="text-[0.85rem] text-[#aab1cf] truncate">
+                                        <span className="text-[#7de3ff] mr-1">{channelTypeLabel(ch.type)}:</span> {ch.name}
+                                      </li>
+                                    ))}
+                                    {detailMap[b.code]!.data!.payload!.uncategorized!.length > 4 && (
+                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.uncategorized!.length - 4} weitere Kanäle</li>
+                                    )}
+                                  </ul>
+                                </div>
+                              )}
                             </div>
                           </div>
                         )}

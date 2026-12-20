@@ -20,6 +20,73 @@ export interface BackupDetailResponse {
   backup: Backup;
 }
 
+// Full detail structures for ?full=1
+export interface BackupExportUrls {
+  zst?: string;
+  gz?: string;
+  json?: string;
+  [k: string]: string | undefined;
+}
+
+export interface BackupOverwrite {
+  target_name: string; // role or user name
+  target_type: 'role' | 'member' | string;
+  allow: number;
+  deny: number;
+}
+
+export interface BackupChannelEntry {
+  type: number; // 0=text, 2=voice, etc.
+  name: string;
+  topic?: string | null;
+  position: number;
+  nsfw?: boolean;
+  overwrites?: BackupOverwrite[];
+}
+
+export interface BackupCategoryEntry {
+  name: string;
+  position: number;
+  overwrites?: BackupOverwrite[];
+  channels?: BackupChannelEntry[];
+}
+
+export interface BackupRoleEntry {
+  name: string;
+  color?: number;
+  permissions?: number;
+  position?: number;
+  hoist?: boolean;
+  mentionable?: boolean;
+}
+
+export interface BackupPayload {
+  version: number;
+  roles?: BackupRoleEntry[];
+  categories?: BackupCategoryEntry[];
+  uncategorized?: BackupChannelEntry[];
+  // allow arbitrary future fields without breaking types
+  [k: string]: unknown;
+}
+
+export interface FullBackupDataMeta {
+  code: string;
+  guild_id: string | number;
+  created_at: string;
+  version: number;
+  size_bytes?: number;
+  hash?: string;
+  includes?: string;
+  includes_list?: string[];
+  export?: { urls?: BackupExportUrls; [k: string]: unknown };
+  payload?: BackupPayload;
+}
+
+export interface BackupFullDetailResponse {
+  success: boolean;
+  data: FullBackupDataMeta;
+}
+
 export interface BackupStatusResponse {
   success: boolean;
   status?: string;
@@ -67,6 +134,11 @@ export const backupsApi = {
   async detail(guildId: string, code: string): Promise<BackupDetailResponse> {
     const res = await apiClient.get(`/backups/${guildId}/${code}`);
     return handleResponse<BackupDetailResponse>(res);
+  },
+
+  async detailFull(guildId: string, code: string): Promise<BackupFullDetailResponse> {
+    const res = await apiClient.get(`/backups/${guildId}/${code}?full=1`);
+    return handleResponse<BackupFullDetailResponse>(res);
   },
 
   async create(guildId: string): Promise<{ success: boolean }> {
