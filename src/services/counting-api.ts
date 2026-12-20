@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client';
+import { toBool, toIdOrNull, toNumber } from '@/lib/normalizers';
 
 export interface CountingConfig {
   success: boolean;
@@ -20,7 +21,13 @@ export const countingApi = {
   async getConfig(guildId: string): Promise<CountingConfig> {
     const res = await apiClient.get(`/counting/${guildId}`);
     if (!res.ok) throw new Error(`Counting konnte nicht geladen werden (${res.status})`);
-    return ensureJson(res);
+    const raw = await ensureJson<Partial<CountingConfig> & Record<string, unknown>>(res);
+    return {
+      success: toBool((raw as any)?.success) || true, // default to true when endpoint responds 200
+      enabled: toBool(raw.enabled),
+      channel_id: toIdOrNull(raw.channel_id),
+      current: toNumber(raw.current, 0),
+    };
   },
 
   async setChannel(guildId: string, channelId: string): Promise<{ success: boolean }> {

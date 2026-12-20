@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client';
+import { toIdOrNull } from '@/lib/normalizers';
 
 export interface WelcomeConfig {
   success: boolean;
@@ -48,7 +49,13 @@ export const welcomeApi = {
   // --- Welcome ---
   async getWelcome(guildId: string): Promise<WelcomeConfig> {
     const res = await apiClient.get(`/messages/${guildId}/welcome`);
-    return handleResponse<WelcomeConfig>(res);
+    const raw = await handleResponse<WelcomeConfig & Record<string, unknown>>(res);
+    return {
+      success: (raw as any).success ?? true,
+      channel_id: toIdOrNull((raw as any).channel_id),
+      message: typeof (raw as any).message === 'string' ? (raw as any).message : null,
+      mode: (raw as any).mode === 'banner' || (raw as any).mode === 'embed' ? (raw as any).mode : 'embed',
+    };
   },
 
   async updateWelcome(guildId: string, data: { channel_id?: string; message?: string; mode?: 'banner' | 'embed' }): Promise<{ success: boolean }> {
@@ -69,7 +76,12 @@ export const welcomeApi = {
   // --- Leave ---
   async getLeave(guildId: string): Promise<LeaveConfig> {
     const res = await apiClient.get(`/messages/${guildId}/leave`);
-    return handleResponse<LeaveConfig>(res);
+    const raw = await handleResponse<LeaveConfig & Record<string, unknown>>(res);
+    return {
+      success: (raw as any).success ?? true,
+      channel_id: toIdOrNull((raw as any).channel_id),
+      message: typeof (raw as any).message === 'string' ? (raw as any).message : null,
+    };
   },
 
   async updateLeave(guildId: string, data: { channel_id?: string; message?: string }): Promise<{ success: boolean }> {

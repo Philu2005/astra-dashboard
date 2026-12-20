@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client';
+import { toBool, toIdOrNull } from '@/lib/normalizers';
 
 export interface BirthdayConfig {
   success: boolean;
@@ -33,7 +34,17 @@ export const birthdayApi = {
   async getConfig(guildId: string): Promise<BirthdayConfig> {
     const res = await apiClient.get(`/birthday/${guildId}`);
     if (!res.ok) throw new Error(`Birthday-Konfiguration konnte nicht geladen werden (${res.status})`);
-    return ensureJson(res);
+    const raw = await ensureJson<Partial<BirthdayConfig> & Record<string, unknown>>(res);
+    return {
+      success: toBool((raw as any)?.success) || true,
+      channel_id: toIdOrNull(raw.channel_id),
+      message_template: typeof raw.message_template === 'string' ? raw.message_template : '',
+      send_hour: typeof raw.send_hour === 'number' ? raw.send_hour : 9,
+      send_minute: typeof raw.send_minute === 'number' ? raw.send_minute : 0,
+      tz_name: typeof raw.tz_name === 'string' ? raw.tz_name : 'UTC',
+      use_embed: toBool(raw.use_embed),
+      enabled: toBool(raw.enabled),
+    };
   },
 
   async updateConfig(guildId: string, payload: BirthdayUpdatePayload): Promise<{ success: boolean }> {

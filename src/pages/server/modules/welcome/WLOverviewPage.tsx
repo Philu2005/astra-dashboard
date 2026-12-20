@@ -5,6 +5,7 @@ import SettingsCard from '@/components/settings/SettingsCard';
 import { welcomeApi } from '@/services/welcome-api';
 import { cn } from '@/lib/utils';
 import { DoorOpen, DoorClosed, Settings, MessageSquare, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
+import { ModuleStatusBadge } from '@/components/module-ui/ModuleStatusBadge';
 
 type WLConfig = { channel_id?: string | null; message?: string | null; mode?: string | null };
 
@@ -51,6 +52,12 @@ const WLOverviewPage: React.FC = () => {
         backLabel="Modulübersicht"
       />
 
+      {/* Klarer Zustandsindikator */}
+      <div className="-mt-2 flex flex-wrap gap-2">
+        <ModuleStatusBadge state={wEnabled ? 'enabled' : 'unconfigured'} labels={{ enabled: 'Welcome: Aktiv', unconfigured: 'Welcome: Nicht eingerichtet' }} />
+        <ModuleStatusBadge state={lEnabled ? 'enabled' : 'unconfigured'} labels={{ enabled: 'Leave: Aktiv', unconfigured: 'Leave: Nicht eingerichtet' }} />
+      </div>
+
       {loading ? (
         <div className="flex h-56 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
           <div className="flex flex-col items-center gap-3">
@@ -65,8 +72,8 @@ const WLOverviewPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <StatCard label="Welcome" value={wEnabled ? 'Aktiv' : 'Inaktiv'} icon={<DoorOpen className="h-5 w-5" />} trend={wEnabled ? 'active' : 'warning'} />
-            <StatCard label="Leave" value={lEnabled ? 'Aktiv' : 'Inaktiv'} icon={<DoorClosed className="h-5 w-5" />} trend={lEnabled ? 'active' : 'neutral'} />
+            <StatCard label="Welcome" value={wEnabled ? 'Aktiv' : 'Nicht eingerichtet'} icon={<DoorOpen className="h-5 w-5" />} trend={wEnabled ? 'active' : 'warning'} />
+            <StatCard label="Leave" value={lEnabled ? 'Aktiv' : 'Nicht eingerichtet'} icon={<DoorClosed className="h-5 w-5" />} trend={lEnabled ? 'active' : 'warning'} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">

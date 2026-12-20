@@ -9,6 +9,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import SettingsSaveBar from '@/components/settings/SettingsSaveBar';
+import { ModuleStatusBadge, deriveModuleState } from '@/components/module-ui/ModuleStatusBadge';
 
 const CountingPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -114,6 +115,9 @@ const CountingPage: React.FC = () => {
 
   const currentChannelName = channels.find(c => c.id === config.channel_id)?.name;
 
+  const configured = !!config.channel_id;
+  const state = deriveModuleState(!!config.enabled, configured);
+
   return (
     <div className="space-y-4 pb-8">
       <SettingsPageHeader
@@ -122,6 +126,11 @@ const CountingPage: React.FC = () => {
         backTo={`/servers/${guildId}/modules/counting`}
         backLabel="Übersicht"
       />
+
+      {/* Globaler Statushinweis */}
+      <div className="-mt-2">
+        <ModuleStatusBadge state={state} />
+      </div>
 
       {feedback && (
         <div className={`flex items-center gap-3 p-4 rounded-xl border ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
@@ -139,16 +148,13 @@ const CountingPage: React.FC = () => {
                 <Hash className="w-4 h-4 text-[#7de3ff]" />
                 Status
               </h3>
-              <span className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-full border ${config.enabled ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20' : 'text-[#8a90ad] bg-[#20263a] border-[#30364d]'}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${config.enabled ? 'bg-emerald-400' : 'bg-[#737b98]'}`} />
-                {config.enabled ? 'Aktiv' : 'Inaktiv'}
-              </span>
+              <ModuleStatusBadge state={state} />
             </div>
           </div>
         }
       >
         <div className="space-y-3 mt-1">
-          {config.enabled && (
+          {state !== 'disabled' && (
             <>
               <div className="flex items-center gap-2.5 rounded-lg bg-[#171d2d] border border-[#292e46] px-3 py-2.5">
                 <Hash className="w-4 h-4 text-[#7de3ff] shrink-0" />
@@ -164,9 +170,18 @@ const CountingPage: React.FC = () => {
                   <p className="text-sm text-[#c1c7de] font-semibold">{config.current}</p>
                 </div>
               </div>
+              {state === 'unconfigured' && (
+                <div className="flex items-center gap-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 px-3 py-2.5">
+                  <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs text-amber-300/90">Hinweis</p>
+                    <p className="text-sm text-amber-200">Modul ist aktiv, aber kein Zähl‑Kanal ist gesetzt.</p>
+                  </div>
+                </div>
+              )}
             </>
           )}
-          {!config.enabled && (
+          {state === 'disabled' && (
             <p className="text-sm text-[#8a90ad]">Counting ist derzeit nicht aktiv.</p>
           )}
         </div>
