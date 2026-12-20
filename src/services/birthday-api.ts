@@ -35,15 +35,36 @@ export const birthdayApi = {
     const res = await apiClient.get(`/birthday/${guildId}`);
     if (!res.ok) throw new Error(`Birthday-Konfiguration konnte nicht geladen werden (${res.status})`);
     const raw = await ensureJson<Partial<BirthdayConfig> & Record<string, unknown>>(res);
+    // Viele Endpunkte kapseln Daten unter `data` – unterstütze beides (data bevorzugt)
+    const payload: Record<string, unknown> = (raw as any)?.data ?? (raw as any);
+
+    const rawEnabled =
+      (payload as any)?.enabled ??
+      (payload as any)?.active ??
+      (payload as any)?.is_enabled ??
+      (payload as any)?.status;
+
+    const rawChannel =
+      (payload as any)?.channel_id ??
+      (payload as any)?.channelId ??
+      (payload as any)?.channel ??
+      (payload as any)?.channelID;
+
+    const rawTemplate = (payload as any)?.message_template;
+    const rawHour = (payload as any)?.send_hour;
+    const rawMinute = (payload as any)?.send_minute;
+    const rawTz = (payload as any)?.tz_name;
+    const rawEmbed = (payload as any)?.use_embed ?? (payload as any)?.embed ?? (payload as any)?.useEmbed;
+
     return {
       success: toBool((raw as any)?.success) || true,
-      channel_id: toIdOrNull(raw.channel_id),
-      message_template: typeof raw.message_template === 'string' ? raw.message_template : '',
-      send_hour: typeof raw.send_hour === 'number' ? raw.send_hour : 9,
-      send_minute: typeof raw.send_minute === 'number' ? raw.send_minute : 0,
-      tz_name: typeof raw.tz_name === 'string' ? raw.tz_name : 'UTC',
-      use_embed: toBool(raw.use_embed),
-      enabled: toBool(raw.enabled),
+      channel_id: toIdOrNull(rawChannel),
+      message_template: typeof rawTemplate === 'string' ? rawTemplate : '',
+      send_hour: typeof rawHour === 'number' ? (rawHour as number) : 9,
+      send_minute: typeof rawMinute === 'number' ? (rawMinute as number) : 0,
+      tz_name: typeof rawTz === 'string' ? (rawTz as string) : 'UTC',
+      use_embed: toBool(rawEmbed),
+      enabled: toBool(rawEnabled),
     };
   },
 
