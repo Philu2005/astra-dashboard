@@ -5,7 +5,6 @@ import {
   Loader2,
   AlertTriangle,
   Clock,
-  Hash,
   Trash2,
   RotateCcw,
   Archive,
@@ -56,6 +55,7 @@ const BackupsDetailPage: React.FC = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [restoreOpen, setRestoreOpen] = useState(false);
+  const [codeRevealed, setCodeRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const requestId = useRef(0);
@@ -155,8 +155,11 @@ const BackupsDetailPage: React.FC = () => {
     }
   };
 
-  const handleCopyCode = async () => {
+
+  const handleRevealAndCopyCode = async () => {
     if (!backup?.code) return;
+
+    setCodeRevealed(true);
 
     try {
       await navigator.clipboard.writeText(backup.code);
@@ -185,6 +188,7 @@ const BackupsDetailPage: React.FC = () => {
 
     return {
       date: parsed.toLocaleDateString('de-DE', {
+        weekday: 'long',
         day: '2-digit',
         month: 'long',
         year: 'numeric',
@@ -281,6 +285,7 @@ const BackupsDetailPage: React.FC = () => {
   }
 
   const created = formatDate(backup.created_at);
+  const displayName = `Backup vom ${created.date}`;
   const running = statusInfo?.status === 'running';
 
   const progress =
@@ -346,23 +351,8 @@ const BackupsDetailPage: React.FC = () => {
                   </div>
 
                   <h2 className="truncate text-xl font-bold tracking-tight text-white sm:text-2xl">
-                    {backup.name || `Backup ${backup.code}`}
+                    {displayName}
                   </h2>
-
-                  <button
-                      type="button"
-                      onClick={() => void handleCopyCode()}
-                      className="mt-1.5 inline-flex max-w-full items-center gap-2 text-xs text-[#9299b8] transition-colors hover:text-astra-cyan"
-                      title="Backup-Code kopieren"
-                  >
-                    <Hash className="h-3.5 w-3.5 shrink-0" />
-                    <span className="truncate font-mono">{backup.code}</span>
-                    {copied ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                    ) : (
-                        <Copy className="h-3.5 w-3.5 shrink-0" />
-                    )}
-                  </button>
                 </div>
               </div>
 
@@ -487,13 +477,32 @@ const BackupsDetailPage: React.FC = () => {
               <div className="mt-4 divide-y divide-[#252a40] rounded-xl border border-[#2d3246] bg-[#101426]/50 px-3.5">
                 <DetailRow
                     label="Backup-Name"
-                    value={backup.name || 'Ohne Namen'}
+                    value={displayName}
                 />
-                <DetailRow
-                    label="Backup-Code"
-                    value={backup.code}
-                    mono
-                />
+                <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                  <span className="shrink-0 text-xs text-[#858ba8]">Code</span>
+                  <button
+                      type="button"
+                      onClick={() => void handleRevealAndCopyCode()}
+                      title="Backup-Code anzeigen und kopieren"
+                      className="inline-flex min-w-0 items-center gap-2 text-left sm:justify-end"
+                  >
+                    <span
+                        className={`min-w-0 break-all rounded-md px-2 py-1 font-mono text-xs transition-all ${
+                            codeRevealed
+                                ? 'bg-[#252b43] text-[#dbe3ff] select-all'
+                                : 'bg-[#252b43] text-transparent [text-shadow:0_0_8px_rgba(219,227,255,0.9)]'
+                        }`}
+                    >
+                      {backup.code}
+                    </span>
+                    {copied ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    ) : (
+                        <Copy className="h-3.5 w-3.5 shrink-0 text-[#858ba8]" />
+                    )}
+                  </button>
+                </div>
                 <DetailRow
                     label="Erstellt am"
                     value={`${created.date}, ${created.time} Uhr`}
@@ -513,7 +522,7 @@ const BackupsDetailPage: React.FC = () => {
                   />
                 }
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <ContentMetric
                     icon={<Layers3 className="h-5 w-5" />}
                     label="Kanäle"
@@ -531,7 +540,7 @@ const BackupsDetailPage: React.FC = () => {
               </div>
 
               {backup.channels === undefined && backup.roles === undefined && (
-                  <div className="rounded-xl border border-dashed border-[#303650] bg-[#101426]/50 px-4 py-5 text-center">
+                  <div className="rounded-xl border border-dashed border-[#303650] bg-[#101426]/50 px-3 py-3 text-center">
                     <Info className="mx-auto mb-2 h-5 w-5 text-[#737b9c]" />
                     <p className="text-sm text-[#a0a7c2]">
                       Für dieses Backup liegen keine weiteren Inhaltsstatistiken vor.
@@ -659,7 +668,7 @@ const BackupsDetailPage: React.FC = () => {
         <AstraConfirmDialog
             open={deleteOpen}
             title="Backup löschen"
-            description={`Möchtest du das Backup „${backup.name || backup.code}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`}
+            description={`Möchtest du das Backup „${displayName}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`}
             confirmLabel="Löschen"
             cancelLabel="Abbrechen"
             loading={actionLoading}
@@ -670,7 +679,7 @@ const BackupsDetailPage: React.FC = () => {
         <AstraConfirmDialog
             open={restoreOpen}
             title="Backup wiederherstellen"
-            description={`Möchtest du das Backup „${backup.name || backup.code}“ wirklich wiederherstellen? Dabei können bestehende Serverdaten verändert werden.`}
+            description={`Möchtest du das Backup „${displayName}“ wirklich wiederherstellen? Dabei können bestehende Serverdaten verändert werden.`}
             confirmLabel="Wiederherstellen"
             cancelLabel="Abbrechen"
             loading={actionLoading}
@@ -727,18 +736,18 @@ const ContentMetric: React.FC<{
           : 'border-astra-purple/20 bg-astra-purple/10 text-astra-purple';
 
   return (
-      <div className="flex items-center gap-3 rounded-xl border border-[#2d3246] bg-[#101426]/80 p-3.5">
+      <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[#2d3246] bg-[#101426]/80 p-2.5">
         <div
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${accentClasses}`}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${accentClasses}`}
         >
           {icon}
         </div>
         <div className="min-w-0">
           <p className="text-xs text-[#858ba8]">{label}</p>
-          <p className="mt-0.5 text-xl font-bold tabular-nums text-[#e5e9f8]">
+          <p className="mt-0.5 text-lg font-bold tabular-nums leading-tight text-[#e5e9f8]">
             {value !== undefined ? value.toLocaleString('de-DE') : '–'}
           </p>
-          <p className="mt-0.5 truncate text-[0.68rem] text-[#747c9d]">
+          <p className="mt-0.5 truncate text-[0.65rem] leading-4 text-[#747c9d]">
             {description}
           </p>
         </div>
