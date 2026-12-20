@@ -567,15 +567,6 @@ const TagsPage: React.FC = () => {
                       <span className="text-[0.68rem] text-[#737b9c]">
                         Gespeicherter Tag
                       </span>
-
-                              <button
-                                  type="button"
-                                  onClick={() => openEdit(tag)}
-                                  className="inline-flex items-center gap-1 text-xs font-medium text-astra-cyan transition-colors hover:text-white"
-                              >
-                                Bearbeiten
-                                <Pencil className="h-3 w-3" />
-                              </button>
                             </div>
                           </div>
                       ))}
