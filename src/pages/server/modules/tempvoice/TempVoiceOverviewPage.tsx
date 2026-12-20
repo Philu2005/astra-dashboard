@@ -16,6 +16,7 @@ import {
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleSettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { tempVoiceApi, type TempVoiceConfig } from '@/services/tempvoice-api';
+import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 
 interface StatCardProps {
     label: string;
@@ -118,6 +119,8 @@ const TempVoiceOverviewPage: React.FC = () => {
     const [config, setConfig] = useState<TempVoiceConfig | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [channels, setChannels] = useState<GuildChannel[]>([]);
+    const [categories, setCategories] = useState<GuildCategory[]>([]);
 
     useEffect(() => {
         let active = true;
@@ -134,11 +137,17 @@ const TempVoiceOverviewPage: React.FC = () => {
             setConfig(null);
 
             try {
-                const response = await tempVoiceApi.getConfig(guildId);
+                const [response, chRes, catRes] = await Promise.all([
+                    tempVoiceApi.getConfig(guildId),
+                    serversApi.getChannels(guildId),
+                    serversApi.getCategories(guildId),
+                ]);
 
                 if (!active) return;
 
                 setConfig(response ?? null);
+                setChannels(Array.isArray(chRes?.channels) ? chRes.channels : []);
+                setCategories(Array.isArray(catRes?.categories) ? catRes.categories : []);
             } catch (err: unknown) {
                 if (!active) return;
 
@@ -171,6 +180,15 @@ const TempVoiceOverviewPage: React.FC = () => {
                 : 'Öffentlich';
 
     const settingsUrl = `/servers/${guildId}/modules/tempvoice/manage`;
+
+    // Ableitung: Hub‑Kanal & Kategorie‑Name, sowie Voice‑Kanäle innerhalb der Kategorie (type === 2)
+    const hubChannel = channels.find(c => c.id === config?.hub_channel_id);
+    const category = categories.find(c => c.id === config?.category_id);
+    const categoryVoiceChannels = channels
+        .filter(c => c.type === 2 && c.parent_id === config?.category_id)
+        .sort((a, b) => a.position - b.position);
+    const topVoice = categoryVoiceChannels.slice(0, 6);
+    const moreCount = Math.max(0, categoryVoiceChannels.length - topVoice.length);
 
     return (
         <div className="space-y-4 pb-8">
@@ -321,6 +339,68 @@ const TempVoiceOverviewPage: React.FC = () => {
                                         link={settingsUrl}
                                         linkLabel="Ansehen"
                                     />
+                                </div>
+                            </ModuleSettingsCard>
+
+                            {/* Kanäle & Struktur */}
+                            <ModuleSettingsCard
+                                size="md"
+                                header={
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-astra-cyan/20 bg-astra-cyan/10 text-astra-cyan">
+                                            <Mic className="h-4 w-4" />
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-[#dbe3ff]">
+                                                Kanäle
+                                            </h3>
+                                            <p className="text-xs text-[#8b8fad]">
+                                                Hub & Kategorie‑Kanäle
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            >
+                                <div className="space-y-3">
+                                    <div className="flex items-center gap-2.5 rounded-lg border border-[#2d3246] bg-[#0f1220]/70 px-3 py-2.5">
+                                        <Mic className="h-4 w-4 text-[#7de3ff] shrink-0" />
+                                        <div className="min-w-0">
+                                            <p className="text-xs text-[#8a90ad]">Join‑Hub</p>
+                                            <p className="truncate text-sm text-[#c1c7de]">{hubChannel?.name || config?.hub_channel_id || '–'}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center gap-2.5 rounded-lg border border-[#2d3246] bg-[#0f1220]/70 px-3 py-2.5">
+                                        <Info className="h-4 w-4 text-[#7de3ff] shrink-0" />
+                                        <div className="min-w-0">
+                                            <p className="text-xs text-[#8a90ad]">Kategorie</p>
+                                            <p className="truncate text-sm text-[#c1c7de]">{category?.name || config?.category_id || '–'}</p>
+                                        </div>
+                                    </div>
+
+                                    {enabled && (
+                                        <div className="rounded-xl border border-[#2d3246] bg-[#0f1220]/70 p-3">
+                                            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#8b8fad]">
+                                                Voice‑Kanäle in Kategorie
+                                            </p>
+                                            {topVoice.length === 0 ? (
+                                                <p className="text-xs text-[#8b8fad]">Keine Voice‑Kanäle in der konfigurierten Kategorie gefunden.</p>
+                                            ) : (
+                                                <ul className="space-y-1.5">
+                                                    {topVoice.map(vc => (
+                                                        <li key={vc.id} className="flex items-center gap-2 text-sm text-[#c1c7de]">
+                                                            <span className="inline-block h-1.5 w-1.5 rounded-full bg-astra-cyan" />
+                                                            <span className="truncate">{vc.name}</span>
+                                                        </li>
+                                                    ))}
+                                                    {moreCount > 0 && (
+                                                        <li className="text-xs text-[#8b8fad]">… und {moreCount} weitere</li>
+                                                    )}
+                                                </ul>
+                                            )}
+                                        </div>
+                                    )}
                                 </div>
                             </ModuleSettingsCard>
 
