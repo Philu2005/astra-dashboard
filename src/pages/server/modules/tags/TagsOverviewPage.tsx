@@ -174,8 +174,44 @@ const TagsOverviewPage: React.FC = () => {
                     </div>
 
                     {/* Main content */}
-                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-                        <div className="min-w-0">
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
+                        <div className="space-y-4 min-w-0">
+                            {/* Status Section (align with Automod/Levels/Roles) */}
+                            <SettingsCard
+                                header={
+                                    <div className="flex items-center gap-2">
+                                        <Activity className="h-5 w-5 text-astra-accent" />
+                                        <span className="font-medium text-[#dbe3ff]">Tag-Status</span>
+                                    </div>
+                                }
+                            >
+                                <div className="space-y-4">
+                                    <StatusItem
+                                        title="Gespeicherte Tags"
+                                        description={
+                                            total > 0
+                                                ? `${total} gespeicherte Tag(s) verfügbar.`
+                                                : 'Noch keine Tags angelegt.'
+                                        }
+                                        status={total > 0 ? 'ok' : 'neutral'}
+                                        link={manageUrl}
+                                        linkText="Tags verwalten"
+                                    />
+
+                                    <StatusItem
+                                        title="Tag-Verwaltung"
+                                        description={
+                                            total > 0
+                                                ? 'Bearbeite bestehende Tags oder füge neue hinzu.'
+                                                : 'Lege deinen ersten Tag an, um Antworten zu speichern.'
+                                        }
+                                        status={total > 0 ? 'ok' : 'warn'}
+                                        link={manageUrl}
+                                        linkText={total > 0 ? 'Zur Verwaltung' : 'Ersten Tag erstellen'}
+                                    />
+                                </div>
+                            </SettingsCard>
+
                             <SettingsCard
                                 header={
                                     <div className="flex items-center justify-between gap-3">
@@ -283,6 +319,16 @@ const TagsOverviewPage: React.FC = () => {
                                     </div>
                                 )}
                             </SettingsCard>
+
+                            {/* Navigation Grid */}
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <NavTile
+                                    to={manageUrl}
+                                    title="Tags verwalten"
+                                    description="Erstelle, bearbeite und lösche gespeicherte Tags."
+                                    icon={<Settings className="h-6 w-6" />}
+                                />
+                            </div>
                         </div>
 
                         {/* Management sidebar */}
@@ -360,3 +406,64 @@ const TagsOverviewPage: React.FC = () => {
 };
 
 export default TagsOverviewPage;
+
+/* ── Components (aligned with reference pages) ─────────────────── */
+
+interface StatusItemProps {
+    title: string;
+    description: string;
+    status: 'ok' | 'warn' | 'neutral';
+    link: string;
+    linkText: string;
+}
+
+const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, link, linkText }) => (
+    <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
+        <div className="flex items-center gap-3">
+            <div
+                className={cn(
+                    'h-3 w-3 rounded-full shrink-0',
+                    status === 'ok'
+                        ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+                        : status === 'warn'
+                            ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
+                            : 'bg-[#3a3d5a] shadow-transparent',
+                )}
+            />
+            <div>
+                <p className="text-[0.85rem] font-medium text-white">{title}</p>
+                <p className="text-[0.85rem] text-[#8b8fad]">{description}</p>
+            </div>
+        </div>
+        <Link
+            to={link}
+            className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80"
+        >
+            {linkText} <ArrowRight className="h-4 w-4" />
+        </Link>
+    </div>
+);
+
+interface NavTileProps {
+    to: string;
+    title: string;
+    description: string;
+    icon: React.ReactNode;
+}
+
+const NavTile: React.FC<NavTileProps> = ({ to, title, description, icon }) => (
+    <Link
+        to={to}
+        className="group flex items-start gap-4 rounded-2xl border border-[#2a2d4a] bg-[#13152a]/60 p-5 transition-all hover:border-astra-purple/40 hover:bg-astra-purple/5"
+    >
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#2a2f45] bg-[#1a1f33] text-[#8b8fad] transition-colors group-hover:border-astra-purple/30 group-hover:bg-astra-purple/20 group-hover:text-astra-purple">
+            {icon}
+        </div>
+        <div>
+            <h4 className="text-[1.05rem] font-bold text-[#dbe3ff] transition-colors group-hover:text-white">{title}</h4>
+            <p className="mt-1 text-[0.85rem] leading-relaxed text-[#8b8fad] transition-colors group-hover:text-[#a0a8cc]">
+                {description}
+            </p>
+        </div>
+    </Link>
+);
