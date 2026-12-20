@@ -4,8 +4,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { welcomeApi } from '@/services/welcome-api';
 import { cn } from '@/lib/utils';
-import { DoorOpen, DoorClosed, Settings, MessageSquare, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
-import { ModuleStatusBadge } from '@/components/module-ui/ModuleStatusBadge';
+import { DoorOpen, DoorClosed, Settings, MessageSquare, ArrowRight } from 'lucide-react';
 
 type WLConfig = { channel_id?: string | null; message?: string | null; mode?: string | null };
 
