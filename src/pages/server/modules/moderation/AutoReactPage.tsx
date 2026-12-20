@@ -174,7 +174,7 @@ const AutoReactPage: React.FC = () => {
                     <p className="text-[11px] leading-4 text-[#858baa]">Automatische Reaktionen pro Kanal.</p>
                   </div>
                 </div>
-                <StyledButton variant="primary" size="xs" onClick={() => { setAddChannelId(''); setAddEmoji(''); setAddOpen(true); }}>
+                <StyledButton variant="primary" size="sm" onClick={() => { setAddChannelId(''); setAddEmoji(''); setAddOpen(true); }}>
                   <Plus className="h-3.5 w-3.5" />
                 </StyledButton>
               </div>
