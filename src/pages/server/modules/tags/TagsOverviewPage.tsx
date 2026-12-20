@@ -13,11 +13,7 @@ import {
 } from 'lucide-react';
 
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
-import { ModuleSettingsCard } from '@/components/module-ui/ModuleSettingsCard';
-import {
-    ModuleErrorState,
-    ModuleLoadingState,
-} from '@/components/module-ui/states';
+import SettingsCard from '@/components/settings/SettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { tagsApi, type Tag as TagType } from '@/services/tags-api';
 import { cn } from '@/lib/utils';
@@ -25,55 +21,38 @@ import { cn } from '@/lib/utils';
 interface StatCardProps {
     label: string;
     value: string | number;
-    description: string;
     icon: React.ReactNode;
-    accent?: 'purple' | 'cyan' | 'green';
+    trend: 'active' | 'warning' | 'neutral';
 }
 
-const StatCard: React.FC<StatCardProps> = ({
-                                               label,
-                                               value,
-                                               description,
-                                               icon,
-                                               accent = 'purple',
-                                           }) => {
-    const accentClasses = {
-        purple:
-            'border-[#4b46c8]/25 bg-[#4b46c8]/15 text-[#b8b4ff]',
-        cyan:
-            'border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] text-[#8de7fa]',
-        green:
-            'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-400',
-    };
-
-    return (
-        <div className="group relative min-w-0 overflow-hidden rounded-2xl border border-[#292e49] bg-[#111428]/90 p-4 shadow-sm transition-all duration-200 hover:border-[#4b46c8]/45 hover:bg-[#141832] sm:p-5">
-            <div className="pointer-events-none absolute -right-10 -top-12 h-28 w-28 rounded-full bg-[#4b46c8]/10 blur-3xl" />
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                    <p className="text-[0.75rem] font-semibold uppercase tracking-wider text-[#858baa]">
-                        {label}
-                    </p>
-                    <p className="mt-2 truncate text-xl font-bold leading-tight text-white sm:text-2xl">
-                        {value}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#858baa]">
-                        {description}
-                    </p>
-                </div>
-
-                <div
-                    className={cn(
-                        'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border',
-                        accentClasses[accent],
-                    )}
-                >
-                    {icon}
-                </div>
+const StatCard: React.FC<StatCardProps> = ({ label, value, icon, trend }) => (
+    <div className="relative overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-5 shadow-sm transition-all hover:border-[#3a4060]">
+        <div className="flex items-start justify-between">
+            <div
+                className={cn(
+                    'flex h-8 w-8 items-center justify-center rounded-xl border',
+                    trend === 'active'
+                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                        : trend === 'warning'
+                            ? 'bg-amber-500/10 border-amber-500/20 text-amber-400'
+                            : 'bg-[#1a1f33] border-[#2a2f45] text-[#8b8fad]',
+                )}
+            >
+                {icon}
             </div>
         </div>
-    );
-};
+        <div className="mt-4">
+            <p className="text-lg font-semibold leading-tight text-white">{value}</p>
+            <p className="mt-1 text-[0.75rem] font-medium uppercase tracking-wider text-[#8b8fad]">{label}</p>
+        </div>
+        <div
+            className={cn(
+                'absolute -bottom-2 -right-2 h-12 w-12 rounded-full blur-2xl opacity-20',
+                trend === 'active' ? 'bg-emerald-500' : trend === 'warning' ? 'bg-amber-500' : 'bg-astra-purple',
+            )}
+        />
+    </div>
+);
 
 const TagsOverviewPage: React.FC = () => {
     const { guildId } = useParams<{ guildId: string }>();
@@ -151,20 +130,23 @@ const TagsOverviewPage: React.FC = () => {
             />
 
             {loading ? (
-                <ModuleLoadingState lines={5} />
+                <div className="flex h-64 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
+                    <div className="flex flex-col items-center gap-3">
+                        <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
+                        <span className="text-[0.82rem] text-[#8b8fad]">Übersicht wird geladen...</span>
+                    </div>
+                </div>
             ) : error ? (
-                <ModuleErrorState
-                    message={error}
-                    retry={
-                        <StyledButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => window.location.reload()}
-                        >
+                <SettingsCard>
+                    <div className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-[0.85rem] text-red-200">
+                        {error}
+                    </div>
+                    <div className="mt-3 flex justify-end">
+                        <StyledButton variant="secondary" size="sm" onClick={() => window.location.reload()}>
                             Erneut versuchen
                         </StyledButton>
-                    }
-                />
+                    </div>
+                </SettingsCard>
             ) : (
                 <div className="space-y-4">
                     {/* Statistics */}
@@ -172,37 +154,33 @@ const TagsOverviewPage: React.FC = () => {
                         <StatCard
                             label="Tags insgesamt"
                             value={total}
-                            description="Gespeicherte Tags auf diesem Server."
                             icon={<Tags className="h-5 w-5" />}
-                            accent="purple"
+                            trend={total > 0 ? 'active' : 'neutral'}
                         />
 
                         <StatCard
-                            label="Tag-Vorschau"
+                            label="Vorschau"
                             value={`${Math.min(total, 5)} / ${total}`}
-                            description="Angezeigte Einträge in der Übersicht."
                             icon={<FileText className="h-5 w-5" />}
-                            accent="cyan"
+                            trend={total > 0 ? 'active' : 'neutral'}
                         />
 
                         <StatCard
                             label="Verwaltung"
-                            value="Bereit"
-                            description="Tags erstellen und bearbeiten."
+                            value={total > 0 ? 'Aktiv' : 'Inaktiv'}
                             icon={<Activity className="h-5 w-5" />}
-                            accent="green"
+                            trend={total > 0 ? 'active' : 'warning'}
                         />
                     </div>
 
                     {/* Main content */}
                     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
                         <div className="min-w-0">
-                            <ModuleSettingsCard
-                                size="md"
+                            <SettingsCard
                                 header={
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="flex min-w-0 items-center gap-2.5">
-                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2a2f45] bg-[#1a1f33] text-[#8b8fad]">
                                                 <Tag className="h-4 w-4" />
                                             </div>
 
@@ -216,7 +194,7 @@ const TagsOverviewPage: React.FC = () => {
                                             </div>
                                         </div>
 
-                                        <span className="shrink-0 rounded-lg border border-[#292e49] bg-[#0c1020] px-2.5 py-1 text-xs font-medium text-[#aeb6d2]">
+                                        <span className="shrink-0 rounded-lg border border-[#2a2f45] bg-[#0f111d] px-2.5 py-1 text-xs font-medium text-[#aeb6d2]">
                       {total} Einträge
                     </span>
                                     </div>
@@ -224,8 +202,8 @@ const TagsOverviewPage: React.FC = () => {
                             >
                                 {total === 0 ? (
                                     <div className="py-3">
-                                        <div className="rounded-xl border border-dashed border-[#34395b] bg-[#0c1020]/70 p-6 text-center">
-                                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#4b46c8]/20 bg-[#4b46c8]/15 text-[#b8b4ff]">
+                                        <div className="rounded-xl border border-dashed border-[#2a2f45] bg-[#0f111d] p-6 text-center">
+                                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#1a1f33] text-[#8b8fad]">
                                                 <Tag className="h-6 w-6" />
                                             </div>
 
@@ -233,7 +211,7 @@ const TagsOverviewPage: React.FC = () => {
                                                 Noch keine Tags vorhanden
                                             </h3>
 
-                                            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[#858baa]">
+                                            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[#8b8fad]">
                                                 Erstelle deinen ersten Tag, um wiederverwendbare
                                                 Textantworten für deinen Server einzurichten.
                                             </p>
@@ -253,13 +231,13 @@ const TagsOverviewPage: React.FC = () => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="divide-y divide-[#292e49]">
+                                    <div className="divide-y divide-[#22263a]">
                                         {preview.map((item, index) => (
                                             <div
                                                 key={item.name}
                                                 className="group flex items-start gap-3 py-3.5 first:pt-1 last:pb-1"
                                             >
-                                                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/20 bg-[#4b46c8]/15 text-[#b8b4ff] transition-colors group-hover:border-[#4b46c8]/40 group-hover:bg-[#4b46c8]/15">
+                                                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2a2f45] bg-[#1a1f33] text-[#8b8fad] transition-colors group-hover:border-astra-purple/30 group-hover:bg-astra-purple/20 group-hover:text-astra-purple">
                                                     <FileText className="h-4 w-4" />
                                                 </div>
 
@@ -270,13 +248,13 @@ const TagsOverviewPage: React.FC = () => {
                                                         </p>
 
                                                         {index === 0 && (
-                                                            <span className="rounded-md border border-[#7de3ff]/15 bg-[#7de3ff]/[0.05] px-1.5 py-0.5 text-[0.65rem] font-medium text-[#8de7fa]">
+                                                            <span className="rounded-md border border-[#2a2f45] bg-[#0f111d] px-1.5 py-0.5 text-[0.65rem] font-medium text-[#aeb6d2]">
                                 Vorschau
                               </span>
                                                         )}
                                                     </div>
 
-                                                    <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[#858baa]">
+                                                    <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[#8b8fad]">
                                                         {item.content}
                                                     </p>
                                                 </div>
@@ -284,7 +262,7 @@ const TagsOverviewPage: React.FC = () => {
                                                 <Link
                                                     to={manageUrl}
                                                     aria-label={`Tag ${item.name} verwalten`}
-                                                    className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-[#7e86a5] transition-colors hover:border-[#4b46c8]/25 hover:bg-[#4b46c8]/10 hover:text-[#7de3ff]"
+                                                    className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-[#7e86a5] transition-colors hover:border-astra-purple/30 hover:bg-astra-purple/10 hover:text-astra-purple"
                                                 >
                                                     <ArrowRight className="h-4 w-4" />
                                                 </Link>
@@ -294,26 +272,25 @@ const TagsOverviewPage: React.FC = () => {
                                 )}
 
                                 {total > 5 && (
-                                    <div className="mt-3 border-t border-[#292e49] pt-3">
+                                    <div className="mt-3 border-t border-[#22263a] pt-3">
                                         <Link
                                             to={manageUrl}
-                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7de3ff] transition-colors hover:text-white"
+                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-astra-purple transition-colors hover:text-white"
                                         >
                                             Alle {total} Tags anzeigen
                                             <ArrowRight className="h-3.5 w-3.5" />
                                         </Link>
                                     </div>
                                 )}
-                            </ModuleSettingsCard>
+                            </SettingsCard>
                         </div>
 
                         {/* Management sidebar */}
                         <div className="space-y-4">
-                            <ModuleSettingsCard
-                                size="md"
+                            <SettingsCard
                                 header={
                                     <div className="flex items-center gap-2.5">
-                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#4b46c8]/20 bg-[#4b46c8]/15 text-[#b8b4ff]">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2a2f45] bg-[#1a1f33] text-[#8b8fad]">
                                             <Settings className="h-4 w-4" />
                                         </div>
 
@@ -328,14 +305,14 @@ const TagsOverviewPage: React.FC = () => {
                                     </div>
                                 }
                             >
-                                <p className="text-xs leading-relaxed text-[#969dbb]">
+                                <p className="text-xs leading-relaxed text-[#8b8fad]">
                                     Verwalte deine vorhandenen Tags oder erstelle neue
                                     benutzerdefinierte Textantworten für deinen Server.
                                 </p>
 
                                 <div className="mt-4 space-y-2.5">
-                                    <div className="flex items-center justify-between rounded-lg border border-[#292e49] bg-[#0c1020]/70 px-3 py-2.5">
-                    <span className="text-xs text-[#969dbb]">
+                                    <div className="flex items-center justify-between rounded-lg border border-[#2a2f45] bg-[#0f111d] px-3 py-2.5">
+                    <span className="text-xs text-[#8b8fad]">
                       Gespeicherte Tags
                     </span>
                                         <span className="text-sm font-semibold text-white">
@@ -355,11 +332,11 @@ const TagsOverviewPage: React.FC = () => {
                                         Tags verwalten
                                     </StyledButton>
                                 </div>
-                            </ModuleSettingsCard>
+                            </SettingsCard>
 
-                            <ModuleSettingsCard size="md">
+                            <SettingsCard>
                                 <div className="flex items-center gap-2.5">
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#2a2f45] bg-[#1a1f33] text-[#8b8fad]">
                                         <ListChecks className="h-4 w-4" />
                                     </div>
 
@@ -368,12 +345,12 @@ const TagsOverviewPage: React.FC = () => {
                                     </h3>
                                 </div>
 
-                                <p className="mt-3 text-xs leading-relaxed text-[#858baa]">
+                                <p className="mt-3 text-xs leading-relaxed text-[#8b8fad]">
                                     Tags ermöglichen es dir, häufig benötigte Antworten
                                     zentral zu speichern und jederzeit über den jeweiligen
                                     Tag-Namen abzurufen.
                                 </p>
-                            </ModuleSettingsCard>
+                            </SettingsCard>
                         </div>
                     </div>
                 </div>

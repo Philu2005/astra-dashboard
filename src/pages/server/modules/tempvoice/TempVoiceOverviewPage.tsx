@@ -221,24 +221,16 @@ backLabel="Modulübersicht"
     />
 
     {loading ? (
-            <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border border-[#2d3246] bg-[#141728]">
-                <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
-                <span className="text-xs text-[#8b8fad]">
-                        Aktuelle Konfiguration wird geladen ...
-                    </span>
+            <div className="flex h-64 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
+                    <span className="text-[0.82rem] text-[#8b8fad]">Übersicht wird geladen...</span>
+                </div>
             </div>
         ) : error ? (
             <ModuleSettingsCard size="md">
-                <div className="flex items-start gap-3 rounded-xl border border-rose-500/25 bg-rose-500/[0.07] p-4">
-                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
-                    <div>
-                        <p className="text-sm font-semibold text-rose-300">
-                            Konfiguration konnte nicht geladen werden
-                        </p>
-                        <p className="mt-1 text-xs leading-relaxed text-rose-200/80">
-                            {error}
-                        </p>
-                    </div>
+                <div className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-[0.85rem] text-red-200">
+                    {error}
                 </div>
             </ModuleSettingsCard>
         ) : (

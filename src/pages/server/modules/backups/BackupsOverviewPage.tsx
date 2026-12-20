@@ -112,14 +112,12 @@ const BackupsOverviewPage: React.FC = () => {
                     backLabel="Modulübersicht"
                 />
 
-                <SettingsCard>
-                    <div className="flex min-h-52 flex-col items-center justify-center gap-3">
-                        <RefreshCw className="h-7 w-7 animate-spin text-astra-cyan" />
-                        <p className="text-sm text-[#8b8fad]">
-                            Backup-Übersicht wird geladen …
-                        </p>
+                <div className="flex h-64 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
+                    <div className="flex flex-col items-center gap-3">
+                        <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
+                        <span className="text-[0.82rem] text-[#8b8fad]">Übersicht wird geladen...</span>
                     </div>
-                </SettingsCard>
+                </div>
             </div>
         );
     }
@@ -135,18 +133,10 @@ const BackupsOverviewPage: React.FC = () => {
 
             {error ? (
                 <SettingsCard>
-                    <div className="flex flex-col items-center gap-3 py-8 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/20 bg-rose-500/10 text-rose-400">
-                            <AlertTriangle className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="font-semibold text-[#dbe3ff]">
-                                Backups konnten nicht geladen werden
-                            </p>
-                            <p className="mt-1 max-w-lg text-sm text-[#8b8fad]">
-                                {error}
-                            </p>
-                        </div>
+                    <div className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-[0.85rem] text-red-200">
+                        {error}
+                    </div>
+                    <div className="mt-3 flex justify-end">
                         <StyledButton
                             size="sm"
                             variant="secondary"
@@ -458,16 +448,16 @@ const NavigationTile: React.FC<{
 }> = ({ to, title, description, icon }) => (
     <Link
         to={to}
-        className="group flex items-start gap-3 rounded-xl border border-[#2d3246] bg-[#0f1220]/60 p-3.5 transition-all hover:border-astra-purple/40 hover:bg-astra-purple/[0.06]"
+        className="group flex items-start gap-4 rounded-2xl border border-[#2a2d4a] bg-[#13152a]/60 p-5 transition-all hover:border-astra-purple/40 hover:bg-astra-purple/5"
     >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#303650] bg-[#171b2d] text-[#9299b8] transition-colors group-hover:border-astra-purple/30 group-hover:bg-astra-purple/10 group-hover:text-astra-purple">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#2a2f45] bg-[#1a1f33] text-[#8b8fad] transition-colors group-hover:border-astra-purple/30 group-hover:bg-astra-purple/20 group-hover:text-astra-purple">
             {icon}
         </div>
         <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-[#dbe3ff] transition-colors group-hover:text-white">
+            <p className="text-[1.05rem] font-bold text-[#dbe3ff] transition-colors group-hover:text-white">
                 {title}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#858ba8]">
+            <p className="mt-1 text-[0.85rem] leading-relaxed text-[#8b8fad] transition-colors group-hover:text-[#a0a8cc]">
                 {description}
             </p>
         </div>

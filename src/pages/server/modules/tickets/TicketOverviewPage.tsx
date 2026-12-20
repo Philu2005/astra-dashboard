@@ -132,10 +132,14 @@ const TicketOverviewPage: React.FC = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
                     <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "h-3 w-3 rounded-full shadow-[0_0_8px] shrink-0",
-                        tickets.length > 0 ? "bg-emerald-400 shadow-emerald-400/50" : "bg-[#3a3d5a] shadow-transparent"
-                      )} />
+                      <div
+                        className={cn(
+                          "h-3 w-3 rounded-full shrink-0",
+                          tickets.length > 0
+                            ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]"
+                            : "bg-[#3a3d5a] shadow-transparent",
+                        )}
+                      />
                       <div>
                         <p className="text-[0.85rem] font-medium text-white">Ticket-Aufkommen</p>
                         <p className="text-[0.85rem] text-[#8b8fad]">
@@ -150,10 +154,14 @@ const TicketOverviewPage: React.FC = () => {
 
                   <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
                     <div className="flex items-center gap-3">
-                      <div className={cn(
-                        "h-3 w-3 rounded-full shadow-[0_0_8px] shrink-0",
-                        activePanels.length > 0 ? "bg-emerald-400 shadow-emerald-400/50" : "bg-amber-400 shadow-amber-400/50"
-                      )} />
+                      <div
+                        className={cn(
+                          "h-3 w-3 rounded-full shrink-0",
+                          activePanels.length > 0
+                            ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]"
+                            : "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]",
+                        )}
+                      />
                       <div>
                         <p className="text-[0.85rem] font-medium text-white">Panel-Verfügbarkeit</p>
                         <p className="text-[0.85rem] text-[#8b8fad]">

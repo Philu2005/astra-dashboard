@@ -241,10 +241,12 @@ const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, lin
   <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
     <div className="flex items-center gap-3">
       <div className={cn(
-        "h-3 w-3 rounded-full shadow-[0_0_8px] shrink-0",
-        status === 'ok' ? "bg-emerald-400 shadow-emerald-400/50" : 
-        status === 'warn' ? "bg-amber-400 shadow-amber-400/50" :
-        "bg-[#3a3d5a] shadow-transparent"
+        "h-3 w-3 rounded-full shrink-0",
+        status === 'ok'
+          ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]"
+          : status === 'warn'
+            ? "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]"
+            : "bg-[#3a3d5a] shadow-transparent"
       )} />
       <div>
         <p className="text-[0.85rem] font-medium text-white">{title}</p>

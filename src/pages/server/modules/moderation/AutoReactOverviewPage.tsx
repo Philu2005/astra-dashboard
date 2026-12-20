@@ -126,11 +126,14 @@ type StatusRowProps = { ok: boolean; title: string; okText: string; warnText: st
 const StatusRow: React.FC<StatusRowProps> = ({ ok, title, okText, warnText, to, linkText }) => (
   <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
     <div className="flex items-center gap-3">
-      {ok ? (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><CheckCircle2 className="h-4 w-4" /></div>
-      ) : (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20"><AlertTriangle className="h-4 w-4" /></div>
-      )}
+      <div
+        className={cn(
+          'h-3 w-3 rounded-full shrink-0',
+          ok
+            ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+            : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]',
+        )}
+      />
       <div>
         <p className="text-[0.85rem] font-medium text-white">{title}</p>
         <p className="text-[0.85rem] text-[#8b8fad]">{ok ? okText : warnText}</p>

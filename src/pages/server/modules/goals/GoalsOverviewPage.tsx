@@ -55,7 +55,7 @@ const GoalsOverviewPage: React.FC = () => {
       />
 
       {loading ? (
-        <div className="flex h-56 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
+        <div className="flex h-64 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
           <div className="flex flex-col items-center gap-3">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
             <span className="text-[#8b8fad] text-[0.82rem]">Übersicht wird geladen...</span>
@@ -73,7 +73,7 @@ const GoalsOverviewPage: React.FC = () => {
             <StatCard label="Abgeschlossen" value={finished} icon={<Trophy className="h-5 w-5" />} trend={finished > 0 ? 'active' : 'neutral'} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
             <div className="space-y-4 min-w-0">
               <SettingsCard header={<div className="flex items-center gap-2"><Target className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Aktive Ziele</span></div>}>
                 {activeCount === 0 ? (
@@ -82,8 +82,7 @@ const GoalsOverviewPage: React.FC = () => {
                   <ul className="divide-y divide-[#22263a]">
                     {goals.filter(g => g.active).slice(0, 5).map((g) => (
                       <li key={g.id} className="py-3 flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="mt-1 h-2 w-2 rounded-full bg-emerald-400" />
+                        <div className="min-w-0">
                           <p className="text-[0.9rem] text-white font-medium truncate">Ziel #{g.id}</p>
                         </div>
                         <span className="text-[0.8rem] text-[#8b8fad]">{g.ends_at ? new Date(g.ends_at).toLocaleDateString() : 'ohne Ende'}</span>
@@ -124,11 +123,14 @@ type StatusRowProps = { ok: boolean; title: string; okText: string; warnText: st
 const StatusRow: React.FC<StatusRowProps> = ({ ok, title, okText, warnText, to, linkText }) => (
   <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
     <div className="flex items-center gap-3">
-      {ok ? (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><CheckCircle2 className="h-4 w-4" /></div>
-      ) : (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20"><AlertTriangle className="h-4 w-4" /></div>
-      )}
+      <div
+        className={cn(
+          'h-3 w-3 rounded-full shrink-0',
+          ok
+            ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+            : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]',
+        )}
+      />
       <div>
         <p className="text-[0.85rem] font-medium text-white">{title}</p>
         <p className="text-[0.85rem] text-[#8b8fad]">{ok ? okText : warnText}</p>

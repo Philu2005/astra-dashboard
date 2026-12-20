@@ -52,14 +52,10 @@ const WLOverviewPage: React.FC = () => {
         backLabel="Modulübersicht"
       />
 
-      {/* Klarer Zustandsindikator */}
-      <div className="-mt-2 flex flex-wrap gap-2">
-        <ModuleStatusBadge state={wEnabled ? 'enabled' : 'unconfigured'} labels={{ enabled: 'Welcome: Aktiv', unconfigured: 'Welcome: Nicht eingerichtet' }} />
-        <ModuleStatusBadge state={lEnabled ? 'enabled' : 'unconfigured'} labels={{ enabled: 'Leave: Aktiv', unconfigured: 'Leave: Nicht eingerichtet' }} />
-      </div>
+      {/* Zustandsindikator wird einheitlich in der Status-Karte dargestellt (siehe Referenzen) */}
 
       {loading ? (
-        <div className="flex h-56 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
+        <div className="flex h-64 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
           <div className="flex flex-col items-center gap-3">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
             <span className="text-[#8b8fad] text-[0.82rem]">Übersicht wird geladen...</span>
@@ -76,7 +72,7 @@ const WLOverviewPage: React.FC = () => {
             <StatCard label="Leave" value={lEnabled ? 'Aktiv' : 'Nicht eingerichtet'} icon={<DoorClosed className="h-5 w-5" />} trend={lEnabled ? 'active' : 'warning'} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
             <div className="space-y-4 min-w-0">
               <SettingsCard header={<div className="flex items-center gap-2"><MessageSquare className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
                 <div className="space-y-3">
@@ -110,11 +106,14 @@ type StatusRowProps = { ok: boolean; title: string; okText: string; warnText: st
 const StatusRow: React.FC<StatusRowProps> = ({ ok, title, okText, warnText, to, linkText }) => (
   <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
     <div className="flex items-center gap-3">
-      {ok ? (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><CheckCircle2 className="h-4 w-4" /></div>
-      ) : (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20"><AlertTriangle className="h-4 w-4" /></div>
-      )}
+      <div
+        className={cn(
+          'h-3 w-3 rounded-full shrink-0',
+          ok
+            ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+            : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]',
+        )}
+      />
       <div>
         <p className="text-[0.85rem] font-medium text-white">{title}</p>
         <p className="text-[0.85rem] text-[#8b8fad]">{ok ? okText : warnText}</p>

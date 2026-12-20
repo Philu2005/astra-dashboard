@@ -205,10 +205,10 @@ const LevelsOverviewPage: React.FC = () => {
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          'h-3 w-3 shrink-0 rounded-full shadow-[0_0_8px]',
+                          'h-3 w-3 shrink-0 rounded-full',
                           enabled
-                            ? 'bg-emerald-400 shadow-emerald-400/50'
-                            : 'bg-amber-400 shadow-amber-400/50',
+                            ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+                            : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]',
                         )}
                       />
                       <div>
@@ -232,9 +232,9 @@ const LevelsOverviewPage: React.FC = () => {
                     <div className="flex items-center gap-3">
                       <div
                         className={cn(
-                          'h-3 w-3 shrink-0 rounded-full shadow-[0_0_8px]',
+                          'h-3 w-3 shrink-0 rounded-full',
                           config.level_message
-                            ? 'bg-emerald-400 shadow-emerald-400/50'
+                            ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
                             : 'bg-[#3a3d5a] shadow-transparent',
                         )}
                       />
