@@ -1,29 +1,9 @@
-// Resolve API base URL with safe fallbacks:
-// - Prefer explicit VITE_API_BASE_URL when provided
-// - Otherwise use VITE_BACKEND_ORIGIN (local dev direct-to-backend)
-// - Finally fall back to '/api' which is expected to be reverse-proxied to FastAPI in production
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
-  (import.meta.env.VITE_BACKEND_ORIGIN as string | undefined) ||
-  '/api';
-
-const BACKEND_ORIGIN = (import.meta.env.VITE_BACKEND_ORIGIN as string | undefined) || '';
-
-// Auth endpoints (/auth/*) must remain on /auth in production (reverse-proxied)
-// and point to the backend origin in local development.
-const AUTH_BASE_URL = BACKEND_ORIGIN || '';
-
-function resolveBase(endpoint: string): string {
-  // Route auth calls explicitly to AUTH base
-  if (endpoint.startsWith('/auth/')) return AUTH_BASE_URL;
-  // Everything else goes to API base (e.g. /api/support/*)
-  return API_BASE_URL;
-}
 
 /**
- * Guard: endpoints passed to apiClient must NOT start with '/api/'
- * because API_BASE_URL already contains the '/api' prefix.
- * Auth endpoints ('/auth/...') are exempt as they use a different base.
+ * Guard: endpoints passed to apiClient must NOT start with '/api/' because
+ * API_BASE_URL already includes the '/api' prefix in both production ("/api")
+ * and local development (derived from VITE_BACKEND_ORIGIN + "/api").
+ * Auth endpoints ('/auth/...') are exempt as they use AUTH_BASE_URL.
  */
 function assertNoDoubleApiPrefix(endpoint: string): void {
   if (import.meta.env.DEV && endpoint.startsWith('/api/')) {

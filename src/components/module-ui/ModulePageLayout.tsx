@@ -58,7 +58,7 @@ export const ModulePageLayout: React.FC<ModulePageLayoutProps> = ({
 
   return (
     <div className={cn('w-full px-4 sm:px-6 lg:px-8', className)} {...rest}>
-      <div className={cn('mx-auto', maxW)}>
+      <div className={cn(maxW)}>
         <div
           className={cn(
             twoColumns

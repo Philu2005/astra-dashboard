@@ -32,10 +32,15 @@ import WarningsPage from '@/pages/server/modules/moderation/WarningsPage';
 import ModlogPage from '@/pages/server/modules/moderation/ModlogPage';
 import AutomodOverviewPage from '@/pages/server/modules/moderation/AutomodOverviewPage';
 import AutoReactPage from '@/pages/server/modules/moderation/AutoReactPage';
+import AutoReactOverviewPage from '@/pages/server/modules/moderation/AutoReactOverviewPage';
 import TempVoicePage from '@/pages/server/modules/TempVoicePage';
+import TempVoiceOverviewPage from '@/pages/server/modules/tempvoice/TempVoiceOverviewPage';
 import CountingPage from '@/pages/server/modules/CountingPage';
+import CountingOverviewPage from '@/pages/server/modules/counting/CountingOverviewPage';
 import TagsPage from '@/pages/server/modules/TagsPage';
+import TagsOverviewPage from '@/pages/server/modules/tags/TagsOverviewPage';
 import BirthdayPage from '@/pages/server/modules/BirthdayPage';
+import BirthdayOverviewPage from '@/pages/server/modules/birthday/BirthdayOverviewPage';
 import GoalsPage from '@/pages/server/modules/GoalsPage';
 import WelcomeLeavePage from '@/pages/server/modules/WelcomeLeavePage';
 import GiveawaysPage from '@/pages/server/modules/GiveawaysPage';
@@ -327,6 +332,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <AutomodOverviewPage /> },
+              { path: 'autoreact-overview', element: <AutoReactOverviewPage /> },
               { path: 'automod', element: <AutomodPage /> },
               { path: 'autoreact', element: <AutoReactPage /> },
               { path: 'warnings', element: <WarningsPage /> },
@@ -365,15 +371,78 @@ const router = createBrowserRouter([
               { path: 'reactionroles', element: <RolesTabWrapper tab="reactionroles" /> },
             ],
           },
-          { path: 'modules/tempvoice', element: <TempVoicePage /> },
-          { path: 'modules/counting', element: <CountingPage /> },
-          { path: 'modules/tags', element: <TagsPage /> },
-          { path: 'modules/birthday', element: <BirthdayPage /> },
-          { path: 'modules/goals', element: <GoalsPage /> },
-          { path: 'modules/welcome', element: <WelcomeLeavePage /> },
-          { path: 'modules/giveaways', element: <GiveawaysPage /> },
-          { path: 'modules/backups', element: <BackupsPage /> },
-          { path: 'modules/notifier', element: <NotifierPage /> },
+          {
+            path: 'modules/tempvoice',
+            element: <ModuleLayout moduleKey="tempvoice" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <TempVoiceOverviewPage /> },
+            ],
+          },
+          {
+            path: 'modules/counting',
+            element: <ModuleLayout moduleKey="counting" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <CountingOverviewPage /> },
+            ],
+          },
+          {
+            path: 'modules/tags',
+            element: <ModuleLayout moduleKey="tags" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <TagsOverviewPage /> },
+            ],
+          },
+          {
+            path: 'modules/birthday',
+            element: <ModuleLayout moduleKey="birthday" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <BirthdayOverviewPage /> },
+            ],
+          },
+          {
+            path: 'modules/goals',
+            element: <ModuleLayout moduleKey="goals" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <GoalsPage /> },
+            ],
+          },
+          {
+            path: 'modules/welcome',
+            element: <ModuleLayout moduleKey="welcome" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <WelcomeLeavePage /> },
+            ],
+          },
+          {
+            path: 'modules/giveaways',
+            element: <ModuleLayout moduleKey="giveaways" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <GiveawaysPage /> },
+            ],
+          },
+          {
+            path: 'modules/backups',
+            element: <ModuleLayout moduleKey="backups" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <BackupsPage /> },
+            ],
+          },
+          {
+            path: 'modules/notifier',
+            element: <ModuleLayout moduleKey="notifier" />,
+            children: [
+              { index: true, element: <Navigate to="overview" replace /> },
+              { path: 'overview', element: <NotifierPage /> },
+            ],
+          },
           { path: 'logs', element: <ServerLogs /> },
           { path: 'stats', element: <ServerStats /> },
         ],

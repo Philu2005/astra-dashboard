@@ -177,6 +177,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Verwaltung',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/tempvoice`,
     icon: Mic,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'counting',
@@ -186,6 +189,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Community',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/counting`,
     icon: Hash,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'tags',
@@ -195,6 +201,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Verwaltung',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/tags`,
     icon: Tag,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'birthday',
@@ -204,6 +213,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Community',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/birthday`,
     icon: Cake,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'goals',
@@ -213,6 +225,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Community',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/goals`,
     icon: Target,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'personalization',
@@ -231,6 +246,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Community',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/welcome`,
     icon: DoorOpen,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'giveaways',
@@ -240,6 +258,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Community',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/giveaways`,
     icon: Gift,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'backups',
@@ -249,6 +270,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Verwaltung',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/backups`,
     icon: Archive,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
   {
     key: 'notifier',
@@ -258,6 +282,9 @@ export const modulesRegistry: ModuleMeta[] = [
     category: 'Community',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/notifier`,
     icon: Bell,
+    subpages: [
+      { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+    ],
   },
 ];
 

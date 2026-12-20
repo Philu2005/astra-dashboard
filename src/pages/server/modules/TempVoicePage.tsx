@@ -5,8 +5,7 @@ import { tempVoiceApi, type TempVoiceConfig, type TempVoiceUpdatePayload } from 
 import { serversApi, type GuildRole, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import DiscordSelect from '@/components/ui/DiscordSelect';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
@@ -140,10 +139,12 @@ const TempVoicePage: React.FC = () => {
   const categoryName = categories.find(c => c.id === config.category_id)?.name;
 
   return (
-    <ModulePageLayout width="medium">
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="Temporary Voice"
         description="Konfiguriere automatisch erstellte temporäre Sprachkanäle über einen Join-Hub."
+        backTo={`/servers/${guildId}/modules/tempvoice`}
+        backLabel="Übersicht"
       />
 
       {feedback && (
@@ -280,7 +281,7 @@ const TempVoicePage: React.FC = () => {
         onConfirm={handleDelete}
         onCancel={() => setDeleteOpen(false)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 
