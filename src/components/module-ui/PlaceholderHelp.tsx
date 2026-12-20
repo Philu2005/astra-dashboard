@@ -7,7 +7,13 @@ export type PlaceholderPreviewProps = {
   className?: string;
 };
 
-export const PlaceholderChips: React.FC = () => {
+export type PlaceholderChipsProps = {
+  // Wird aufgerufen, wenn ein Platzhalter angeklickt wird
+  onInsert?: (placeholder: string) => void;
+  className?: string;
+};
+
+export const PlaceholderChips: React.FC<PlaceholderChipsProps> = ({ onInsert, className }) => {
   const items: Array<{ ph: string; desc: string }> = [
     { ph: '{mention}', desc: '@Erwähnung' },
     { ph: '{user_id}', desc: '@Benutzer-ID' },
@@ -15,17 +21,19 @@ export const PlaceholderChips: React.FC = () => {
     { ph: '{name}', desc: '@Name' },
   ];
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={`flex flex-wrap gap-2 ${className || ''}`}>
       {items.map(({ ph, desc }) => (
-        <span
+        <button
           key={ph}
-          className="inline-flex items-center gap-1 rounded-full border border-[#2a2f45] bg-[#0f1220] px-2 py-1 text-[11px] text-[#aab0d0]"
+          type="button"
+          onClick={() => onInsert?.(ph)}
+          className="inline-flex items-center gap-1 rounded-full border border-[#2a2f45] bg-[#0f1220] px-2 py-1 text-[11px] text-[#aab0d0] hover:border-astra-purple/40 hover:bg-[#131735] focus:outline-none focus-visible:ring-2 focus-visible:ring-astra-purple/40 transition-colors"
           title={`${ph} → ${desc}`}
         >
           <code className="text-[#cbd3eb]">{ph}</code>
           <span className="text-[#737b9c]">→</span>
           <span className="text-[#cbd3eb]">{desc}</span>
-        </span>
+        </button>
       ))}
     </div>
   );

@@ -33,6 +33,7 @@ const BirthdayPage: React.FC = () => {
   // Editable fields
   const [channelId, setChannelId] = useState('');
   const [messageTemplate, setMessageTemplate] = useState('');
+  const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const [sendHour, setSendHour] = useState(9);
   const [sendMinute, setSendMinute] = useState(0);
   const [timeStr, setTimeStr] = useState('09:00');
@@ -246,6 +247,7 @@ const BirthdayPage: React.FC = () => {
       >
         <div className="space-y-3 mt-1">
           <ModuleTextarea
+            ref={messageRef}
             value={messageTemplate}
             onChange={e => setMessageTemplate(e.target.value)}
             placeholder="Alles Gute zum Geburtstag!"
@@ -253,7 +255,27 @@ const BirthdayPage: React.FC = () => {
           />
           <div className="space-y-2">
             <p className="text-[11px] text-[#8b8fad]">Verfügbare Platzhalter (werden wie bei Reaction-Roles als @ dargestellt):</p>
-            <PlaceholderChips />
+            <PlaceholderChips
+              onInsert={(ph) => {
+                const el = messageRef.current;
+                const value = messageTemplate || '';
+                if (!el) {
+                  setMessageTemplate(value + ph);
+                  return;
+                }
+                const start = el.selectionStart ?? value.length;
+                const end = el.selectionEnd ?? start;
+                const next = value.slice(0, start) + ph + value.slice(end);
+                const caret = start + ph.length;
+                setMessageTemplate(next);
+                requestAnimationFrame(() => {
+                  try {
+                    el.setSelectionRange(caret, caret);
+                    el.focus();
+                  } catch {}
+                });
+              }}
+            />
             <div className="space-y-1.5">
               <p className="text-[11px] font-medium text-[#8b8fad]">Vorschau</p>
               <PlaceholderPreview value={messageTemplate} />

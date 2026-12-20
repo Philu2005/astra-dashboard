@@ -23,6 +23,7 @@ const WelcomeLeavePage: React.FC = () => {
   const [welcomeCfg, setWelcomeCfg] = useState<WelcomeConfig | null>(null);
   const [wChannelId, setWChannelId] = useState('');
   const [wMessage, setWMessage] = useState('');
+  const wMsgRef = useRef<HTMLTextAreaElement | null>(null);
   const [wMode, setWMode] = useState<'banner' | 'embed'>('embed');
   const [wSaving, setWSaving] = useState(false);
   const [wTesting, setWTesting] = useState(false);
@@ -34,6 +35,7 @@ const WelcomeLeavePage: React.FC = () => {
   const [leaveCfg, setLeaveCfg] = useState<LeaveConfig | null>(null);
   const [lChannelId, setLChannelId] = useState('');
   const [lMessage, setLMessage] = useState('');
+  const lMsgRef = useRef<HTMLTextAreaElement | null>(null);
   const [lSaving, setLSaving] = useState(false);
   const [lTesting, setLTesting] = useState(false);
   const [lDeleting, setLDeleting] = useState(false);
@@ -252,6 +254,7 @@ const WelcomeLeavePage: React.FC = () => {
             <div>
               <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Nachricht</label>
               <StyledTextarea
+                ref={wMsgRef}
                 value={wMessage}
                 onChange={(e) => setWMessage(e.target.value)}
                 placeholder="Nachrichtenvorlage eingeben…"
@@ -259,7 +262,27 @@ const WelcomeLeavePage: React.FC = () => {
               />
               <div className="mt-2 space-y-2">
                 <p className="text-[0.75rem] text-[#8b8fad]">Verfügbare Platzhalter (werden wie bei Reaction-Roles als @ dargestellt):</p>
-                <PlaceholderChips />
+                <PlaceholderChips
+                  onInsert={(ph) => {
+                    const el = wMsgRef.current;
+                    const value = wMessage || '';
+                    if (!el) {
+                      setWMessage(value + ph);
+                      return;
+                    }
+                    const start = el.selectionStart ?? value.length;
+                    const end = el.selectionEnd ?? start;
+                    const next = value.slice(0, start) + ph + value.slice(end);
+                    const caret = start + ph.length;
+                    setWMessage(next);
+                    requestAnimationFrame(() => {
+                      try {
+                        el.setSelectionRange(caret, caret);
+                        el.focus();
+                      } catch {}
+                    });
+                  }}
+                />
                 <PlaceholderPreview value={wMessage} />
               </div>
             </div>
@@ -324,6 +347,7 @@ const WelcomeLeavePage: React.FC = () => {
             <div>
               <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Nachricht</label>
               <StyledTextarea
+                ref={lMsgRef}
                 value={lMessage}
                 onChange={(e) => setLMessage(e.target.value)}
                 placeholder="Nachrichtenvorlage eingeben…"
@@ -331,7 +355,27 @@ const WelcomeLeavePage: React.FC = () => {
               />
               <div className="mt-2 space-y-2">
                 <p className="text-[0.75rem] text-[#8b8fad]">Verfügbare Platzhalter (werden wie bei Reaction-Roles als @ dargestellt):</p>
-                <PlaceholderChips />
+                <PlaceholderChips
+                  onInsert={(ph) => {
+                    const el = lMsgRef.current;
+                    const value = lMessage || '';
+                    if (!el) {
+                      setLMessage(value + ph);
+                      return;
+                    }
+                    const start = el.selectionStart ?? value.length;
+                    const end = el.selectionEnd ?? start;
+                    const next = value.slice(0, start) + ph + value.slice(end);
+                    const caret = start + ph.length;
+                    setLMessage(next);
+                    requestAnimationFrame(() => {
+                      try {
+                        el.setSelectionRange(caret, caret);
+                        el.focus();
+                      } catch {}
+                    });
+                  }}
+                />
                 <PlaceholderPreview value={lMessage} />
               </div>
             </div>
