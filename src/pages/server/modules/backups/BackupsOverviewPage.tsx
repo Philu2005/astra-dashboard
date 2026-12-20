@@ -109,6 +109,18 @@ const BackupsOverviewPage: React.FC = () => {
         ? 'Der Backup-Dienst ist erreichbar.'
         : 'Dienststatus konnte nicht ermittelt werden.';
 
+    // Gesamtüberblick: Anzahl, Gesamtgröße, Zeitraum (ältestes ↔ jüngstes)
+    const totalBytes = backups.reduce((sum, b) => sum + (typeof b.size === 'number' ? b.size : 0), 0);
+    const totalSizeLabel = totalBytes > 0 ? formatBytes(totalBytes) : 'Größe unbekannt';
+    const dates = backups
+        .map((b) => parseAstraDate(b.created_at))
+        .filter((d) => !Number.isNaN(d.getTime()));
+    const newest = dates.length ? new Date(Math.max(...dates.map((d) => d.getTime()))) : null;
+    const oldest = dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null;
+    const dateRangeLabel = dates.length
+        ? `${oldest!.toLocaleDateString('de-DE')} – ${newest!.toLocaleDateString('de-DE')}`
+        : '';
+
     if (loading) {
         return (
             <div className="space-y-4 pb-8">
@@ -165,11 +177,11 @@ const BackupsOverviewPage: React.FC = () => {
                             tone="purple"
                         />
                         <StatCard
-                            label="Aktivität"
-                            value={activityValue}
-                            description={activityDescription}
-                            icon={<Activity className="h-5 w-5" />}
-                            tone={running ? 'warning' : hasStatus ? 'cyan' : 'neutral'}
+                            label="Gesamtüberblick"
+                            value={`${total} ${total === 1 ? 'Backup' : 'Backups'}`}
+                            description={dateRangeLabel ? `${totalSizeLabel} · ${dateRangeLabel}` : totalSizeLabel}
+                            icon={<Archive className="h-5 w-5" />}
+                            tone={total > 0 ? 'cyan' : 'neutral'}
                         />
                         <StatCard
                             label="Letzte Sicherung"
@@ -476,6 +488,20 @@ function parseAstraDate(input: string | number | Date): Date {
     }
     // sonst normales Date-Parsing (ISO, RFC2822, etc.)
     return new Date(trimmed);
+}
+
+// Byte-Größen formatiert (B, KB, MB, GB, TB)
+function formatBytes(bytes: number): string {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
+    let i = 0;
+    let val = bytes;
+    while (val >= 1024 && i < units.length - 1) {
+        val = val / 1024;
+        i++;
+    }
+    const digits = i === 0 ? 0 : 1; // Bytes ohne Nachkommastellen, ab KB eine Nachkommastelle
+    return `${val.toFixed(digits)} ${units[i]}`;
 }
 
 // Hilfsfunktion: "Backup vom 21. Dezember 2026"
