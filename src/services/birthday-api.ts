@@ -35,8 +35,9 @@ export const birthdayApi = {
     const res = await apiClient.get(`/birthday/${guildId}`);
     if (!res.ok) throw new Error(`Birthday-Konfiguration konnte nicht geladen werden (${res.status})`);
     const raw = await ensureJson<Partial<BirthdayConfig> & Record<string, unknown>>(res);
-    // Viele Endpunkte kapseln Daten unter `data` – unterstütze beides (data bevorzugt)
-    const payload: Record<string, unknown> = (raw as any)?.data ?? (raw as any);
+    // Viele Endpunkte kapseln Daten unter `data` oder `config` – unterstütze beides (config > data > root)
+    const payload: Record<string, unknown> =
+      (raw as any)?.config ?? (raw as any)?.data ?? (raw as any);
 
     const rawEnabled =
       (payload as any)?.enabled ??
