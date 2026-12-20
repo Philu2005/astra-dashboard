@@ -57,10 +57,13 @@ const TempVoicePage: React.FC = () => {
         if (cancelled) return;
         setConfig(cfg);
         setVisibility(cfg.visibility || 'jeder');
+        // Falls Backend eine Rollenbindung liefert, hier übernehmen (optional)
+        // @ts-expect-error: role_id ist ggf. Teil der API-Antwort, aber im Typ optional
+        if ((cfg as any).role_id) setRoleId((cfg as any).role_id as string);
         setRoles(rolesData.roles);
         setChannels(channelsData.channels);
         setCategories(catsData.categories);
-        initialRef.current = JSON.stringify({ visibility: cfg.visibility });
+        initialRef.current = JSON.stringify({ visibility: cfg.visibility || 'jeder', roleId: (cfg as any)?.role_id || '' });
         setError(null);
       } catch (err) {
         if (!cancelled) setError('Die Konfiguration konnte nicht geladen werden.');
@@ -73,7 +76,8 @@ const TempVoicePage: React.FC = () => {
     return () => { cancelled = true; };
   }, [guildId]);
 
-  const dirty = initialRef.current !== '' && JSON.stringify({ visibility }) !== initialRef.current;
+  // Änderungen gelten, wenn entweder Sichtbarkeit oder (bei Modus "rolle") die ausgewählte Rolle abweicht
+  const dirty = initialRef.current !== '' && JSON.stringify({ visibility, roleId: visibility === 'rolle' ? roleId : '' }) !== initialRef.current;
 
   const roleEntities = useMemo(
     () => roles.filter(r => r.name !== '@everyone').map(r => ({ id: r.id, name: r.name, type: 0, color: r.color })),
@@ -91,7 +95,9 @@ const TempVoicePage: React.FC = () => {
       const cfg = await tempVoiceApi.getConfig(guildId);
       setConfig(cfg);
       setVisibility(cfg.visibility);
-      initialRef.current = JSON.stringify({ visibility: cfg.visibility });
+      // Snapshot nach Speichern aktualisieren
+      // @ts-expect-error siehe oben: role_id optional akzeptieren
+      initialRef.current = JSON.stringify({ visibility: cfg.visibility, roleId: (cfg as any)?.role_id || (visibility === 'rolle' ? roleId : '') });
       setFeedback({ type: 'success', message: 'Konfiguration gespeichert.' });
     } catch (err: unknown) {
       setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Fehler beim Speichern.' });
@@ -108,7 +114,9 @@ const TempVoicePage: React.FC = () => {
       const cfg = await tempVoiceApi.getConfig(guildId);
       setConfig(cfg);
       setVisibility(cfg.visibility || 'jeder');
-      initialRef.current = JSON.stringify({ visibility: cfg.visibility || 'jeder' });
+      // Nach Deaktivierung Snapshot zurücksetzen
+      // @ts-expect-error optionales Feld role_id tolerieren
+      initialRef.current = JSON.stringify({ visibility: cfg.visibility || 'jeder', roleId: '' });
       setDeleteOpen(false);
       setFeedback({ type: 'success', message: 'Temporary Voice wurde deaktiviert.' });
     } catch (err: unknown) {

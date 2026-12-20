@@ -26,7 +26,9 @@ export const tempVoiceApi = {
   async getConfig(guildId: string): Promise<TempVoiceConfig> {
     const res = await apiClient.get(`/tempvoice/${guildId}`);
     if (!res.ok) throw new Error(`Temporary Voice konnte nicht geladen werden (${res.status})`);
-    return ensureJson(res);
+    // Backend liefert { success: boolean, data: { ...actual config... } }
+    const payload = await ensureJson<{ success: boolean; data: Omit<TempVoiceConfig, 'success'> }>(res);
+    return { success: payload.success, ...payload.data };
   },
 
   async updateConfig(guildId: string, payload: TempVoiceUpdatePayload): Promise<{ success: boolean }> {
