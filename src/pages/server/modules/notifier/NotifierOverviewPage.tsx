@@ -6,7 +6,7 @@ import { notifierApi, type Subscription } from '@/services/notifier-api';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import { cn } from '@/lib/utils';
 import { Bell, Settings, Video, Tv, ArrowRight } from 'lucide-react';
-import { useSettingsSaveBar } from '@/components/settings/SettingsSaveBar';
+import { SettingsSaveBar } from '@/components/settings/SettingsSaveBar';
 
 const NotifierOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -16,8 +16,10 @@ const NotifierOverviewPage: React.FC = () => {
   // Default to disabled until we positively know it's enabled
   const [ytEnabled, setYtEnabled] = useState<boolean>(false);
   const [twEnabled, setTwEnabled] = useState<boolean>(false);
-  const [toggling, setToggling] = useState<'youtube' | 'twitch' | null>(null);
-  const saveBar = useSettingsSaveBar();
+  const [serverYt, setServerYt] = useState<boolean>(false);
+  const [serverTw, setServerTw] = useState<boolean>(false);
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -55,6 +57,8 @@ const NotifierOverviewPage: React.FC = () => {
         // Platforms cannot be enabled if there are no subscriptions for that platform
         setYtEnabled(Boolean(yt.enabled) && yC > 0);
         setTwEnabled(Boolean(tw.enabled) && tC > 0);
+        setServerYt(Boolean(yt.enabled));
+        setServerTw(Boolean(tw.enabled));
       } catch (err: any) {
         if (mounted) setError(err?.message || 'Fehler beim Laden der Abonnements.');
       } finally {
@@ -69,30 +73,40 @@ const NotifierOverviewPage: React.FC = () => {
   const tCount = subs.filter(s => s.platform === 'twitch').length;
   const total = subs.length;
 
-  const togglePlatform = async (platform: 'youtube' | 'twitch') => {
-    if (!guildId || toggling) return;
-    // Disallow toggling when nothing is configured for the platform
-    if ((platform === 'youtube' && yCount === 0) || (platform === 'twitch' && tCount === 0)) {
-      return;
-    }
-    setToggling(platform);
-    // Mark dirty and prepare a save action via the global action bar
-    const nextY = platform === 'youtube' ? !ytEnabled : ytEnabled;
-    const nextT = platform === 'twitch' ? !twEnabled : twEnabled;
-    saveBar.markDirty();
-    saveBar.setOnSave(async () => {
-      if (!guildId) return;
-      if (platform === 'youtube') {
-        await notifierApi.setPlatformEnabled(guildId, 'youtube', nextY);
-        setYtEnabled(nextY);
-      } else {
-        await notifierApi.setPlatformEnabled(guildId, 'twitch', nextT);
-        setTwEnabled(nextT);
+  const togglePlatform = (platform: 'youtube' | 'twitch') => {
+    if (!guildId) return;
+    if ((platform === 'youtube' && yCount === 0) || (platform === 'twitch' && tCount === 0)) return;
+    if (platform === 'youtube') setYtEnabled(v => !v);
+    else setTwEnabled(v => !v);
+    setDirty(true);
+  };
+
+  const handleSave = async () => {
+    if (!guildId) return;
+    setSaving(true);
+    try {
+      // Only persist if changed; also prevent enabling when count is zero
+      const finalY = yCount > 0 ? ytEnabled : false;
+      const finalT = tCount > 0 ? twEnabled : false;
+      if (finalY !== serverYt) {
+        await notifierApi.setPlatformEnabled(guildId, 'youtube', finalY);
+        setServerYt(finalY);
       }
-      saveBar.markSaved();
-    });
-    // Do not immediately persist; wait for user to click Save in the bar
-    setToggling(null);
+      if (finalT !== serverTw) {
+        await notifierApi.setPlatformEnabled(guildId, 'twitch', finalT);
+        setServerTw(finalT);
+      }
+      setDirty(false);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCancel = () => {
+    // Revert to server snapshot (coerce by counts for visual consistency)
+    setYtEnabled(serverYt && yCount > 0);
+    setTwEnabled(serverTw && tCount > 0);
+    setDirty(false);
   };
 
   return (
@@ -139,8 +153,7 @@ const NotifierOverviewPage: React.FC = () => {
                       <StyledSwitch
                         checked={ytEnabled && yCount > 0}
                         onChange={() => togglePlatform('youtube')}
-                        disabled={toggling === 'youtube' || yCount === 0}
-                        showUnsavedIndicator={saveBar.isDirty}
+                        disabled={yCount === 0}
                       />
                     </div>
                   </div>
@@ -156,8 +169,7 @@ const NotifierOverviewPage: React.FC = () => {
                       <StyledSwitch
                         checked={twEnabled && tCount > 0}
                         onChange={() => togglePlatform('twitch')}
-                        disabled={toggling === 'twitch' || tCount === 0}
-                        showUnsavedIndicator={saveBar.isDirty}
+                        disabled={tCount === 0}
                       />
                     </div>
                   </div>
@@ -190,6 +202,8 @@ const NotifierOverviewPage: React.FC = () => {
               <NavTile to={`/servers/${guildId}/modules/notifier/manage`} title="Einstellungen" description="Abo hinzufügen/entfernen, Plattformen aktivieren." icon={<Settings className="h-5 w-5" />} />
             </div>
           </div>
+          {/* Floating Save Bar for overview toggles */}
+          <SettingsSaveBar dirty={dirty} saving={saving} onSave={handleSave} onCancel={handleCancel} />
         </div>
       )}
     </div>
