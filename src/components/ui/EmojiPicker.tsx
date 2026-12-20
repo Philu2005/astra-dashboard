@@ -13,6 +13,77 @@ import { serverApi } from '@/services/server-api';
 
 type PickerValue = string;
 
+
+interface ParsedCustomEmoji {
+  name: string;
+  id: string;
+  animated: boolean;
+}
+
+/**
+ * Supports the picker format (:name:id) as well as Discord's native
+ * <:name:id> / <a:name:id> representations.
+ */
+function parseCustomEmoji(value: string): ParsedCustomEmoji | null {
+  const match = value.match(/^(?:<(?<animated>a?):(?<discordName>[A-Za-z0-9_~]+):(?<discordId>\d+)>|:(?<storedName>[A-Za-z0-9_~]+):(?<storedId>\d+))$/);
+  if (!match?.groups) return null;
+
+  return {
+    name: match.groups.discordName || match.groups.storedName || 'emoji',
+    id: match.groups.discordId || match.groups.storedId,
+    animated: match.groups.animated === 'a',
+  };
+}
+
+function getCustomEmojiCdnUrl(id: string, extension: 'gif' | 'webp' = 'webp', size = 96): string {
+  return `https://cdn.discordapp.com/emojis/${id}.${extension}?size=${size}&quality=lossless`;
+}
+
+interface EmojiDisplayProps {
+  value: string;
+  className?: string;
+  fallbackClassName?: string;
+  title?: string;
+}
+
+/**
+ * Reusable renderer for custom and Unicode emojis.
+ * It can render stored custom-emoji values immediately, without waiting
+ * for the server emoji list to load.
+ */
+export const EmojiDisplay: React.FC<EmojiDisplayProps> = ({
+                                                            value,
+                                                            className = 'h-5 w-5',
+                                                            fallbackClassName = 'text-lg leading-none',
+                                                            title,
+                                                          }) => {
+  const parsed = useMemo(() => parseCustomEmoji(value), [value]);
+  const [useWebpFallback, setUseWebpFallback] = useState(false);
+
+  useEffect(() => {
+    setUseWebpFallback(false);
+  }, [value]);
+
+  if (!parsed) {
+    return <span className={fallbackClassName}>{value}</span>;
+  }
+
+  return (
+      <img
+          src={getCustomEmojiCdnUrl(parsed.id, parsed.animated || !useWebpFallback ? 'gif' : 'webp')}
+          alt={`:${parsed.name}:`}
+          title={title || `:${parsed.name}:`}
+          className={cn('shrink-0 object-contain', className)}
+          draggable={false}
+          onError={() => {
+            if (!useWebpFallback) {
+              setUseWebpFallback(true);
+            }
+          }}
+      />
+  );
+};
+
 export interface EmojiPickerProps {
   guildId: string;
   value: PickerValue;
@@ -247,7 +318,8 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
 
   const selectedLabel = useMemo(() => {
     if (!value) return '';
-    if (value.startsWith(':')) return `:${value.split(':')[1] || 'emoji'}:`;
+    const customEmoji = parseCustomEmoji(value);
+    if (customEmoji) return `:${customEmoji.name}:`;
     return unicodeMap.get(value)?.name || value;
   }, [value, unicodeMap]);
 
@@ -262,11 +334,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
     return () => clearInterval(id);
   }, [open, unicodeMeta]);
 
-  const selectedCustomEmoji = useMemo(() => {
-    if (!value.startsWith(':')) return undefined;
-    const [, , id] = value.split(':');
-    return serverEmojis.find((emoji) => emoji.id === id);
-  }, [value, serverEmojis]);
+  const selectedIsCustomEmoji = Boolean(parseCustomEmoji(value));
 
   const updatePosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -617,8 +685,12 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
           {hasSelection ? (
               <>
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/[0.04]">
-              {selectedCustomEmoji ? (
-                  <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
+              {selectedIsCustomEmoji ? (
+                  <EmojiDisplay
+                      value={value}
+                      className="h-5 w-5"
+                      fallbackClassName="text-lg leading-none"
+                  />
               ) : getFlagCountryCode(value) || getSubdivisionFlagCode(value) ? (
                   <FlagImage emoji={value} className="h-5 w-5" />
               ) : (
@@ -838,8 +910,12 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
 
                 <div className="flex min-h-10 shrink-0 items-center gap-2 border-t border-[#292f49] bg-[#0c1020] px-3 py-2">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/[0.04]">
-                {selectedCustomEmoji ? (
-                    <img src={selectedCustomEmoji.url} alt="" className="h-5 w-5 object-contain" />
+                {selectedIsCustomEmoji ? (
+                    <EmojiDisplay
+                        value={value}
+                        className="h-5 w-5"
+                        fallbackClassName="text-lg leading-none"
+                    />
                 ) : value && (getFlagCountryCode(value) || getSubdivisionFlagCode(value)) ? (
                     <FlagImage emoji={value} className="h-5 w-5" />
                 ) : value ? (

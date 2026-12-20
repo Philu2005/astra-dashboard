@@ -19,9 +19,8 @@ import { serversApi, type GuildChannel, type GuildCategory } from '@/services/se
 import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
-import { ModuleEmptyState } from '@/components/module-ui/states';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
-import { EmojiPicker } from '@/components/ui/EmojiPicker';
+import { EmojiPicker, EmojiDisplay } from '@/components/ui/EmojiPicker';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { cn } from '@/lib/utils';
 
@@ -87,6 +86,8 @@ const ActionButton: React.FC<ActionButtonProps> = ({
       </button>
   );
 };
+
+
 
 const AutoReactPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -336,9 +337,9 @@ const AutoReactPage: React.FC = () => {
                               </p>
                               <div className="mt-1 flex items-center gap-2 text-xs text-[#858baa]">
                                 <span>Reagiert mit</span>
-                                <span className="flex h-6 min-w-6 items-center justify-center rounded-md border border-[#343a58] bg-[#20243a] px-1 text-base leading-none">
-                            {rule.emoji}
-                          </span>
+                                <span className="flex h-7 min-w-7 items-center justify-center rounded-lg border border-[#343a58] bg-[#20243a] px-1.5">
+                                  <EmojiDisplay value={rule.emoji} className="h-5 w-5" fallbackClassName="text-base leading-none" />
+                                </span>
                               </div>
                             </div>
                           </div>
