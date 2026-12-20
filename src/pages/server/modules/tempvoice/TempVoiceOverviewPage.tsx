@@ -1,243 +1,417 @@
+
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
-import SettingsCard from '@/components/settings/SettingsCard';
-import { tempVoiceApi } from '@/services/tempvoice-api';
-import { cn } from '@/lib/utils';
-import { 
-  Mic, LayoutDashboard, Settings, Info, Users, Eye, EyeOff, ArrowRight 
+import {
+    Activity,
+    ArrowRight,
+    Eye,
+    EyeOff,
+    Info,
+    Mic,
+    Settings,
+    Shield,
+    Users,
 } from 'lucide-react';
 
-// Angleiche den Typ an die Service-Definition, um Zuweisungsfehler zu vermeiden
-import type { TempVoiceConfig as ApiTempVoiceConfig } from '@/services/tempvoice-api';
-type TempVoiceConfig = ApiTempVoiceConfig;
-
-const TempVoiceOverviewPage: React.FC = () => {
-  const { guildId } = useParams<{ guildId: string }>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [config, setConfig] = useState<TempVoiceConfig | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      if (!guildId) return;
-      setLoading(true);
-      setError(null);
-      try {
-        const res = await tempVoiceApi.getConfig(guildId);
-        if (!active) return;
-        // Wichtig: kein leeres Objekt als Fallback setzen – das führt zu falschen "Konfiguration vorhanden"/Sichtbarkeits-States
-        setConfig(res ?? null);
-      } catch (e: any) {
-        if (active) setError(e?.message || 'Fehler beim Laden der TempVoice-Übersicht.');
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    load();
-    return () => { active = false; };
-  }, [guildId]);
-
-  // Sichtbarkeits-/Status-Mapping: Service nutzt 'jeder' | 'rolle' | 'privat' und ein enabled-Flag
-  const enabled = !!config?.enabled;
-  const rawVis = enabled ? config?.visibility : undefined;
-  const isPrivate = rawVis === 'privat' || rawVis === 'rolle';
-
-  return (
-    <div className="space-y-4 pb-8">
-      <SettingsPageHeader
-        heading="Temporäre Sprachkanäle"
-        description="Übersicht und Schnellzugriff für die Konfiguration deiner temporären Sprachkanäle."
-        backTo={`/servers/${guildId}/modules`}
-        backLabel="Modulübersicht"
-      />
-
-      {loading ? (
-        <div className="flex h-56 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
-          <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
-            <span className="text-[#8b8fad] text-[0.82rem]">Übersicht wird geladen...</span>
-          </div>
-        </div>
-      ) : error ? (
-        <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-[0.85rem] text-red-200">
-            {error}
-          </div>
-        </SettingsCard>
-      ) : (
-        <div className="space-y-4">
-          {/* Quick Stats */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatCard 
-              label="Status" 
-              value={enabled ? 'Aktiv' : 'Inaktiv'} 
-              icon={<Mic className="h-5 w-5"/>}
-              trend={enabled ? 'active' : 'neutral'}
-            />
-            <StatCard 
-              label="Sichtbarkeit" 
-              value={enabled ? (isPrivate ? 'Privat' : 'Öffentlich') : '–'} 
-              icon={isPrivate ? <EyeOff className="h-5 w-5"/> : <Eye className="h-5 w-5"/>}
-              trend={enabled ? (isPrivate ? 'neutral' : 'active') : 'neutral'}
-            />
-            <StatCard 
-              label="Erstellung"
-              value={enabled ? (rawVis === 'rolle' ? 'Rolle erforderlich' : rawVis === 'privat' ? 'Privat' : 'Öffentlich') : 'Nicht aktiv'}
-              icon={<Users className="h-5 w-5"/>}
-              trend={enabled ? (rawVis === 'rolle' ? 'active' : 'neutral') : 'neutral'}
-            />
-            <StatCard 
-              label="Konfiguration" 
-              value={config ? 'Vorhanden' : 'Fehlt'} 
-              icon={<Info className="h-5 w-5"/>}
-              trend={config ? 'active' : 'warning'}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
-            {/* Main Area */}
-            <div className="space-y-4 min-w-0">
-              <SettingsCard
-                header={
-                  <div className="flex items-center gap-2">
-                    <Mic className="h-5 w-5 text-astra-accent" />
-                    <span className="font-medium text-[#dbe3ff]">Status & Hinweise</span>
-                  </div>
-                }
-              >
-                <div className="space-y-3">
-                  <StatusItem 
-                    title="Modulstatus"
-                    description={enabled ? 'Temporary Voice ist aktiv.' : 'Temporary Voice ist derzeit nicht eingerichtet.'}
-                    status={enabled ? 'ok' : 'neutral'}
-                    link={`/servers/${guildId}/modules/tempvoice/manage`}
-                    linkText={enabled ? 'Einstellungen' : 'Aktivieren'}
-                  />
-                  <StatusItem 
-                    title="Sichtbarkeit"
-                    description={enabled ? (isPrivate ? 'Nur Mitglieder mit entsprechender Rolle dürfen beitreten.' : 'Alle Mitglieder können temporäre Kanäle nutzen.') : '–'}
-                    status={enabled ? (isPrivate ? 'neutral' : 'ok') : 'neutral'}
-                    link={`/servers/${guildId}/modules/tempvoice/manage`}
-                    linkText="Details"
-                  />
-                  <StatusItem 
-                    title="Erstellung"
-                    description={enabled ? (rawVis === 'rolle' ? 'Eine Rolle ist zum Erstellen nötig.' : rawVis === 'privat' ? 'Nur privat nutzbar.' : 'Keine spezielle Rolle erforderlich.') : '–'}
-                    status={enabled ? (rawVis === 'rolle' ? 'ok' : 'neutral') : 'neutral'}
-                    link={`/servers/${guildId}/modules/tempvoice/manage`}
-                    linkText="Ansehen"
-                  />
-                </div>
-              </SettingsCard>
-
-              <div className="rounded-2xl border border-astra-purple/20 bg-astra-purple/5 p-5">
-                <div className="flex items-center gap-2 mb-2 text-astra-purple">
-                  <LayoutDashboard className="h-5 w-5" />
-                  <h4 className="font-bold text-[0.85rem]">Tipp</h4>
-                </div>
-                <p className="text-[0.85rem] leading-relaxed text-[#8fa1c6]">
-                  Nutze private Kanäle mit Rollenbindung für Team‑Channels, öffentliche für Community‑Räume.
-                </p>
-              </div>
-            </div>
-
-            {/* Side Nav Tiles */}
-            <div className="space-y-3">
-              <NavTile
-                to={`/servers/${guildId}/modules/tempvoice/manage`}
-                title="Einstellungen"
-                description="Sichtbarkeit und Rollenanforderungen konfigurieren."
-                icon={<Settings className="h-5 w-5" />}
-              />
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-/* ── UI Teilkomponenten (lokal, wie bei AutomodOverview) ───────────────── */
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
+import { ModuleSettingsCard } from '@/components/module-ui/ModuleSettingsCard';
+import { tempVoiceApi, type TempVoiceConfig } from '@/services/tempvoice-api';
 
 interface StatCardProps {
-  label: string;
-  value: string | number;
-  icon: React.ReactNode;
-  trend: 'active' | 'warning' | 'neutral';
+    label: string;
+    value: string;
+    description: string;
+    icon: React.ReactNode;
+    accent?: 'purple' | 'cyan' | 'green';
 }
 
-const StatCard: React.FC<StatCardProps> = ({ label, value, icon, trend }) => (
-  <div className="relative overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-5 shadow-sm transition-all hover:border-[#3a4060]">
-    <div className="flex items-start justify-between">
-      <div className={cn(
-        'flex h-8 w-8 items-center justify-center rounded-xl border',
-        trend === 'active' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-        trend === 'warning' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' :
-        'bg-[#1a1f33] border-[#2a2f45] text-[#8b8fad]'
-      )}>
-        {icon}
-      </div>
-    </div>
-    <div className="mt-4">
-      <p className="text-lg font-semibold text-white leading-tight">{value}</p>
-      <p className="text-[0.75rem] font-medium uppercase tracking-wider text-[#8b8fad] mt-1">{label}</p>
-    </div>
-    <div className={cn(
-      'absolute -bottom-2 -right-2 h-12 w-12 rounded-full blur-2xl opacity-20',
-      trend === 'active' ? 'bg-emerald-500' : trend === 'warning' ? 'bg-amber-500' : 'bg-astra-purple'
-    )} />
-  </div>
-);
+const StatCard: React.FC<StatCardProps> = ({
+                                               label,
+                                               value,
+                                               description,
+                                               icon,
+                                               accent = 'purple',
+                                           }) => {
+    const accentClasses = {
+        purple: 'border-astra-purple/20 bg-astra-purple/10 text-astra-purple',
+        cyan: 'border-astra-cyan/20 bg-astra-cyan/10 text-astra-cyan',
+        green: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
+    };
 
-interface StatusItemProps {
-  title: string;
-  description: string;
-  status: 'ok' | 'warn' | 'neutral';
-  link: string;
-  linkText: string;
+    return (
+        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-4 shadow-sm transition-colors duration-200 hover:border-astra-purple/40 sm:p-5">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                    <p className="text-[0.75rem] font-semibold uppercase tracking-wider text-[#8b8fad]">
+                        {label}
+                    </p>
+
+                    <p className="mt-2 truncate text-xl font-bold leading-tight text-white sm:text-2xl">
+                        {value}
+                    </p>
+
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#8b8fad]">
+                        {description}
+                    </p>
+                </div>
+
+                <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${accentClasses[accent]}`}>
+                    {icon}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+interface StatusRowProps {
+    title: string;
+    description: string;
+    status: 'active' | 'inactive' | 'warning';
+    link: string;
+    linkLabel: string;
 }
 
-const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, link, linkText }) => (
-  <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
-    <div className="flex items-center gap-3">
-      <div className={cn(
-        'h-3 w-3 rounded-full shadow-[0_0_8px] shrink-0',
-        status === 'ok' ? 'bg-emerald-400 shadow-emerald-400/50' : 
-        status === 'warn' ? 'bg-amber-400 shadow-amber-400/50' :
-        'bg-[#3a3d5a] shadow-transparent'
-      )} />
-      <div>
-        <p className="text-[0.85rem] font-medium text-white">{title}</p>
-        <p className="text-[0.85rem] text-[#8b8fad]">{description}</p>
-      </div>
-    </div>
-    <Link to={link} className="flex items-center gap-1 text-[0.85rem] text-astra-purple hover:text-astra-purple/80 font-medium whitespace-nowrap ml-4">
-      {linkText} <ArrowRight className="h-4 w-4" />
-    </Link>
-  </div>
-);
+const StatusRow: React.FC<StatusRowProps> = ({
+                                                 title,
+                                                 description,
+                                                 status,
+                                                 link,
+                                                 linkLabel,
+                                             }) => {
+    const statusClasses = {
+        active: 'bg-emerald-400 shadow-emerald-400/40',
+        inactive: 'bg-[#737b98]',
+        warning: 'bg-amber-400 shadow-amber-400/40',
+    };
 
-interface NavTileProps {
-  to: string;
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-}
+    return (
+        <div className="flex flex-col gap-3 rounded-xl border border-[#2d3246] bg-[#101321]/80 p-3.5 transition-colors hover:border-[#3a4060] sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+        <span
+            className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full shadow-[0_0_8px] ${statusClasses[status]}`}
+        />
 
-const NavTile: React.FC<NavTileProps> = ({ to, title, description, icon }) => (
-  <Link to={to} className="group flex items-start gap-4 rounded-2xl border border-[#2a2d4a] bg-[#13152a]/60 p-5 transition-all hover:border-astra-purple/40 hover:bg-astra-purple/5">
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1a1f33] text-[#8b8fad] border border-[#2a2f45] transition-colors group-hover:bg-astra-purple/20 group-hover:text-astra-purple group-hover:border-astra-purple/30">
-      {icon}
-    </div>
-    <div>
-      <h4 className="text-[1.05rem] font-bold text-[#dbe3ff] group-hover:text-white transition-colors">{title}</h4>
-      <p className="mt-1 text-[0.85rem] leading-relaxed text-[#8b8fad] group-hover:text-[#a0a8cc] transition-colors">
-        {description}
-      </p>
-    </div>
-  </Link>
-);
+                <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[#dbe3ff]">
+                        {title}
+                    </p>
+                    <p className="mt-0.5 break-words text-xs leading-relaxed text-[#8b8fad]">
+                        {description}
+                    </p>
+                </div>
+            </div>
+
+            <Link
+                to={link}
+                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-astra-cyan transition-colors hover:text-white sm:ml-4"
+            >
+                {linkLabel}
+                <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+        </div>
+    );
+};
+
+const TempVoiceOverviewPage: React.FC = () => {
+    const { guildId } = useParams<{ guildId: string }>();
+
+    const [config, setConfig] = useState<TempVoiceConfig | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
+
+    useEffect(() => {
+        let active = true;
+
+        const loadConfig = async () => {
+            if (!guildId) {
+                setError('Es konnte kein Server ausgewählt werden.');
+                setLoading(false);
+                return;
+            }
+
+            setLoading(true);
+            setError(null);
+            setConfig(null);
+
+            try {
+                const response = await tempVoiceApi.getConfig(guildId);
+
+                if (!active) return;
+
+                setConfig(response ?? null);
+            } catch (err: unknown) {
+                if (!active) return;
+
+                setError(
+                    err instanceof Error
+                        ? err.message
+                        : 'Die Temporary-Voice-Konfiguration konnte nicht geladen werden.',
+                );
+            } finally {
+                if (active) setLoading(false);
+            }
+        };
+
+        void loadConfig();
+
+        return () => {
+            active = false;
+        };
+    }, [guildId]);
+
+    const enabled = !!config?.enabled;
+    const visibility = enabled ? config?.visibility : undefined;
+
+    const visibilityLabel = !enabled
+        ? '–'
+        : visibility === 'rolle'
+            ? 'Rollenbasiert'
+            : visibility === 'privat'
+                ? 'Privat'
+                : 'Öffentlich';
+
+    const settingsUrl = `/servers/${guildId}/modules/tempvoice/manage`;
+
+    return (
+        <div className="space-y-4 pb-8">
+            <SettingsPageHeader
+                heading="Temporary Voice"
+                description="Verwalte automatisch erstellte Sprachkanäle und deren Zugriffsberechtigungen."
+                backTo={`/servers/${guildId}/modules`}
+                backLabel="Modulübersicht"
+            />
+
+            {loading ? (
+                <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border border-[#2d3246] bg-[#141728]">
+                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
+                    <span className="text-xs text-[#8b8fad]">
+            Aktuelle Konfiguration wird geladen ...
+          </span>
+                </div>
+            ) : error ? (
+                <ModuleSettingsCard size="md">
+                    <div className="flex items-start gap-3 rounded-xl border border-rose-500/25 bg-rose-500/[0.07] p-4">
+                        <Info className="mt-0.5 h-5 w-5 shrink-0 text-rose-400" />
+                        <div>
+                            <p className="text-sm font-semibold text-rose-300">
+                                Konfiguration konnte nicht geladen werden
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed text-rose-200/80">
+                                {error}
+                            </p>
+                        </div>
+                    </div>
+                </ModuleSettingsCard>
+            ) : (
+                <div className="space-y-4">
+                    {/* Statistics */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                        <StatCard
+                            label="Modulstatus"
+                            value={enabled ? 'Aktiv' : 'Inaktiv'}
+                            description={
+                                enabled
+                                    ? 'Temporary Voice ist eingerichtet.'
+                                    : 'Das Modul ist derzeit nicht aktiv.'
+                            }
+                            icon={<Activity className="h-5 w-5" />}
+                            accent={enabled ? 'green' : 'purple'}
+                        />
+
+                        <StatCard
+                            label="Sichtbarkeit"
+                            value={visibilityLabel}
+                            description="Aktuelle Zugriffsregel für temporäre Kanäle."
+                            icon={
+                                visibility === 'privat' || visibility === 'rolle'
+                                    ? <EyeOff className="h-5 w-5" />
+                                    : <Eye className="h-5 w-5" />
+                            }
+                            accent="cyan"
+                        />
+
+                        <StatCard
+                            label="Zugriff"
+                            value={
+                                !enabled
+                                    ? 'Nicht aktiv'
+                                    : visibility === 'rolle'
+                                        ? 'Mit Rolle'
+                                        : visibility === 'privat'
+                                            ? 'Privat'
+                                            : 'Offen'
+                            }
+                            description="Wer temporäre Sprachkanäle nutzen kann."
+                            icon={<Shield className="h-5 w-5" />}
+                            accent="purple"
+                        />
+                    </div>
+
+                    {/* Main layout */}
+                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+                        <div className="min-w-0 space-y-4">
+                            <ModuleSettingsCard
+                                size="md"
+                                header={
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-astra-cyan/20 bg-astra-cyan/10 text-astra-cyan">
+                                            <Mic className="h-4 w-4" />
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-[#dbe3ff]">
+                                                Status & Konfiguration
+                                            </h3>
+                                            <p className="text-xs text-[#8b8fad]">
+                                                Aktueller Zustand des Moduls
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            >
+                                <div className="space-y-2.5">
+                                    <StatusRow
+                                        title="Temporary Voice"
+                                        description={
+                                            enabled
+                                                ? 'Das System ist auf diesem Server aktiv.'
+                                                : 'Das System ist aktuell nicht eingerichtet.'
+                                        }
+                                        status={enabled ? 'active' : 'inactive'}
+                                        link={settingsUrl}
+                                        linkLabel={enabled ? 'Einstellungen' : 'Konfigurieren'}
+                                    />
+
+                                    <StatusRow
+                                        title="Sichtbarkeit"
+                                        description={
+                                            !enabled
+                                                ? 'Keine aktive Konfiguration vorhanden.'
+                                                : visibility === 'rolle'
+                                                    ? 'Der Zugriff ist an eine bestimmte Discord-Rolle gebunden.'
+                                                    : visibility === 'privat'
+                                                        ? 'Die temporären Kanäle sind privat konfiguriert.'
+                                                        : 'Es ist keine zusätzliche Rollenbeschränkung eingerichtet.'
+                                        }
+                                        status={
+                                            !enabled
+                                                ? 'inactive'
+                                                : visibility === 'rolle'
+                                                    ? 'warning'
+                                                    : 'active'
+                                        }
+                                        link={settingsUrl}
+                                        linkLabel="Details"
+                                    />
+
+                                    <StatusRow
+                                        title="Rollenbeschränkung"
+                                        description={
+                                            !enabled
+                                                ? 'Nicht konfiguriert.'
+                                                : visibility === 'rolle'
+                                                    ? 'Für die Nutzung ist eine bestimmte Rolle vorgesehen.'
+                                                    : 'Aktuell ist keine Rollenbindung aktiviert.'
+                                        }
+                                        status={
+                                            enabled && visibility === 'rolle'
+                                                ? 'active'
+                                                : 'inactive'
+                                        }
+                                        link={settingsUrl}
+                                        linkLabel="Ansehen"
+                                    />
+                                </div>
+                            </ModuleSettingsCard>
+
+                            <ModuleSettingsCard
+                                size="md"
+                                header={
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-astra-purple/20 bg-astra-purple/10 text-astra-purple">
+                                            <Info className="h-4 w-4" />
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-[#dbe3ff]">
+                                                Informationen
+                                            </h3>
+                                            <p className="text-xs text-[#8b8fad]">
+                                                Über das Temporary-Voice-System
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            >
+                                <p className="text-xs leading-relaxed text-[#9ca2be]">
+                                    Temporary Voice ermöglicht es Mitgliedern, über einen
+                                    Join-Hub automatisch temporäre Sprachkanäle zu erstellen.
+                                    Die Sichtbarkeitseinstellungen bestimmen, wer diese
+                                    Kanäle nutzen darf.
+                                </p>
+
+                                <div className="mt-4 flex items-start gap-3 rounded-xl border border-astra-purple/15 bg-astra-purple/[0.06] p-3.5">
+                                    <Users className="mt-0.5 h-4 w-4 shrink-0 text-astra-purple" />
+                                    <p className="text-xs leading-relaxed text-[#9ca2be]">
+                                        Nutze rollenbasierte Zugriffe für geschlossene
+                                        Team-Bereiche und öffentliche Zugriffe für offene
+                                        Community-Räume.
+                                    </p>
+                                </div>
+                            </ModuleSettingsCard>
+                        </div>
+
+                        {/* Settings sidebar */}
+                        <div className="min-w-0">
+                            <ModuleSettingsCard
+                                size="md"
+                                header={
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-astra-purple/20 bg-astra-purple/10 text-astra-purple">
+                                            <Settings className="h-4 w-4" />
+                                        </div>
+
+                                        <div>
+                                            <h3 className="text-sm font-semibold text-[#dbe3ff]">
+                                                Konfiguration
+                                            </h3>
+                                            <p className="text-xs text-[#8b8fad]">
+                                                Systemeinstellungen
+                                            </p>
+                                        </div>
+                                    </div>
+                                }
+                            >
+                                <p className="text-xs leading-relaxed text-[#8b8fad]">
+                                    Passe die Sichtbarkeit und die Rollenanforderungen deiner
+                                    temporären Sprachkanäle an.
+                                </p>
+
+                                <div className="mt-4 space-y-2.5">
+                                    <div className="flex items-center justify-between rounded-lg border border-[#2d3246] bg-[#0f1220]/70 px-3 py-2.5">
+                    <span className="text-xs text-[#8b8fad]">
+                      Aktueller Status
+                    </span>
+                                        <span className={`text-xs font-semibold ${enabled ? 'text-emerald-400' : 'text-[#8b8fad]'}`}>
+                      {enabled ? 'Aktiv' : 'Inaktiv'}
+                    </span>
+                                    </div>
+
+                                    <Link
+                                        to={settingsUrl}
+                                        className="flex w-full items-center justify-between gap-3 rounded-xl border border-astra-purple/30 bg-astra-purple/10 px-4 py-3 text-sm font-semibold text-[#dbe3ff] transition-colors hover:border-astra-purple/50 hover:bg-astra-purple/15"
+                                    >
+                                        Einstellungen öffnen
+                                        <ArrowRight className="h-4 w-4 text-astra-cyan" />
+                                    </Link>
+                                </div>
+                            </ModuleSettingsCard>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
 
 export default TempVoiceOverviewPage;
