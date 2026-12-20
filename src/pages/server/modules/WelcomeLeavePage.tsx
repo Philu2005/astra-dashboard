@@ -273,7 +273,7 @@ const WelcomeLeavePage: React.FC = () => {
                 rows={4}
               />
               <div className="mt-2 space-y-2">
-                <p className="text-[0.75rem] text-[#8b8fad]">Verfügbare Platzhalter (werden wie bei Reaction-Roles als @ dargestellt):</p>
+                <p className="text-[0.75rem] text-[#8b8fad]">Klicke auf die Platzhalter um sie hinzuzufügen!</p>
                 <PlaceholderChips
                   onInsert={(ph) => {
                     const el = wMsgRef.current;

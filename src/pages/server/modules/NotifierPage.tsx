@@ -62,14 +62,22 @@ const NotifierPage: React.FC = () => {
       ]);
       if (activeGuildRef.current !== gid) return;
       let subs = sData.subscriptions || [];
-      // Try to resolve human-readable names for missing content_name entries
-      const toResolve = subs.filter(s => !s.content_name).slice(0, 20); // cap to avoid flooding
+      // Try to resolve human-readable names when missing or likely still an id
+      const isLikelyId = (platform: Platform, value?: string) => {
+        if (!value) return true;
+        const v = String(value).trim();
+        if (platform === 'youtube') return /^UC[0-9A-Za-z_-]{16,}$/.test(v);
+        // Twitch ids: long hex/numeric tokens
+        return /^[0-9a-f]{13,}$/i.test(v);
+      };
+      const toResolve = subs.filter(s => !s.content_name || isLikelyId(s.platform, s.content_name)).slice(0, 25); // cap to avoid flooding
       if (toResolve.length > 0) {
         await Promise.all(
           toResolve.map(async s => {
             try {
               const r = await notifierApi.resolveContentName(gid, s.platform, s.content_id);
-              s.content_name = r.name || s.content_name;
+              const name = (r?.name ?? '').trim();
+              if (name) s.content_name = name;
             } catch {
               // ignore resolution failures; keep ID fallback
             }
@@ -246,7 +254,7 @@ const NotifierPage: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <PlatformIcon className={`h-4 w-4 ${color} shrink-0`} />
-                  <span className="text-white font-medium truncate">{sub.content_name || sub.content_id}</span>
+                  <span className="text-white font-medium truncate">{(sub.content_name && sub.content_name.trim()) || sub.content_id}</span>
                 </div>
                 <div className="flex flex-wrap gap-3 text-[0.78rem] text-[#6b7194]">
                   <span className="flex items-center gap-1"><Hash className="h-3.5 w-3.5" />{channelMap.get(sub.channel_id) || sub.channel_id}</span>

@@ -36,14 +36,33 @@ const NotifierOverviewPage: React.FC = () => {
         ]);
         if (!mounted) return;
         let list = res.subscriptions || [];
-        // Resolve missing human-readable names for display
-        const toResolve = list.filter(s => !s.content_name).slice(0, 20);
+        // Helper: detect when a value is likely just a raw platform id and not a human name
+        const isLikelyId = (platform: 'youtube' | 'twitch', value?: string) => {
+          if (!value) return true;
+          const v = String(value).trim();
+          if (platform === 'youtube') {
+            // YouTube channel ids usually start with UC and are long
+            return /^UC[0-9A-Za-z_-]{16,}$/.test(v);
+          }
+          if (platform === 'twitch') {
+            // Twitch user ids can be numeric or UUID-like; names are typically short lowercase words
+            // If contains only hex/numeric and longer than 12 chars, treat as id
+            return /^[0-9a-f]{13,}$/i.test(v);
+          }
+          return false;
+        };
+
+        // Resolve human‑readable names for display when missing or likely an id
+        const toResolve = list
+          .filter(s => !s.content_name || isLikelyId(s.platform, s.content_name))
+          .slice(0, 25);
         if (toResolve.length > 0) {
           await Promise.all(
             toResolve.map(async s => {
               try {
                 const r = await notifierApi.resolveContentName(guildId, s.platform, s.content_id);
-                s.content_name = r.name || s.content_name;
+                const name = (r?.name ?? '').trim();
+                if (name) s.content_name = name;
               } catch {
                 // ignore resolution errors
               }
