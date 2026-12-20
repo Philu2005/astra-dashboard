@@ -4,7 +4,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   Loader2,
   AlertTriangle,
-  HardDrive,
   Clock,
   Hash,
   Trash2,
@@ -19,7 +18,7 @@ import {
   CheckCircle2,
   Copy,
   Server,
-  ChevronRight,
+  Info,
 } from 'lucide-react';
 
 import {
@@ -31,6 +30,11 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
+
+type FormattedDate = {
+  date: string;
+  time: string;
+};
 
 const BackupsDetailPage: React.FC = () => {
   const { guildId, code } = useParams<{
@@ -169,10 +173,15 @@ const BackupsDetailPage: React.FC = () => {
     return `${(size / 1024 / 1024).toFixed(1)} MB`;
   };
 
-  const formatDate = (date: string) => {
+  const formatDate = (date: string): FormattedDate => {
     const parsed = new Date(date);
 
-    if (Number.isNaN(parsed.getTime())) return date;
+    if (Number.isNaN(parsed.getTime())) {
+      return {
+        date,
+        time: '–',
+      };
+    }
 
     return {
       date: parsed.toLocaleDateString('de-DE', {
@@ -273,6 +282,7 @@ const BackupsDetailPage: React.FC = () => {
 
   const created = formatDate(backup.created_at);
   const running = statusInfo?.status === 'running';
+
   const progress =
       statusInfo?.progress !== undefined
           ? Math.min(100, Math.max(0, statusInfo.progress))
@@ -352,9 +362,6 @@ const BackupsDetailPage: React.FC = () => {
                     ) : (
                         <Copy className="h-3.5 w-3.5 shrink-0" />
                     )}
-                    <span className="sr-only">
-                    {copied ? 'Kopiert' : 'Kopieren'}
-                  </span>
                   </button>
                 </div>
               </div>
@@ -396,7 +403,6 @@ const BackupsDetailPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Error feedback */}
         {error && (
             <div className="flex items-start gap-3 rounded-xl border border-rose-500/20 bg-rose-500/[0.06] px-4 py-3">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
@@ -404,7 +410,6 @@ const BackupsDetailPage: React.FC = () => {
             </div>
         )}
 
-        {/* Running status */}
         {running && (
             <div className="rounded-2xl border border-amber-500/20 bg-[#171728] p-4 sm:p-5">
               <div className="flex items-center gap-3">
@@ -447,7 +452,6 @@ const BackupsDetailPage: React.FC = () => {
             </div>
         )}
 
-        {/* Main content */}
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-5">
             <SettingsCard
@@ -537,7 +541,6 @@ const BackupsDetailPage: React.FC = () => {
             </SettingsCard>
           </div>
 
-          {/* Sidebar */}
           <div className="space-y-5">
             <SettingsCard
                 header={
@@ -607,14 +610,15 @@ const BackupsDetailPage: React.FC = () => {
                   </p>
                 </div>
 
-                <StyledButton
-                    block
-                    leftIcon={<RotateCcw className="h-4 w-4" />}
-                    onClick={() => setRestoreOpen(true)}
-                    disabled={actionLoading || running}
-                >
-                  Wiederherstellen
-                </StyledButton>
+                <div className="w-full">
+                  <StyledButton
+                      leftIcon={<RotateCcw className="h-4 w-4" />}
+                      onClick={() => setRestoreOpen(true)}
+                      disabled={actionLoading || running}
+                  >
+                    Wiederherstellen
+                  </StyledButton>
+                </div>
 
                 {running && (
                     <p className="text-center text-[0.7rem] text-amber-300/80">
