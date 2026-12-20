@@ -75,10 +75,10 @@ const TempVoiceOverviewPage: React.FC = () => {
               trend={isPrivate ? 'neutral' : 'active'}
             />
             <StatCard 
-              label="Rollenbindung" 
-              value={config?.role_id ? 'Erforderlich' : 'Optional'} 
+              label="Erstellung"
+              value={rawVis === 'rolle' ? 'Rolle erforderlich' : rawVis === 'privat' ? 'Privat' : 'Öffentlich'}
               icon={<Users className="h-5 w-5"/>}
-              trend={config?.role_id ? 'active' : 'neutral'}
+              trend={rawVis === 'rolle' ? 'active' : 'neutral'}
             />
             <StatCard 
               label="Konfiguration" 
@@ -108,9 +108,9 @@ const TempVoiceOverviewPage: React.FC = () => {
                     linkText="Details"
                   />
                   <StatusItem 
-                    title="Rollenanforderung"
-                    description={config?.role_id ? 'Eine Rolle ist zum Erstellen nötig.' : 'Keine spezielle Rolle erforderlich.'}
-                    status={config?.role_id ? 'ok' : 'neutral'}
+                    title="Erstellung"
+                    description={rawVis === 'rolle' ? 'Eine Rolle ist zum Erstellen nötig.' : rawVis === 'privat' ? 'Nur privat nutzbar.' : 'Keine spezielle Rolle erforderlich.'}
+                    status={rawVis === 'rolle' ? 'ok' : 'neutral'}
                     link={`/servers/${guildId}/modules/tempvoice/overview`}
                     linkText="Ansehen"
                   />
