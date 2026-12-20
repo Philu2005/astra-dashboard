@@ -5,8 +5,7 @@ import { goalsApi, type CommunityGoal, type CreateGoalPayload } from '@/services
 import { serversApi, type GuildChannel, type GuildCategory, type GuildRole } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleEmptyState } from '@/components/module-ui/states';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { ModuleTextInput, ModuleTextarea } from '@/components/module-ui/controls';
@@ -158,10 +157,12 @@ const GoalsPage: React.FC = () => {
   }
 
   return (
-    <ModulePageLayout width="wide">
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="Community Goals"
         description="Erstelle und verwalte serverweite Ziele mit Bedingungen und Belohnungen."
+        backTo={`/servers/${guildId}/modules/goals`}
+        backLabel="Übersicht"
         actions={
           <StyledButton variant="primary" size="sm" onClick={() => setCreateOpen(true)} className="gap-1.5">
             <Plus className="w-4 h-4" /> Neues Ziel
@@ -400,7 +401,7 @@ const GoalsPage: React.FC = () => {
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 

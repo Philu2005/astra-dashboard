@@ -2,8 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { Loader2, AlertTriangle, Archive, Plus, Trash2, RotateCcw, Clock, HardDrive, Info } from 'lucide-react';
 import { backupsApi, BackupsApiError, type Backup } from '@/services/backups-api';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
@@ -121,10 +120,12 @@ const BackupsPage: React.FC = () => {
   const isRunning = statusInfo?.status === 'running';
 
   return (
-    <ModulePageLayout>
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="Backups"
         description="Erstelle und verwalte Server-Backups."
+        backTo={`/servers/${guildId}/modules/backups`}
+        backLabel="Übersicht"
       />
 
       {feedback && (
@@ -222,7 +223,7 @@ const BackupsPage: React.FC = () => {
         onConfirm={handleRestore}
         onCancel={() => !actionLoading && setRestoreTarget(null)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 

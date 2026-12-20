@@ -1,11 +1,3 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, DoorOpen, DoorClosed, Save, Trash2, Send } from 'lucide-react';
-import { welcomeApi, WelcomeApiError, type WelcomeConfig, type LeaveConfig } from '@/services/welcome-api';
-import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
-import { useChannelResources } from '@/hooks/useChannelResources';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
@@ -217,10 +209,12 @@ const WelcomeLeavePage: React.FC = () => {
     ) : null;
 
   return (
-    <ModulePageLayout>
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="Welcome & Leave"
         description="Konfiguriere automatische Begrüßungs- und Verabschiedungsnachrichten."
+        backTo={`/servers/${guildId}/modules/welcome`}
+        backLabel="Übersicht"
       />
 
       <div className="space-y-6">
@@ -361,7 +355,7 @@ const WelcomeLeavePage: React.FC = () => {
         onConfirm={handleLeaveDelete}
         onCancel={() => !lDeleting && setLDeleteOpen(false)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 

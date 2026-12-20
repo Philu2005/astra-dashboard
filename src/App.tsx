@@ -42,7 +42,9 @@ import TagsOverviewPage from '@/pages/server/modules/tags/TagsOverviewPage';
 import BirthdayPage from '@/pages/server/modules/BirthdayPage';
 import BirthdayOverviewPage from '@/pages/server/modules/birthday/BirthdayOverviewPage';
 import GoalsPage from '@/pages/server/modules/GoalsPage';
+import GoalsOverviewPage from '@/pages/server/modules/goals/GoalsOverviewPage';
 import WelcomeLeavePage from '@/pages/server/modules/WelcomeLeavePage';
+import WLOverviewPage from '@/pages/server/modules/welcome/WLOverviewPage';
 import GiveawaysPage from '@/pages/server/modules/GiveawaysPage';
 import BackupsPage from '@/pages/server/modules/BackupsPage';
 import NotifierPage from '@/pages/server/modules/NotifierPage';
@@ -408,7 +410,7 @@ const router = createBrowserRouter([
             element: <ModuleLayout moduleKey="goals" />,
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
-              { path: 'overview', element: <GoalsPage /> },
+              { path: 'overview', element: <GoalsOverviewPage /> },
             ],
           },
           {
@@ -416,7 +418,8 @@ const router = createBrowserRouter([
             element: <ModuleLayout moduleKey="welcome" />,
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
-              { path: 'overview', element: <WelcomeLeavePage /> },
+              { path: 'overview', element: <WLOverviewPage /> },
+              { path: 'manage', element: <WelcomeLeavePage /> },
             ],
           },
           {

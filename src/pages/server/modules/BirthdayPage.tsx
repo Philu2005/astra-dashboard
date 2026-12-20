@@ -5,8 +5,7 @@ import { birthdayApi, type BirthdayConfig, type BirthdayUpdatePayload } from '@/
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { ModuleTextarea, ModuleTextInput } from '@/components/module-ui/controls';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
@@ -162,10 +161,12 @@ const BirthdayPage: React.FC = () => {
   }
 
   return (
-    <ModulePageLayout width="medium">
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="Birthday"
         description="Konfiguriere automatische Geburtstagsnachrichten für deinen Server."
+        backTo={`/servers/${guildId}/modules/birthday`}
+        backLabel="Übersicht"
       />
 
       {feedback && (
@@ -305,7 +306,7 @@ const BirthdayPage: React.FC = () => {
       </SettingsCard>
 
       <SettingsSaveBar dirty={dirty} saving={saving} onSave={handleSave} onCancel={handleCancel} />
-    </ModulePageLayout>
+    </div>
   );
 };
 

@@ -5,8 +5,7 @@ import { countingApi, type CountingConfig } from '@/services/counting-api';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import SettingsSaveBar from '@/components/settings/SettingsSaveBar';
@@ -116,10 +115,12 @@ const CountingPage: React.FC = () => {
   const currentChannelName = channels.find(c => c.id === config.channel_id)?.name;
 
   return (
-    <ModulePageLayout width="compact">
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="Counting"
         description="Verwalte den Zählkanal deines Servers."
+        backTo={`/servers/${guildId}/modules/counting`}
+        backLabel="Übersicht"
       />
 
       {feedback && (
@@ -228,7 +229,7 @@ const CountingPage: React.FC = () => {
         onConfirm={handleDisable}
         onCancel={() => setDeleteOpen(false)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 

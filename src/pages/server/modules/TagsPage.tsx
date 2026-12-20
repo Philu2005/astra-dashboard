@@ -3,8 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Loader2, AlertTriangle, Tag, Plus, Pencil, Trash2, Search, CheckCircle2 } from 'lucide-react';
 import { tagsApi, type Tag as TagType } from '@/services/tags-api';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleEmptyState } from '@/components/module-ui/states';
 import { ModuleTextInput, ModuleTextarea } from '@/components/module-ui/controls';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
@@ -115,10 +114,12 @@ const TagsPage: React.FC = () => {
   }
 
   return (
-    <ModulePageLayout width="wide">
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="Tags / Custom Commands"
         description="Erstelle und verwalte benutzerdefinierte Textantworten für deinen Server."
+        backTo={`/servers/${guildId}/modules/tags`}
+        backLabel="Übersicht"
         actions={
           <StyledButton variant="primary" size="sm" onClick={openCreate} className="gap-1.5">
             <Plus className="w-4 h-4" /> Neuer Tag
@@ -254,7 +255,7 @@ const TagsPage: React.FC = () => {
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 
