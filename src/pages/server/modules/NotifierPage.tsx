@@ -8,7 +8,7 @@ import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/Modul
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
-import { CustomSwitch } from '@/components/ui/CustomSwitch';
+import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 
@@ -70,6 +70,19 @@ const NotifierPage: React.FC = () => {
     if (!guildId) return;
     activeGuildRef.current = guildId;
     loadData(guildId);
+    // Load initial platform enabled states
+    (async () => {
+      try {
+        const [yt, tw] = await Promise.all([
+          notifierApi.getPlatformEnabled(guildId, 'youtube'),
+          notifierApi.getPlatformEnabled(guildId, 'twitch'),
+        ]);
+        setYtEnabled(!!yt.enabled);
+        setTwEnabled(!!tw.enabled);
+      } catch {
+        // Keep defaults if endpoint not available; user can still toggle
+      }
+    })();
   }, [guildId]);
 
   const handleCreate = async () => {
@@ -203,6 +216,11 @@ const NotifierPage: React.FC = () => {
         description="Erhalte Benachrichtigungen, wenn deine Lieblingskan\u00e4le live gehen oder neue Videos hochladen."
         backTo={`/servers/${guildId}/modules/notifier`}
         backLabel="Übersicht"
+        actions={
+          <StyledButton onClick={() => setShowCreate(!showCreate)} leftIcon={<Plus className="h-4 w-4" />} className="gap-1.5">
+            Abo hinzufügen
+          </StyledButton>
+        }
       />
 
       {feedback && (
@@ -211,11 +229,6 @@ const NotifierPage: React.FC = () => {
         </div>
       )}
 
-      <div className="flex justify-end mb-4">
-        <StyledButton onClick={() => setShowCreate(!showCreate)} leftIcon={<Plus className="h-4 w-4" />}>
-          Abonnement hinzuf\u00fcgen
-        </StyledButton>
-      </div>
 
       {/* Create Form */}
       {showCreate && (
@@ -281,7 +294,7 @@ const NotifierPage: React.FC = () => {
               <Video className="h-5 w-5 text-red-400" />
               <h3 className="text-[#dbe3ff] font-medium">YouTube ({ytSubs.length})</h3>
             </div>
-            <CustomSwitch
+            <StyledSwitch
               checked={ytEnabled}
               onChange={() => handleTogglePlatform('youtube')}
               disabled={togglingPlatform === 'youtube'}
@@ -300,7 +313,7 @@ const NotifierPage: React.FC = () => {
               <Tv className="h-5 w-5 text-purple-400" />
               <h3 className="text-[#dbe3ff] font-medium">Twitch ({twSubs.length})</h3>
             </div>
-            <CustomSwitch
+            <StyledSwitch
               checked={twEnabled}
               onChange={() => handleTogglePlatform('twitch')}
               disabled={togglingPlatform === 'twitch'}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { moderationApi } from '@/services/moderation-api';
+import { autoReactApi } from '@/services/autoreact-api';
 import type { AutomodConfig } from '@/types/moderation';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
@@ -23,6 +24,7 @@ const AutomodOverviewPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [config, setConfig] = useState<AutomodConfig | null>(null);
+  const [autoReactCount, setAutoReactCount] = useState<number>(0);
 
   useEffect(() => {
     let active = true;
@@ -31,9 +33,13 @@ const AutomodOverviewPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await moderationApi.getAutomod(guildId);
+        const [modRes, arRes] = await Promise.all([
+          moderationApi.getAutomod(guildId),
+          autoReactApi.getRules(guildId),
+        ]);
         if (!active) return;
-        setConfig(res.config || {});
+        setConfig(modRes.config || {});
+        setAutoReactCount((arRes?.rules?.length as number) || 0);
       } catch (e: any) {
         if (active) setError(e?.message || 'Fehler beim Laden der AutoMod-Übersicht.');
       } finally {
@@ -113,6 +119,14 @@ const AutomodOverviewPage: React.FC = () => {
                     status={rulesCount > 0 ? 'ok' : 'neutral'}
                     link={`/servers/${guildId}/modules/moderation/automod`}
                     linkText="Regeln verwalten"
+                  />
+
+                  <StatusItem
+                    title="AutoReact"
+                    description={autoReactCount > 0 ? 'AutoReact ist eingerichtet.' : 'Keine Regeln konfiguriert.'}
+                    status={autoReactCount > 0 ? 'ok' : 'warn'}
+                    link={`/servers/${guildId}/modules/moderation/autoreact`}
+                    linkText={autoReactCount > 0 ? 'Regeln verwalten' : 'Jetzt Regel hinzufügen'}
                   />
 
                   <StatusItem 

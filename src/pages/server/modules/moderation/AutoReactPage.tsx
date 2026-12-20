@@ -9,6 +9,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleEmptyState } from '@/components/module-ui/states';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { ModuleTextInput } from '@/components/module-ui/controls';
+import { EmojiPicker } from '@/components/ui/EmojiPicker';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { cn } from '@/lib/utils';
@@ -140,27 +141,6 @@ const AutoReactPage: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0 space-y-4">
-          {/* Status */}
-          <SettingsCard>
-            <div className="space-y-3">
-              <StatusItem
-                title="Regeln vorhanden"
-                description={hasAny ? 'AutoReact ist eingerichtet.' : 'Es sind noch keine Regeln hinterlegt.'}
-                status={hasAny ? 'ok' : 'warn'}
-                link="#rules"
-                linkText={hasAny ? 'Regeln verwalten' : 'Jetzt Regel hinzufügen'}
-              />
-
-              <StatusItem
-                title="Letzte Änderung"
-                description={hasAny ? 'Konfiguration vorhanden – Änderungen sofort wirksam.' : 'Noch keine Änderungen gespeichert.'}
-                status={hasAny ? 'ok' : 'neutral'}
-                link="#rules"
-                linkText="Details"
-              />
-            </div>
-          </SettingsCard>
-
           {/* Regeln */}
           <SettingsCard
             header={
@@ -205,24 +185,22 @@ const AutoReactPage: React.FC = () => {
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
+                      <StyledButton
+                        variant="secondary"
+                        size="sm"
                         onClick={() => openEdit(rule)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#303653] bg-[#171b31] text-[#9299b8] transition hover:border-[#5550a8] hover:bg-[#242747] hover:text-white"
                         title="Bearbeiten"
                         aria-label="Bearbeiten"
-                      >
-                        <SmilePlus className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
+                        leftIcon={<SmilePlus />}
+                      />
+                      <StyledButton
+                        variant="danger"
+                        size="sm"
                         onClick={() => setDeleteTarget(rule.channel_id)}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#303653] bg-[#171b31] text-[#9299b8] transition hover:border-rose-500/30 hover:bg-rose-500/[0.08] hover:text-rose-300"
                         title="Löschen"
                         aria-label="Löschen"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        leftIcon={<Trash2 />}
+                      />
                     </div>
                   </div>
                 ))}
@@ -289,12 +267,14 @@ const AutoReactPage: React.FC = () => {
               </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Emoji</label>
-                <ModuleTextInput
-                  value={addEmoji}
-                  onChange={e => setAddEmoji(e.target.value)}
-                  placeholder="👋 oder Custom-Emoji"
-                />
-                <p className="text-[0.75rem] text-[#737b98]">Unicode-Emoji oder Custom-Emoji-Name eingeben.</p>
+                <div className="relative z-20 w-full max-w-[320px]">
+                  <EmojiPicker
+                    guildId={guildId || ''}
+                    value={addEmoji}
+                    onChange={(val) => setAddEmoji(val)}
+                  />
+                </div>
+                <p className="text-[0.75rem] text-[#737b98]">Wähle ein Unicode‑ oder Server‑Emoji aus.</p>
               </div>
             </div>
             <div className="mt-5 flex items-center justify-end gap-3">

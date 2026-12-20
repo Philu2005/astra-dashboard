@@ -58,6 +58,11 @@ export const notifierApi = {
     return handleResponse<SubscriptionsResponse>(res);
   },
 
+  async getPlatformEnabled(guildId: string, platform: 'youtube' | 'twitch'): Promise<{ enabled: boolean }> {
+    const res = await apiClient.get(`/notifier/${guildId}/platform/${platform}/enabled`);
+    return handleResponse<{ enabled: boolean }>(res);
+  },
+
   async subscribe(guildId: string, data: SubscribePayload): Promise<{ success: boolean }> {
     const res = await apiClient.post(`/notifier/${guildId}/subscriptions`, data);
     return handleResponse<{ success: boolean }>(res);

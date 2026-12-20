@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
   Activity,
   AlertCircle,
   Bot,
-  ChevronRight,
+  ArrowRight,
   Hash,
   Loader2,
   MessageSquare,
@@ -253,9 +253,12 @@ export const RolesModulePage: React.FC = () => {
                   <p className="text-[0.85rem] text-[#8b8fad]">{enabledAutoroles > 0 ? `${enabledAutoroles}/2 aktiv` : 'Derzeit keine Autoroles aktiv.'}</p>
                 </div>
               </div>
-              <button onClick={() => navigate(`/servers/${guildId}/modules/roles/autorole`)} className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80">
-                Konfigurieren <ChevronRight className="h-4 w-4" />
-              </button>
+              <Link
+                to={`/servers/${guildId}/modules/roles/autorole`}
+                className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80"
+              >
+                Konfigurieren <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
 
             <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
@@ -266,9 +269,12 @@ export const RolesModulePage: React.FC = () => {
                   <p className="text-[0.85rem] text-[#8b8fad]">{panels.length > 0 ? `${panels.length} Panel(s) verfügbar.` : 'Keine Panels konfiguriert.'}</p>
                 </div>
               </div>
-              <button onClick={() => navigate(`/servers/${guildId}/modules/roles/reactionroles`)} className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80">
-                Verwalten <ChevronRight className="h-4 w-4" />
-              </button>
+              <Link
+                to={`/servers/${guildId}/modules/roles/reactionroles`}
+                className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80"
+              >
+                Verwalten <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </SettingsCard>
@@ -352,7 +358,7 @@ export const RolesModulePage: React.FC = () => {
             <StyledButton
                 variant="secondary"
                 size="sm"
-                rightIcon={<ChevronRight className="h-4 w-4" />}
+                rightIcon={<ArrowRight className="h-4 w-4" />}
                 onClick={() => navigate(`/servers/${guildId}/modules/roles/autorole`)}
             >
               Konfigurieren
@@ -435,7 +441,7 @@ export const RolesModulePage: React.FC = () => {
             <StyledButton
                 variant="secondary"
                 size="sm"
-                rightIcon={<ChevronRight className="h-4 w-4" />}
+                rightIcon={<ArrowRight className="h-4 w-4" />}
                 onClick={() => navigate(`/servers/${guildId}/modules/roles/reactionroles`)}
             >
               Verwalten
