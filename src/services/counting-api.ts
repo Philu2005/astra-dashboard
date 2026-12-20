@@ -22,24 +22,26 @@ export const countingApi = {
     const res = await apiClient.get(`/counting/${guildId}`);
     if (!res.ok) throw new Error(`Counting konnte nicht geladen werden (${res.status})`);
     const raw = await ensureJson<Partial<CountingConfig> & Record<string, unknown>>(res);
+    // API kann die Nutzdaten unter `data` kapseln – unterstütze beides
+    const payload: Record<string, unknown> = (raw as any)?.data ?? (raw as any);
     // Behandle historische/abweichende Feldnamen defensiv
     const rawEnabled =
-      (raw as any)?.enabled ??
-      (raw as any)?.active ??
-      (raw as any)?.is_enabled ??
-      (raw as any)?.status; // kann bool, 0/1, "on/off" etc. sein
+      payload?.enabled ??
+      payload?.active ??
+      (payload as any)?.is_enabled ??
+      (payload as any)?.status; // kann bool, 0/1, "on/off" etc. sein
 
     const rawChannel =
-      (raw as any)?.channel_id ??
-      (raw as any)?.channelId ??
-      (raw as any)?.channel ??
-      (raw as any)?.channelID;
+      (payload as any)?.channel_id ??
+      (payload as any)?.channelId ??
+      (payload as any)?.channel ??
+      (payload as any)?.channelID;
 
     const rawCurrent =
-      (raw as any)?.current ??
-      (raw as any)?.last ??
-      (raw as any)?.last_number ??
-      (raw as any)?.lastNumber;
+      (payload as any)?.current ??
+      (payload as any)?.last ??
+      (payload as any)?.last_number ??
+      (payload as any)?.lastNumber;
 
     return {
       success: toBool((raw as any)?.success) || true, // default to true when endpoint responds 200
