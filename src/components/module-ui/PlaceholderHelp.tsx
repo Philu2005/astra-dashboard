@@ -27,12 +27,11 @@ export const PlaceholderChips: React.FC<PlaceholderChipsProps> = ({ onInsert, cl
           key={ph}
           type="button"
           onClick={() => onInsert?.(ph)}
-          className="inline-flex items-center gap-1 rounded-full border border-[#2a2f45] bg-[#0f1220] px-2 py-1 text-[11px] text-[#aab0d0] hover:border-astra-purple/40 hover:bg-[#131735] focus:outline-none focus-visible:ring-2 focus-visible:ring-astra-purple/40 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#292e46] bg-[#171d2d] px-2.5 py-1.5 text-xs font-medium text-[#c1c7de] transition-colors hover:border-[#4b46c8]/40 hover:bg-[#4b46c8]/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4b46c8]/30"
           title={`${ph} → ${desc}`}
         >
-          <code className="text-[#cbd3eb]">{ph}</code>
-          <span className="text-[#737b9c]">→</span>
-          <span className="text-[#cbd3eb]">{desc}</span>
+          <span className="text-[#7de3ff]">@</span>
+          <code className="text-[#cbd3eb]">{ph.replace(/[{}]/g, '')}</code>
         </button>
       ))}
     </div>
