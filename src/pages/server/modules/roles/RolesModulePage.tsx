@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  Activity,
   AlertCircle,
   Bot,
   ChevronRight,
@@ -26,6 +27,43 @@ import {
 import { cn } from '@/lib/utils';
 
 type StatusTone = 'success' | 'inactive' | 'info';
+
+/* ── Sub-Components (reference style) ─────────────────────────── */
+interface StatCardProps {
+  label: string;
+  value: string | number;
+  icon: React.ReactNode;
+  trend: 'active' | 'warning' | 'neutral';
+}
+
+const StatCard: React.FC<StatCardProps> = ({ label, value, icon, trend }) => (
+  <div className="relative overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-5 shadow-sm transition-all hover:border-[#3a4060]">
+    <div className="flex items-start justify-between">
+      <div
+        className={cn(
+          'flex h-8 w-8 items-center justify-center rounded-xl border',
+          trend === 'active'
+            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+            : trend === 'warning'
+              ? 'bg-amber-500/10 border-amber-500/20 text-amber-400'
+              : 'bg-[#1a1f33] border-[#2a2f45] text-[#8b8fad]',
+        )}
+      >
+        {icon}
+      </div>
+    </div>
+    <div className="mt-4">
+      <p className="text-lg font-semibold leading-tight text-white">{value}</p>
+      <p className="mt-1 text-[0.75rem] font-medium uppercase tracking-wider text-[#8b8fad]">{label}</p>
+    </div>
+    <div
+      className={cn(
+        'absolute -bottom-2 -right-2 h-12 w-12 rounded-full blur-2xl opacity-20',
+        trend === 'active' ? 'bg-emerald-500' : trend === 'warning' ? 'bg-amber-500' : 'bg-astra-purple',
+      )}
+    />
+  </div>
+);
 
 interface StatusRowProps {
   icon: React.ReactNode;

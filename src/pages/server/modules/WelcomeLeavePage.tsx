@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, DoorOpen, DoorClosed, Send, Save, Trash2 } from 'lucide-react';
+import { Loader2, AlertTriangle, DoorOpen, DoorClosed, Send, Trash2 } from 'lucide-react';
 import { welcomeApi, WelcomeApiError, type WelcomeConfig, type LeaveConfig } from '@/services/welcome-api';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
@@ -11,6 +11,7 @@ import { StyledTextarea } from '@/components/ui/StyledTextarea';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { PlaceholderChips, PlaceholderPreview } from '@/components/module-ui/PlaceholderHelp';
+import { SettingsSaveBar } from '@/components/settings/SettingsSaveBar';
 
 const WelcomeLeavePage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -176,6 +177,17 @@ const WelcomeLeavePage: React.FC = () => {
     }
   };
 
+  // Dirty-state tracking for Floating Save Bar
+  const welcomeDirty = Boolean(
+    (welcomeCfg ? wChannelId !== (welcomeCfg.channel_id || '') : wChannelId !== '') ||
+    (welcomeCfg ? wMessage !== (welcomeCfg.message || '') : wMessage !== '') ||
+    (welcomeCfg ? wMode !== (welcomeCfg.mode || 'embed') : wMode !== 'embed')
+  );
+  const leaveDirty = Boolean(
+    (leaveCfg ? lChannelId !== (leaveCfg.channel_id || '') : lChannelId !== '') ||
+    (leaveCfg ? lMessage !== (leaveCfg.message || '') : lMessage !== '')
+  );
+
   const handleLeaveTest = async () => {
     if (!guildId || lTesting) return;
     setLTesting(true);
@@ -314,9 +326,6 @@ const WelcomeLeavePage: React.FC = () => {
               <StyledButton variant="secondary" onClick={handleWelcomeTest} disabled={wTesting || !wChannelId} leftIcon={wTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}>
                 {wTesting ? 'Sende…' : 'Testen'}
               </StyledButton>
-              <StyledButton onClick={handleWelcomeSave} disabled={wSaving} leftIcon={wSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}>
-                {wSaving ? 'Speichern…' : 'Speichern'}
-              </StyledButton>
             </div>
           </div>
         </SettingsCard>
@@ -388,9 +397,6 @@ const WelcomeLeavePage: React.FC = () => {
               <StyledButton variant="secondary" onClick={handleLeaveTest} disabled={lTesting || !lChannelId} leftIcon={lTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}>
                 {lTesting ? 'Sende…' : 'Testen'}
               </StyledButton>
-              <StyledButton onClick={handleLeaveSave} disabled={lSaving} leftIcon={lSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}>
-                {lSaving ? 'Speichern…' : 'Speichern'}
-              </StyledButton>
             </div>
           </div>
         </SettingsCard>
@@ -414,6 +420,18 @@ const WelcomeLeavePage: React.FC = () => {
         loading={lDeleting}
         onConfirm={handleLeaveDelete}
         onCancel={() => !lDeleting && setLDeleteOpen(false)}
+      />
+      {/* Floating Save Bar for unsaved changes */}
+      <SettingsSaveBar
+        dirty={welcomeDirty || leaveDirty}
+        saving={wSaving || lSaving}
+        onSave={async () => {
+          if (welcomeDirty) await handleWelcomeSave();
+          if (leaveDirty) await handleLeaveSave();
+        }}
+        onCancel={() => loadData(guildId!)}
+        saveLabel="Änderungen übernehmen"
+        cancelLabel="Verwerfen"
       />
     </div>
   );
