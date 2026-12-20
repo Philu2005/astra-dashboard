@@ -34,6 +34,8 @@ const BirthdayPage: React.FC = () => {
   const [messageTemplate, setMessageTemplate] = useState('');
   const [sendHour, setSendHour] = useState(9);
   const [sendMinute, setSendMinute] = useState(0);
+  const [timeStr, setTimeStr] = useState('09:00');
+  const [timeError, setTimeError] = useState<string | null>(null);
   const [tzName, setTzName] = useState('Europe/Berlin');
   const [useEmbed, setUseEmbed] = useState(true);
 
@@ -61,6 +63,9 @@ const BirthdayPage: React.FC = () => {
         setMessageTemplate(cfg.message_template || '');
         setSendHour(cfg.send_hour ?? 9);
         setSendMinute(cfg.send_minute ?? 0);
+        const hh = String(cfg.send_hour ?? 9).padStart(2, '0');
+        const mm = String(cfg.send_minute ?? 0).padStart(2, '0');
+        setTimeStr(`${hh}:${mm}`);
         setTzName(cfg.tz_name || 'Europe/Berlin');
         setUseEmbed(cfg.use_embed ?? true);
         setChannels(channelsData.channels);
@@ -138,6 +143,10 @@ const BirthdayPage: React.FC = () => {
     setMessageTemplate(config.message_template || '');
     setSendHour(config.send_hour ?? 9);
     setSendMinute(config.send_minute ?? 0);
+    const hh = String(config.send_hour ?? 9).padStart(2, '0');
+    const mm = String(config.send_minute ?? 0).padStart(2, '0');
+    setTimeStr(`${hh}:${mm}`);
+    setTimeError(null);
     setTzName(config.tz_name || 'Europe/Berlin');
     setUseEmbed(config.use_embed ?? true);
     setFeedback(null);
@@ -262,27 +271,32 @@ const BirthdayPage: React.FC = () => {
         }
       >
         <div className="space-y-4 mt-1">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Stunde</label>
-              <ModuleTextInput
-                type="number"
-                min={0}
-                max={23}
-                value={String(sendHour)}
-                onChange={e => setSendHour(Math.max(0, Math.min(23, Number(e.target.value) || 0)))}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Minute</label>
-              <ModuleTextInput
-                type="number"
-                min={0}
-                max={59}
-                value={String(sendMinute)}
-                onChange={e => setSendMinute(Math.max(0, Math.min(59, Number(e.target.value) || 0)))}
-              />
-            </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider">Sendezeit</label>
+            {/* Verwende type=time für klares HH:MM im 24h-Format */}
+            <input
+              type="time"
+              step={60}
+              value={timeStr}
+              onChange={(e) => {
+                const v = e.target.value;
+                setTimeStr(v);
+                // validiere HH:MM und übertrage in sendHour/sendMinute
+                const m = /^([0-1]?\d|2[0-3]):([0-5]\d)$/.exec(v);
+                if (!m) {
+                  setTimeError('Bitte im Format HH:MM angeben (00–23:00–59).');
+                  return;
+                }
+                const h = Number(m[1]);
+                const min = Number(m[2]);
+                setSendHour(h);
+                setSendMinute(min);
+                setTimeError(null);
+              }}
+              className="w-full h-10 rounded-md border border-[#2a2f45] bg-[#0f1220] px-3 text-sm text-white focus:outline-none focus:border-[#4b46c8]/40 transition-colors"
+            />
+            <p className="text-[11px] text-[#737b98]">Die Uhrzeit bezieht sich auf die ausgewählte Zeitzone.</p>
+            {timeError && <p className="text-[11px] text-rose-300">{timeError}</p>}
           </div>
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-[#8a90ad] uppercase tracking-wider flex items-center gap-2">
@@ -305,7 +319,7 @@ const BirthdayPage: React.FC = () => {
         </div>
       </SettingsCard>
 
-      <SettingsSaveBar dirty={dirty} saving={saving} onSave={handleSave} onCancel={handleCancel} />
+      <SettingsSaveBar dirty={dirty && !timeError} saving={saving} onSave={handleSave} onCancel={handleCancel} />
     </div>
   );
 };
