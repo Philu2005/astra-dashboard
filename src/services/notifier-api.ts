@@ -77,6 +77,19 @@ export const notifierApi = {
     const res = await apiClient.post(`/notifier/${guildId}/platform/${platform}/enabled`, { enabled });
     return handleResponse<{ success: boolean }>(res);
   },
+
+  // Attempts to resolve a human‑readable name for a subscription content id
+  // Backend support is optional; if the endpoint is missing, callers should handle errors and keep the id as fallback
+  async resolveContentName(
+    guildId: string,
+    platform: 'youtube' | 'twitch',
+    contentId: string,
+  ): Promise<{ name: string }> {
+    const res = await apiClient.get(
+      `/notifier/${guildId}/platform/${platform}/resolve?content_id=${encodeURIComponent(contentId)}`,
+    );
+    return handleResponse<{ name: string }>(res);
+  },
 };
 
 export { NotifierApiError };

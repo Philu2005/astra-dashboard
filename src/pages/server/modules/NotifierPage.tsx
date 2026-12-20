@@ -9,6 +9,7 @@ import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect'
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
+import { SettingsSaveBar } from '@/components/settings/SettingsSaveBar';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 
@@ -24,9 +25,15 @@ const NotifierPage: React.FC = () => {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Platform enabled states
-  const [ytEnabled, setYtEnabled] = useState(true);
-  const [twEnabled, setTwEnabled] = useState(true);
+  const [ytEnabled, setYtEnabled] = useState(false);
+  const [twEnabled, setTwEnabled] = useState(false);
   const [togglingPlatform, setTogglingPlatform] = useState<Platform | null>(null);
+
+  // Save bar state
+  const [dirty, setDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [serverYt, setServerYt] = useState<boolean>(false);
+  const [serverTw, setServerTw] = useState<boolean>(false);
 
   // Create form
   const [showCreate, setShowCreate] = useState(false);
@@ -54,7 +61,24 @@ const NotifierPage: React.FC = () => {
         serversApi.getCategories(gid),
       ]);
       if (activeGuildRef.current !== gid) return;
-      setSubscriptions(sData.subscriptions || []);
+      let subs = sData.subscriptions || [];
+      // Try to resolve human-readable names for missing content_name entries
+      const toResolve = subs.filter(s => !s.content_name).slice(0, 20); // cap to avoid flooding
+      if (toResolve.length > 0) {
+        await Promise.all(
+          toResolve.map(async s => {
+            try {
+              const r = await notifierApi.resolveContentName(gid, s.platform, s.content_id);
+              s.content_name = r.name || s.content_name;
+            } catch {
+              // ignore resolution failures; keep ID fallback
+            }
+          }),
+        );
+        // ensure new array reference for React state update
+        subs = subs.map(x => ({ ...x }));
+      }
+      setSubscriptions(subs);
       setChannels(chData.channels);
       setCategories(catData.categories);
     } catch (err) {
@@ -79,8 +103,10 @@ const NotifierPage: React.FC = () => {
         ]);
         setYtEnabled(!!yt.enabled);
         setTwEnabled(!!tw.enabled);
+        setServerYt(!!yt.enabled);
+        setServerTw(!!tw.enabled);
       } catch {
-        // Keep defaults if endpoint not available; user can still toggle
+        // Keep defaults (false) if endpoint not available
       }
     })();
   }, [guildId]);
@@ -131,22 +157,51 @@ const NotifierPage: React.FC = () => {
     }
   };
 
-  const handleTogglePlatform = async (platform: Platform) => {
-    if (!guildId || togglingPlatform) return;
-    setTogglingPlatform(platform);
+  const handleTogglePlatform = (platform: Platform) => {
+    // Do not persist immediately; use the floating save bar
+    if (togglingPlatform) return;
     setFeedback(null);
-    const current = platform === 'youtube' ? ytEnabled : twEnabled;
+    // Prevent enabling when there are no subscriptions for that platform
+    const ytCount = subscriptions.filter(s => s.platform === 'youtube').length;
+    const twCount = subscriptions.filter(s => s.platform === 'twitch').length;
+    if (platform === 'youtube') {
+      if (!ytEnabled && ytCount === 0) return; // cannot enable without subs
+      setYtEnabled(!ytEnabled);
+    } else {
+      if (!twEnabled && twCount === 0) return;
+      setTwEnabled(!twEnabled);
+    }
+    setDirty(true);
+  };
+
+  const handleSavePlatforms = async () => {
+    if (!guildId) return;
+    setSaving(true);
     try {
-      await notifierApi.setPlatformEnabled(guildId, platform, !current);
-      if (platform === 'youtube') setYtEnabled(!current);
-      else setTwEnabled(!current);
-      setFeedback({ type: 'success', message: `${platform === 'youtube' ? 'YouTube' : 'Twitch'} ${current ? 'deaktiviert' : 'aktiviert'}.` });
+      // Persist only if changed vs server snapshot
+      if (ytEnabled !== serverYt) {
+        await notifierApi.setPlatformEnabled(guildId, 'youtube', ytEnabled);
+        setServerYt(ytEnabled);
+      }
+      if (twEnabled !== serverTw) {
+        await notifierApi.setPlatformEnabled(guildId, 'twitch', twEnabled);
+        setServerTw(twEnabled);
+      }
+      setDirty(false);
+      setFeedback({ type: 'success', message: 'Einstellungen gespeichert.' });
     } catch (err) {
-      const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Umschalten.';
+      const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Speichern.';
       setFeedback({ type: 'error', message: msg });
     } finally {
-      setTogglingPlatform(null);
+      setSaving(false);
     }
+  };
+
+  const handleCancelChanges = () => {
+    // Revert to server snapshot
+    setYtEnabled(serverYt);
+    setTwEnabled(serverTw);
+    setDirty(false);
   };
 
   if (loading) {
@@ -295,9 +350,9 @@ const NotifierPage: React.FC = () => {
               <h3 className="text-[#dbe3ff] font-medium">YouTube ({ytSubs.length})</h3>
             </div>
             <StyledSwitch
-              checked={ytEnabled}
+              checked={ytEnabled && ytSubs.length > 0}
               onChange={() => handleTogglePlatform('youtube')}
-              disabled={togglingPlatform === 'youtube'}
+              disabled={togglingPlatform === 'youtube' || ytSubs.length === 0}
             />
           </div>
         }
@@ -314,9 +369,9 @@ const NotifierPage: React.FC = () => {
               <h3 className="text-[#dbe3ff] font-medium">Twitch ({twSubs.length})</h3>
             </div>
             <StyledSwitch
-              checked={twEnabled}
+              checked={twEnabled && twSubs.length > 0}
               onChange={() => handleTogglePlatform('twitch')}
-              disabled={togglingPlatform === 'twitch'}
+              disabled={togglingPlatform === 'twitch' || twSubs.length === 0}
             />
           </div>
         }
@@ -334,6 +389,12 @@ const NotifierPage: React.FC = () => {
         loading={actionLoading}
         onConfirm={handleDelete}
         onCancel={() => !actionLoading && setDeleteTarget(null)}
+      />
+      <SettingsSaveBar
+        dirty={dirty}
+        saving={saving}
+        onSave={handleSavePlatforms}
+        onCancel={handleCancelChanges}
       />
     </div>
   );

@@ -3,14 +3,21 @@ import { Link, useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { notifierApi, type Subscription } from '@/services/notifier-api';
+import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import { cn } from '@/lib/utils';
 import { Bell, Settings, Video, Tv, ArrowRight } from 'lucide-react';
+import { useSettingsSaveBar } from '@/components/settings/SettingsSaveBar';
 
 const NotifierOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [subs, setSubs] = useState<Subscription[]>([]);
+  // Default to disabled until we positively know it's enabled
+  const [ytEnabled, setYtEnabled] = useState<boolean>(false);
+  const [twEnabled, setTwEnabled] = useState<boolean>(false);
+  const [toggling, setToggling] = useState<'youtube' | 'twitch' | null>(null);
+  const saveBar = useSettingsSaveBar();
 
   useEffect(() => {
     let mounted = true;
@@ -19,9 +26,35 @@ const NotifierOverviewPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await notifierApi.list(guildId);
+        const [res, yt, tw] = await Promise.all([
+          notifierApi.list(guildId),
+          // If endpoint is missing/fails, treat as disabled by default
+          notifierApi.getPlatformEnabled(guildId, 'youtube').catch(() => ({ enabled: false })),
+          notifierApi.getPlatformEnabled(guildId, 'twitch').catch(() => ({ enabled: false })),
+        ]);
         if (!mounted) return;
-        setSubs(res.subscriptions || []);
+        let list = res.subscriptions || [];
+        // Resolve missing human-readable names for display
+        const toResolve = list.filter(s => !s.content_name).slice(0, 20);
+        if (toResolve.length > 0) {
+          await Promise.all(
+            toResolve.map(async s => {
+              try {
+                const r = await notifierApi.resolveContentName(guildId, s.platform, s.content_id);
+                s.content_name = r.name || s.content_name;
+              } catch {
+                // ignore resolution errors
+              }
+            }),
+          );
+          list = list.map(x => ({ ...x }));
+        }
+        const yC = list.filter(s => s.platform === 'youtube').length;
+        const tC = list.filter(s => s.platform === 'twitch').length;
+        setSubs(list);
+        // Platforms cannot be enabled if there are no subscriptions for that platform
+        setYtEnabled(Boolean(yt.enabled) && yC > 0);
+        setTwEnabled(Boolean(tw.enabled) && tC > 0);
       } catch (err: any) {
         if (mounted) setError(err?.message || 'Fehler beim Laden der Abonnements.');
       } finally {
@@ -35,6 +68,32 @@ const NotifierOverviewPage: React.FC = () => {
   const yCount = subs.filter(s => s.platform === 'youtube').length;
   const tCount = subs.filter(s => s.platform === 'twitch').length;
   const total = subs.length;
+
+  const togglePlatform = async (platform: 'youtube' | 'twitch') => {
+    if (!guildId || toggling) return;
+    // Disallow toggling when nothing is configured for the platform
+    if ((platform === 'youtube' && yCount === 0) || (platform === 'twitch' && tCount === 0)) {
+      return;
+    }
+    setToggling(platform);
+    // Mark dirty and prepare a save action via the global action bar
+    const nextY = platform === 'youtube' ? !ytEnabled : ytEnabled;
+    const nextT = platform === 'twitch' ? !twEnabled : twEnabled;
+    saveBar.markDirty();
+    saveBar.setOnSave(async () => {
+      if (!guildId) return;
+      if (platform === 'youtube') {
+        await notifierApi.setPlatformEnabled(guildId, 'youtube', nextY);
+        setYtEnabled(nextY);
+      } else {
+        await notifierApi.setPlatformEnabled(guildId, 'twitch', nextT);
+        setTwEnabled(nextT);
+      }
+      saveBar.markSaved();
+    });
+    // Do not immediately persist; wait for user to click Save in the bar
+    setToggling(null);
+  };
 
   return (
     <div className="space-y-4 pb-8">
@@ -66,6 +125,44 @@ const NotifierOverviewPage: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
             <div className="space-y-4 min-w-0">
+              <SettingsCard header={<div className="flex items-center gap-2"><Settings className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Plattformen</span></div>}>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
+                    <div className="flex items-center gap-2.5">
+                      <Video className="h-4 w-4 text-red-400" />
+                      <span className="text-[0.9rem] text-white font-medium">YouTube</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {yCount === 0 && (
+                        <span className="text-[0.78rem] text-[#8b8fad] hidden sm:inline">Erst ein Abo hinzufügen</span>
+                      )}
+                      <StyledSwitch
+                        checked={ytEnabled && yCount > 0}
+                        onChange={() => togglePlatform('youtube')}
+                        disabled={toggling === 'youtube' || yCount === 0}
+                        showUnsavedIndicator={saveBar.isDirty}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
+                    <div className="flex items-center gap-2.5">
+                      <Tv className="h-4 w-4 text-purple-400" />
+                      <span className="text-[0.9rem] text-white font-medium">Twitch</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {tCount === 0 && (
+                        <span className="text-[0.78rem] text-[#8b8fad] hidden sm:inline">Erst ein Abo hinzufügen</span>
+                      )}
+                      <StyledSwitch
+                        checked={twEnabled && tCount > 0}
+                        onChange={() => togglePlatform('twitch')}
+                        disabled={toggling === 'twitch' || tCount === 0}
+                        showUnsavedIndicator={saveBar.isDirty}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </SettingsCard>
               <SettingsCard header={<div className="flex items-center gap-2"><Bell className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Letzte Abos</span></div>}>
                 {total === 0 ? (
                   <div className="rounded-md border border-dashed border-[#2a2f45] bg-[#0f111d] p-4 text-[0.85rem] text-[#8b8fad]">Noch keine Abos vorhanden. Füge ein neues Abo hinzu.</div>
