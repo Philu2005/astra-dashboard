@@ -109,9 +109,9 @@ temp/
 *.sql.gz
 *.dump
 
-backups/
-backup/
-database-backups/
+/backups/
+/backup/
+/database-backups/
 
 # ==========================================
 # IDE / EDITORS
