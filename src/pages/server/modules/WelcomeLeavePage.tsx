@@ -10,6 +10,7 @@ import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledTextarea } from '@/components/ui/StyledTextarea';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
+import { PlaceholderChips, PlaceholderPreview } from '@/components/module-ui/PlaceholderHelp';
 
 const WelcomeLeavePage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -256,7 +257,11 @@ const WelcomeLeavePage: React.FC = () => {
                 placeholder="Nachrichtenvorlage eingeben…"
                 rows={4}
               />
-              <p className="text-[0.75rem] text-[#6b7194] mt-1">Platzhalter wie {'{user}'}, {'{server}'} werden vom Bot ersetzt, sofern unterstützt.</p>
+              <div className="mt-2 space-y-2">
+                <p className="text-[0.75rem] text-[#8b8fad]">Verfügbare Platzhalter (werden wie bei Reaction-Roles als @ dargestellt):</p>
+                <PlaceholderChips />
+                <PlaceholderPreview value={wMessage} />
+              </div>
             </div>
             <div>
               <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Modus</label>
@@ -324,7 +329,11 @@ const WelcomeLeavePage: React.FC = () => {
                 placeholder="Nachrichtenvorlage eingeben…"
                 rows={4}
               />
-              <p className="text-[0.75rem] text-[#6b7194] mt-1">Platzhalter wie {'{user}'}, {'{server}'} werden vom Bot ersetzt, sofern unterstützt.</p>
+              <div className="mt-2 space-y-2">
+                <p className="text-[0.75rem] text-[#8b8fad]">Verfügbare Platzhalter (werden wie bei Reaction-Roles als @ dargestellt):</p>
+                <PlaceholderChips />
+                <PlaceholderPreview value={lMessage} />
+              </div>
             </div>
             <div className="flex justify-end gap-3 pt-2">
               {leaveCfg && (

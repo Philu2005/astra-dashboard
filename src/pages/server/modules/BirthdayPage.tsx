@@ -8,6 +8,7 @@ import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/Modul
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { ModuleTextarea, ModuleTextInput } from '@/components/module-ui/controls';
+import { PlaceholderChips, PlaceholderPreview } from '@/components/module-ui/PlaceholderHelp';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import SettingsSaveBar from '@/components/settings/SettingsSaveBar';
 
@@ -250,6 +251,14 @@ const BirthdayPage: React.FC = () => {
             placeholder="Alles Gute zum Geburtstag!"
             rows={3}
           />
+          <div className="space-y-2">
+            <p className="text-[11px] text-[#8b8fad]">Verfügbare Platzhalter (werden wie bei Reaction-Roles als @ dargestellt):</p>
+            <PlaceholderChips />
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-medium text-[#8b8fad]">Vorschau</p>
+              <PlaceholderPreview value={messageTemplate} />
+            </div>
+          </div>
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-sm font-medium text-[#c1c7de]">Als Embed senden</p>
