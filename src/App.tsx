@@ -381,6 +381,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <TempVoiceOverviewPage /> },
+              { path: 'manage', element: <TempVoicePage /> },
             ],
           },
           {
@@ -389,6 +390,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <CountingOverviewPage /> },
+              { path: 'manage', element: <CountingPage /> },
             ],
           },
           {
@@ -397,6 +399,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <TagsOverviewPage /> },
+              { path: 'manage', element: <TagsPage /> },
             ],
           },
           {
@@ -405,6 +408,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <BirthdayOverviewPage /> },
+              { path: 'manage', element: <BirthdayPage /> },
             ],
           },
           {
@@ -413,6 +417,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <GoalsOverviewPage /> },
+              { path: 'manage', element: <GoalsPage /> },
             ],
           },
           {
@@ -439,6 +444,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <BackupsPage /> },
+              { path: 'manage', element: <BackupsPage /> },
             ],
           },
           {

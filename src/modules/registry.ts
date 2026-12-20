@@ -179,6 +179,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Mic,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -191,6 +192,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Hash,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -203,6 +205,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Tag,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Verwalten', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -215,6 +218,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Cake,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -227,6 +231,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Target,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -248,6 +253,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: DoorOpen,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -260,6 +266,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Gift,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Verwalten', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -272,6 +279,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Archive,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Verwalten', path: 'manage', icon: Settings },
     ],
   },
   {
@@ -284,6 +292,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Bell,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
     ],
   },
 ];
