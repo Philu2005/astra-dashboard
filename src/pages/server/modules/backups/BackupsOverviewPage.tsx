@@ -598,7 +598,7 @@ const BackupListItem: React.FC<{ backup: import('@/services/backups-api').Backup
                     {parseAstraDate(backup.created_at).toLocaleString('de-DE')}
                     {' · '}
                     {typeof backup.size === 'number'
-                        ? `${(backup.size / 1024 / 1024).toFixed(1)} MB`
+                        ? formatBytes(backup.size)
                         : 'Größe unbekannt'}
                 </p>
             </div>
