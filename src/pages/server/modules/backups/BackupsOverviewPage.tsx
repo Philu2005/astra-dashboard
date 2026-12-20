@@ -1,149 +1,478 @@
-import React, { useEffect, useState } from 'react';
+
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import {
+    Archive,
+    Settings,
+    HardDrive,
+    Activity,
+    AlertTriangle,
+    CheckCircle2,
+    ArrowRight,
+    Clock,
+    RefreshCw,
+} from 'lucide-react';
+
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
-import SettingsCard from '@/components/settings/SettingsCard';
-import { backupsApi, type BackupsResponse, type BackupStatusResponse } from '@/services/backups-api';
+import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
+import {
+    backupsApi,
+    type BackupsResponse,
+    type BackupStatusResponse,
+} from '@/services/backups-api';
+import { StyledButton } from '@/components/ui/StyledButton';
 import { cn } from '@/lib/utils';
-import { Archive, Settings, HardDrive, Activity, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
 
 const BackupsOverviewPage: React.FC = () => {
-  const { guildId } = useParams<{ guildId: string }>();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [list, setList] = useState<BackupsResponse | null>(null);
-  const [status, setStatus] = useState<BackupStatusResponse | null>(null);
+    const { guildId } = useParams<{ guildId: string }>();
 
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      if (!guildId) return;
-      setLoading(true);
-      setError(null);
-      try {
-        const [l, s] = await Promise.all([
-          backupsApi.list(guildId),
-          backupsApi.status(guildId),
-        ]);
-        if (!active) return;
-        setList(l);
-        setStatus(s);
-      } catch (e: any) {
-        if (active) setError(e?.message || 'Fehler beim Laden der Backups-Übersicht.');
-      } finally {
-        if (active) setLoading(false);
-      }
+    const [loading, setLoading] = useState(true);
+    const [refreshing, setRefreshing] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [list, setList] = useState<BackupsResponse | null>(null);
+    const [status, setStatus] = useState<BackupStatusResponse | null>(null);
+
+    const requestId = useRef(0);
+
+    const loadData = async (silent = false) => {
+        if (!guildId) return;
+
+        const currentRequest = ++requestId.current;
+
+        if (silent) {
+            setRefreshing(true);
+        } else {
+            setLoading(true);
+        }
+
+        setError(null);
+
+        try {
+            const [backupList, backupStatus] = await Promise.all([
+                backupsApi.list(guildId),
+                backupsApi.status(guildId),
+            ]);
+
+            if (currentRequest !== requestId.current) return;
+
+            setList(backupList);
+            setStatus(backupStatus);
+        } catch (e: unknown) {
+            if (currentRequest !== requestId.current) return;
+
+            setError(
+                e instanceof Error
+                    ? e.message
+                    : 'Die Backup-Übersicht konnte nicht geladen werden.',
+            );
+        } finally {
+            if (currentRequest === requestId.current) {
+                setLoading(false);
+                setRefreshing(false);
+            }
+        }
+    };
+
+    useEffect(() => {
+        requestId.current += 1;
+        setList(null);
+        setStatus(null);
+        setError(null);
+
+        if (!guildId) {
+            setLoading(false);
+            return;
+        }
+
+        void loadData();
+
+        return () => {
+            requestId.current += 1;
+        };
+    }, [guildId]);
+
+    const backups = list?.backups ?? [];
+    const total = backups.length;
+    const running = status?.status === 'running';
+    const last = backups[0];
+
+    const statusLabel = status?.status
+        ? status.status === 'running'
+            ? 'Läuft'
+            : status.status
+        : 'Unbekannt';
+
+    if (loading) {
+        return (
+            <div className="space-y-4 pb-8">
+                <SettingsPageHeader
+                    heading="Backups"
+                    description="Sichere deinen Serverzustand und behalte deine Sicherungen im Blick."
+                    backTo={`/servers/${guildId}/modules`}
+                    backLabel="Modulübersicht"
+                />
+
+                <SettingsCard>
+                    <div className="flex min-h-52 flex-col items-center justify-center gap-3">
+                        <RefreshCw className="h-7 w-7 animate-spin text-astra-cyan" />
+                        <p className="text-sm text-[#8b8fad]">
+                            Backup-Übersicht wird geladen …
+                        </p>
+                    </div>
+                </SettingsCard>
+            </div>
+        );
     }
-    load();
-    return () => { active = false; };
-  }, [guildId]);
 
-  const total = list?.backups?.length ?? 0;
-  const running = status?.status === 'running';
-  const last = list?.backups?.[0];
+    return (
+        <div className="space-y-5 pb-8">
+            <SettingsPageHeader
+                heading="Backups"
+                description="Sichere deinen Serverzustand und behalte deine Sicherungen im Blick."
+                backTo={`/servers/${guildId}/modules`}
+                backLabel="Modulübersicht"
+            />
 
-  return (
-    <div className="space-y-4 pb-8">
-      <SettingsPageHeader
-        heading="Backups"
-        description="Sichere deinen Serverzustand – Überblick über vorhandene Sicherungen und aktuellen Status."
-        backTo={`/servers/${guildId}/modules`}
-        backLabel="Modulübersicht"
-      />
-
-      {loading ? (
-        <div className="flex h-56 items-center justify-center rounded-2xl border border-[#2a2f45] bg-[#131625]">
-          <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-astra-purple border-t-transparent" />
-            <span className="text-[#8b8fad] text-[0.82rem]">Übersicht wird geladen...</span>
-          </div>
-        </div>
-      ) : error ? (
-        <SettingsCard>
-          <div className="rounded-md border border-red-500/40 bg-red-500/10 p-4 text-[0.85rem] text-red-200">{error}</div>
-        </SettingsCard>
-      ) : (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatCard label="Backups" value={total} icon={<Archive className="h-5 w-5" />} trend={total > 0 ? 'active' : 'neutral'} />
-            <StatCard label="Status" value={running ? 'Läuft' : (status?.status || 'Inaktiv')} icon={<Activity className="h-5 w-5" />} trend={running ? 'active' : 'neutral'} />
-            <StatCard label="Zuletzt" value={last ? new Date(last.created_at).toLocaleString() : '–'} icon={<HardDrive className="h-5 w-5" />} trend={last ? 'active' : 'neutral'} />
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
-            <div className="space-y-4 min-w-0">
-              <SettingsCard header={<div className="flex items-center gap-2"><Archive className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Letzte Sicherungen</span></div>}>
-                {total === 0 ? (
-                  <div className="rounded-md border border-dashed border-[#2a2f45] bg-[#0f111d] p-4 text-[0.85rem] text-[#8b8fad]">Noch keine Backups vorhanden. Erstelle jetzt deine erste Sicherung.</div>
-                ) : (
-                  <ul className="divide-y divide-[#22263a]">
-                    {list!.backups.slice(0, 5).map((b) => (
-                      <li key={b.code} className="py-3 flex items-start gap-3">
-                        <div className="mt-1 h-2 w-2 rounded-full bg-astra-purple/70" />
-                        <div className="min-w-0">
-                          <p className="text-[0.9rem] text-white font-medium truncate">{b.name || b.code}</p>
-                          <p className="text-[0.82rem] text-[#8b8fad]">{new Date(b.created_at).toLocaleString()} • {b.size ? `${Math.round((b.size/1024/1024)*10)/10} MB` : 'Größe unbekannt'}</p>
+            {error ? (
+                <SettingsCard>
+                    <div className="flex flex-col items-center gap-3 py-8 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-rose-500/20 bg-rose-500/10 text-rose-400">
+                            <AlertTriangle className="h-6 w-6" />
                         </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </SettingsCard>
+                        <div>
+                            <p className="font-semibold text-[#dbe3ff]">
+                                Backups konnten nicht geladen werden
+                            </p>
+                            <p className="mt-1 max-w-lg text-sm text-[#8b8fad]">
+                                {error}
+                            </p>
+                        </div>
+                        <StyledButton
+                            size="sm"
+                            variant="secondary"
+                            leftIcon={<RefreshCw className="h-4 w-4" />}
+                            onClick={() => void loadData()}
+                        >
+                            Erneut versuchen
+                        </StyledButton>
+                    </div>
+                </SettingsCard>
+            ) : (
+                <>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <StatCard
+                            label="Gespeicherte Backups"
+                            value={total}
+                            description="Vorhandene Sicherungen"
+                            icon={<Archive className="h-5 w-5" />}
+                            tone="purple"
+                        />
+                        <StatCard
+                            label="Backup-Status"
+                            value={statusLabel}
+                            description={
+                                running
+                                    ? 'Aktuell wird ein Vorgang ausgeführt.'
+                                    : 'Aktueller Status des Backup-Dienstes'
+                            }
+                            icon={<Activity className="h-5 w-5" />}
+                            tone={running ? 'warning' : 'cyan'}
+                        />
+                        <StatCard
+                            label="Letzte Sicherung"
+                            value={
+                                last
+                                    ? new Date(last.created_at).toLocaleString('de-DE')
+                                    : 'Noch keine'
+                            }
+                            description={
+                                last
+                                    ? last.name || last.code
+                                    : 'Es wurde noch kein Backup erstellt.'
+                            }
+                            icon={<Clock className="h-5 w-5" />}
+                            tone={last ? 'success' : 'neutral'}
+                        />
+                    </div>
 
-              <SettingsCard header={<div className="flex items-center gap-2"><Activity className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
-                <div className="space-y-3">
-                  <StatusRow ok={!running} title="Kein laufender Job" okText="Der Backup‑Dienst ist bereit." warnText="Ein Backup läuft aktuell." to={`/servers/${guildId}/modules/backups/manage`} linkText="Details" />
-                </div>
-              </SettingsCard>
-            </div>
-            <div className="space-y-3">
-              <NavTile to={`/servers/${guildId}/modules/backups/manage`} title="Verwalten" description="Backup erstellen, wiederherstellen oder löschen." icon={<Settings className="h-5 w-5" />} />
-              <NavTile to={`/servers/${guildId}/modules/backups/import-export`} title="Import/Export" description="Backups exportieren oder aus Datei importieren." icon={<Archive className="h-5 w-5" />} />
-            </div>
-          </div>
+                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+                        <div className="min-w-0 space-y-4">
+                            <SettingsCard
+                                header={
+                                    <CardHeading
+                                        icon={<Archive className="h-4 w-4" />}
+                                        title="Letzte Sicherungen"
+                                        description="Die zuletzt gespeicherten Backups dieses Servers."
+                                    />
+                                }
+                            >
+                                {total === 0 ? (
+                                    <EmptyState
+                                        icon={<Archive className="h-6 w-6" />}
+                                        title="Noch keine Backups vorhanden"
+                                        description="Für diesen Server wurden bisher keine Sicherungen gespeichert."
+                                    />
+                                ) : (
+                                    <div className="divide-y divide-[#252a40]">
+                                        {backups.slice(0, 5).map((backup) => (
+                                            <div
+                                                key={backup.code}
+                                                className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
+                                            >
+                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-astra-cyan/15 bg-astra-cyan/10 text-astra-cyan">
+                                                    <HardDrive className="h-4 w-4" />
+                                                </div>
+
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="truncate text-sm font-semibold text-[#dbe3ff]">
+                                                        {backup.name || backup.code}
+                                                    </p>
+                                                    <p className="mt-1 text-xs text-[#858ba8]">
+                                                        {new Date(backup.created_at).toLocaleString('de-DE')}
+                                                        {' · '}
+                                                        {typeof backup.size === 'number'
+                                                            ? `${(backup.size / 1024 / 1024).toFixed(1)} MB`
+                                                            : 'Größe unbekannt'}
+                                                    </p>
+                                                </div>
+
+                                                <span className="hidden rounded-lg border border-[#303650] bg-[#171b2d] px-2.5 py-1 text-xs text-[#9ba2c0] sm:inline-flex">
+                          {backup.code}
+                        </span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </SettingsCard>
+
+                            <SettingsCard
+                                header={
+                                    <CardHeading
+                                        icon={<Activity className="h-4 w-4" />}
+                                        title="Status & Hinweise"
+                                        description="Informationen zum aktuellen Backup-Vorgang."
+                                    />
+                                }
+                            >
+                                <div
+                                    className={cn(
+                                        'flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between',
+                                        running
+                                            ? 'border-amber-500/20 bg-amber-500/[0.06]'
+                                            : 'border-emerald-500/15 bg-emerald-500/[0.04]',
+                                    )}
+                                >
+                                    <div className="flex min-w-0 items-start gap-3">
+                                        <div
+                                            className={cn(
+                                                'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border',
+                                                running
+                                                    ? 'border-amber-500/20 bg-amber-500/10 text-amber-400'
+                                                    : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
+                                            )}
+                                        >
+                                            {running ? (
+                                                <AlertTriangle className="h-4 w-4" />
+                                            ) : (
+                                                <CheckCircle2 className="h-4 w-4" />
+                                            )}
+                                        </div>
+
+                                        <div className="min-w-0">
+                                            <p className="text-sm font-semibold text-[#dbe3ff]">
+                                                {running
+                                                    ? 'Ein Vorgang läuft aktuell'
+                                                    : 'Kein laufender Backup-Vorgang'}
+                                            </p>
+                                            <p className="mt-1 text-xs leading-relaxed text-[#8b8fad]">
+                                                {running
+                                                    ? 'Bitte warte, bis der aktuelle Vorgang abgeschlossen ist.'
+                                                    : 'Aktuell wird kein Backup-Vorgang als laufend gemeldet.'}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <Link
+                                        to={`/servers/${guildId}/modules/backups/manage`}
+                                        className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-astra-cyan transition-colors hover:text-astra-cyan/75"
+                                    >
+                                        Details ansehen
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </div>
+                            </SettingsCard>
+                        </div>
+
+                        <div className="space-y-4">
+                            <SettingsCard
+                                header={
+                                    <CardHeading
+                                        icon={<Settings className="h-4 w-4" />}
+                                        title="Verwaltung"
+                                        description="Aktionen und weitere Einstellungen."
+                                    />
+                                }
+                            >
+                                <div className="space-y-3">
+                                    <NavigationTile
+                                        to={`/servers/${guildId}/modules/backups/manage`}
+                                        title="Backups verwalten"
+                                        description="Sicherungen erstellen, wiederherstellen und löschen."
+                                        icon={<Settings className="h-5 w-5" />}
+                                    />
+                                    <NavigationTile
+                                        to={`/servers/${guildId}/modules/backups/import-export`}
+                                        title="Import & Export"
+                                        description="Backups als Datei sichern oder importieren."
+                                        icon={<Archive className="h-5 w-5" />}
+                                    />
+                                </div>
+                            </SettingsCard>
+
+                            <SettingsCard>
+                                <div className="flex items-start gap-3">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-astra-cyan/15 bg-astra-cyan/10 text-astra-cyan">
+                                        <HardDrive className="h-4 w-4" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-semibold text-[#dbe3ff]">
+                                            Backup-Sicherheit
+                                        </p>
+                                        <p className="mt-1 text-xs leading-relaxed text-[#8b8fad]">
+                                            Bewahre wichtige Sicherungen zusätzlich außerhalb deines
+                                            Discord-Servers auf.
+                                        </p>
+                                    </div>
+                                </div>
+                            </SettingsCard>
+                        </div>
+                    </div>
+
+                    <div className="flex justify-end">
+                        <StyledButton
+                            size="sm"
+                            variant="secondary"
+                            leftIcon={
+                                <RefreshCw
+                                    className={cn('h-4 w-4', refreshing && 'animate-spin')}
+                                />
+                            }
+                            disabled={refreshing}
+                            onClick={() => void loadData(true)}
+                        >
+                            Aktualisieren
+                        </StyledButton>
+                    </div>
+                </>
+            )}
         </div>
-      )}
-    </div>
-  );
+    );
 };
 
-interface StatCardProps { label: string; value: string | number; icon: React.ReactNode; trend: 'active' | 'warning' | 'neutral'; }
-const StatCard: React.FC<StatCardProps> = ({ label, value, icon, trend }) => (
-  <div className="relative overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-5 shadow-sm transition-all hover:border-[#3a4060]">
-    <div className="flex items-start justify-between">
-      <div className={cn('flex h-8 w-8 items-center justify-center rounded-xl border', trend === 'active' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' : trend === 'warning' ? 'bg-amber-500/10 border-amber-500/20 text-amber-400' : 'bg-[#1a1f33] border-[#2a2f45] text-[#8b8fad]')}>{icon}</div>
+interface StatCardProps {
+    label: string;
+    value: string | number;
+    description: string;
+    icon: React.ReactNode;
+    tone: 'purple' | 'cyan' | 'success' | 'warning' | 'neutral';
+}
+
+const StatCard: React.FC<StatCardProps> = ({
+                                               label,
+                                               value,
+                                               description,
+                                               icon,
+                                               tone,
+                                           }) => {
+    const toneClasses = {
+        purple: 'border-astra-purple/20 bg-astra-purple/10 text-astra-purple',
+        cyan: 'border-astra-cyan/20 bg-astra-cyan/10 text-astra-cyan',
+        success: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
+        warning: 'border-amber-500/20 bg-amber-500/10 text-amber-400',
+        neutral: 'border-[#303650] bg-[#1a1f33] text-[#9299b8]',
+    };
+
+    return (
+        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-5 transition-colors hover:border-[#3a4060]">
+            <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#858ba8]">
+                    {label}
+                </p>
+                <div
+                    className={cn(
+                        'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border',
+                        toneClasses[tone],
+                    )}
+                >
+                    {icon}
+                </div>
+            </div>
+
+            <p className="mt-4 break-words text-xl font-semibold text-white">
+                {value}
+            </p>
+            <p className="mt-1 line-clamp-2 text-xs text-[#858ba8]">
+                {description}
+            </p>
+        </div>
+    );
+};
+
+const CardHeading: React.FC<{
+    icon: React.ReactNode;
+    title: string;
+    description: string;
+}> = ({ icon, title, description }) => (
+    <div className="flex min-w-0 items-center gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-astra-cyan/15 bg-astra-cyan/10 text-astra-cyan">
+            {icon}
+        </div>
+        <div className="min-w-0">
+            <h3 className="text-sm font-semibold text-[#dbe3ff]">{title}</h3>
+            <p className="mt-0.5 text-xs text-[#858ba8]">{description}</p>
+        </div>
     </div>
-    <div className="mt-4"><p className="text-lg font-semibold text-white leading-tight">{value}</p><p className="text-[0.75rem] font-medium uppercase tracking-wider text-[#8b8fad] mt-1">{label}</p></div>
-    <div className={cn('absolute -bottom-2 -right-2 h-12 w-12 rounded-full blur-2xl opacity-20', trend === 'active' ? 'bg-emerald-500' : trend === 'warning' ? 'bg-amber-500' : 'bg-astra-purple')} />
-  </div>
 );
 
-type StatusRowProps = { ok: boolean; title: string; okText: string; warnText: string; to: string; linkText: string };
-const StatusRow: React.FC<StatusRowProps> = ({ ok, title, okText, warnText, to, linkText }) => (
-  <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
-    <div className="flex items-center gap-3">
-      {ok ? (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><CheckCircle2 className="h-4 w-4" /></div>
-      ) : (
-        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20"><AlertTriangle className="h-4 w-4" /></div>
-      )}
-      <div>
-        <p className="text-[0.85rem] font-medium text-white">{title}</p>
-        <p className="text-[0.85rem] text-[#8b8fad]">{ok ? okText : warnText}</p>
-      </div>
+const EmptyState: React.FC<{
+    icon: React.ReactNode;
+    title: string;
+    description: string;
+}> = ({ icon, title, description }) => (
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#303650] bg-[#0f1220]/60 px-5 py-9 text-center">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#303650] bg-[#171b2d] text-[#858ba8]">
+            {icon}
+        </div>
+        <p className="text-sm font-semibold text-[#dbe3ff]">{title}</p>
+        <p className="mt-1 max-w-sm text-xs leading-relaxed text-[#858ba8]">
+            {description}
+        </p>
     </div>
-    <Link to={to} className="flex items-center gap-1 text-[0.85rem] text-astra-purple hover:text-astra-purple/80 font-medium whitespace-nowrap ml-4">{linkText} <ArrowRight className="h-4 w-4" /></Link>
-  </div>
 );
 
-interface NavTileProps { to: string; title: string; description: string; icon: React.ReactNode }
-const NavTile: React.FC<NavTileProps> = ({ to, title, description, icon }) => (
-  <Link to={to} className="group flex items-start gap-4 rounded-2xl border border-[#2a2d4a] bg-[#13152a]/60 p-5 transition-all hover:border-astra-purple/40 hover:bg-astra-purple/5">
-    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1a1f33] text-[#8b8fad] border border-[#2a2f45] transition-colors group-hover:bg-astra-purple/20 group-hover:text-astra-purple group-hover:border-astra-purple/30">{icon}</div>
-    <div>
-      <h4 className="text-[1.05rem] font-bold text-[#dbe3ff] group-hover:text-white transition-colors">{title}</h4>
-      <p className="mt-1 text-[0.85rem] leading-relaxed text-[#8b8fad] group-hover:text-[#a0a8cc] transition-colors">{description}</p>
-    </div>
-  </Link>
+const NavigationTile: React.FC<{
+    to: string;
+    title: string;
+    description: string;
+    icon: React.ReactNode;
+}> = ({ to, title, description, icon }) => (
+    <Link
+        to={to}
+        className="group flex items-start gap-3 rounded-xl border border-[#2d3246] bg-[#0f1220]/60 p-3.5 transition-all hover:border-astra-purple/40 hover:bg-astra-purple/[0.06]"
+    >
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#303650] bg-[#171b2d] text-[#9299b8] transition-colors group-hover:border-astra-purple/30 group-hover:bg-astra-purple/10 group-hover:text-astra-purple">
+            {icon}
+        </div>
+        <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-[#dbe3ff] transition-colors group-hover:text-white">
+                {title}
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-[#858ba8]">
+                {description}
+            </p>
+        </div>
+        <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-[#626987] transition-all group-hover:translate-x-0.5 group-hover:text-astra-cyan" />
+    </Link>
 );
 
 export default BackupsOverviewPage;
