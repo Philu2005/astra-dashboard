@@ -4,6 +4,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import {
   Activity,
   BarChart3,
+  Gift,
   CalendarDays,
   Check,
   ChevronRight,
@@ -37,6 +38,16 @@ const MODULE_ICONS: Record<string, React.ReactNode> = {
   roles: <Users className="h-4 w-4" />,
   automod: <Shield className="h-4 w-4" />,
   personalization: <Palette className="h-4 w-4" />,
+  autoreact: <Shield className="h-4 w-4" />,
+  tempvoice: <Activity className="h-4 w-4" />,
+  counting: <BarChart3 className="h-4 w-4" />,
+  birthday: <CalendarDays className="h-4 w-4" />,
+  messages: <FileText className="h-4 w-4" />,
+  tags: <FileText className="h-4 w-4" />,
+  backups: <History className="h-4 w-4" />,
+  notifier: <Activity className="h-4 w-4" />,
+  goals: <BarChart3 className="h-4 w-4" />,
+  giveaways: <Gift className="h-4 w-4" />,
 };
 
 const MODULE_COLORS: Record<
@@ -78,6 +89,76 @@ const MODULE_COLORS: Record<
     dot: 'bg-emerald-300',
     bar: 'bg-emerald-400',
   },
+  autoreact: {
+    bg: 'bg-amber-400/10',
+    text: 'text-amber-300',
+    border: 'border-amber-400/20',
+    dot: 'bg-amber-300',
+    bar: 'bg-amber-400',
+  },
+  tempvoice: {
+    bg: 'bg-cyan-400/10',
+    text: 'text-cyan-300',
+    border: 'border-cyan-400/20',
+    dot: 'bg-cyan-300',
+    bar: 'bg-cyan-400',
+  },
+  counting: {
+    bg: 'bg-blue-400/10',
+    text: 'text-blue-300',
+    border: 'border-blue-400/20',
+    dot: 'bg-blue-300',
+    bar: 'bg-blue-400',
+  },
+  birthday: {
+    bg: 'bg-pink-400/10',
+    text: 'text-pink-300',
+    border: 'border-pink-400/20',
+    dot: 'bg-pink-300',
+    bar: 'bg-pink-400',
+  },
+  messages: {
+    bg: 'bg-slate-400/10',
+    text: 'text-slate-300',
+    border: 'border-slate-400/20',
+    dot: 'bg-slate-300',
+    bar: 'bg-slate-400',
+  },
+  tags: {
+    bg: 'bg-lime-400/10',
+    text: 'text-lime-300',
+    border: 'border-lime-400/20',
+    dot: 'bg-lime-300',
+    bar: 'bg-lime-400',
+  },
+  backups: {
+    bg: 'bg-zinc-400/10',
+    text: 'text-zinc-300',
+    border: 'border-zinc-400/20',
+    dot: 'bg-zinc-300',
+    bar: 'bg-zinc-400',
+  },
+  notifier: {
+    bg: 'bg-teal-400/10',
+    text: 'text-teal-300',
+    border: 'border-teal-400/20',
+    dot: 'bg-teal-300',
+    bar: 'bg-teal-400',
+  },
+  goals: {
+    bg: 'bg-indigo-400/10',
+    text: 'text-indigo-300',
+    border: 'border-indigo-400/20',
+    dot: 'bg-indigo-300',
+    bar: 'bg-indigo-400',
+  },
+  giveaways: {
+    bg: 'bg-yellow-400/10',
+    text: 'text-yellow-300',
+    border: 'border-yellow-400/20',
+    dot: 'bg-yellow-300',
+    bar: 'bg-yellow-400',
+  },
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -109,6 +190,35 @@ const ACTION_LABELS: Record<string, string> = {
   avatar_deleted: 'Avatar entfernt',
   banner_deleted: 'Banner entfernt',
   reset: 'Zurückgesetzt',
+  // --- Neue Module / Einstellungen ---
+  autoreact_rule_added: 'AutoReact-Regel hinzugefügt',
+  autoreact_rule_deleted: 'AutoReact-Regel entfernt',
+  tempvoice_config_updated: 'Temporary Voice aktualisiert',
+  tempvoice_disabled: 'Temporary Voice deaktiviert',
+  counting_config_updated: 'Counting aktualisiert',
+  counting_disabled: 'Counting deaktiviert',
+  birthday_config_updated: 'Birthday aktualisiert',
+  birthday_enabled_toggled: 'Birthday Status geändert',
+  welcome_config_updated: 'Welcome-Nachricht aktualisiert',
+  welcome_removed: 'Welcome-Nachricht entfernt',
+  leave_config_updated: 'Leave-Nachricht aktualisiert',
+  leave_removed: 'Leave-Nachricht entfernt',
+  tag_created: 'Tag erstellt',
+  tag_deleted: 'Tag gelöscht',
+  backup_created: 'Backup erstellt',
+  backup_restored: 'Backup wiederhergestellt',
+  backup_deleted: 'Backup gelöscht',
+  notifier_subscription_added: 'Notifier-Abo hinzugefügt',
+  notifier_subscription_removed: 'Notifier-Abo entfernt',
+  notifier_platform_enabled_toggled: 'Notifier-Status geändert',
+  // Goals
+  goal_created: 'Goal erstellt',
+  goal_deleted: 'Goal gelöscht',
+  goal_active_toggled: 'Goal-Status geändert',
+  // Giveaways
+  giveaway_ended: 'Giveaway beendet',
+  giveaway_canceled: 'Giveaway abgebrochen',
+  giveaway_rerolled: 'Giveaway neu ausgelost',
 };
 
 const formatAction = (action: string): string => ACTION_LABELS[action] ?? action.replace(/_/g, ' ');

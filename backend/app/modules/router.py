@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from app.auth.sessions import session_manager
 from app.config import settings
 from app.services.astra_client import astra_client
+from app.changelog.service import log_change
 
 logger = logging.getLogger("astra.modules_proxy")
 
@@ -83,6 +84,180 @@ async def _proxy(
         data = resp.json()
     except Exception:
         data = {"success": False, "error": "Ungültige Antwort von Astra."}
+
+    # Nach erfolgreicher Schreiboperation Changelog-Eintrag erzeugen
+    try:
+        if method in ("POST", "PUT", "PATCH", "DELETE") and 200 <= resp.status_code < 300:
+            guild_id = request.path_params.get("guild_id") or ""
+            # user_id wurde oben bereits aus der Session gelesen
+            # Achtung: sensible Werte nicht loggen – wir nutzen nur harmlose Felder
+            module = None
+            action = None
+            desc = None
+
+            # AutoReact: Regeln hinzufügen/entfernen
+            if path.startswith("/autoreact/"):
+                module = "AutoReact"
+                if method == "POST":
+                    action = "autoreact_rule_added"
+                    ch = (body or {}).get("channel_id")
+                    em = (body or {}).get("emoji")
+                    desc = f"AutoReact-Regel hinzugefügt (Kanal={ch}, Emoji={em})"
+                elif method == "DELETE":
+                    action = "autoreact_rule_deleted"
+                    ch = (body or {}).get("channel_id") or request.query_params.get("channel_id")
+                    em = (body or {}).get("emoji") or request.query_params.get("emoji")
+                    desc = f"AutoReact-Regel entfernt (Kanal={ch}, Emoji={em})"
+
+            # Temporary Voice
+            elif path.startswith("/tempvoice/"):
+                module = "Temporary Voice"
+                if method == "POST":
+                    action = "tempvoice_config_updated"
+                    desc = "Temporary Voice konfiguriert/aktiviert"
+                elif method == "DELETE":
+                    action = "tempvoice_disabled"
+                    desc = "Temporary Voice deaktiviert"
+
+            # Counting
+            elif path.startswith("/counting/"):
+                module = "Counting"
+                if method == "POST":
+                    action = "counting_config_updated"
+                    desc = "Counting-Konfiguration aktualisiert"
+                elif method == "DELETE":
+                    action = "counting_disabled"
+                    desc = "Counting deaktiviert"
+
+            # Birthday
+            elif path.startswith("/birthday/"):
+                module = "Birthday"
+                if method == "PUT":
+                    action = "birthday_config_updated"
+                    desc = "Birthday-Konfiguration aktualisiert"
+                elif method == "POST" and path.endswith("/enabled"):
+                    action = "birthday_enabled_toggled"
+                    enabled = (body or {}).get("enabled")
+                    desc = f"Birthday {'aktiviert' if enabled else 'deaktiviert'}"
+
+            # Welcome / Leave Messages
+            elif path.startswith("/messages/"):
+                # Pfadform: /messages/{guild_id}/welcome|leave[/test]
+                seg = path.split("/")
+                kind = seg[-1]
+                if kind == "test":
+                    kind = seg[-2]
+                module = "Messages"
+                if kind in {"welcome", "leave"}:
+                    prefix = "welcome" if kind == "welcome" else "leave"
+                    if method in ("PUT", "PATCH"):
+                        action = f"{prefix}_config_updated"
+                        desc = ("Begrüßungs-Nachricht aktualisiert" if prefix == "welcome"
+                                else "Abschieds-Nachricht aktualisiert")
+                    elif method == "DELETE":
+                        action = f"{prefix}_removed"
+                        desc = ("Begrüßungs-Nachricht entfernt" if prefix == "welcome"
+                                else "Abschieds-Nachricht entfernt")
+
+            # Tags
+            elif path.startswith("/tags/"):
+                module = "Tags"
+                if method == "POST":
+                    action = "tag_created"
+                    name = (body or {}).get("name")
+                    desc = f"Tag erstellt (name={name})"
+                elif method == "DELETE":
+                    action = "tag_deleted"
+                    name = (body or {}).get("name") or request.query_params.get("name")
+                    desc = f"Tag gelöscht (name={name})"
+
+            # Backups
+            elif path.startswith("/backups/"):
+                module = "Backups"
+                if method == "POST" and path.count("/") == 3:
+                    # /backups/{guild_id}
+                    action = "backup_created"
+                    desc = "Backup erstellt"
+                elif method == "POST" and path.endswith("/restore"):
+                    action = "backup_restored"
+                    code = request.path_params.get("code") or "?"
+                    desc = f"Backup wiederhergestellt (code={code})"
+                elif method == "DELETE":
+                    action = "backup_deleted"
+                    code = request.path_params.get("code") or "?"
+                    desc = f"Backup gelöscht (code={code})"
+
+            # Notifier
+            elif path.startswith("/notifier/"):
+                module = "Notifier"
+                if "/subscriptions" in path:
+                    if method == "POST":
+                        action = "notifier_subscription_added"
+                        desc = "Notifier-Abo hinzugefügt"
+                    elif method == "DELETE":
+                        action = "notifier_subscription_removed"
+                        desc = "Notifier-Abo entfernt"
+                elif "/platform/" in path and path.endswith("/enabled") and method == "POST":
+                    action = "notifier_platform_enabled_toggled"
+                    platform = request.path_params.get("platform") or request.query_params.get("platform")
+                    enabled = (body or {}).get("enabled")
+                    desc = f"Notifier {platform} {'aktiviert' if enabled else 'deaktiviert'}"
+
+            # Community Goals
+            elif path.startswith("/goals/"):
+                module = "Community Goals"
+                segments = path.strip("/").split("/")
+                # Pfade: /goals/{guild_id} (POST create)
+                #        /goals/{guild_id}/{goal_id}/active (POST toggle)
+                #        /goals/{guild_id}/{goal_id} (DELETE)
+                if method == "POST" and len(segments) == 2:
+                    action = "goal_created"
+                    name = (body or {}).get("name") or (body or {}).get("title")
+                    desc = f"Goal erstellt{f' (name={name})' if name else ''}"
+                elif method == "POST" and len(segments) == 4 and segments[-1] == "active":
+                    action = "goal_active_toggled"
+                    goal_id = request.path_params.get("goal_id") or (segments[2] if len(segments) > 2 else None)
+                    active = (body or {}).get("active")
+                    state = "aktiv" if active else "inaktiv"
+                    desc = f"Goal-Status geändert (goal_id={goal_id}, {state})"
+                elif method == "DELETE" and len(segments) == 3:
+                    action = "goal_deleted"
+                    goal_id = request.path_params.get("goal_id") or (segments[2] if len(segments) > 2 else None)
+                    desc = f"Goal gelöscht (goal_id={goal_id})"
+
+            # Giveaways
+            elif path.startswith("/giveaways/"):
+                module = "Giveaways"
+                # Pfade: /giveaways/{guild_id}/{message_id}/(end|cancel|reroll) [POST]
+                segments = path.strip("/").split("/")
+                action_map = {
+                    "end": "giveaway_ended",
+                    "cancel": "giveaway_canceled",
+                    "reroll": "giveaway_rerolled",
+                }
+                if method == "POST" and len(segments) == 4 and segments[-1] in action_map:
+                    op = segments[-1]
+                    action = action_map[op]
+                    message_id = request.path_params.get("message_id") or (segments[2] if len(segments) > 2 else None)
+                    if op == "end":
+                        desc = f"Giveaway beendet (message_id={message_id})"
+                    elif op == "cancel":
+                        desc = f"Giveaway abgebrochen (message_id={message_id})"
+                    elif op == "reroll":
+                        desc = f"Giveaway neu ausgelost (message_id={message_id})"
+
+            # Falls ein konkreter Fall erkannt wurde → schreiben
+            if module and action and guild_id:
+                await log_change(
+                    guild_id=guild_id,
+                    user_id=user_id,
+                    module=module,
+                    action=action,
+                    description=desc or action,
+                )
+    except Exception:
+        # Fehler im Changelog dürfen nie die Antwort blockieren
+        logger.exception("Changelog-Logging im Module-Proxy fehlgeschlagen")
 
     return JSONResponse(status_code=resp.status_code, content=data)
 
