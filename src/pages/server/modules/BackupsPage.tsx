@@ -378,7 +378,6 @@ const BackupsPage: React.FC = () => {
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-      timeZone: 'UTC',
     });
   };
 
@@ -391,7 +390,6 @@ const BackupsPage: React.FC = () => {
         day: '2-digit',
         month: 'long',
         year: 'numeric',
-        timeZone: 'UTC',
       });
       return `Backup vom ${str}`;
     } catch {

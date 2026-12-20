@@ -173,7 +173,7 @@ const BackupsOverviewPage: React.FC = () => {
                             label="Letzte Sicherung"
                             value={
                                 last
-                                    ? parseAstraDate(last.created_at).toLocaleString('de-DE', { timeZone: 'UTC' })
+                                    ? parseAstraDate(last.created_at).toLocaleString('de-DE')
                                     : 'Noch keine'
                             }
                             description={last ? 'Server-Backup' : 'Es wurde noch kein Backup erstellt.'}
@@ -234,7 +234,7 @@ const BackupsOverviewPage: React.FC = () => {
                                         title="Letzte Sicherung"
                                         description={
                                             last
-                                                ? `${parseAstraDate(last.created_at).toLocaleString('de-DE', { timeZone: 'UTC' })}`
+                                                ? `${parseAstraDate(last.created_at).toLocaleString('de-DE')}`
                                                 : 'Es wurde noch keine Sicherung erstellt.'
                                         }
                                         status={last ? 'ok' : 'neutral'}
@@ -485,7 +485,6 @@ function formatDisplayName(dateIso: string): string {
             day: '2-digit',
             month: 'long',
             year: 'numeric',
-            timeZone: 'UTC',
         });
         return `Backup vom ${formatted}`;
     } catch {
@@ -548,7 +547,7 @@ const BackupListItem: React.FC<{ backup: import('@/services/backups-api').Backup
 
                 {/* Zeile: Datum + Größe */}
                 <p className="mt-1 text-xs text-[#858ba8]">
-                    {parseAstraDate(backup.created_at).toLocaleString('de-DE', { timeZone: 'UTC' })}
+                    {parseAstraDate(backup.created_at).toLocaleString('de-DE')}
                     {' · '}
                     {typeof backup.size === 'number'
                         ? `${(backup.size / 1024 / 1024).toFixed(1)} MB`

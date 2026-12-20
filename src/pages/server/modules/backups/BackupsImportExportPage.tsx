@@ -292,7 +292,7 @@ const BackupsImportExportPage: React.FC = () => {
                                   return new Date(trimmed);
                                 };
                                 const d = parse(val);
-                                return d.toLocaleString('de-DE', { timeZone: 'UTC' });
+                                return d.toLocaleString('de-DE');
                               })()}
                             </span>
                                     {typeof backup.size === 'number' && (
