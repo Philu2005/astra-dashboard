@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, Bell, Plus, Trash2, Youtube, Twitch, Hash, Power } from 'lucide-react';
+import { Loader2, AlertTriangle, Plus, Trash2, Video, Tv, Hash } from 'lucide-react';
 import { notifierApi, NotifierApiError, type Subscription, type SubscribePayload } from '@/services/notifier-api';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
@@ -10,7 +10,6 @@ import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/Modul
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
-import { StyledTextarea } from '@/components/ui/StyledTextarea';
 import { CustomSwitch } from '@/components/ui/CustomSwitch';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 
@@ -25,14 +24,18 @@ const NotifierPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
+  // Platform enabled states
+  const [ytEnabled, setYtEnabled] = useState(true);
+  const [twEnabled, setTwEnabled] = useState(true);
+  const [togglingPlatform, setTogglingPlatform] = useState<Platform | null>(null);
+
   // Create form
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
   const [formPlatform, setFormPlatform] = useState<Platform>('youtube');
-  const [formPlatformChannelId, setFormPlatformChannelId] = useState('');
-  const [formPlatformChannelName, setFormPlatformChannelName] = useState('');
+  const [formContentId, setFormContentId] = useState('');
   const [formDiscordChannel, setFormDiscordChannel] = useState('');
-  const [formCustomMessage, setFormCustomMessage] = useState('');
+  const [formPingRoleId, setFormPingRoleId] = useState('');
 
   // Delete dialog
   const [deleteTarget, setDeleteTarget] = useState<Subscription | null>(null);
@@ -71,27 +74,25 @@ const NotifierPage: React.FC = () => {
   }, [guildId]);
 
   const handleCreate = async () => {
-    if (!guildId || creating || !formPlatformChannelId.trim() || !formDiscordChannel) return;
+    if (!guildId || creating || !formContentId.trim() || !formDiscordChannel) return;
     setCreating(true);
     setFeedback(null);
     try {
       const payload: SubscribePayload = {
         platform: formPlatform,
-        platform_channel_id: formPlatformChannelId.trim(),
-        discord_channel_id: formDiscordChannel,
+        channel_id: formDiscordChannel,
+        content_id: formContentId.trim(),
       };
-      if (formPlatformChannelName.trim()) payload.platform_channel_name = formPlatformChannelName.trim();
-      if (formCustomMessage.trim()) payload.custom_message = formCustomMessage.trim();
+      if (formPingRoleId.trim()) payload.ping_role_id = formPingRoleId.trim();
       await notifierApi.subscribe(guildId, payload);
       setShowCreate(false);
-      setFormPlatformChannelId('');
-      setFormPlatformChannelName('');
+      setFormContentId('');
       setFormDiscordChannel('');
-      setFormCustomMessage('');
+      setFormPingRoleId('');
       await loadData(guildId);
-      setFeedback({ type: 'success', message: 'Abonnement hinzugefügt.' });
+      setFeedback({ type: 'success', message: 'Abonnement hinzugef\u00fcgt.' });
     } catch (err) {
-      const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Hinzufügen.';
+      const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Hinzuf\u00fcgen.';
       setFeedback({ type: 'error', message: msg });
     } finally {
       setCreating(false);
@@ -102,7 +103,11 @@ const NotifierPage: React.FC = () => {
     if (!guildId || !deleteTarget) return;
     setActionLoading(true);
     try {
-      await notifierApi.unsubscribe(guildId, deleteTarget.id);
+      await notifierApi.unsubscribe(guildId, {
+        platform: deleteTarget.platform,
+        channel_id: deleteTarget.channel_id,
+        content_id: deleteTarget.content_id,
+      });
       setDeleteTarget(null);
       await loadData(guildId);
       setFeedback({ type: 'success', message: 'Abonnement entfernt.' });
@@ -114,16 +119,21 @@ const NotifierPage: React.FC = () => {
     }
   };
 
-  const handleToggle = async (sub: Subscription) => {
-    if (!guildId) return;
+  const handleTogglePlatform = async (platform: Platform) => {
+    if (!guildId || togglingPlatform) return;
+    setTogglingPlatform(platform);
     setFeedback(null);
+    const current = platform === 'youtube' ? ytEnabled : twEnabled;
     try {
-      await notifierApi.setEnabled(guildId, sub.id, !sub.enabled);
-      setSubscriptions(prev => prev.map(s => s.id === sub.id ? { ...s, enabled: !s.enabled } : s));
-      setFeedback({ type: 'success', message: sub.enabled ? 'Benachrichtigung deaktiviert.' : 'Benachrichtigung aktiviert.' });
+      await notifierApi.setPlatformEnabled(guildId, platform, !current);
+      if (platform === 'youtube') setYtEnabled(!current);
+      else setTwEnabled(!current);
+      setFeedback({ type: 'success', message: `${platform === 'youtube' ? 'YouTube' : 'Twitch'} ${current ? 'deaktiviert' : 'aktiviert'}.` });
     } catch (err) {
       const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Umschalten.';
       setFeedback({ type: 'error', message: msg });
+    } finally {
+      setTogglingPlatform(null);
     }
   };
 
@@ -149,7 +159,7 @@ const NotifierPage: React.FC = () => {
   const twSubs = subscriptions.filter(s => s.platform === 'twitch');
 
   const renderSubList = (subs: Subscription[], platform: Platform) => {
-    const PlatformIcon = platform === 'youtube' ? Youtube : Twitch;
+    const PlatformIcon = platform === 'youtube' ? Video : Tv;
     const color = platform === 'youtube' ? 'text-red-400' : 'text-purple-400';
 
     if (subs.length === 0) {
@@ -163,24 +173,19 @@ const NotifierPage: React.FC = () => {
 
     return (
       <div className="space-y-3">
-        {subs.map(sub => (
-          <div key={sub.id} className="rounded-xl border border-[#2d3246] bg-[#0e1120] p-4">
+        {subs.map((sub, idx) => (
+          <div key={`${sub.platform}-${sub.content_id}-${idx}`} className="rounded-xl border border-[#2d3246] bg-[#0e1120] p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <PlatformIcon className={`h-4 w-4 ${color} shrink-0`} />
-                  <span className="text-white font-medium truncate">{sub.platform_channel_name || sub.platform_channel_id}</span>
+                  <span className="text-white font-medium truncate">{sub.content_name || sub.content_id}</span>
                 </div>
                 <div className="flex flex-wrap gap-3 text-[0.78rem] text-[#6b7194]">
-                  <span className="flex items-center gap-1"><Hash className="h-3.5 w-3.5" />{channelMap.get(sub.discord_channel_id) || sub.discord_channel_id}</span>
-                  <span className="flex items-center gap-1">
-                    <Power className="h-3.5 w-3.5" />
-                    {sub.enabled ? 'Aktiv' : 'Deaktiviert'}
-                  </span>
+                  <span className="flex items-center gap-1"><Hash className="h-3.5 w-3.5" />{channelMap.get(sub.channel_id) || sub.channel_id}</span>
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
-                <CustomSwitch checked={sub.enabled} onChange={() => handleToggle(sub)} />
                 <StyledButton size="sm" variant="danger" onClick={() => setDeleteTarget(sub)} leftIcon={<Trash2 className="h-3.5 w-3.5" />}>
                   Entfernen
                 </StyledButton>
@@ -195,9 +200,8 @@ const NotifierPage: React.FC = () => {
   return (
     <ModulePageLayout>
       <ModulePageHeader
-        icon={Bell}
-        title="YouTube & Twitch Notifier"
-        description="Erhalte Benachrichtigungen, wenn deine Lieblingskanäle live gehen oder neue Videos hochladen."
+        heading="YouTube & Twitch Notifier"
+        description="Erhalte Benachrichtigungen, wenn deine Lieblingskan\u00e4le live gehen oder neue Videos hochladen."
       />
 
       {feedback && (
@@ -208,7 +212,7 @@ const NotifierPage: React.FC = () => {
 
       <div className="flex justify-end mb-4">
         <StyledButton onClick={() => setShowCreate(!showCreate)} leftIcon={<Plus className="h-4 w-4" />}>
-          Abonnement hinzufügen
+          Abonnement hinzuf\u00fcgen
         </StyledButton>
       </div>
 
@@ -224,14 +228,14 @@ const NotifierPage: React.FC = () => {
                   onClick={() => setFormPlatform('youtube')}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[0.88rem] font-medium transition-all ${formPlatform === 'youtube' ? 'border-red-500/50 bg-red-500/10 text-red-300' : 'border-[#2d3246] bg-[#0e1120] text-[#6b7194] hover:border-[#3d4260]'}`}
                 >
-                  <Youtube className="h-4 w-4" /> YouTube
+                  <Video className="h-4 w-4" /> YouTube
                 </button>
                 <button
                   type="button"
                   onClick={() => setFormPlatform('twitch')}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[0.88rem] font-medium transition-all ${formPlatform === 'twitch' ? 'border-purple-500/50 bg-purple-500/10 text-purple-300' : 'border-[#2d3246] bg-[#0e1120] text-[#6b7194] hover:border-[#3d4260]'}`}
                 >
-                  <Twitch className="h-4 w-4" /> Twitch
+                  <Tv className="h-4 w-4" /> Twitch
                 </button>
               </div>
             </div>
@@ -240,45 +244,28 @@ const NotifierPage: React.FC = () => {
                 {formPlatform === 'youtube' ? 'YouTube Kanal-ID oder URL' : 'Twitch Benutzername'}
               </label>
               <StyledInput
-                value={formPlatformChannelId}
-                onChange={e => setFormPlatformChannelId(e.target.value)}
+                value={formContentId}
+                onChange={e => setFormContentId(e.target.value)}
                 placeholder={formPlatform === 'youtube' ? 'UCxxxxxxxx oder URL' : 'twitchusername'}
-              />
-            </div>
-            <div>
-              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Anzeigename (optional)</label>
-              <StyledInput
-                value={formPlatformChannelName}
-                onChange={e => setFormPlatformChannelName(e.target.value)}
-                placeholder="z.B. PewDiePie"
               />
             </div>
             <div>
               <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Discord-Kanal</label>
               <ModuleChannelSelect
-                resources={textChannelResources}
+                items={textChannelResources}
                 value={formDiscordChannel}
                 onChange={setFormDiscordChannel}
-                placeholder="Benachrichtigungskanal auswählen…"
-              />
-            </div>
-            <div>
-              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Eigene Nachricht (optional)</label>
-              <StyledTextarea
-                value={formCustomMessage}
-                onChange={e => setFormCustomMessage(e.target.value)}
-                placeholder="Optionale benutzerdefinierte Nachricht…"
-                rows={3}
+                placeholder="Benachrichtigungskanal ausw\u00e4hlen\u2026"
               />
             </div>
             <div className="flex justify-end gap-3 pt-2">
               <StyledButton variant="secondary" onClick={() => setShowCreate(false)}>Abbrechen</StyledButton>
               <StyledButton
                 onClick={handleCreate}
-                disabled={creating || !formPlatformChannelId.trim() || !formDiscordChannel}
+                disabled={creating || !formContentId.trim() || !formDiscordChannel}
                 leftIcon={creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               >
-                {creating ? 'Hinzufügen…' : 'Hinzufügen'}
+                {creating ? 'Hinzuf\u00fcgen\u2026' : 'Hinzuf\u00fcgen'}
               </StyledButton>
             </div>
           </div>
@@ -288,9 +275,16 @@ const NotifierPage: React.FC = () => {
       {/* YouTube */}
       <SettingsCard
         header={
-          <div className="flex items-center gap-2">
-            <Youtube className="h-5 w-5 text-red-400" />
-            <h3 className="text-[#dbe3ff] font-medium">YouTube ({ytSubs.length})</h3>
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2">
+              <Video className="h-5 w-5 text-red-400" />
+              <h3 className="text-[#dbe3ff] font-medium">YouTube ({ytSubs.length})</h3>
+            </div>
+            <CustomSwitch
+              checked={ytEnabled}
+              onChange={() => handleTogglePlatform('youtube')}
+              disabled={togglingPlatform === 'youtube'}
+            />
           </div>
         }
       >
@@ -300,9 +294,16 @@ const NotifierPage: React.FC = () => {
       {/* Twitch */}
       <SettingsCard
         header={
-          <div className="flex items-center gap-2">
-            <Twitch className="h-5 w-5 text-purple-400" />
-            <h3 className="text-[#dbe3ff] font-medium">Twitch ({twSubs.length})</h3>
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-2">
+              <Tv className="h-5 w-5 text-purple-400" />
+              <h3 className="text-[#dbe3ff] font-medium">Twitch ({twSubs.length})</h3>
+            </div>
+            <CustomSwitch
+              checked={twEnabled}
+              onChange={() => handleTogglePlatform('twitch')}
+              disabled={togglingPlatform === 'twitch'}
+            />
           </div>
         }
       >
@@ -313,7 +314,7 @@ const NotifierPage: React.FC = () => {
       <AstraConfirmDialog
         open={!!deleteTarget}
         title="Abonnement entfernen"
-        description={`Möchtest du das Abonnement für „${deleteTarget?.platform_channel_name || deleteTarget?.platform_channel_id}" wirklich entfernen?`}
+        description={`M\u00f6chtest du das Abonnement f\u00fcr \u201e${deleteTarget?.content_name || deleteTarget?.content_id}\u201c wirklich entfernen?`}
         confirmLabel="Entfernen"
         cancelLabel="Abbrechen"
         loading={actionLoading}

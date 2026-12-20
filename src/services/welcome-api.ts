@@ -2,18 +2,15 @@ import { apiClient } from '@/lib/api-client';
 
 export interface WelcomeConfig {
   success: boolean;
-  enabled: boolean;
   channel_id: string | null;
   message: string | null;
-  use_embed: boolean;
+  mode: 'banner' | 'embed';
 }
 
 export interface LeaveConfig {
   success: boolean;
-  enabled: boolean;
   channel_id: string | null;
   message: string | null;
-  use_embed: boolean;
 }
 
 class WelcomeApiError extends Error {
@@ -48,33 +45,45 @@ async function handleResponse<T>(response: Response): Promise<T> {
 }
 
 export const welcomeApi = {
+  // --- Welcome ---
   async getWelcome(guildId: string): Promise<WelcomeConfig> {
-    const res = await apiClient.get(`/welcome/${guildId}`);
+    const res = await apiClient.get(`/messages/${guildId}/welcome`);
     return handleResponse<WelcomeConfig>(res);
   },
 
-  async updateWelcome(guildId: string, data: Partial<Omit<WelcomeConfig, 'success'>>): Promise<{ success: boolean }> {
-    const res = await apiClient.put(`/welcome/${guildId}`, data);
+  async updateWelcome(guildId: string, data: { channel_id?: string; message?: string; mode?: 'banner' | 'embed' }): Promise<{ success: boolean }> {
+    const res = await apiClient.put(`/messages/${guildId}/welcome`, data);
     return handleResponse<{ success: boolean }>(res);
   },
 
-  async setWelcomeEnabled(guildId: string, enabled: boolean): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/welcome/${guildId}/enabled`, { enabled });
+  async deleteWelcome(guildId: string): Promise<{ success: boolean }> {
+    const res = await apiClient.delete(`/messages/${guildId}/welcome`);
     return handleResponse<{ success: boolean }>(res);
   },
 
+  async testWelcome(guildId: string, data?: { channel_id?: string; message?: string; mode?: string }): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/messages/${guildId}/welcome/test`, data ?? {});
+    return handleResponse<{ success: boolean }>(res);
+  },
+
+  // --- Leave ---
   async getLeave(guildId: string): Promise<LeaveConfig> {
-    const res = await apiClient.get(`/leave/${guildId}`);
+    const res = await apiClient.get(`/messages/${guildId}/leave`);
     return handleResponse<LeaveConfig>(res);
   },
 
-  async updateLeave(guildId: string, data: Partial<Omit<LeaveConfig, 'success'>>): Promise<{ success: boolean }> {
-    const res = await apiClient.put(`/leave/${guildId}`, data);
+  async updateLeave(guildId: string, data: { channel_id?: string; message?: string }): Promise<{ success: boolean }> {
+    const res = await apiClient.put(`/messages/${guildId}/leave`, data);
     return handleResponse<{ success: boolean }>(res);
   },
 
-  async setLeaveEnabled(guildId: string, enabled: boolean): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/leave/${guildId}/enabled`, { enabled });
+  async deleteLeave(guildId: string): Promise<{ success: boolean }> {
+    const res = await apiClient.delete(`/messages/${guildId}/leave`);
+    return handleResponse<{ success: boolean }>(res);
+  },
+
+  async testLeave(guildId: string, data?: { channel_id?: string; message?: string }): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/messages/${guildId}/leave/test`, data ?? {});
     return handleResponse<{ success: boolean }>(res);
   },
 };

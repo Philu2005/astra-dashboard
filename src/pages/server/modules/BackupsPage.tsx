@@ -1,26 +1,23 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { Loader2, AlertTriangle, Archive, Plus, Trash2, RotateCcw, Clock, HardDrive, Info } from 'lucide-react';
-import { backupsApi, BackupsApiError, type Backup, type BackupJob } from '@/services/backups-api';
+import { backupsApi, BackupsApiError, type Backup } from '@/services/backups-api';
 import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
 import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
-import { StyledInput } from '@/components/ui/StyledInput';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 
 const BackupsPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const [backups, setBackups] = useState<Backup[]>([]);
-  const [jobs, setJobs] = useState<BackupJob[]>([]);
+  const [statusInfo, setStatusInfo] = useState<{ status?: string; progress?: number; error?: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Create
-  const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [backupName, setBackupName] = useState('');
 
   // Dialogs
   const [deleteTarget, setDeleteTarget] = useState<Backup | null>(null);
@@ -33,13 +30,13 @@ const BackupsPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [bData, jData] = await Promise.all([
+      const [bData, sData] = await Promise.all([
         backupsApi.list(gid),
-        backupsApi.jobs(gid).catch(() => ({ success: true, jobs: [] as BackupJob[] })),
+        backupsApi.status(gid).catch(() => null),
       ]);
       if (activeGuildRef.current !== gid) return;
       setBackups(bData.backups || []);
-      setJobs(jData.jobs || []);
+      setStatusInfo(sData);
     } catch (err) {
       if (activeGuildRef.current !== gid) return;
       const msg = err instanceof BackupsApiError ? err.message : 'Backups konnten nicht geladen werden.';
@@ -60,11 +57,9 @@ const BackupsPage: React.FC = () => {
     setCreating(true);
     setFeedback(null);
     try {
-      await backupsApi.create(guildId, backupName.trim() || undefined);
-      setShowCreate(false);
-      setBackupName('');
+      await backupsApi.create(guildId);
       await loadData(guildId);
-      setFeedback({ type: 'success', message: 'Backup wird erstellt…' });
+      setFeedback({ type: 'success', message: 'Backup wird erstellt\u2026' });
     } catch (err) {
       const msg = err instanceof BackupsApiError ? err.message : 'Fehler beim Erstellen.';
       setFeedback({ type: 'error', message: msg });
@@ -77,12 +72,12 @@ const BackupsPage: React.FC = () => {
     if (!guildId || !deleteTarget) return;
     setActionLoading(true);
     try {
-      await backupsApi.remove(guildId, deleteTarget.id);
+      await backupsApi.remove(guildId, deleteTarget.code);
       setDeleteTarget(null);
       await loadData(guildId);
-      setFeedback({ type: 'success', message: 'Backup gelöscht.' });
+      setFeedback({ type: 'success', message: 'Backup gel\u00f6scht.' });
     } catch (err) {
-      const msg = err instanceof BackupsApiError ? err.message : 'Fehler beim Löschen.';
+      const msg = err instanceof BackupsApiError ? err.message : 'Fehler beim L\u00f6schen.';
       setFeedback({ type: 'error', message: msg });
     } finally {
       setActionLoading(false);
@@ -93,7 +88,7 @@ const BackupsPage: React.FC = () => {
     if (!guildId || !restoreTarget) return;
     setActionLoading(true);
     try {
-      await backupsApi.restore(guildId, restoreTarget.id);
+      await backupsApi.restore(guildId, restoreTarget.code);
       setRestoreTarget(null);
       await loadData(guildId);
       setFeedback({ type: 'success', message: 'Wiederherstellung gestartet.' });
@@ -123,13 +118,12 @@ const BackupsPage: React.FC = () => {
     );
   }
 
-  const runningJobs = jobs.filter(j => j.status === 'running');
+  const isRunning = statusInfo?.status === 'running';
 
   return (
     <ModulePageLayout>
       <ModulePageHeader
-        icon={Archive}
-        title="Backups"
+        heading="Backups"
         description="Erstelle und verwalte Server-Backups."
       />
 
@@ -139,50 +133,29 @@ const BackupsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Running Jobs */}
-      {runningJobs.length > 0 && (
-        <SettingsCard header={<h3 className="text-[#dbe3ff] font-medium">Laufende Aufgaben</h3>}>
-          <div className="space-y-2">
-            {runningJobs.map(j => (
-              <div key={j.id} className="flex items-center gap-3 rounded-xl border border-[#2d3246] bg-[#0e1120] p-3">
-                <Loader2 className="h-4 w-4 animate-spin text-[#7de3ff] shrink-0" />
-                <span className="text-[0.88rem] text-[#c1c7de]">
-                  {j.type === 'create' ? 'Backup wird erstellt' : 'Wiederherstellung läuft'}
-                  {j.progress !== undefined && ` (${j.progress}%)`}
-                </span>
-              </div>
-            ))}
+      {/* Running Status */}
+      {isRunning && (
+        <SettingsCard header={<h3 className="text-[#dbe3ff] font-medium">Laufende Aufgabe</h3>}>
+          <div className="flex items-center gap-3 rounded-xl border border-[#2d3246] bg-[#0e1120] p-3">
+            <Loader2 className="h-4 w-4 animate-spin text-[#7de3ff] shrink-0" />
+            <span className="text-[0.88rem] text-[#c1c7de]">
+              Backup-Vorgang l&auml;uft{statusInfo?.progress !== undefined && ` (${statusInfo.progress}%)`}
+            </span>
           </div>
+          {statusInfo?.error && (
+            <div className="mt-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-[0.88rem] text-rose-300">
+              {statusInfo.error}
+            </div>
+          )}
         </SettingsCard>
       )}
 
       {/* Create */}
       <div className="flex justify-end mb-4">
-        <StyledButton onClick={() => setShowCreate(!showCreate)} leftIcon={<Plus className="h-4 w-4" />}>
-          Neues Backup
+        <StyledButton onClick={handleCreate} disabled={creating} leftIcon={creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}>
+          {creating ? 'Erstellen\u2026' : 'Neues Backup'}
         </StyledButton>
       </div>
-
-      {showCreate && (
-        <SettingsCard header={<h3 className="text-[#dbe3ff] font-medium">Backup erstellen</h3>}>
-          <div className="space-y-4">
-            <div>
-              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Name (optional)</label>
-              <StyledInput value={backupName} onChange={e => setBackupName(e.target.value)} placeholder="z.B. Vor dem Umbau" maxLength={100} />
-            </div>
-            <div className="flex justify-end gap-3">
-              <StyledButton variant="secondary" onClick={() => setShowCreate(false)}>Abbrechen</StyledButton>
-              <StyledButton
-                onClick={handleCreate}
-                disabled={creating}
-                leftIcon={creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              >
-                {creating ? 'Erstellen…' : 'Erstellen'}
-              </StyledButton>
-            </div>
-          </div>
-        </SettingsCard>
-      )}
 
       {/* Backup List */}
       <SettingsCard header={<h3 className="text-[#dbe3ff] font-medium">Backups ({backups.length})</h3>}>
@@ -195,12 +168,12 @@ const BackupsPage: React.FC = () => {
         ) : (
           <div className="space-y-3">
             {backups.map(b => (
-              <div key={b.id} className="rounded-xl border border-[#2d3246] bg-[#0e1120] p-4">
+              <div key={b.code} className="rounded-xl border border-[#2d3246] bg-[#0e1120] p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <HardDrive className="h-4 w-4 text-[#7de3ff] shrink-0" />
-                      <span className="text-white font-medium truncate">{b.name || `Backup ${b.id.slice(0, 8)}`}</span>
+                      <span className="text-white font-medium truncate">{b.name || `Backup ${b.code}`}</span>
                       {b.status && (
                         <span className={`text-[0.7rem] px-2 py-0.5 rounded-full border ${b.status === 'completed' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : b.status === 'failed' ? 'border-rose-500/30 bg-rose-500/10 text-rose-300' : 'border-[#353c56] bg-[#1d2238] text-[#929bb8]'}`}>
                           {b.status}
@@ -209,7 +182,7 @@ const BackupsPage: React.FC = () => {
                     </div>
                     <div className="flex flex-wrap gap-3 text-[0.78rem] text-[#6b7194]">
                       <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{new Date(b.created_at).toLocaleString('de-DE')}</span>
-                      {b.channels !== undefined && <span className="flex items-center gap-1"><Info className="h-3.5 w-3.5" />{b.channels} Kanäle</span>}
+                      {b.channels !== undefined && <span className="flex items-center gap-1"><Info className="h-3.5 w-3.5" />{b.channels} Kan&auml;le</span>}
                       {b.roles !== undefined && <span className="flex items-center gap-1"><Info className="h-3.5 w-3.5" />{b.roles} Rollen</span>}
                     </div>
                   </div>
@@ -218,7 +191,7 @@ const BackupsPage: React.FC = () => {
                       Wiederherstellen
                     </StyledButton>
                     <StyledButton size="sm" variant="danger" onClick={() => setDeleteTarget(b)} leftIcon={<Trash2 className="h-3.5 w-3.5" />}>
-                      Löschen
+                      L&ouml;schen
                     </StyledButton>
                   </div>
                 </div>
@@ -231,9 +204,9 @@ const BackupsPage: React.FC = () => {
       {/* Dialogs */}
       <AstraConfirmDialog
         open={!!deleteTarget}
-        title="Backup löschen"
-        description={`Möchtest du das Backup „${deleteTarget?.name || deleteTarget?.id.slice(0, 8)}" wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`}
-        confirmLabel="Löschen"
+        title="Backup l&ouml;schen"
+        description={`M\u00f6chtest du das Backup \u201e${deleteTarget?.name || deleteTarget?.code}\u201c wirklich l\u00f6schen? Diese Aktion kann nicht r\u00fcckg\u00e4ngig gemacht werden.`}
+        confirmLabel="L&ouml;schen"
         cancelLabel="Abbrechen"
         loading={actionLoading}
         onConfirm={handleDelete}
@@ -242,7 +215,7 @@ const BackupsPage: React.FC = () => {
       <AstraConfirmDialog
         open={!!restoreTarget}
         title="Backup wiederherstellen"
-        description={`Möchtest du das Backup „${restoreTarget?.name || restoreTarget?.id.slice(0, 8)}" wirklich wiederherstellen? Aktuelle Servereinstellungen können überschrieben werden.`}
+        description={`M\u00f6chtest du das Backup \u201e${restoreTarget?.name || restoreTarget?.code}\u201c wirklich wiederherstellen? Aktuelle Servereinstellungen k\u00f6nnen \u00fcberschrieben werden.`}
         confirmLabel="Wiederherstellen"
         cancelLabel="Abbrechen"
         loading={actionLoading}

@@ -1,13 +1,12 @@
 import { apiClient } from '@/lib/api-client';
 
 export interface Subscription {
-  id: string;
   platform: 'youtube' | 'twitch';
-  platform_channel_id: string;
-  platform_channel_name: string;
-  discord_channel_id: string;
-  enabled: boolean;
-  custom_message?: string;
+  channel_id: string;
+  content_id: string;
+  ping_role_id?: string;
+  discord_channel_name?: string;
+  content_name?: string;
 }
 
 export interface SubscriptionsResponse {
@@ -15,17 +14,11 @@ export interface SubscriptionsResponse {
   subscriptions: Subscription[];
 }
 
-export interface NotifierSettings {
-  success: boolean;
-  enabled: boolean;
-}
-
 export interface SubscribePayload {
   platform: 'youtube' | 'twitch';
-  platform_channel_id: string;
-  platform_channel_name?: string;
-  discord_channel_id: string;
-  custom_message?: string;
+  channel_id: string;
+  content_id: string;
+  ping_role_id?: string;
 }
 
 class NotifierApiError extends Error {
@@ -61,22 +54,22 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
 export const notifierApi = {
   async list(guildId: string): Promise<SubscriptionsResponse> {
-    const res = await apiClient.get(`/notifier/${guildId}`);
+    const res = await apiClient.get(`/notifier/${guildId}/subscriptions`);
     return handleResponse<SubscriptionsResponse>(res);
   },
 
   async subscribe(guildId: string, data: SubscribePayload): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/notifier/${guildId}`, data);
+    const res = await apiClient.post(`/notifier/${guildId}/subscriptions`, data);
     return handleResponse<{ success: boolean }>(res);
   },
 
-  async unsubscribe(guildId: string, subscriptionId: string): Promise<{ success: boolean }> {
-    const res = await apiClient.delete(`/notifier/${guildId}/${subscriptionId}`);
+  async unsubscribe(guildId: string, data: { platform: string; channel_id: string; content_id: string }): Promise<{ success: boolean }> {
+    const res = await apiClient.delete(`/notifier/${guildId}/subscriptions`, data);
     return handleResponse<{ success: boolean }>(res);
   },
 
-  async setEnabled(guildId: string, subscriptionId: string, enabled: boolean): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/notifier/${guildId}/${subscriptionId}/enabled`, { enabled });
+  async setPlatformEnabled(guildId: string, platform: 'youtube' | 'twitch', enabled: boolean): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/notifier/${guildId}/platform/${platform}/enabled`, { enabled });
     return handleResponse<{ success: boolean }>(res);
   },
 };

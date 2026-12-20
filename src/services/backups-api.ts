@@ -1,7 +1,7 @@
 import { apiClient } from '@/lib/api-client';
 
 export interface Backup {
-  id: string;
+  code: string;
   name?: string;
   created_at: string;
   size?: number;
@@ -20,18 +20,11 @@ export interface BackupDetailResponse {
   backup: Backup;
 }
 
-export interface BackupJob {
-  id: string;
-  type: 'create' | 'restore';
-  status: 'running' | 'completed' | 'failed';
+export interface BackupStatusResponse {
+  success: boolean;
+  status?: string;
   progress?: number;
   error?: string;
-  created_at: string;
-}
-
-export interface BackupJobsResponse {
-  success: boolean;
-  jobs: BackupJob[];
 }
 
 class BackupsApiError extends Error {
@@ -71,29 +64,29 @@ export const backupsApi = {
     return handleResponse<BackupsResponse>(res);
   },
 
-  async detail(guildId: string, backupId: string): Promise<BackupDetailResponse> {
-    const res = await apiClient.get(`/backups/${guildId}/${backupId}`);
+  async detail(guildId: string, code: string): Promise<BackupDetailResponse> {
+    const res = await apiClient.get(`/backups/${guildId}/${code}`);
     return handleResponse<BackupDetailResponse>(res);
   },
 
-  async create(guildId: string, name?: string): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/backups/${guildId}`, name ? { name } : {});
+  async create(guildId: string): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/backups/${guildId}`, {});
     return handleResponse<{ success: boolean }>(res);
   },
 
-  async remove(guildId: string, backupId: string): Promise<{ success: boolean }> {
-    const res = await apiClient.delete(`/backups/${guildId}/${backupId}`);
+  async remove(guildId: string, code: string): Promise<{ success: boolean }> {
+    const res = await apiClient.delete(`/backups/${guildId}/${code}`);
     return handleResponse<{ success: boolean }>(res);
   },
 
-  async restore(guildId: string, backupId: string): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/backups/${guildId}/${backupId}/restore`);
+  async restore(guildId: string, code: string): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/backups/${guildId}/${code}/restore`, { confirm: true });
     return handleResponse<{ success: boolean }>(res);
   },
 
-  async jobs(guildId: string): Promise<BackupJobsResponse> {
-    const res = await apiClient.get(`/backups/${guildId}/jobs`);
-    return handleResponse<BackupJobsResponse>(res);
+  async status(guildId: string): Promise<BackupStatusResponse> {
+    const res = await apiClient.get(`/backups/${guildId}/status`);
+    return handleResponse<BackupStatusResponse>(res);
   },
 };
 

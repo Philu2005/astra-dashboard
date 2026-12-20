@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, Gift, Plus, Trophy, XCircle, RefreshCw, Clock, Users, Hash } from 'lucide-react';
+import { Loader2, AlertTriangle, Gift, Plus, Trophy, RefreshCw, Clock, Users, Hash } from 'lucide-react';
 import { giveawaysApi, GiveawaysApiError, type Giveaway, type GiveawayCreatePayload } from '@/services/giveaways-api';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
@@ -10,8 +10,6 @@ import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/Modul
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
-import { StyledTextarea } from '@/components/ui/StyledTextarea';
-import { StyledNumberInput } from '@/components/ui/StyledNumberInput';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 
 const GiveawaysPage: React.FC = () => {
@@ -28,7 +26,6 @@ const GiveawaysPage: React.FC = () => {
   const [creating, setCreating] = useState(false);
   const [formChannel, setFormChannel] = useState('');
   const [formPrize, setFormPrize] = useState('');
-  const [formDescription, setFormDescription] = useState('');
   const [formWinners, setFormWinners] = useState(1);
   const [formEndsAt, setFormEndsAt] = useState('');
 
@@ -46,13 +43,14 @@ const GiveawaysPage: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const [gData, chData, catData] = await Promise.all([
-        giveawaysApi.list(gid),
+      const [activeData, endedData, chData, catData] = await Promise.all([
+        giveawaysApi.listActive(gid),
+        giveawaysApi.listEnded(gid),
         serversApi.getChannels(gid),
         serversApi.getCategories(gid),
       ]);
       if (activeGuildRef.current !== gid) return;
-      setGiveaways(gData.giveaways || []);
+      setGiveaways([...(activeData.giveaways || []), ...(endedData.giveaways || [])]);
       setChannels(chData.channels);
       setCategories(catData.categories);
     } catch (err) {
@@ -78,15 +76,13 @@ const GiveawaysPage: React.FC = () => {
       const payload: GiveawayCreatePayload = {
         channel_id: formChannel,
         prize: formPrize.trim(),
-        winner_count: formWinners,
+        winners: formWinners,
         ends_at: new Date(formEndsAt).toISOString(),
       };
-      if (formDescription.trim()) payload.description = formDescription.trim();
       await giveawaysApi.create(guildId, payload);
       setShowCreate(false);
       setFormChannel('');
       setFormPrize('');
-      setFormDescription('');
       setFormWinners(1);
       setFormEndsAt('');
       await loadData(guildId);
@@ -103,7 +99,7 @@ const GiveawaysPage: React.FC = () => {
     if (!guildId || !endTarget) return;
     setActionLoading(true);
     try {
-      await giveawaysApi.end(guildId, endTarget.id);
+      await giveawaysApi.end(guildId, endTarget.message_id || endTarget.id);
       setEndTarget(null);
       await loadData(guildId);
       setFeedback({ type: 'success', message: 'Giveaway beendet.' });
@@ -119,7 +115,7 @@ const GiveawaysPage: React.FC = () => {
     if (!guildId || !cancelTarget) return;
     setActionLoading(true);
     try {
-      await giveawaysApi.cancel(guildId, cancelTarget.id);
+      await giveawaysApi.cancel(guildId, cancelTarget.message_id || cancelTarget.id);
       setCancelTarget(null);
       await loadData(guildId);
       setFeedback({ type: 'success', message: 'Giveaway abgebrochen.' });
@@ -135,7 +131,7 @@ const GiveawaysPage: React.FC = () => {
     if (!guildId) return;
     setFeedback(null);
     try {
-      await giveawaysApi.reroll(guildId, giveaway.id);
+      await giveawaysApi.reroll(guildId, giveaway.message_id || giveaway.id);
       await loadData(guildId);
       setFeedback({ type: 'success', message: 'Gewinner neu ausgelost.' });
     } catch (err) {
@@ -168,8 +164,7 @@ const GiveawaysPage: React.FC = () => {
   return (
     <ModulePageLayout>
       <ModulePageHeader
-        icon={Gift}
-        title="Giveaways"
+        heading="Giveaways"
         description="Erstelle und verwalte Gewinnspiele für deinen Server."
       />
 
@@ -193,7 +188,7 @@ const GiveawaysPage: React.FC = () => {
             <div>
               <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Kanal</label>
               <ModuleChannelSelect
-                resources={textChannelResources}
+                items={textChannelResources}
                 value={formChannel}
                 onChange={setFormChannel}
                 placeholder="Kanal auswählen…"
@@ -203,14 +198,16 @@ const GiveawaysPage: React.FC = () => {
               <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Preis</label>
               <StyledInput value={formPrize} onChange={e => setFormPrize(e.target.value)} placeholder="z.B. Discord Nitro" maxLength={200} />
             </div>
-            <div>
-              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Beschreibung (optional)</label>
-              <StyledTextarea value={formDescription} onChange={e => setFormDescription(e.target.value)} placeholder="Optionale Beschreibung…" rows={3} />
-            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Gewinner</label>
-                <StyledNumberInput value={formWinners} onChange={setFormWinners} min={1} max={20} />
+                <StyledInput
+                  type="number"
+                  value={String(formWinners)}
+                  onChange={e => setFormWinners(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
+                  min={1}
+                  max={20}
+                />
               </div>
               <div>
                 <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Endet am</label>
@@ -251,7 +248,7 @@ const GiveawaysPage: React.FC = () => {
                     {g.description && <p className="text-[0.82rem] text-[#9fa8c8] mb-2">{g.description}</p>}
                     <div className="flex flex-wrap gap-3 text-[0.78rem] text-[#6b7194]">
                       <span className="flex items-center gap-1"><Hash className="h-3.5 w-3.5" />{channelMap.get(g.channel_id) || g.channel_id}</span>
-                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{g.winner_count} Gewinner</span>
+                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{g.winners ?? g.winner_count} Gewinner</span>
                       <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Endet: {new Date(g.ends_at).toLocaleString('de-DE')}</span>
                       {g.participant_count !== undefined && <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{g.participant_count} Teilnehmer</span>}
                     </div>
@@ -281,7 +278,7 @@ const GiveawaysPage: React.FC = () => {
                     </div>
                     <div className="flex flex-wrap gap-3 text-[0.78rem] text-[#6b7194]">
                       <span className="flex items-center gap-1"><Hash className="h-3.5 w-3.5" />{channelMap.get(g.channel_id) || g.channel_id}</span>
-                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{g.winner_count} Gewinner</span>
+                      <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{g.winners ?? g.winner_count} Gewinner</span>
                     </div>
                   </div>
                   <StyledButton size="sm" variant="secondary" onClick={() => handleReroll(g)} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>

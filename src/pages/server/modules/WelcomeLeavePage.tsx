@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, DoorOpen, DoorClosed, Save } from 'lucide-react';
+import { Loader2, AlertTriangle, DoorOpen, DoorClosed, Save, Trash2, Send } from 'lucide-react';
 import { welcomeApi, WelcomeApiError, type WelcomeConfig, type LeaveConfig } from '@/services/welcome-api';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
@@ -10,22 +10,7 @@ import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/Modul
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledTextarea } from '@/components/ui/StyledTextarea';
-import { CustomSwitch } from '@/components/ui/CustomSwitch';
-
-interface SectionState<T> {
-  config: T | null;
-  saving: boolean;
-  feedback: { type: 'success' | 'error'; message: string } | null;
-  channelId: string;
-  message: string;
-  useEmbed: boolean;
-  enabled: boolean;
-  toggling: boolean;
-}
-
-function makeInitial<T>(): SectionState<T> {
-  return { config: null, saving: false, feedback: null, channelId: '', message: '', useEmbed: false, enabled: false, toggling: false };
-}
+import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 
 const WelcomeLeavePage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -34,8 +19,26 @@ const WelcomeLeavePage: React.FC = () => {
   const [channels, setChannels] = useState<GuildChannel[]>([]);
   const [categories, setCategories] = useState<GuildCategory[]>([]);
 
-  const [welcome, setWelcome] = useState<SectionState<WelcomeConfig>>(makeInitial());
-  const [leave, setLeave] = useState<SectionState<LeaveConfig>>(makeInitial());
+  // Welcome state
+  const [welcomeCfg, setWelcomeCfg] = useState<WelcomeConfig | null>(null);
+  const [wChannelId, setWChannelId] = useState('');
+  const [wMessage, setWMessage] = useState('');
+  const [wMode, setWMode] = useState<'banner' | 'embed'>('embed');
+  const [wSaving, setWSaving] = useState(false);
+  const [wTesting, setWTesting] = useState(false);
+  const [wDeleting, setWDeleting] = useState(false);
+  const [wDeleteOpen, setWDeleteOpen] = useState(false);
+  const [wFeedback, setWFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+  // Leave state
+  const [leaveCfg, setLeaveCfg] = useState<LeaveConfig | null>(null);
+  const [lChannelId, setLChannelId] = useState('');
+  const [lMessage, setLMessage] = useState('');
+  const [lSaving, setLSaving] = useState(false);
+  const [lTesting, setLTesting] = useState(false);
+  const [lDeleting, setLDeleting] = useState(false);
+  const [lDeleteOpen, setLDeleteOpen] = useState(false);
+  const [lFeedback, setLFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const activeGuildRef = useRef(guildId);
   const { textChannelResources } = useChannelResources(channels, categories);
@@ -45,32 +48,25 @@ const WelcomeLeavePage: React.FC = () => {
     setError(null);
     try {
       const [wCfg, lCfg, chData, catData] = await Promise.all([
-        welcomeApi.getWelcome(gid),
-        welcomeApi.getLeave(gid),
+        welcomeApi.getWelcome(gid).catch(() => null),
+        welcomeApi.getLeave(gid).catch(() => null),
         serversApi.getChannels(gid),
         serversApi.getCategories(gid),
       ]);
       if (activeGuildRef.current !== gid) return;
       setChannels(chData.channels);
       setCategories(catData.categories);
-      setWelcome(prev => ({
-        ...prev,
-        config: wCfg,
-        channelId: wCfg.channel_id || '',
-        message: wCfg.message || '',
-        useEmbed: wCfg.use_embed,
-        enabled: wCfg.enabled,
-        feedback: null,
-      }));
-      setLeave(prev => ({
-        ...prev,
-        config: lCfg,
-        channelId: lCfg.channel_id || '',
-        message: lCfg.message || '',
-        useEmbed: lCfg.use_embed,
-        enabled: lCfg.enabled,
-        feedback: null,
-      }));
+      setWelcomeCfg(wCfg);
+      if (wCfg) {
+        setWChannelId(wCfg.channel_id || '');
+        setWMessage(wCfg.message || '');
+        setWMode(wCfg.mode || 'embed');
+      }
+      setLeaveCfg(lCfg);
+      if (lCfg) {
+        setLChannelId(lCfg.channel_id || '');
+        setLMessage(lCfg.message || '');
+      }
     } catch (err) {
       if (activeGuildRef.current !== gid) return;
       const msg = err instanceof WelcomeApiError ? err.message : 'Konfiguration konnte nicht geladen werden.';
@@ -87,58 +83,111 @@ const WelcomeLeavePage: React.FC = () => {
   }, [guildId]);
 
   const handleWelcomeSave = async () => {
-    if (!guildId || welcome.saving) return;
-    setWelcome(prev => ({ ...prev, saving: true, feedback: null }));
+    if (!guildId || wSaving) return;
+    setWSaving(true);
+    setWFeedback(null);
     try {
       await welcomeApi.updateWelcome(guildId, {
-        channel_id: welcome.channelId || null,
-        message: welcome.message || null,
-        use_embed: welcome.useEmbed,
+        channel_id: wChannelId || undefined,
+        message: wMessage || undefined,
+        mode: wMode,
       });
-      setWelcome(prev => ({ ...prev, saving: false, feedback: { type: 'success', message: 'Welcome-Einstellungen gespeichert.' } }));
+      setWFeedback({ type: 'success', message: 'Welcome-Einstellungen gespeichert.' });
+      await loadData(guildId);
     } catch (err) {
-      const msg = err instanceof WelcomeApiError ? err.message : 'Fehler beim Speichern.';
-      setWelcome(prev => ({ ...prev, saving: false, feedback: { type: 'error', message: msg } }));
+      setWFeedback({ type: 'error', message: err instanceof WelcomeApiError ? err.message : 'Fehler beim Speichern.' });
+    } finally {
+      setWSaving(false);
+    }
+  };
+
+  const handleWelcomeDelete = async () => {
+    if (!guildId || wDeleting) return;
+    setWDeleting(true);
+    setWFeedback(null);
+    try {
+      await welcomeApi.deleteWelcome(guildId);
+      setWFeedback({ type: 'success', message: 'Welcome-Konfiguration entfernt.' });
+      setWelcomeCfg(null);
+      setWChannelId('');
+      setWMessage('');
+      setWMode('embed');
+    } catch (err) {
+      setWFeedback({ type: 'error', message: err instanceof WelcomeApiError ? err.message : 'Fehler beim Entfernen.' });
+    } finally {
+      setWDeleting(false);
+      setWDeleteOpen(false);
+    }
+  };
+
+  const handleWelcomeTest = async () => {
+    if (!guildId || wTesting) return;
+    setWTesting(true);
+    setWFeedback(null);
+    try {
+      await welcomeApi.testWelcome(guildId, {
+        channel_id: wChannelId || undefined,
+        message: wMessage || undefined,
+        mode: wMode,
+      });
+      setWFeedback({ type: 'success', message: 'Testnachricht gesendet.' });
+    } catch (err) {
+      setWFeedback({ type: 'error', message: err instanceof WelcomeApiError ? err.message : 'Fehler beim Senden der Testnachricht.' });
+    } finally {
+      setWTesting(false);
     }
   };
 
   const handleLeaveSave = async () => {
-    if (!guildId || leave.saving) return;
-    setLeave(prev => ({ ...prev, saving: true, feedback: null }));
+    if (!guildId || lSaving) return;
+    setLSaving(true);
+    setLFeedback(null);
     try {
       await welcomeApi.updateLeave(guildId, {
-        channel_id: leave.channelId || null,
-        message: leave.message || null,
-        use_embed: leave.useEmbed,
+        channel_id: lChannelId || undefined,
+        message: lMessage || undefined,
       });
-      setLeave(prev => ({ ...prev, saving: false, feedback: { type: 'success', message: 'Leave-Einstellungen gespeichert.' } }));
+      setLFeedback({ type: 'success', message: 'Leave-Einstellungen gespeichert.' });
+      await loadData(guildId);
     } catch (err) {
-      const msg = err instanceof WelcomeApiError ? err.message : 'Fehler beim Speichern.';
-      setLeave(prev => ({ ...prev, saving: false, feedback: { type: 'error', message: msg } }));
+      setLFeedback({ type: 'error', message: err instanceof WelcomeApiError ? err.message : 'Fehler beim Speichern.' });
+    } finally {
+      setLSaving(false);
     }
   };
 
-  const toggleWelcome = async () => {
-    if (!guildId || welcome.toggling) return;
-    setWelcome(prev => ({ ...prev, toggling: true }));
+  const handleLeaveDelete = async () => {
+    if (!guildId || lDeleting) return;
+    setLDeleting(true);
+    setLFeedback(null);
     try {
-      await welcomeApi.setWelcomeEnabled(guildId, !welcome.enabled);
-      setWelcome(prev => ({ ...prev, enabled: !prev.enabled, toggling: false, feedback: { type: 'success', message: prev.enabled ? 'Welcome deaktiviert.' : 'Welcome aktiviert.' } }));
+      await welcomeApi.deleteLeave(guildId);
+      setLFeedback({ type: 'success', message: 'Leave-Konfiguration entfernt.' });
+      setLeaveCfg(null);
+      setLChannelId('');
+      setLMessage('');
     } catch (err) {
-      const msg = err instanceof WelcomeApiError ? err.message : 'Fehler beim Umschalten.';
-      setWelcome(prev => ({ ...prev, toggling: false, feedback: { type: 'error', message: msg } }));
+      setLFeedback({ type: 'error', message: err instanceof WelcomeApiError ? err.message : 'Fehler beim Entfernen.' });
+    } finally {
+      setLDeleting(false);
+      setLDeleteOpen(false);
     }
   };
 
-  const toggleLeave = async () => {
-    if (!guildId || leave.toggling) return;
-    setLeave(prev => ({ ...prev, toggling: true }));
+  const handleLeaveTest = async () => {
+    if (!guildId || lTesting) return;
+    setLTesting(true);
+    setLFeedback(null);
     try {
-      await welcomeApi.setLeaveEnabled(guildId, !leave.enabled);
-      setLeave(prev => ({ ...prev, enabled: !prev.enabled, toggling: false, feedback: { type: 'success', message: prev.enabled ? 'Leave deaktiviert.' : 'Leave aktiviert.' } }));
+      await welcomeApi.testLeave(guildId, {
+        channel_id: lChannelId || undefined,
+        message: lMessage || undefined,
+      });
+      setLFeedback({ type: 'success', message: 'Testnachricht gesendet.' });
     } catch (err) {
-      const msg = err instanceof WelcomeApiError ? err.message : 'Fehler beim Umschalten.';
-      setLeave(prev => ({ ...prev, toggling: false, feedback: { type: 'error', message: msg } }));
+      setLFeedback({ type: 'error', message: err instanceof WelcomeApiError ? err.message : 'Fehler beim Senden der Testnachricht.' });
+    } finally {
+      setLTesting(false);
     }
   };
 
@@ -160,114 +209,158 @@ const WelcomeLeavePage: React.FC = () => {
     );
   }
 
-  const renderSection = (
-    label: string,
-    icon: React.ReactNode,
-    description: string,
-    state: SectionState<WelcomeConfig | LeaveConfig>,
-    setState: React.Dispatch<React.SetStateAction<SectionState<WelcomeConfig | LeaveConfig>>>,
-    onSave: () => void,
-    onToggle: () => void,
-  ) => (
-    <SettingsCard
-      header={
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-3">
-            {icon}
-            <div>
-              <h3 className="text-[#dbe3ff] font-medium">{label}</h3>
-              <p className="text-[#9fa8c8] mt-0.5 text-[0.82rem]">{description}</p>
-            </div>
-          </div>
-          <CustomSwitch
-            checked={state.enabled}
-            onChange={onToggle}
-            disabled={state.toggling}
-          />
-        </div>
-      }
-    >
-      {state.feedback && (
-        <div className={`rounded-xl border px-4 py-3 text-[0.88rem] mb-4 ${state.feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
-          {state.feedback.message}
-        </div>
-      )}
-
-      <div className="space-y-4">
-        <div>
-          <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Kanal</label>
-          <ModuleChannelSelect
-            resources={textChannelResources}
-            value={state.channelId}
-            onChange={(v) => setState(prev => ({ ...prev, channelId: v }))}
-            placeholder="Kanal auswählen…"
-          />
-        </div>
-
-        <div>
-          <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Nachricht</label>
-          <StyledTextarea
-            value={state.message}
-            onChange={(e) => setState(prev => ({ ...prev, message: e.target.value }))}
-            placeholder="Nachrichtenvorlage eingeben…"
-            rows={4}
-          />
-          <p className="text-[0.75rem] text-[#6b7194] mt-1">Platzhalter wie {'{user}'}, {'{server}'} werden vom Bot ersetzt, sofern unterstützt.</p>
-        </div>
-
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-[0.88rem] font-medium text-[#c1c7de]">Als Embed senden</p>
-            <p className="text-[0.75rem] text-[#6b7194]">Nachricht als Discord-Embed formatieren.</p>
-          </div>
-          <CustomSwitch
-            checked={state.useEmbed}
-            onChange={() => setState(prev => ({ ...prev, useEmbed: !prev.useEmbed }))}
-          />
-        </div>
-
-        <div className="flex justify-end pt-2">
-          <StyledButton
-            onClick={onSave}
-            disabled={state.saving}
-            leftIcon={state.saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          >
-            {state.saving ? 'Speichern…' : 'Speichern'}
-          </StyledButton>
-        </div>
+  const renderFeedback = (fb: { type: 'success' | 'error'; message: string } | null) =>
+    fb ? (
+      <div className={`rounded-xl border px-4 py-3 text-[0.88rem] mb-4 ${fb.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
+        {fb.message}
       </div>
-    </SettingsCard>
-  );
+    ) : null;
 
   return (
     <ModulePageLayout>
       <ModulePageHeader
-        icon={DoorOpen}
-        title="Welcome & Leave"
+        heading="Welcome & Leave"
         description="Konfiguriere automatische Begrüßungs- und Verabschiedungsnachrichten."
       />
 
       <div className="space-y-6">
-        {renderSection(
-          'Welcome',
-          <DoorOpen className="h-5 w-5 text-emerald-400" />,
-          'Begrüße neue Mitglieder automatisch.',
-          welcome as SectionState<WelcomeConfig | LeaveConfig>,
-          setWelcome as React.Dispatch<React.SetStateAction<SectionState<WelcomeConfig | LeaveConfig>>>,
-          handleWelcomeSave,
-          toggleWelcome,
-        )}
+        {/* Welcome */}
+        <SettingsCard
+          header={
+            <div className="flex items-center gap-3">
+              <DoorOpen className="h-5 w-5 text-emerald-400" />
+              <div>
+                <h3 className="text-[#dbe3ff] font-medium">Welcome</h3>
+                <p className="text-[#9fa8c8] mt-0.5 text-[0.82rem]">Begrüße neue Mitglieder automatisch.</p>
+              </div>
+            </div>
+          }
+        >
+          {renderFeedback(wFeedback)}
+          <div className="space-y-4">
+            <div>
+              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Kanal</label>
+              <ModuleChannelSelect
+                items={textChannelResources}
+                value={wChannelId}
+                onChange={(v) => setWChannelId(v)}
+                placeholder="Kanal auswählen…"
+              />
+            </div>
+            <div>
+              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Nachricht</label>
+              <StyledTextarea
+                value={wMessage}
+                onChange={(e) => setWMessage(e.target.value)}
+                placeholder="Nachrichtenvorlage eingeben…"
+                rows={4}
+              />
+              <p className="text-[0.75rem] text-[#6b7194] mt-1">Platzhalter wie {'{user}'}, {'{server}'} werden vom Bot ersetzt, sofern unterstützt.</p>
+            </div>
+            <div>
+              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Modus</label>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  onClick={() => setWMode('embed')}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${wMode === 'embed' ? 'bg-[#4b46c8] text-white' : 'bg-[#1a1a2e] text-[#9fa8c8] hover:text-[#c1c7de]'}`}
+                >
+                  Embed
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setWMode('banner')}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${wMode === 'banner' ? 'bg-[#4b46c8] text-white' : 'bg-[#1a1a2e] text-[#9fa8c8] hover:text-[#c1c7de]'}`}
+                >
+                  Banner
+                </button>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              {welcomeCfg && (
+                <StyledButton variant="danger" onClick={() => setWDeleteOpen(true)} disabled={wDeleting} leftIcon={<Trash2 className="h-4 w-4" />}>
+                  Entfernen
+                </StyledButton>
+              )}
+              <StyledButton variant="secondary" onClick={handleWelcomeTest} disabled={wTesting || !wChannelId} leftIcon={wTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}>
+                {wTesting ? 'Sende…' : 'Testen'}
+              </StyledButton>
+              <StyledButton onClick={handleWelcomeSave} disabled={wSaving} leftIcon={wSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}>
+                {wSaving ? 'Speichern…' : 'Speichern'}
+              </StyledButton>
+            </div>
+          </div>
+        </SettingsCard>
 
-        {renderSection(
-          'Leave',
-          <DoorClosed className="h-5 w-5 text-rose-400" />,
-          'Verabschiede Mitglieder, die den Server verlassen.',
-          leave as SectionState<WelcomeConfig | LeaveConfig>,
-          setLeave as React.Dispatch<React.SetStateAction<SectionState<WelcomeConfig | LeaveConfig>>>,
-          handleLeaveSave,
-          toggleLeave,
-        )}
+        {/* Leave */}
+        <SettingsCard
+          header={
+            <div className="flex items-center gap-3">
+              <DoorClosed className="h-5 w-5 text-rose-400" />
+              <div>
+                <h3 className="text-[#dbe3ff] font-medium">Leave</h3>
+                <p className="text-[#9fa8c8] mt-0.5 text-[0.82rem]">Verabschiede Mitglieder, die den Server verlassen.</p>
+              </div>
+            </div>
+          }
+        >
+          {renderFeedback(lFeedback)}
+          <div className="space-y-4">
+            <div>
+              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Kanal</label>
+              <ModuleChannelSelect
+                items={textChannelResources}
+                value={lChannelId}
+                onChange={(v) => setLChannelId(v)}
+                placeholder="Kanal auswählen…"
+              />
+            </div>
+            <div>
+              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Nachricht</label>
+              <StyledTextarea
+                value={lMessage}
+                onChange={(e) => setLMessage(e.target.value)}
+                placeholder="Nachrichtenvorlage eingeben…"
+                rows={4}
+              />
+              <p className="text-[0.75rem] text-[#6b7194] mt-1">Platzhalter wie {'{user}'}, {'{server}'} werden vom Bot ersetzt, sofern unterstützt.</p>
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              {leaveCfg && (
+                <StyledButton variant="danger" onClick={() => setLDeleteOpen(true)} disabled={lDeleting} leftIcon={<Trash2 className="h-4 w-4" />}>
+                  Entfernen
+                </StyledButton>
+              )}
+              <StyledButton variant="secondary" onClick={handleLeaveTest} disabled={lTesting || !lChannelId} leftIcon={lTesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}>
+                {lTesting ? 'Sende…' : 'Testen'}
+              </StyledButton>
+              <StyledButton onClick={handleLeaveSave} disabled={lSaving} leftIcon={lSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}>
+                {lSaving ? 'Speichern…' : 'Speichern'}
+              </StyledButton>
+            </div>
+          </div>
+        </SettingsCard>
       </div>
+
+      <AstraConfirmDialog
+        open={wDeleteOpen}
+        title="Welcome entfernen"
+        description="Möchtest du die Welcome-Konfiguration wirklich entfernen? Diese Aktion kann nicht rückgängig gemacht werden."
+        confirmLabel="Entfernen"
+        loading={wDeleting}
+        onConfirm={handleWelcomeDelete}
+        onCancel={() => !wDeleting && setWDeleteOpen(false)}
+      />
+
+      <AstraConfirmDialog
+        open={lDeleteOpen}
+        title="Leave entfernen"
+        description="Möchtest du die Leave-Konfiguration wirklich entfernen? Diese Aktion kann nicht rückgängig gemacht werden."
+        confirmLabel="Entfernen"
+        loading={lDeleting}
+        onConfirm={handleLeaveDelete}
+        onCancel={() => !lDeleting && setLDeleteOpen(false)}
+      />
     </ModulePageLayout>
   );
 };
