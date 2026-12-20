@@ -29,6 +29,7 @@ from app.changelog.router import router as changelog_router
 from app.roles.router import router as roles_router
 from app.levels.router import router as levels_router
 from app.uploads.router import router as uploads_router
+from app.modules.router import router as modules_router
 
 
 logging.basicConfig(level=logging.INFO)
@@ -143,7 +144,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "OPTIONS", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "OPTIONS", "DELETE"],
     allow_headers=["Content-Type", "Accept"],
 )
 
@@ -165,6 +166,7 @@ app.include_router(changelog_router)
 app.include_router(roles_router)
 app.include_router(levels_router)
 app.include_router(uploads_router)
+app.include_router(modules_router, prefix="/api")
 
 
 # Health check – available at both /health (direct) and /api/health (via reverse proxy)
