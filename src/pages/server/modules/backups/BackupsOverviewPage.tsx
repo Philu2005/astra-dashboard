@@ -111,15 +111,20 @@ const BackupsOverviewPage: React.FC = () => {
 
     // Gesamtüberblick: Anzahl, Gesamtgröße, Zeitraum (ältestes ↔ jüngstes)
     const totalBytes = backups.reduce((sum, b) => sum + (typeof b.size === 'number' ? b.size : 0), 0);
-    const totalSizeLabel = totalBytes > 0 ? formatBytes(totalBytes) : 'Größe unbekannt';
+    const hasKnownTotalSize = totalBytes > 0;
+    const totalSizeLabel = hasKnownTotalSize ? formatBytes(totalBytes) : '';
     const dates = backups
         .map((b) => parseAstraDate(b.created_at))
         .filter((d) => !Number.isNaN(d.getTime()));
     const newest = dates.length ? new Date(Math.max(...dates.map((d) => d.getTime()))) : null;
     const oldest = dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : null;
-    const dateRangeLabel = dates.length
+    // Nur einen Zeitraum anzeigen, wenn es wirklich einen gibt (mind. 2 unterschiedliche Zeitpunkte)
+    const hasRealRange = Boolean(oldest && newest && oldest.getTime() !== newest.getTime());
+    const dateRangeLabel = hasRealRange
         ? `${oldest!.toLocaleDateString('de-DE')} – ${newest!.toLocaleDateString('de-DE')}`
         : '';
+    // Beschreibung für die Übersicht dynamisch zusammensetzen; keine verwirrenden Platzhalter
+    const overviewDescription = [totalSizeLabel, dateRangeLabel].filter(Boolean).join(' · ') || 'Keine Angaben';
 
     if (loading) {
         return (
@@ -176,11 +181,16 @@ const BackupsOverviewPage: React.FC = () => {
                             icon={<Archive className="h-5 w-5" />}
                             tone="purple"
                         />
+                        {/* Kreativer Teaser statt redundanter Übersicht */}
                         <StatCard
-                            label="Gesamtüberblick"
-                            value={`${total} ${total === 1 ? 'Backup' : 'Backups'}`}
-                            description={dateRangeLabel ? `${totalSizeLabel} · ${dateRangeLabel}` : totalSizeLabel}
-                            icon={<Archive className="h-5 w-5" />}
+                            label="Automatische Backups"
+                            value={total > 0 ? 'Bald verfügbar' : 'In Planung'}
+                            description={
+                                total > 0
+                                    ? 'Zeitgesteuerte Sicherungen & Aufbewahrungsregeln'
+                                    : 'Feature-Preview: Plane wiederkehrende Server-Backups'
+                            }
+                            icon={<Clock className="h-5 w-5" />}
                             tone={total > 0 ? 'cyan' : 'neutral'}
                         />
                         <StatCard
