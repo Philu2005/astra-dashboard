@@ -48,6 +48,7 @@ import GiveawaysPage from '@/pages/server/modules/GiveawaysPage';
 import GiveawaysOverviewPage from '@/pages/server/modules/giveaways/GiveawaysOverviewPage';
 import BackupsPage from '@/pages/server/modules/BackupsPage';
 import BackupsOverviewPage from '@/pages/server/modules/backups/BackupsOverviewPage';
+import BackupsImportExportPage from '@/pages/server/modules/backups/BackupsImportExportPage';
 import NotifierPage from '@/pages/server/modules/NotifierPage';
 import NotifierOverviewPage from '@/pages/server/modules/notifier/NotifierOverviewPage';
 import ServerLogs from '@/pages/server/ServerLogs.tsx';
@@ -444,6 +445,7 @@ const router = createBrowserRouter([
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <BackupsOverviewPage /> },
               { path: 'manage', element: <BackupsPage /> },
+              { path: 'import-export', element: <BackupsImportExportPage /> },
             ],
           },
           {

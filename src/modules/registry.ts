@@ -271,6 +271,7 @@ export const modulesRegistry: ModuleMeta[] = [
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
       { id: 'manage', name: 'Verwalten', path: 'manage', icon: ListChecks },
+      { id: 'import-export', name: 'Import/Export', path: 'import-export', icon: Archive },
     ],
   },
   {

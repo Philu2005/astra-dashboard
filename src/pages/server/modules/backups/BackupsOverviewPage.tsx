@@ -97,6 +97,7 @@ const BackupsOverviewPage: React.FC = () => {
             </div>
             <div className="space-y-3">
               <NavTile to={`/servers/${guildId}/modules/backups/manage`} title="Verwalten" description="Backup erstellen, wiederherstellen oder löschen." icon={<Settings className="h-5 w-5" />} />
+              <NavTile to={`/servers/${guildId}/modules/backups/import-export`} title="Import/Export" description="Backups exportieren oder aus Datei importieren." icon={<Archive className="h-5 w-5" />} />
             </div>
           </div>
         </div>

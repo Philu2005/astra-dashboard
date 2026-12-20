@@ -88,6 +88,40 @@ export const backupsApi = {
     const res = await apiClient.get(`/backups/${guildId}/status`);
     return handleResponse<BackupStatusResponse>(res);
   },
+
+  /**
+   * Returns a fully-qualified URL for exporting a backup file. Can be used in
+   * an <a href> or window.open to trigger browser download with credentials.
+   * fmt: 'zst' | 'gz' | 'json' (default is 'zst' server-side)
+   */
+  getExportUrl(guildId: string, code: string, fmt: 'zst' | 'gz' | 'json' = 'zst'): string {
+    const base = apiClient.getBaseUrl();
+    const q = fmt ? `?fmt=${encodeURIComponent(fmt)}` : '';
+    return `${base}/backups/${encodeURIComponent(guildId)}/${encodeURIComponent(code)}/export${q}`;
+  },
+
+  /**
+   * Import a backup file via multipart/form-data. Optional overwrite flag.
+   * Note: We bypass apiClient.post to avoid forcing JSON Content-Type.
+   */
+  async importFile(
+    guildId: string,
+    file: File,
+    overwrite: boolean,
+  ): Promise<{ success: boolean; code?: string }> {
+    const base = apiClient.getBaseUrl();
+    const form = new FormData();
+    form.append('file', file);
+    form.append('overwrite', String(overwrite));
+
+    const response = await fetch(`${base}/backups/${encodeURIComponent(guildId)}/import`, {
+      method: 'POST',
+      credentials: 'include',
+      body: form,
+    });
+
+    return handleResponse<{ success: boolean; code?: string }>(response);
+  },
 };
 
 export { BackupsApiError };
