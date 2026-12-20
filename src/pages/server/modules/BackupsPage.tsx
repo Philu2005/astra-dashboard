@@ -17,6 +17,8 @@ const BackupsPage: React.FC = () => {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
   const [detailMap, setDetailMap] = useState<Record<string, { loading: boolean; error: string | null; data: FullBackupDataMeta | null }>>({});
+  // UI state: per-backup Vollansicht (zeigt alle Kategorien/Kanäle/Rollen statt gekürzter Vorschau)
+  const [fullView, setFullView] = useState<Record<string, boolean>>({});
 
   // Create
   const [creating, setCreating] = useState(false);
@@ -110,6 +112,8 @@ const BackupsPage: React.FC = () => {
     try {
       const res = await backupsApi.detailFull(guildId, code);
       setDetailMap((prev) => ({ ...prev, [code]: { loading: false, error: null, data: res.data } }));
+      // Standardmäßig in der Vorschau bleiben, bis Nutzer Vollansicht wählt
+      setFullView((prev) => (prev[code] !== undefined ? prev : { ...prev, [code]: false }));
     } catch (e) {
       const msg = e instanceof BackupsApiError ? e.message : 'Details konnten nicht geladen werden.';
       setDetailMap((prev) => ({ ...prev, [code]: { loading: false, error: msg, data: null } }));
@@ -125,6 +129,13 @@ const BackupsPage: React.FC = () => {
   };
 
   const channelTypeLabel = (t?: number) => (t === 2 ? 'Voice' : t === 0 ? 'Text' : `Typ ${t ?? '-'}`);
+  const isNSFW = (nsfw?: boolean) => nsfw ? <span className="ml-2 inline-flex items-center rounded-full border border-rose-500/30 bg-rose-500/10 px-1.5 py-0.5 text-[10px] text-rose-300">NSFW</span> : null;
+  const topicText = (topic?: string | null) => topic ? <span className="block truncate text-[0.78rem] text-[#8b8fad]">{topic}</span> : null;
+  const overwriteBadge = (count: number) => (
+    <span className="ml-2 inline-flex items-center rounded-md border border-[#353c56] bg-[#1d2238] px-1.5 py-0.5 text-[10px] text-[#b8bfdd]">
+      {count} Rechte-Eintr&auml;ge
+    </span>
+  );
 
   if (loading) {
     return (
@@ -321,78 +332,131 @@ const BackupsPage: React.FC = () => {
                           </div>
                         )}
 
-                        {/* Payload preview */}
+                        {/* Payload Anzeige */}
                         {detailMap[b.code]?.data?.payload && (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                            {/* Roles */}
-                            <div className="rounded-lg border border-[#2d3246] bg-[#0e1120] p-3">
-                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#8b8fad]">Rollen</p>
-                              {detailMap[b.code]!.data!.payload!.roles && detailMap[b.code]!.data!.payload!.roles!.length > 0 ? (
-                                <ul className="space-y-1.5">
-                                  {detailMap[b.code]!.data!.payload!.roles!.slice(0, 6).map((r: BackupRoleEntry, idx: number) => (
-                                    <li key={`${r.name}-${idx}`} className="flex items-center gap-2 text-sm text-[#c1c7de]">
-                                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-astra-cyan" />
-                                      <span className="truncate">{r.name}</span>
-                                    </li>
-                                  ))}
-                                  {detailMap[b.code]!.data!.payload!.roles!.length > 6 && (
-                                    <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.roles!.length - 6} weitere</li>
-                                  )}
-                                </ul>
-                              ) : (
-                                <p className="text-xs text-[#8b8fad]">Keine Rollen im Backup.</p>
-                              )}
+                          <div className="space-y-3">
+                            {/* Umschalter Vorschau/Vollansicht */}
+                            <div className="flex items-center justify-between">
+                              <div className="text-[0.8rem] text-[#8b8fad]">
+                                Ansicht: {fullView[b.code] ? 'Vollständig' : 'Vorschau'}
+                              </div>
+                              <StyledButton
+                                size="xs"
+                                variant="secondary"
+                                onClick={() => setFullView((prev) => ({ ...prev, [b.code]: !prev[b.code] }))}
+                              >
+                                {fullView[b.code] ? 'Vorschau zeigen' : 'Alle anzeigen'}
+                              </StyledButton>
                             </div>
 
-                            {/* Structure */}
-                            <div className="rounded-lg border border-[#2d3246] bg-[#0e1120] p-3">
-                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#8b8fad]">Kanalstruktur</p>
-                              {detailMap[b.code]!.data!.payload!.categories && detailMap[b.code]!.data!.payload!.categories!.length > 0 ? (
-                                <ul className="space-y-2">
-                                  {detailMap[b.code]!.data!.payload!.categories!.slice(0, 3).map((cat: BackupCategoryEntry, cidx: number) => (
-                                    <li key={`${cat.name}-${cidx}`}> 
-                                      <div className="flex items-center gap-2 text-sm text-[#c1c7de]">
-                                        <FolderTree className="h-4 w-4 text-[#7de3ff]" />
-                                        <span className="font-medium truncate">{cat.name}</span>
-                                      </div>
-                                      {cat.channels && cat.channels.length > 0 && (
-                                        <ul className="mt-1 ml-6 space-y-1">
-                                          {cat.channels.slice(0, 4).map((ch: BackupChannelEntry, chIdx: number) => (
-                                            <li key={`${cat.name}-ch-${chIdx}`} className="text-[0.85rem] text-[#aab1cf] truncate">
-                                              <span className="text-[#7de3ff] mr-1">{channelTypeLabel(ch.type)}:</span> {ch.name}
-                                            </li>
-                                          ))}
-                                          {cat.channels.length > 4 && (
-                                            <li className="text-xs text-[#8b8fad]">… und {cat.channels.length - 4} weitere Kanäle</li>
-                                          )}
-                                        </ul>
-                                      )}
-                                    </li>
-                                  ))}
-                                  {detailMap[b.code]!.data!.payload!.categories!.length > 3 && (
-                                    <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.categories!.length - 3} weitere Kategorien</li>
-                                  )}
-                                </ul>
-                              ) : (
-                                <p className="text-xs text-[#8b8fad]">Keine Kategorien im Backup.</p>
-                              )}
-
-                              {/* uncategorized */}
-                              {detailMap[b.code]!.data!.payload!.uncategorized && detailMap[b.code]!.data!.payload!.uncategorized!.length > 0 && (
-                                <div className="mt-2">
-                                  <p className="text-[0.75rem] text-[#8a90ad] mb-1">Ohne Kategorie</p>
-                                  <ul className="ml-1 space-y-1">
-                                    {detailMap[b.code]!.data!.payload!.uncategorized!.slice(0, 4).map((ch: BackupChannelEntry, i: number) => (
-                                      <li key={`uncat-${i}`} className="text-[0.85rem] text-[#aab1cf] truncate">
-                                        <span className="text-[#7de3ff] mr-1">{channelTypeLabel(ch.type)}:</span> {ch.name}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              {/* Rollen */}
+                              <div className="rounded-lg border border-[#2d3246] bg-[#0e1120] p-3">
+                                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#8b8fad]">
+                                  Rollen
+                                  {detailMap[b.code]!.data!.payload!.roles?.length ? (
+                                    <span className="ml-2 text-[0.72rem] font-normal text-[#8b8fad]">({detailMap[b.code]!.data!.payload!.roles!.length})</span>
+                                  ) : null}
+                                </p>
+                                {detailMap[b.code]!.data!.payload!.roles && detailMap[b.code]!.data!.payload!.roles!.length > 0 ? (
+                                  <ul className="space-y-1.5">
+                                    {(fullView[b.code]
+                                      ? detailMap[b.code]!.data!.payload!.roles!
+                                      : detailMap[b.code]!.data!.payload!.roles!.slice(0, 10)
+                                    ).map((r: BackupRoleEntry, idx: number) => (
+                                      <li key={`${r.name}-${idx}`} className="flex items-center gap-2 text-sm text-[#c1c7de]">
+                                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-astra-cyan" />
+                                        <span className="truncate">{r.name}</span>
                                       </li>
                                     ))}
-                                    {detailMap[b.code]!.data!.payload!.uncategorized!.length > 4 && (
-                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.uncategorized!.length - 4} weitere Kanäle</li>
+                                    {!fullView[b.code] && detailMap[b.code]!.data!.payload!.roles!.length > 10 && (
+                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.roles!.length - 10} weitere</li>
                                     )}
                                   </ul>
-                                </div>
-                              )}
+                                ) : (
+                                  <p className="text-xs text-[#8b8fad]">Keine Rollen im Backup.</p>
+                                )}
+                              </div>
+
+                              {/* Kanalstruktur */}
+                              <div className="rounded-lg border border-[#2d3246] bg-[#0e1120] p-3">
+                                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#8b8fad]">
+                                  Kanalstruktur
+                                  {detailMap[b.code]!.data!.payload!.categories?.length ? (
+                                    <span className="ml-2 text-[0.72rem] font-normal text-[#8b8fad]">({detailMap[b.code]!.data!.payload!.categories!.length} Kategorien)</span>
+                                  ) : null}
+                                </p>
+                                {detailMap[b.code]!.data!.payload!.categories && detailMap[b.code]!.data!.payload!.categories!.length > 0 ? (
+                                  <ul className="space-y-2">
+                                    {(fullView[b.code]
+                                      ? detailMap[b.code]!.data!.payload!.categories!
+                                      : detailMap[b.code]!.data!.payload!.categories!.slice(0, 5)
+                                    ).map((cat: BackupCategoryEntry, cidx: number) => (
+                                      <li key={`${cat.name}-${cidx}`}> 
+                                        <div className="flex items-center gap-2 text-sm text-[#c1c7de]">
+                                          <FolderTree className="h-4 w-4 text-[#7de3ff]" />
+                                          <span className="font-medium truncate">{cat.name}</span>
+                                          {cat.channels?.length ? (
+                                            <span className="ml-2 text-[0.72rem] text-[#8b8fad]">({cat.channels.length} Kanäle)</span>
+                                          ) : null}
+                                        </div>
+                                        {cat.channels && cat.channels.length > 0 && (
+                                          <ul className="mt-1 ml-6 space-y-1">
+                                            {(fullView[b.code]
+                                              ? cat.channels
+                                              : cat.channels.slice(0, 10)
+                                            ).map((ch: BackupChannelEntry, chIdx: number) => (
+                                              <li key={`${cat.name}-ch-${chIdx}`} className="text-[0.85rem] text-[#aab1cf]">
+                                                <div className="truncate">
+                                                  <span className="text-[#7de3ff] mr-1">{channelTypeLabel(ch.type)}:</span> {ch.name}
+                                                  {isNSFW(ch.nsfw)}
+                                                  {ch.overwrites?.length ? overwriteBadge(ch.overwrites.length) : null}
+                                                </div>
+                                                {topicText(ch.topic || undefined)}
+                                              </li>
+                                            ))}
+                                            {!fullView[b.code] && cat.channels.length > 10 && (
+                                              <li className="text-xs text-[#8b8fad]">… und {cat.channels.length - 10} weitere Kanäle</li>
+                                            )}
+                                          </ul>
+                                        )}
+                                      </li>
+                                    ))}
+                                    {!fullView[b.code] && detailMap[b.code]!.data!.payload!.categories!.length > 5 && (
+                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.categories!.length - 5} weitere Kategorien</li>
+                                    )}
+                                  </ul>
+                                ) : (
+                                  <p className="text-xs text-[#8b8fad]">Keine Kategorien im Backup.</p>
+                                )}
+
+                                {/* Ohne Kategorie */}
+                                {detailMap[b.code]!.data!.payload!.uncategorized && detailMap[b.code]!.data!.payload!.uncategorized!.length > 0 && (
+                                  <div className="mt-2">
+                                    <p className="text-[0.75rem] text-[#8a90ad] mb-1">
+                                      Ohne Kategorie <span className="ml-1 text-[0.72rem] text-[#8b8fad]">({detailMap[b.code]!.data!.payload!.uncategorized!.length})</span>
+                                    </p>
+                                    <ul className="ml-1 space-y-1">
+                                      {(fullView[b.code]
+                                        ? detailMap[b.code]!.data!.payload!.uncategorized!
+                                        : detailMap[b.code]!.data!.payload!.uncategorized!.slice(0, 10)
+                                      ).map((ch: BackupChannelEntry, i: number) => (
+                                        <li key={`uncat-${i}`} className="text-[0.85rem] text-[#aab1cf]">
+                                          <div className="truncate">
+                                            <span className="text-[#7de3ff] mr-1">{channelTypeLabel(ch.type)}:</span> {ch.name}
+                                            {isNSFW(ch.nsfw)}
+                                            {ch.overwrites?.length ? overwriteBadge(ch.overwrites.length) : null}
+                                          </div>
+                                          {topicText(ch.topic || undefined)}
+                                        </li>
+                                      ))}
+                                      {!fullView[b.code] && detailMap[b.code]!.data!.payload!.uncategorized!.length > 10 && (
+                                        <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.uncategorized!.length - 10} weitere Kanäle</li>
+                                      )}
+                                    </ul>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
                         )}
