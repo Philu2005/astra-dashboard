@@ -57,9 +57,9 @@ const TempVoicePage: React.FC = () => {
         if (cancelled) return;
         setConfig(cfg);
         setVisibility(cfg.visibility || 'jeder');
-        // Falls Backend eine Rollenbindung liefert, hier übernehmen (optional)
-        // @ts-expect-error: role_id ist ggf. Teil der API-Antwort, aber im Typ optional
-        if ((cfg as any).role_id) setRoleId((cfg as any).role_id as string);
+        // Falls Backend eine Rollenbindung liefert, hier übernehmen (optional/defensiv)
+        const cfgRoleId = (cfg as unknown as { role_id?: string })?.role_id;
+        if (cfgRoleId) setRoleId(cfgRoleId);
         setRoles(rolesData.roles);
         setChannels(channelsData.channels);
         setCategories(catsData.categories);
@@ -96,8 +96,10 @@ const TempVoicePage: React.FC = () => {
       setConfig(cfg);
       setVisibility(cfg.visibility);
       // Snapshot nach Speichern aktualisieren
-      // @ts-expect-error siehe oben: role_id optional akzeptieren
-      initialRef.current = JSON.stringify({ visibility: cfg.visibility, roleId: (cfg as any)?.role_id || (visibility === 'rolle' ? roleId : '') });
+      {
+        const savedRoleId = (cfg as unknown as { role_id?: string })?.role_id || (visibility === 'rolle' ? roleId : '');
+        initialRef.current = JSON.stringify({ visibility: cfg.visibility, roleId: savedRoleId });
+      }
       setFeedback({ type: 'success', message: 'Konfiguration gespeichert.' });
     } catch (err: unknown) {
       setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Fehler beim Speichern.' });
@@ -115,7 +117,6 @@ const TempVoicePage: React.FC = () => {
       setConfig(cfg);
       setVisibility(cfg.visibility || 'jeder');
       // Nach Deaktivierung Snapshot zurücksetzen
-      // @ts-expect-error optionales Feld role_id tolerieren
       initialRef.current = JSON.stringify({ visibility: cfg.visibility || 'jeder', roleId: '' });
       setDeleteOpen(false);
       setFeedback({ type: 'success', message: 'Temporary Voice wurde deaktiviert.' });
