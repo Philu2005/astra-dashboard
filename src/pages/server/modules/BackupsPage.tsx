@@ -351,10 +351,26 @@ const BackupsPage: React.FC = () => {
     return `${value.toFixed(value < 10 && unitIndex > 0 ? 1 : 0)} ${units[unitIndex]}`;
   };
 
-  const formatDate = (date: string) => {
-    const parsed = new Date(date);
+  // Datums-Parser: akzeptiert ISO-Strings sowie Sekunden-/Millisekunden-Timestamps
+  const parseAstraDate = (input: string | number | Date): Date => {
+    if (input instanceof Date) return input;
+    if (typeof input === 'number') {
+      const ms = input < 1e12 ? input * 1000 : input; // Sekunden -> ms
+      return new Date(ms);
+    }
+    const trimmed = input.trim();
+    if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) {
+      const num = Number(trimmed);
+      const ms = Math.abs(num) < 1e12 ? num * 1000 : num;
+      return new Date(ms);
+    }
+    return new Date(trimmed);
+  };
 
-    if (Number.isNaN(parsed.getTime())) return date;
+  const formatDate = (date: string | number) => {
+    const parsed = parseAstraDate(date);
+
+    if (Number.isNaN(parsed.getTime())) return String(date);
 
     return parsed.toLocaleString('de-DE', {
       day: '2-digit',
@@ -362,17 +378,20 @@ const BackupsPage: React.FC = () => {
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      timeZone: 'UTC',
     });
   };
 
   // Anzeige-Name: "Backup vom 21. Dezember 2026"
-  const formatDisplayName = (dateIso: string) => {
+  const formatDisplayName = (dateIso: string | number) => {
     try {
-      const d = new Date(dateIso);
+      const d = parseAstraDate(dateIso);
+      if (Number.isNaN(d.getTime())) return 'Backup';
       const str = d.toLocaleDateString('de-DE', {
         day: '2-digit',
         month: 'long',
         year: 'numeric',
+        timeZone: 'UTC',
       });
       return `Backup vom ${str}`;
     } catch {

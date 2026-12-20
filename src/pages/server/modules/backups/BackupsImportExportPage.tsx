@@ -276,9 +276,24 @@ const BackupsImportExportPage: React.FC = () => {
                                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#858ba8]">
                             <span className="inline-flex items-center gap-1.5">
                               <Info className="h-3.5 w-3.5" />
-                              {new Date(backup.created_at).toLocaleString(
-                                  'de-DE',
-                              )}
+                              {(() => {
+                                const val = backup.created_at as unknown as string | number;
+                                const parse = (input: string | number): Date => {
+                                  if (typeof input === 'number') {
+                                    const ms = input < 1e12 ? input * 1000 : input;
+                                    return new Date(ms);
+                                  }
+                                  const trimmed = input.trim();
+                                  if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) {
+                                    const num = Number(trimmed);
+                                    const ms = Math.abs(num) < 1e12 ? num * 1000 : num;
+                                    return new Date(ms);
+                                  }
+                                  return new Date(trimmed);
+                                };
+                                const d = parse(val);
+                                return d.toLocaleString('de-DE', { timeZone: 'UTC' });
+                              })()}
                             </span>
                                     {typeof backup.size === 'number' && (
                                         <span className="inline-flex items-center gap-1.5">

@@ -173,7 +173,7 @@ const BackupsOverviewPage: React.FC = () => {
                             label="Letzte Sicherung"
                             value={
                                 last
-                                    ? new Date(last.created_at).toLocaleString('de-DE')
+                                    ? parseAstraDate(last.created_at).toLocaleString('de-DE', { timeZone: 'UTC' })
                                     : 'Noch keine'
                             }
                             description={last ? 'Server-Backup' : 'Es wurde noch kein Backup erstellt.'}
@@ -234,7 +234,7 @@ const BackupsOverviewPage: React.FC = () => {
                                         title="Letzte Sicherung"
                                         description={
                                             last
-                                                ? `${new Date(last.created_at).toLocaleString('de-DE')}`
+                                                ? `${parseAstraDate(last.created_at).toLocaleString('de-DE', { timeZone: 'UTC' })}`
                                                 : 'Es wurde noch keine Sicherung erstellt.'
                                         }
                                         status={last ? 'ok' : 'neutral'}
@@ -456,14 +456,36 @@ const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, lin
     </div>
 );
 
+// Datums-Parser: akzeptiert ISO-Strings, Sekunden- oder Millisekunden-Timestamps
+function parseAstraDate(input: string | number | Date): Date {
+    if (input instanceof Date) return input;
+    if (typeof input === 'number') {
+        // Sekunden vs. Millisekunden erkennen
+        const ms = input < 1e12 ? input * 1000 : input;
+        return new Date(ms);
+    }
+    // string
+    const trimmed = input.trim();
+    // numerischer String?
+    if (/^-?\d+(?:\.\d+)?$/.test(trimmed)) {
+        const num = Number(trimmed);
+        const ms = Math.abs(num) < 1e12 ? num * 1000 : num; // Sekunden -> ms
+        return new Date(ms);
+    }
+    // sonst normales Date-Parsing (ISO, RFC2822, etc.)
+    return new Date(trimmed);
+}
+
 // Hilfsfunktion: "Backup vom 21. Dezember 2026"
 function formatDisplayName(dateIso: string): string {
     try {
-        const d = new Date(dateIso);
+        const d = parseAstraDate(dateIso);
+        if (Number.isNaN(d.getTime())) return 'Backup';
         const formatted = d.toLocaleDateString('de-DE', {
             day: '2-digit',
             month: 'long',
             year: 'numeric',
+            timeZone: 'UTC',
         });
         return `Backup vom ${formatted}`;
     } catch {
@@ -526,7 +548,7 @@ const BackupListItem: React.FC<{ backup: import('@/services/backups-api').Backup
 
                 {/* Zeile: Datum + Größe */}
                 <p className="mt-1 text-xs text-[#858ba8]">
-                    {new Date(backup.created_at).toLocaleString('de-DE')}
+                    {parseAstraDate(backup.created_at).toLocaleString('de-DE', { timeZone: 'UTC' })}
                     {' · '}
                     {typeof backup.size === 'number'
                         ? `${(backup.size / 1024 / 1024).toFixed(1)} MB`
