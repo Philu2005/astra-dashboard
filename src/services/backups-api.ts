@@ -132,14 +132,48 @@ async function handleResponse<T>(response: Response): Promise<T> {
 }
 
 export const backupsApi = {
+  /**
+   * Normalisiert einzelne Backup-Objekte auf die im Frontend erwartete Form.
+   * - created_at: Epoch Sekunden -> ISO/String beibehalten
+   * - size: übernimmt size_bytes, falls size fehlt
+   */
+  _normalizeBackup(input: any): Backup {
+    const createdRaw = input?.created_at;
+    const created_at: string = typeof createdRaw === 'number'
+      ? new Date(createdRaw * 1000).toISOString()
+      : (createdRaw ?? '') as string;
+
+    const size: number | undefined =
+      typeof input?.size === 'number' ? input.size
+      : typeof input?.size_bytes === 'number' ? input.size_bytes
+      : undefined;
+
+    return {
+      code: String(input?.code ?? ''),
+      name: input?.name,
+      created_at,
+      size,
+      status: input?.status,
+      channels: input?.channels,
+      roles: input?.roles,
+    };
+  },
   async list(guildId: string): Promise<BackupsResponse> {
     const res = await apiClient.get(`/backups/${guildId}`);
-    return handleResponse<BackupsResponse>(res);
+    const raw = await handleResponse<any>(res);
+    const backupsIn: any[] = raw?.backups ?? raw?.data ?? [];
+    const backups: Backup[] = Array.isArray(backupsIn)
+      ? backupsIn.map((b) => backupsApi._normalizeBackup(b))
+      : [];
+    return { success: !!raw?.success ?? true, backups };
   },
 
   async detail(guildId: string, code: string): Promise<BackupDetailResponse> {
     const res = await apiClient.get(`/backups/${guildId}/${code}`);
-    return handleResponse<BackupDetailResponse>(res);
+    const raw = await handleResponse<any>(res);
+    const backupIn = raw?.backup ?? raw?.data ?? raw;
+    const backup = backupsApi._normalizeBackup(backupIn);
+    return { success: !!raw?.success ?? true, backup };
   },
 
   async detailFull(guildId: string, code: string): Promise<BackupFullDetailResponse> {
