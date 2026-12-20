@@ -133,6 +133,8 @@ const BirthdayPage: React.FC = () => {
       setMessageTemplate(cfg.message_template || '');
       setSendHour(cfg.send_hour ?? 9);
       setSendMinute(cfg.send_minute ?? 0);
+      const hh = String(cfg.send_hour ?? 9).padStart(2, '0');
+      const mm = String(cfg.send_minute ?? 0).padStart(2, '0');
       setTzName(cfg.tz_name || 'Europe/Berlin');
       setUseEmbed(cfg.use_embed ?? true);
       setFeedback({ type: 'success', message: 'Konfiguration gespeichert.' });
