@@ -27,7 +27,8 @@ const TempVoiceOverviewPage: React.FC = () => {
       try {
         const res = await tempVoiceApi.getConfig(guildId);
         if (!active) return;
-        setConfig(res || {});
+        // Wichtig: kein leeres Objekt als Fallback setzen – das führt zu falschen "Konfiguration vorhanden"/Sichtbarkeits-States
+        setConfig(res ?? null);
       } catch (e: any) {
         if (active) setError(e?.message || 'Fehler beim Laden der TempVoice-Übersicht.');
       } finally {
@@ -38,8 +39,9 @@ const TempVoiceOverviewPage: React.FC = () => {
     return () => { active = false; };
   }, [guildId]);
 
-  // Sichtbarkeits-Mapping: Service nutzt 'jeder' | 'rolle' | 'privat'
-  const rawVis = config?.visibility;
+  // Sichtbarkeits-/Status-Mapping: Service nutzt 'jeder' | 'rolle' | 'privat' und ein enabled-Flag
+  const enabled = !!config?.enabled;
+  const rawVis = enabled ? config?.visibility : undefined;
   const isPrivate = rawVis === 'privat' || rawVis === 'rolle';
 
   return (
@@ -69,16 +71,22 @@ const TempVoiceOverviewPage: React.FC = () => {
           {/* Quick Stats */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <StatCard 
+              label="Status" 
+              value={enabled ? 'Aktiv' : 'Inaktiv'} 
+              icon={<Mic className="h-5 w-5"/>}
+              trend={enabled ? 'active' : 'neutral'}
+            />
+            <StatCard 
               label="Sichtbarkeit" 
-              value={isPrivate ? 'Privat' : 'Öffentlich'} 
+              value={enabled ? (isPrivate ? 'Privat' : 'Öffentlich') : '–'} 
               icon={isPrivate ? <EyeOff className="h-5 w-5"/> : <Eye className="h-5 w-5"/>}
-              trend={isPrivate ? 'neutral' : 'active'}
+              trend={enabled ? (isPrivate ? 'neutral' : 'active') : 'neutral'}
             />
             <StatCard 
               label="Erstellung"
-              value={rawVis === 'rolle' ? 'Rolle erforderlich' : rawVis === 'privat' ? 'Privat' : 'Öffentlich'}
+              value={enabled ? (rawVis === 'rolle' ? 'Rolle erforderlich' : rawVis === 'privat' ? 'Privat' : 'Öffentlich') : 'Nicht aktiv'}
               icon={<Users className="h-5 w-5"/>}
-              trend={rawVis === 'rolle' ? 'active' : 'neutral'}
+              trend={enabled ? (rawVis === 'rolle' ? 'active' : 'neutral') : 'neutral'}
             />
             <StatCard 
               label="Konfiguration" 
@@ -101,16 +109,23 @@ const TempVoiceOverviewPage: React.FC = () => {
               >
                 <div className="space-y-3">
                   <StatusItem 
+                    title="Modulstatus"
+                    description={enabled ? 'Temporary Voice ist aktiv.' : 'Temporary Voice ist derzeit nicht eingerichtet.'}
+                    status={enabled ? 'ok' : 'neutral'}
+                    link={`/servers/${guildId}/modules/tempvoice/manage`}
+                    linkText={enabled ? 'Einstellungen' : 'Aktivieren'}
+                  />
+                  <StatusItem 
                     title="Sichtbarkeit"
-                    description={isPrivate ? 'Nur Mitglieder mit entsprechender Rolle dürfen beitreten.' : 'Alle Mitglieder können temporäre Kanäle nutzen.'}
-                    status={isPrivate ? 'neutral' : 'ok'}
+                    description={enabled ? (isPrivate ? 'Nur Mitglieder mit entsprechender Rolle dürfen beitreten.' : 'Alle Mitglieder können temporäre Kanäle nutzen.') : '–'}
+                    status={enabled ? (isPrivate ? 'neutral' : 'ok') : 'neutral'}
                     link={`/servers/${guildId}/modules/tempvoice/manage`}
                     linkText="Details"
                   />
                   <StatusItem 
                     title="Erstellung"
-                    description={rawVis === 'rolle' ? 'Eine Rolle ist zum Erstellen nötig.' : rawVis === 'privat' ? 'Nur privat nutzbar.' : 'Keine spezielle Rolle erforderlich.'}
-                    status={rawVis === 'rolle' ? 'ok' : 'neutral'}
+                    description={enabled ? (rawVis === 'rolle' ? 'Eine Rolle ist zum Erstellen nötig.' : rawVis === 'privat' ? 'Nur privat nutzbar.' : 'Keine spezielle Rolle erforderlich.') : '–'}
+                    status={enabled ? (rawVis === 'rolle' ? 'ok' : 'neutral') : 'neutral'}
                     link={`/servers/${guildId}/modules/tempvoice/manage`}
                     linkText="Ansehen"
                   />
