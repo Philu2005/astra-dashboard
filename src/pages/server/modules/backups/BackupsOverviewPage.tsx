@@ -96,11 +96,18 @@ const BackupsOverviewPage: React.FC = () => {
     const running = status?.status === 'running';
     const last = backups[0];
 
-    const statusLabel = status?.status
-        ? status.status === 'running'
-            ? 'Läuft'
-            : status.status
-        : 'Unbekannt';
+    // Klarere Aktivitätsanzeige statt verwirrendem "Backup-Status"
+    const hasStatus = Boolean(status?.status);
+    const activityValue = running
+        ? 'Vorgang läuft'
+        : hasStatus
+        ? 'Leerlauf'
+        : 'Leerlauf (unbekannt)';
+    const activityDescription = running
+        ? 'Ein Backup/Restore ist aktiv.'
+        : hasStatus
+        ? 'Der Backup-Dienst ist erreichbar.'
+        : 'Dienststatus konnte nicht ermittelt werden.';
 
     if (loading) {
         return (
@@ -158,15 +165,11 @@ const BackupsOverviewPage: React.FC = () => {
                             tone="purple"
                         />
                         <StatCard
-                            label="Backup-Status"
-                            value={statusLabel}
-                            description={
-                                running
-                                    ? 'Aktuell wird ein Vorgang ausgeführt.'
-                                    : 'Aktueller Status des Backup-Dienstes'
-                            }
+                            label="Aktivität"
+                            value={activityValue}
+                            description={activityDescription}
                             icon={<Activity className="h-5 w-5" />}
-                            tone={running ? 'warning' : 'cyan'}
+                            tone={running ? 'warning' : hasStatus ? 'cyan' : 'neutral'}
                         />
                         <StatCard
                             label="Letzte Sicherung"
