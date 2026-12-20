@@ -362,6 +362,27 @@ async def delete_notifier_subscription(guild_id: str, request: Request):
     return await _proxy("DELETE", f"/notifier/{guild_id}/subscriptions", request)
 
 
+@router.get("/notifier/{guild_id}/platform/{platform}/enabled")
+async def get_notifier_platform_enabled(guild_id: str, platform: str, request: Request):
+    return await _proxy("GET", f"/notifier/{guild_id}/platform/{platform}/enabled", request)
+
+
+@router.get("/notifier/{guild_id}/platform/{platform}/resolve")
+async def get_notifier_resolve_content_name(guild_id: str, platform: str, request: Request):
+    if platform not in {"youtube", "twitch"}:
+        raise HTTPException(status_code=400, detail="Ungültige Plattform.")
+
+    content_id = request.query_params.get("content_id", "").strip()
+    if not content_id:
+        raise HTTPException(status_code=400, detail="content_id fehlt.")
+
+    return await _proxy(
+        "GET",
+        f"/notifier/{guild_id}/platform/{platform}/resolve",
+        request,
+    )
+
+
 @router.post("/notifier/{guild_id}/platform/{platform}/enabled")
 async def post_notifier_platform_enabled(guild_id: str, platform: str, request: Request):
     return await _proxy("POST", f"/notifier/{guild_id}/platform/{platform}/enabled", request)
