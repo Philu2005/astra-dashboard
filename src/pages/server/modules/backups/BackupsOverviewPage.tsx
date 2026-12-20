@@ -11,6 +11,7 @@ import {
     ArrowRight,
     Clock,
     RefreshCw,
+    Copy,
 } from 'lucide-react';
 
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
@@ -175,11 +176,7 @@ const BackupsOverviewPage: React.FC = () => {
                                     ? new Date(last.created_at).toLocaleString('de-DE')
                                     : 'Noch keine'
                             }
-                            description={
-                                last
-                                    ? last.name || last.code
-                                    : 'Es wurde noch kein Backup erstellt.'
-                            }
+                            description={last ? 'Server-Backup' : 'Es wurde noch kein Backup erstellt.'}
                             icon={<Clock className="h-5 w-5" />}
                             tone={last ? 'success' : 'neutral'}
                         />
@@ -204,32 +201,8 @@ const BackupsOverviewPage: React.FC = () => {
                                     />
                                 ) : (
                                     <div className="divide-y divide-[#252a40]">
-                                        {backups.slice(0, 5).map((backup) => (
-                                            <div
-                                                key={backup.code}
-                                                className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
-                                            >
-                                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-astra-cyan/15 bg-astra-cyan/10 text-astra-cyan">
-                                                    <HardDrive className="h-4 w-4" />
-                                                </div>
-
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-sm font-semibold text-[#dbe3ff]">
-                                                        {backup.name || backup.code}
-                                                    </p>
-                                                    <p className="mt-1 text-xs text-[#858ba8]">
-                                                        {new Date(backup.created_at).toLocaleString('de-DE')}
-                                                        {' · '}
-                                                        {typeof backup.size === 'number'
-                                                            ? `${(backup.size / 1024 / 1024).toFixed(1)} MB`
-                                                            : 'Größe unbekannt'}
-                                                    </p>
-                                                </div>
-
-                                                <span className="hidden rounded-lg border border-[#303650] bg-[#171b2d] px-2.5 py-1 text-xs text-[#9ba2c0] sm:inline-flex">
-                          {backup.code}
-                        </span>
-                                            </div>
+                                        {backups.slice(0, 5).map((item) => (
+                                            <BackupListItem key={item.code} backup={item} />
                                         ))}
                                     </div>
                                 )}
@@ -261,7 +234,7 @@ const BackupsOverviewPage: React.FC = () => {
                                         title="Letzte Sicherung"
                                         description={
                                             last
-                                                ? `${new Date(last.created_at).toLocaleString('de-DE')} · ${last.name || last.code}`
+                                                ? `${new Date(last.created_at).toLocaleString('de-DE')}`
                                                 : 'Es wurde noch keine Sicherung erstellt.'
                                         }
                                         status={last ? 'ok' : 'neutral'}
@@ -482,3 +455,84 @@ const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, lin
         </Link>
     </div>
 );
+
+// Hilfsfunktion: "Backup vom 21. Dezember 2026"
+function formatDisplayName(dateIso: string): string {
+    try {
+        const d = new Date(dateIso);
+        const formatted = d.toLocaleDateString('de-DE', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+        });
+        return `Backup vom ${formatted}`;
+    } catch {
+        return 'Backup';
+    }
+}
+
+// Einzelnes Listenelement mit Spoiler für den Backup-Code
+const BackupListItem: React.FC<{ backup: import('@/services/backups-api').Backup }> = ({ backup }) => {
+    const [revealed, setRevealed] = React.useState(false);
+    const [copied, setCopied] = React.useState(false);
+
+    const onRevealAndCopy = async () => {
+        setRevealed(true);
+        try {
+            await navigator.clipboard.writeText(backup.code);
+            setCopied(true);
+            window.setTimeout(() => setCopied(false), 1600);
+        } catch {
+            // still reveal, but ignore copy error silently here (keine API/Toasts hier verfügbar)
+        }
+    };
+
+    const displayName = formatDisplayName(backup.created_at);
+
+    return (
+        <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-astra-cyan/15 bg-astra-cyan/10 text-astra-cyan">
+                <HardDrive className="h-4 w-4" />
+            </div>
+
+            <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-[#dbe3ff]">{displayName}</p>
+
+                {/* Zeile: Backup-Code (Spoiler) */}
+                <div className="mt-1 flex items-center gap-2 text-xs">
+                    <span className="shrink-0 text-[#858ba8]">Backup-Code</span>
+                    <button
+                        type="button"
+                        onClick={onRevealAndCopy}
+                        className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-left transition-colors hover:border-astra-cyan/30 hover:bg-astra-cyan/5"
+                        title="Backup-Code anzeigen und kopieren"
+                    >
+                        <span
+                            className={`min-w-0 break-all rounded-sm px-1 py-0.5 font-mono text-[0.72rem] tracking-wide ${
+                                revealed
+                                    ? 'bg-[#252b43] text-[#dbe3ff]'
+                                    : 'bg-[#252b43] text-transparent [text-shadow:0_0_8px_rgba(219,227,255,0.9)]'
+                            }`}
+                        >
+                            {backup.code}
+                        </span>
+                        {copied ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                            <Copy className="h-3.5 w-3.5 text-[#858ba8]" />
+                        )}
+                    </button>
+                </div>
+
+                {/* Zeile: Datum + Größe */}
+                <p className="mt-1 text-xs text-[#858ba8]">
+                    {new Date(backup.created_at).toLocaleString('de-DE')}
+                    {' · '}
+                    {typeof backup.size === 'number'
+                        ? `${(backup.size / 1024 / 1024).toFixed(1)} MB`
+                        : 'Größe unbekannt'}
+                </p>
+            </div>
+        </div>
+    );
+};

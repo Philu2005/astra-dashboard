@@ -76,6 +76,10 @@ const BackupsPage: React.FC = () => {
   const [restoreTarget, setRestoreTarget] = useState<Backup | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
 
+  // Sichtbarkeits- und Kopierstatus für Spoiler-Codes je Backup
+  const [revealedCodes, setRevealedCodes] = useState<Record<string, boolean>>({});
+  const [copiedCodes, setCopiedCodes] = useState<Record<string, boolean>>({});
+
   const activeGuildRef = useRef(guildId);
   const loadRequestRef = useRef(0);
 
@@ -361,6 +365,35 @@ const BackupsPage: React.FC = () => {
     });
   };
 
+  // Anzeige-Name: "Backup vom 21. Dezember 2026"
+  const formatDisplayName = (dateIso: string) => {
+    try {
+      const d = new Date(dateIso);
+      const str = d.toLocaleDateString('de-DE', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+      });
+      return `Backup vom ${str}`;
+    } catch {
+      return 'Backup';
+    }
+  };
+
+  // Spoiler: anzeigen + in Zwischenablage kopieren
+  const revealAndCopy = async (code: string) => {
+    setRevealedCodes((m) => ({ ...m, [code]: true }));
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCodes((m) => ({ ...m, [code]: true }));
+      window.setTimeout(() => {
+        setCopiedCodes((m) => ({ ...m, [code]: false }));
+      }, 1600);
+    } catch {
+      // still revealed, ignore error silently
+    }
+  };
+
   const channelTypeLabel = (type?: number) => {
     if (type === 0) return 'Text';
     if (type === 2) return 'Voice';
@@ -638,8 +671,38 @@ const BackupsPage: React.FC = () => {
                                     onClick={() => void toggleExpand(backup.code)}
                                     className="min-w-0 max-w-full truncate text-left text-sm font-semibold text-[#e1e6f8] transition-colors hover:text-astra-cyan"
                                 >
-                                  {backup.name || `Backup ${backup.code}`}
+                                  {formatDisplayName(backup.created_at)}
                                 </button>
+
+                                {/* Backup-Code Spoiler */}
+                                <span className="hidden h-1 w-1 shrink-0 rounded-full bg-[#606987] sm:inline-block" />
+                                <div className="mt-0.5 flex items-center gap-2 text-[11px]">
+                                  <span className="shrink-0 text-[#858ba8]">Backup-Code</span>
+                                  <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        revealAndCopy(backup.code);
+                                      }}
+                                      className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-left transition-colors hover:border-astra-cyan/30 hover:bg-astra-cyan/5"
+                                      title="Backup-Code anzeigen und kopieren"
+                                  >
+                                    <span
+                                        className={`rounded-sm px-1 py-0.5 font-mono tracking-wide ${
+                                            revealedCodes[backup.code]
+                                                ? 'bg-[#252b43] text-[#dbe3ff]'
+                                                : 'bg-[#252b43] text-transparent [text-shadow:0_0_8px_rgba(219,227,255,0.9)]'
+                                        }`}
+                                    >
+                                      {backup.code}
+                                    </span>
+                                    {copiedCodes[backup.code] ? (
+                                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                                    ) : (
+                                        <Copy className="h-3.5 w-3.5 text-[#858ba8]" />
+                                    )}
+                                  </button>
+                                </div>
 
                                 {backup.status && (
                                     <span
@@ -759,12 +822,38 @@ const BackupsPage: React.FC = () => {
                                   <div className="space-y-4">
                                     {/* Metadata */}
                                     <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
-                                      <MetaItem
-                                          icon={<Hash className="h-4 w-4" />}
-                                          label="Backup-Code"
-                                          value={data.code || backup.code}
-                                          mono
-                                      />
+                                      {/* Backup-Code als Spoiler mit Copy */}
+                                      <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-[#293149] bg-[#141a2d] px-3 py-2.5">
+                                        <div className="shrink-0 text-astra-cyan">
+                                          <Hash className="h-4 w-4" />
+                                        </div>
+                                        <div className="min-w-0">
+                                          <p className="text-[10px] font-medium text-[#737b9c]">Backup-Code</p>
+                                          <div className="mt-0.5 flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={() => revealAndCopy(backup.code)}
+                                                className="inline-flex items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-left transition-colors hover:border-astra-cyan/30 hover:bg-astra-cyan/5"
+                                                title="Backup-Code anzeigen und kopieren"
+                                            >
+                                              <span
+                                                  className={`rounded-sm px-1 py-0.5 font-mono text-[0.72rem] tracking-wide ${
+                                                      revealedCodes[backup.code]
+                                                          ? 'bg-[#252b43] text-[#dbe3ff]'
+                                                          : 'bg-[#252b43] text-transparent [text-shadow:0_0_8px_rgba(219,227,255,0.9)]'
+                                                  }`}
+                                              >
+                                                {backup.code}
+                                              </span>
+                                              {copiedCodes[backup.code] ? (
+                                                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                                              ) : (
+                                                  <Copy className="h-3.5 w-3.5 text-[#858ba8]" />
+                                              )}
+                                            </button>
+                                          </div>
+                                        </div>
+                                      </div>
                                       <MetaItem
                                           icon={<Clock className="h-4 w-4" />}
                                           label="Erstellt"
@@ -893,10 +982,11 @@ const BackupsPage: React.FC = () => {
                                     </span>
                                               </div>
 
-                                              <div className="p-3.5">
+                                              <div className="p-3">
                                                 {payload.roles &&
                                                 payload.roles.length > 0 ? (
-                                                    <ul className="space-y-2">
+                                                    <div className="max-h-[420px] overflow-y-auto pr-1">
+                                                      <ul className="space-y-2">
                                                       {(isFullView
                                                               ? payload.roles
                                                               : payload.roles.slice(0, 5)
@@ -924,7 +1014,8 @@ const BackupsPage: React.FC = () => {
                                                                 Rollen
                                                               </li>
                                                           )}
-                                                    </ul>
+                                                      </ul>
+                                                    </div>
                                                 ) : (
                                                     <EmptyContent text="Keine Rollen im Backup." />
                                                 )}
@@ -945,7 +1036,7 @@ const BackupsPage: React.FC = () => {
                                     </span>
                                               </div>
 
-                                              <div className="max-h-[420px] overflow-y-auto p-3.5">
+                                              <div className="max-h-[420px] overflow-y-auto p-3">
                                                 {payload.categories &&
                                                 payload.categories.length > 0 ? (
                                                     <ul className="space-y-3">
@@ -1128,7 +1219,7 @@ const BackupsPage: React.FC = () => {
         <AstraConfirmDialog
             open={!!deleteTarget}
             title="Backup löschen"
-            description={`Möchtest du das Backup „${deleteTarget?.name || deleteTarget?.code}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`}
+            description={`Möchtest du das Backup „${deleteTarget ? formatDisplayName(deleteTarget.created_at) : ''}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.`}
             confirmLabel="Löschen"
             cancelLabel="Abbrechen"
             loading={actionLoading}
@@ -1139,7 +1230,7 @@ const BackupsPage: React.FC = () => {
         <AstraConfirmDialog
             open={!!restoreTarget}
             title="Backup wiederherstellen"
-            description={`Möchtest du das Backup „${restoreTarget?.name || restoreTarget?.code}“ wirklich wiederherstellen? Aktuelle Servereinstellungen können überschrieben werden.`}
+            description={`Möchtest du das Backup „${restoreTarget ? formatDisplayName(restoreTarget.created_at) : ''}“ wirklich wiederherstellen? Aktuelle Servereinstellungen können überschrieben werden.`}
             confirmLabel="Wiederherstellen"
             cancelLabel="Abbrechen"
             loading={actionLoading}

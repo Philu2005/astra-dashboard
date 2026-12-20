@@ -480,7 +480,7 @@ const BackupsDetailPage: React.FC = () => {
                     value={displayName}
                 />
                 <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                  <span className="shrink-0 text-xs text-[#858ba8]">Code</span>
+                  <span className="shrink-0 text-xs text-[#858ba8]">Backup-Code</span>
                   <button
                       type="button"
                       onClick={() => void handleRevealAndCopyCode()}
