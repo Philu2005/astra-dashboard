@@ -5,8 +5,7 @@ import { autoReactApi, type AutoReactRule } from '@/services/autoreact-api';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleEmptyState } from '@/components/module-ui/states';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { ModuleTextInput } from '@/components/module-ui/controls';
@@ -116,10 +115,12 @@ const AutoReactPage: React.FC = () => {
   }
 
   return (
-    <ModulePageLayout width="medium">
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="AutoReact"
         description="Konfiguriere automatische Emoji-Reaktionen auf Nachrichten in bestimmten Kanälen."
+        backTo={`/servers/${guildId}/modules/moderation`}
+        backLabel="Moderation"
         actions={
           <StyledButton variant="primary" size="sm" onClick={() => { setAddChannelId(''); setAddEmoji(''); setAddOpen(true); }} className="gap-1.5">
             <Plus className="w-4 h-4" /> Neue Regel
@@ -236,7 +237,7 @@ const AutoReactPage: React.FC = () => {
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 

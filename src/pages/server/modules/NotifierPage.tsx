@@ -1,11 +1,3 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, Plus, Trash2, Video, Tv, Hash } from 'lucide-react';
-import { notifierApi, NotifierApiError, type Subscription, type SubscribePayload } from '@/services/notifier-api';
-import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
-import { useChannelResources } from '@/hooks/useChannelResources';
-import { ModulePageLayout } from '@/components/module-ui/ModulePageLayout';
-import { ModulePageHeader } from '@/components/module-ui/ModulePageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
@@ -198,10 +190,12 @@ const NotifierPage: React.FC = () => {
   };
 
   return (
-    <ModulePageLayout>
-      <ModulePageHeader
+    <div className="space-y-4 pb-8">
+      <SettingsPageHeader
         heading="YouTube & Twitch Notifier"
         description="Erhalte Benachrichtigungen, wenn deine Lieblingskan\u00e4le live gehen oder neue Videos hochladen."
+        backTo={`/servers/${guildId}/modules/notifier`}
+        backLabel="Übersicht"
       />
 
       {feedback && (
@@ -321,7 +315,7 @@ const NotifierPage: React.FC = () => {
         onConfirm={handleDelete}
         onCancel={() => !actionLoading && setDeleteTarget(null)}
       />
-    </ModulePageLayout>
+    </div>
   );
 };
 

@@ -46,8 +46,10 @@ import GoalsOverviewPage from '@/pages/server/modules/goals/GoalsOverviewPage';
 import WelcomeLeavePage from '@/pages/server/modules/WelcomeLeavePage';
 import WLOverviewPage from '@/pages/server/modules/welcome/WLOverviewPage';
 import GiveawaysPage from '@/pages/server/modules/GiveawaysPage';
+import GiveawaysOverviewPage from '@/pages/server/modules/giveaways/GiveawaysOverviewPage';
 import BackupsPage from '@/pages/server/modules/BackupsPage';
 import NotifierPage from '@/pages/server/modules/NotifierPage';
+import NotifierOverviewPage from '@/pages/server/modules/notifier/NotifierOverviewPage';
 import ServerLogs from '@/pages/server/ServerLogs.tsx';
 import ServerStats from '@/pages/server/ServerStats.tsx';
 import TicketConfigPage from '@/pages/server/modules/tickets/TicketConfigPage';
@@ -427,7 +429,8 @@ const router = createBrowserRouter([
             element: <ModuleLayout moduleKey="giveaways" />,
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
-              { path: 'overview', element: <GiveawaysPage /> },
+              { path: 'overview', element: <GiveawaysOverviewPage /> },
+              { path: 'manage', element: <GiveawaysPage /> },
             ],
           },
           {
@@ -443,7 +446,8 @@ const router = createBrowserRouter([
             element: <ModuleLayout moduleKey="notifier" />,
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
-              { path: 'overview', element: <NotifierPage /> },
+              { path: 'overview', element: <NotifierOverviewPage /> },
+              { path: 'manage', element: <NotifierPage /> },
             ],
           },
           { path: 'logs', element: <ServerLogs /> },
