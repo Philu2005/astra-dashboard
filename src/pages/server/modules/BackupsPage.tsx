@@ -341,7 +341,7 @@ const BackupsPage: React.FC = () => {
                                 Ansicht: {fullView[b.code] ? 'Vollständig' : 'Vorschau'}
                               </div>
                               <StyledButton
-                                size="xs"
+                                size="sm"
                                 variant="secondary"
                                 onClick={() => setFullView((prev) => ({ ...prev, [b.code]: !prev[b.code] }))}
                               >
