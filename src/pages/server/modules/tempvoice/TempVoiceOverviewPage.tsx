@@ -8,10 +8,9 @@ import {
   Mic, LayoutDashboard, Settings, Info, Users, Eye, EyeOff, ArrowRight 
 } from 'lucide-react';
 
-type TempVoiceConfig = {
-  visibility?: 'public' | 'private';
-  role_id?: string | null;
-};
+// Angleiche den Typ an die Service-Definition, um Zuweisungsfehler zu vermeiden
+import type { TempVoiceConfig as ApiTempVoiceConfig } from '@/services/tempvoice-api';
+type TempVoiceConfig = ApiTempVoiceConfig;
 
 const TempVoiceOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -39,8 +38,9 @@ const TempVoiceOverviewPage: React.FC = () => {
     return () => { active = false; };
   }, [guildId]);
 
-  const visibility = config?.visibility ?? 'public';
-  const isPrivate = visibility === 'private';
+  // Sichtbarkeits-Mapping: Service nutzt 'jeder' | 'rolle' | 'privat'
+  const rawVis = config?.visibility;
+  const isPrivate = rawVis === 'privat' || rawVis === 'rolle';
 
   return (
     <div className="space-y-4 pb-8">
