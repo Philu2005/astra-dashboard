@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, Archive, Plus, Trash2, RotateCcw, Clock, HardDrive, Info } from 'lucide-react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Loader2, AlertTriangle, Archive, Plus, Trash2, RotateCcw, Clock, HardDrive, Info, ChevronDown, ChevronUp, Hash } from 'lucide-react';
 import { backupsApi, BackupsApiError, type Backup } from '@/services/backups-api';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
@@ -9,11 +9,14 @@ import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 
 const BackupsPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
+  const navigate = useNavigate();
   const [backups, setBackups] = useState<Backup[]>([]);
   const [statusInfo, setStatusInfo] = useState<{ status?: string; progress?: number; error?: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [expandedCode, setExpandedCode] = useState<string | null>(null);
+  const [detailMap, setDetailMap] = useState<Record<string, { loading: boolean; error: string | null; data: Backup | null }>>({});
 
   // Create
   const [creating, setCreating] = useState(false);
@@ -99,6 +102,20 @@ const BackupsPage: React.FC = () => {
     }
   };
 
+  const toggleExpand = async (code: string) => {
+    if (!guildId) return;
+    setExpandedCode(prev => (prev === code ? null : code));
+    // If expanding and we do not have details, fetch them
+    setDetailMap((prev) => prev[code] ? prev : { ...prev, [code]: { loading: true, error: null, data: null } });
+    try {
+      const res = await backupsApi.detail(guildId, code);
+      setDetailMap((prev) => ({ ...prev, [code]: { loading: false, error: null, data: res.backup } }));
+    } catch (e) {
+      const msg = e instanceof BackupsApiError ? e.message : 'Details konnten nicht geladen werden.';
+      setDetailMap((prev) => ({ ...prev, [code]: { loading: false, error: msg, data: null } }));
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -169,18 +186,30 @@ const BackupsPage: React.FC = () => {
         ) : (
           <div className="space-y-3">
             {backups.map(b => (
-              <div key={b.code} className="rounded-xl border border-[#2d3246] bg-[#0e1120] p-4">
+              <div
+                key={b.code}
+                className="rounded-xl border border-[#2d3246] bg-[#0e1120] p-4 hover:border-[#3a4161] transition-colors"
+              >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                    <button
+                      type="button"
+                      className="w-full text-left flex items-center gap-2 mb-1 cursor-pointer group"
+                      onClick={() => void toggleExpand(b.code)}
+                    >
                       <HardDrive className="h-4 w-4 text-[#7de3ff] shrink-0" />
-                      <span className="text-white font-medium truncate">{b.name || `Backup ${b.code}`}</span>
+                      <span className="text-white font-medium truncate group-hover:text-[#cfd6ff]">
+                        {b.name || `Backup ${b.code}`}
+                      </span>
                       {b.status && (
                         <span className={`text-[0.7rem] px-2 py-0.5 rounded-full border ${b.status === 'completed' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : b.status === 'failed' ? 'border-rose-500/30 bg-rose-500/10 text-rose-300' : 'border-[#353c56] bg-[#1d2238] text-[#929bb8]'}`}>
                           {b.status}
                         </span>
                       )}
-                    </div>
+                      <span className="ml-auto shrink-0 text-[#7b82a8] group-hover:text-[#c1c7de]">
+                        {expandedCode === b.code ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                      </span>
+                    </button>
                     <div className="flex flex-wrap gap-3 text-[0.78rem] text-[#6b7194]">
                       <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{new Date(b.created_at).toLocaleString('de-DE')}</span>
                       {b.channels !== undefined && <span className="flex items-center gap-1"><Info className="h-3.5 w-3.5" />{b.channels} Kan&auml;le</span>}
@@ -196,6 +225,67 @@ const BackupsPage: React.FC = () => {
                     </StyledButton>
                   </div>
                 </div>
+
+                {/* Expandable detail */}
+                {expandedCode === b.code && (
+                  <div className="mt-3 rounded-lg border border-[#2d3246] bg-[#0f1220]/70 p-3">
+                    {detailMap[b.code]?.loading ? (
+                      <div className="flex items-center gap-2 text-[#9aa3c7] text-sm">
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        Lädt Details…
+                      </div>
+                    ) : detailMap[b.code]?.error ? (
+                      <div className="flex items-center gap-2 text-rose-300 text-sm">
+                        <AlertTriangle className="h-4 w-4" />
+                        {detailMap[b.code]?.error}
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <Hash className="h-4 w-4 text-[#7de3ff]" />
+                          <div className="min-w-0">
+                            <p className="text-xs text-[#8a90ad]">Code</p>
+                            <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.code}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                          <Info className="h-4 w-4 text-[#7de3ff]" />
+                          <div className="min-w-0">
+                            <p className="text-xs text-[#8a90ad]">Größe</p>
+                            <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.size ?? '–'} Bytes</p>
+                          </div>
+                        </div>
+                        {detailMap[b.code]?.data?.channels !== undefined && (
+                          <div className="flex items-center gap-2.5">
+                            <Info className="h-4 w-4 text-[#7de3ff]" />
+                            <div className="min-w-0">
+                              <p className="text-xs text-[#8a90ad]">Kanäle</p>
+                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.channels}</p>
+                            </div>
+                          </div>
+                        )}
+                        {detailMap[b.code]?.data?.roles !== undefined && (
+                          <div className="flex items-center gap-2.5">
+                            <Info className="h-4 w-4 text-[#7de3ff]" />
+                            <div className="min-w-0">
+                              <p className="text-xs text-[#8a90ad]">Rollen</p>
+                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.roles}</p>
+                            </div>
+                          </div>
+                        )}
+                        {detailMap[b.code]?.data?.status && (
+                          <div className="flex items-center gap-2.5">
+                            <Info className="h-4 w-4 text-[#7de3ff]" />
+                            <div className="min-w-0">
+                              <p className="text-xs text-[#8a90ad]">Status</p>
+                              <p className="truncate text-sm text-[#c1c7de]">{detailMap[b.code]?.data?.status}</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
