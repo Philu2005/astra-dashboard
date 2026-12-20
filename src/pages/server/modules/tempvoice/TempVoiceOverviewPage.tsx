@@ -26,7 +26,7 @@ const TempVoiceOverviewPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await tempVoiceApi.get(guildId);
+        const res = await tempVoiceApi.getConfig(guildId);
         if (!active) return;
         setConfig(res || {});
       } catch (e: any) {
