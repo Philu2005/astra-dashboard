@@ -185,7 +185,7 @@ const BackupsOverviewPage: React.FC = () => {
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+                    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
                         <div className="min-w-0 space-y-4">
                             <SettingsCard
                                 header={
@@ -239,56 +239,35 @@ const BackupsOverviewPage: React.FC = () => {
                                 header={
                                     <CardHeading
                                         icon={<Activity className="h-4 w-4" />}
-                                        title="Status & Hinweise"
-                                        description="Informationen zum aktuellen Backup-Vorgang."
+                                        title="Status"
+                                        description="Aktueller Dienststatus und letzte Sicherung."
                                     />
                                 }
                             >
-                                <div
-                                    className={cn(
-                                        'flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between',
-                                        running
-                                            ? 'border-amber-500/20 bg-amber-500/[0.06]'
-                                            : 'border-emerald-500/15 bg-emerald-500/[0.04]',
-                                    )}
-                                >
-                                    <div className="flex min-w-0 items-start gap-3">
-                                        <div
-                                            className={cn(
-                                                'mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border',
-                                                running
-                                                    ? 'border-amber-500/20 bg-amber-500/10 text-amber-400'
-                                                    : 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
-                                            )}
-                                        >
-                                            {running ? (
-                                                <AlertTriangle className="h-4 w-4" />
-                                            ) : (
-                                                <CheckCircle2 className="h-4 w-4" />
-                                            )}
-                                        </div>
+                                <div className="space-y-3">
+                                    <StatusItem
+                                        title="Backup-Dienst"
+                                        description={
+                                            running
+                                                ? 'Ein Vorgang läuft aktuell.'
+                                                : 'Kein laufender Backup-Vorgang.'
+                                        }
+                                        status={running ? 'warn' : 'ok'}
+                                        link={`/servers/${guildId}/modules/backups/manage`}
+                                        linkText="Details ansehen"
+                                    />
 
-                                        <div className="min-w-0">
-                                            <p className="text-sm font-semibold text-[#dbe3ff]">
-                                                {running
-                                                    ? 'Ein Vorgang läuft aktuell'
-                                                    : 'Kein laufender Backup-Vorgang'}
-                                            </p>
-                                            <p className="mt-1 text-xs leading-relaxed text-[#8b8fad]">
-                                                {running
-                                                    ? 'Bitte warte, bis der aktuelle Vorgang abgeschlossen ist.'
-                                                    : 'Aktuell wird kein Backup-Vorgang als laufend gemeldet.'}
-                                            </p>
-                                        </div>
-                                    </div>
-
-                                    <Link
-                                        to={`/servers/${guildId}/modules/backups/manage`}
-                                        className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-astra-cyan transition-colors hover:text-astra-cyan/75"
-                                    >
-                                        Details ansehen
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Link>
+                                    <StatusItem
+                                        title="Letzte Sicherung"
+                                        description={
+                                            last
+                                                ? `${new Date(last.created_at).toLocaleString('de-DE')} · ${last.name || last.code}`
+                                                : 'Es wurde noch keine Sicherung erstellt.'
+                                        }
+                                        status={last ? 'ok' : 'neutral'}
+                                        link={`/servers/${guildId}/modules/backups/manage`}
+                                        linkText={last ? 'Im Verlauf öffnen' : 'Backup erstellen'}
+                                    />
                                 </div>
                             </SettingsCard>
                         </div>
@@ -466,3 +445,40 @@ const NavigationTile: React.FC<{
 );
 
 export default BackupsOverviewPage;
+
+/* ── Components (aligned with reference pages) ─────────────────── */
+
+interface StatusItemProps {
+    title: string;
+    description: string;
+    status: 'ok' | 'warn' | 'neutral';
+    link: string;
+    linkText: string;
+}
+
+const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, link, linkText }) => (
+    <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
+        <div className="flex items-center gap-3">
+            <div
+                className={cn(
+                    'h-3 w-3 rounded-full shrink-0',
+                    status === 'ok'
+                        ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+                        : status === 'warn'
+                            ? 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]'
+                            : 'bg-[#3a3d5a] shadow-transparent',
+                )}
+            />
+            <div>
+                <p className="text-[0.85rem] font-medium text-white">{title}</p>
+                <p className="text-[0.85rem] text-[#8b8fad]">{description}</p>
+            </div>
+        </div>
+        <Link
+            to={link}
+            className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80"
+        >
+            {linkText} <ArrowRight className="h-4 w-4" />
+        </Link>
+    </div>
+);
