@@ -156,11 +156,13 @@ const BackupsDetailPage: React.FC = () => {
   };
 
 
-  const handleRevealAndCopyCode = async () => {
+  const handleRevealCode = () => {
     if (!backup?.code) return;
-
     setCodeRevealed(true);
+  };
 
+  const handleCopyCode = async () => {
+    if (!backup?.code) return;
     try {
       await navigator.clipboard.writeText(backup.code);
       setCopied(true);
@@ -481,27 +483,36 @@ const BackupsDetailPage: React.FC = () => {
                 />
                 <div className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                   <span className="shrink-0 text-xs text-[#858ba8]">Backup-Code</span>
-                  <button
-                      type="button"
-                      onClick={() => void handleRevealAndCopyCode()}
-                      title="Backup-Code anzeigen und kopieren"
-                      className="inline-flex min-w-0 items-center gap-2 text-left sm:justify-end"
-                  >
-                    <span
-                        className={`min-w-0 break-all rounded-md px-2 py-1 font-mono text-xs transition-all ${
-                            codeRevealed
-                                ? 'bg-[#252b43] text-[#dbe3ff] select-all'
-                                : 'bg-[#252b43] text-transparent [text-shadow:0_0_8px_rgba(219,227,255,0.9)]'
-                        }`}
+                  <div className="inline-flex min-w-0 items-center gap-1.5 sm:justify-end">
+                    <button
+                        type="button"
+                        onClick={() => handleRevealCode()}
+                        title="Backup-Code anzeigen"
+                        className="inline-flex min-w-0 items-center gap-2 text-left"
                     >
-                      {backup.code}
-                    </span>
-                    {copied ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                    ) : (
-                        <Copy className="h-3.5 w-3.5 shrink-0 text-[#858ba8]" />
-                    )}
-                  </button>
+                      <span
+                          className={`min-w-0 break-all rounded-md px-2 py-1 font-mono text-xs transition-all ${
+                              codeRevealed
+                                  ? 'bg-[#252b43] text-[#dbe3ff] select-all'
+                                  : 'bg-[#252b43] text-transparent [text-shadow:0_0_8px_rgba(219,227,255,0.9)]'
+                          }`}
+                      >
+                        {backup.code}
+                      </span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => void handleCopyCode()}
+                        title="Backup-Code kopieren"
+                        className="inline-flex items-center justify-center rounded-md border border-transparent p-1 transition-colors hover:border-astra-cyan/30 hover:bg-astra-cyan/5"
+                    >
+                      {copied ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                      ) : (
+                          <Copy className="h-3.5 w-3.5 shrink-0 text-[#858ba8]" />
+                      )}
+                    </button>
+                  </div>
                 </div>
                 <DetailRow
                     label="Erstellt am"

@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -183,7 +182,7 @@ const BackupsOverviewPage: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
-                        <div className="min-w-0 space-y-4">
+                        <div className="min-w-0 space-y-3">
                             <SettingsCard
                                 header={
                                     <CardHeading
@@ -430,8 +429,8 @@ interface StatusItemProps {
 }
 
 const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, link, linkText }) => (
-    <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
-        <div className="flex items-center gap-3">
+    <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <div
                 className={cn(
                     'h-3 w-3 rounded-full shrink-0',
@@ -442,14 +441,14 @@ const StatusItem: React.FC<StatusItemProps> = ({ title, description, status, lin
                             : 'bg-[#3a3d5a] shadow-transparent',
                 )}
             />
-            <div>
-                <p className="text-[0.85rem] font-medium text-white">{title}</p>
-                <p className="text-[0.85rem] text-[#8b8fad]">{description}</p>
+            <div className="min-w-0">
+                <p className="text-xs font-medium text-white">{title}</p>
+                <p className="text-xs leading-relaxed text-[#8b8fad]">{description}</p>
             </div>
         </div>
         <Link
             to={link}
-            className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80"
+            className="flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-astra-purple hover:text-astra-purple/80"
         >
             {linkText} <ArrowRight className="h-4 w-4" />
         </Link>
@@ -497,22 +496,25 @@ const BackupListItem: React.FC<{ backup: import('@/services/backups-api').Backup
     const [revealed, setRevealed] = React.useState(false);
     const [copied, setCopied] = React.useState(false);
 
-    const onRevealAndCopy = async () => {
+    const onReveal = () => {
         setRevealed(true);
+    };
+
+    const onCopy = async () => {
         try {
             await navigator.clipboard.writeText(backup.code);
             setCopied(true);
             window.setTimeout(() => setCopied(false), 1600);
         } catch {
-            // still reveal, but ignore copy error silently here (keine API/Toasts hier verfügbar)
+            // ignore silently
         }
     };
 
     const displayName = formatDisplayName(backup.created_at);
 
     return (
-        <div className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-astra-cyan/15 bg-astra-cyan/10 text-astra-cyan">
+        <div className="flex items-center gap-2.5 py-2.5 first:pt-0 last:pb-0">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-astra-cyan/15 bg-astra-cyan/10 text-astra-cyan">
                 <HardDrive className="h-4 w-4" />
             </div>
 
@@ -520,13 +522,13 @@ const BackupListItem: React.FC<{ backup: import('@/services/backups-api').Backup
                 <p className="truncate text-sm font-semibold text-[#dbe3ff]">{displayName}</p>
 
                 {/* Zeile: Backup-Code (Spoiler) */}
-                <div className="mt-1 flex items-center gap-2 text-xs">
+                <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5 text-xs">
                     <span className="shrink-0 text-[#858ba8]">Backup-Code</span>
                     <button
                         type="button"
-                        onClick={onRevealAndCopy}
+                        onClick={onReveal}
                         className="inline-flex min-w-0 items-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-left transition-colors hover:border-astra-cyan/30 hover:bg-astra-cyan/5"
-                        title="Backup-Code anzeigen und kopieren"
+                        title="Backup-Code anzeigen"
                     >
                         <span
                             className={`min-w-0 break-all rounded-sm px-1 py-0.5 font-mono text-[0.72rem] tracking-wide ${
@@ -537,6 +539,13 @@ const BackupListItem: React.FC<{ backup: import('@/services/backups-api').Backup
                         >
                             {backup.code}
                         </span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onCopy}
+                        className="inline-flex items-center justify-center rounded-md border border-transparent p-1 transition-colors hover:border-astra-cyan/30 hover:bg-astra-cyan/5"
+                        title="Backup-Code kopieren"
+                    >
                         {copied ? (
                             <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                         ) : (
