@@ -27,7 +27,6 @@ const BirthdayPage: React.FC = () => {
   const [categories, setCategories] = useState<GuildCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [toggling, setToggling] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
@@ -129,27 +128,18 @@ const BirthdayPage: React.FC = () => {
       await birthdayApi.updateConfig(guildId, payload);
       const cfg = await birthdayApi.getConfig(guildId);
       setConfig(cfg);
+      setEnabled(cfg.enabled);
+      setChannelId(cfg.channel_id || '');
+      setMessageTemplate(cfg.message_template || '');
+      setSendHour(cfg.send_hour ?? 9);
+      setSendMinute(cfg.send_minute ?? 0);
+      setTzName(cfg.tz_name || 'Europe/Berlin');
+      setUseEmbed(cfg.use_embed ?? true);
       setFeedback({ type: 'success', message: 'Konfiguration gespeichert.' });
     } catch (err: unknown) {
       setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Fehler beim Speichern.' });
     } finally {
       setSaving(false);
-    }
-  };
-
-  const handleToggle = async (enabled: boolean) => {
-    if (!guildId) return;
-    try {
-      setToggling(true);
-      setFeedback(null);
-      await birthdayApi.setEnabled(guildId, enabled);
-      const cfg = await birthdayApi.getConfig(guildId);
-      setConfig(cfg);
-      setFeedback({ type: 'success', message: enabled ? 'Birthday aktiviert.' : 'Birthday deaktiviert.' });
-    } catch (err: unknown) {
-      setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Fehler.' });
-    } finally {
-      setToggling(false);
     }
   };
 
@@ -213,9 +203,9 @@ const BirthdayPage: React.FC = () => {
                 <Cake className="w-4 h-4 text-[#7de3ff]" />
                 Birthday-System
               </h3>
-              <span className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-full border ${config.enabled ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20' : 'text-[#8a90ad] bg-[#20263a] border-[#30364d]'}`}>
-                <span className={`w-1.5 h-1.5 rounded-full ${config.enabled ? 'bg-emerald-400' : 'bg-[#737b98]'}`} />
-                {config.enabled ? 'Aktiv' : 'Inaktiv'}
+              <span className={`flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded-full border ${enabled ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20' : 'text-[#8a90ad] bg-[#20263a] border-[#30364d]'}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${enabled ? 'bg-emerald-400' : 'bg-[#737b98]'}`} />
+                {enabled ? 'Aktiv' : 'Inaktiv'}
               </span>
             </div>
           </div>
