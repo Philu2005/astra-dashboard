@@ -285,7 +285,7 @@ export const UnifiedSidebar: React.FC = () => {
 
               {/* Settings */}
               <div className="space-y-1">
-                <NavItem to={`${base}/settings`} icon={Cog} label="Einstellungen" onClick={closeMobile} />
+                <NavItem to={`${base}/settings`} icon={Cog} label="Bot Personalisierung" onClick={closeMobile} />
               </div>
             </div>
           )}

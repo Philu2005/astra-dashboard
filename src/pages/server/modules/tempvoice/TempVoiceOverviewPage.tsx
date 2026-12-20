@@ -104,14 +104,14 @@ const TempVoiceOverviewPage: React.FC = () => {
                     title="Sichtbarkeit"
                     description={isPrivate ? 'Nur Mitglieder mit entsprechender Rolle dürfen beitreten.' : 'Alle Mitglieder können temporäre Kanäle nutzen.'}
                     status={isPrivate ? 'neutral' : 'ok'}
-                    link={`/servers/${guildId}/modules/tempvoice/overview`}
+                    link={`/servers/${guildId}/modules/tempvoice/manage`}
                     linkText="Details"
                   />
                   <StatusItem 
                     title="Erstellung"
                     description={rawVis === 'rolle' ? 'Eine Rolle ist zum Erstellen nötig.' : rawVis === 'privat' ? 'Nur privat nutzbar.' : 'Keine spezielle Rolle erforderlich.'}
                     status={rawVis === 'rolle' ? 'ok' : 'neutral'}
-                    link={`/servers/${guildId}/modules/tempvoice/overview`}
+                    link={`/servers/${guildId}/modules/tempvoice/manage`}
                     linkText="Ansehen"
                   />
                 </div>
@@ -131,7 +131,7 @@ const TempVoiceOverviewPage: React.FC = () => {
             {/* Side Nav Tiles */}
             <div className="space-y-3">
               <NavTile
-                to={`/servers/${guildId}/modules/tempvoice/overview`}
+                to={`/servers/${guildId}/modules/tempvoice/manage`}
                 title="Einstellungen"
                 description="Sichtbarkeit und Rollenanforderungen konfigurieren."
                 icon={<Settings className="h-5 w-5" />}

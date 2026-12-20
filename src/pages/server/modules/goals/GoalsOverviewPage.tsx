@@ -95,12 +95,12 @@ const GoalsOverviewPage: React.FC = () => {
 
               <SettingsCard header={<div className="flex items-center gap-2"><Users className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
                 <div className="space-y-3">
-                  <StatusRow ok={activeCount > 0} title="Aktive Ziele" okText="Mindestens ein Ziel ist aktiv." warnText="Keine aktiven Ziele." to={`/servers/${guildId}/modules/goals/overview`} linkText="Einstellungen öffnen" />
+                  <StatusRow ok={activeCount > 0} title="Aktive Ziele" okText="Mindestens ein Ziel ist aktiv." warnText="Keine aktiven Ziele." to={`/servers/${guildId}/modules/goals/manage`} linkText="Verwalten" />
                 </div>
               </SettingsCard>
             </div>
             <div className="space-y-3">
-              <NavTile to={`/servers/${guildId}/modules/goals/overview`} title="Einstellungen" description="Ziele anlegen, aktivieren oder beenden." icon={<Settings className="h-5 w-5" />} />
+              <NavTile to={`/servers/${guildId}/modules/goals/manage`} title="Verwalten" description="Ziele anlegen, aktivieren oder beenden." icon={<Settings className="h-5 w-5" />} />
             </div>
           </div>
         </div>

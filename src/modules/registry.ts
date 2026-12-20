@@ -1,5 +1,5 @@
 import { ShieldCheck, Settings2, FileWarning, NotebookPen, Ticket, LayoutPanelTop, Inbox, BookOpen, LayoutDashboard, UserPlus } from 'lucide-react';
-import { Sparkles, Mic, Hash, Tag, Cake, Target, SmilePlus, DoorOpen, Gift, Archive, Bell, Paintbrush } from 'lucide-react';
+import { Sparkles, Mic, Hash, Tag, Cake, Target, SmilePlus, DoorOpen, Gift, Archive, Bell, ListChecks } from 'lucide-react';
 
 // Module categories are derived from actually available functionality.
 export type ModuleCategory = 'Moderation' | 'Verwaltung' | 'Community';
@@ -179,7 +179,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Mic,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings2 },
     ],
   },
   {
@@ -192,7 +192,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Hash,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings2 },
     ],
   },
   {
@@ -205,7 +205,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Tag,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Verwalten', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Verwalten', path: 'manage', icon: ListChecks },
     ],
   },
   {
@@ -218,7 +218,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Cake,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings2 },
     ],
   },
   {
@@ -231,17 +231,8 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Target,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Verwalten', path: 'manage', icon: ListChecks },
     ],
-  },
-  {
-    key: 'personalization',
-    name: 'Personalisierung',
-    description:
-      'Ändere den Nickname, das Profilbild und das Banner von Astra auf diesem Server.',
-    category: 'Verwaltung',
-    buildPath: (guildId: string) => `/servers/${guildId}/personalization`,
-    icon: Paintbrush,
   },
   {
     key: 'welcome',
@@ -253,7 +244,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: DoorOpen,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings2 },
     ],
   },
   {
@@ -266,7 +257,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Gift,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Verwalten', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Verwalten', path: 'manage', icon: ListChecks },
     ],
   },
   {
@@ -279,7 +270,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Archive,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Verwalten', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Verwalten', path: 'manage', icon: ListChecks },
     ],
   },
   {
@@ -292,7 +283,7 @@ export const modulesRegistry: ModuleMeta[] = [
     icon: Bell,
     subpages: [
       { id: 'overview', name: 'Übersicht', path: 'overview', icon: LayoutDashboard },
-      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings },
+      { id: 'manage', name: 'Einstellungen', path: 'manage', icon: Settings2 },
     ],
   },
 ];

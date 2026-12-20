@@ -88,12 +88,12 @@ const GiveawaysOverviewPage: React.FC = () => {
 
               <SettingsCard header={<div className="flex items-center gap-2"><Users className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
                 <div className="space-y-3">
-                  <StatusRow ok={active.length > 0} title="Laufende Giveaways" okText="Es laufen gerade Giveaways." warnText="Derzeit keine aktiven Giveaways." to={`/servers/${guildId}/modules/giveaways/overview`} linkText="Verwalten" />
+                  <StatusRow ok={active.length > 0} title="Laufende Giveaways" okText="Es laufen gerade Giveaways." warnText="Derzeit keine aktiven Giveaways." to={`/servers/${guildId}/modules/giveaways/manage`} linkText="Verwalten" />
                 </div>
               </SettingsCard>
             </div>
             <div className="space-y-3">
-              <NavTile to={`/servers/${guildId}/modules/giveaways/overview`} title="Einstellungen" description="Giveaway erstellen, beenden oder neu auslosen." icon={<Settings className="h-5 w-5" />} />
+              <NavTile to={`/servers/${guildId}/modules/giveaways/manage`} title="Verwalten" description="Giveaway erstellen, beenden oder neu auslosen." icon={<Settings className="h-5 w-5" />} />
             </div>
           </div>
         </div>

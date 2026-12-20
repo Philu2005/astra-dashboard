@@ -100,7 +100,7 @@ const TagsOverviewPage: React.FC = () => {
 
             <div className="space-y-3">
               <NavTile
-                to={`/servers/${guildId}/modules/tags/overview`}
+                to={`/servers/${guildId}/modules/tags/manage`}
                 title="Verwalten"
                 description="Tags anlegen, ansehen und löschen."
                 icon={<Settings className="h-5 w-5" />}

@@ -24,7 +24,6 @@ import { createBrowserRouter, RouterProvider, Outlet, useLocation, useParams, Na
 import GlobalDashboardLayout from '@/layouts/GlobalDashboardLayout';
 import ServerLayout from '@/layouts/ServerLayout';
 import ServerSettingsPage from '@/pages/server/ServerSettingsPage';
-import BotPersonalizationPage from '@/pages/server/BotPersonalizationPage';
 import ModuleOverview from '@/pages/server/modules/ModuleOverview';
 import ModuleLayout from '@/layouts/modules/ModuleLayout';
 import AutomodPage from '@/pages/server/modules/moderation/AutomodPage';
@@ -48,6 +47,7 @@ import WLOverviewPage from '@/pages/server/modules/welcome/WLOverviewPage';
 import GiveawaysPage from '@/pages/server/modules/GiveawaysPage';
 import GiveawaysOverviewPage from '@/pages/server/modules/giveaways/GiveawaysOverviewPage';
 import BackupsPage from '@/pages/server/modules/BackupsPage';
+import BackupsOverviewPage from '@/pages/server/modules/backups/BackupsOverviewPage';
 import NotifierPage from '@/pages/server/modules/NotifierPage';
 import NotifierOverviewPage from '@/pages/server/modules/notifier/NotifierOverviewPage';
 import ServerLogs from '@/pages/server/ServerLogs.tsx';
@@ -328,7 +328,6 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Dashboard /> },
           { path: 'settings', element: <ServerSettingsPage /> },
-          { path: 'personalization', element: <BotPersonalizationPage /> },
           { path: 'modules', element: <ModuleOverview /> },
           {
             path: 'modules/moderation',
@@ -443,7 +442,7 @@ const router = createBrowserRouter([
             element: <ModuleLayout moduleKey="backups" />,
             children: [
               { index: true, element: <Navigate to="overview" replace /> },
-              { path: 'overview', element: <BackupsPage /> },
+              { path: 'overview', element: <BackupsOverviewPage /> },
               { path: 'manage', element: <BackupsPage /> },
             ],
           },

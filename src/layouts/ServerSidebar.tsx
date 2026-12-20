@@ -228,7 +228,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
             </p>
             <div className="space-y-1">
               <NavItem to={base} icon={Home} label="Übersicht" onClick={!isDesktop ? close : undefined} />
-              <NavItem to={`${base}/settings`} icon={Cog} label="Einstellungen" onClick={!isDesktop ? close : undefined} />
+              <NavItem to={`${base}/settings`} icon={Cog} label="Bot Personalisierung" onClick={!isDesktop ? close : undefined} />
               <NavItem to={`${base}/modules`} icon={Layers} label="Module" onClick={!isDesktop ? close : undefined} />
             </div>
           </div>

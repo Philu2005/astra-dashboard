@@ -81,13 +81,13 @@ const BirthdayOverviewPage: React.FC = () => {
             <div className="space-y-4 min-w-0">
               <SettingsCard header={<div className="flex items-center gap-2"><Cake className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
                 <div className="space-y-3">
-                  <StatusRow ok={enabled} title="Modul aktiv" okText="Geburtstagsgrüße sind aktiviert." warnText="Modul ist deaktiviert." to={`/servers/${guildId}/modules/birthday/overview`} linkText="Einstellungen öffnen" />
-                  <StatusRow ok={channelSet} title="Ziel‑Kanal" okText="Kanal ist gesetzt." warnText="Kein Kanal festgelegt." to={`/servers/${guildId}/modules/birthday/overview`} linkText="Kanal wählen" />
+                  <StatusRow ok={enabled} title="Modul aktiv" okText="Geburtstagsgrüße sind aktiviert." warnText="Modul ist deaktiviert." to={`/servers/${guildId}/modules/birthday/manage`} linkText="Einstellungen öffnen" />
+                  <StatusRow ok={channelSet} title="Ziel‑Kanal" okText="Kanal ist gesetzt." warnText="Kein Kanal festgelegt." to={`/servers/${guildId}/modules/birthday/manage`} linkText="Kanal wählen" />
                 </div>
               </SettingsCard>
             </div>
             <div className="space-y-3">
-              <NavTile to={`/servers/${guildId}/modules/birthday/overview`} title="Einstellungen" description="Kanal, Nachricht, Zeit und Format anpassen." icon={<Settings className="h-5 w-5" />} />
+              <NavTile to={`/servers/${guildId}/modules/birthday/manage`} title="Einstellungen" description="Kanal, Nachricht, Zeit und Format anpassen." icon={<Settings className="h-5 w-5" />} />
             </div>
           </div>
         </div>

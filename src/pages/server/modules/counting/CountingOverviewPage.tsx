@@ -99,7 +99,7 @@ const CountingOverviewPage: React.FC = () => {
                     okText="Counting ist aktiv und einsatzbereit."
                     warnText="Counting ist deaktiviert. Aktiviere es in den Einstellungen."
                     linkText="Zu den Einstellungen"
-                    to={`/servers/${guildId}/modules/counting/overview`}
+                    to={`/servers/${guildId}/modules/counting/manage`}
                   />
                   <StatusRow 
                     ok={channelSet}
@@ -107,7 +107,7 @@ const CountingOverviewPage: React.FC = () => {
                     okText="Zähl‑Kanal ist gesetzt."
                     warnText="Kein Zähl‑Kanal gesetzt. Bitte Kanal auswählen."
                     linkText="Kanal festlegen"
-                    to={`/servers/${guildId}/modules/counting/overview`}
+                    to={`/servers/${guildId}/modules/counting/manage`}
                   />
                 </div>
               </SettingsCard>
@@ -115,7 +115,7 @@ const CountingOverviewPage: React.FC = () => {
 
             <div className="space-y-3">
               <NavTile
-                to={`/servers/${guildId}/modules/counting/overview`}
+                to={`/servers/${guildId}/modules/counting/manage`}
                 title="Einstellungen"
                 description="Ziel‑Kanal wählen oder Counting deaktivieren."
                 icon={<Settings className="h-5 w-5" />}

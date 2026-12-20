@@ -73,13 +73,13 @@ const WLOverviewPage: React.FC = () => {
             <div className="space-y-4 min-w-0">
               <SettingsCard header={<div className="flex items-center gap-2"><MessageSquare className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
                 <div className="space-y-3">
-                  <StatusRow ok={wEnabled} title="Welcome aktiv" okText="Begrüßungsnachricht ist konfiguriert." warnText="Kein Welcome‑Kanal gesetzt." to={`/servers/${guildId}/modules/welcome/overview`} linkText="Einstellungen öffnen" />
-                  <StatusRow ok={lEnabled} title="Leave aktiv" okText="Abschiedsnachricht ist konfiguriert." warnText="Kein Leave‑Kanal gesetzt." to={`/servers/${guildId}/modules/welcome/overview`} linkText="Einstellungen öffnen" />
+                  <StatusRow ok={wEnabled} title="Welcome aktiv" okText="Begrüßungsnachricht ist konfiguriert." warnText="Kein Welcome‑Kanal gesetzt." to={`/servers/${guildId}/modules/welcome/manage`} linkText="Einstellungen öffnen" />
+                  <StatusRow ok={lEnabled} title="Leave aktiv" okText="Abschiedsnachricht ist konfiguriert." warnText="Kein Leave‑Kanal gesetzt." to={`/servers/${guildId}/modules/welcome/manage`} linkText="Einstellungen öffnen" />
                 </div>
               </SettingsCard>
             </div>
             <div className="space-y-3">
-              <NavTile to={`/servers/${guildId}/modules/welcome/overview`} title="Einstellungen" description="Kanäle und Nachrichten konfigurieren." icon={<Settings className="h-5 w-5" />} />
+              <NavTile to={`/servers/${guildId}/modules/welcome/manage`} title="Einstellungen" description="Kanäle und Nachrichten konfigurieren." icon={<Settings className="h-5 w-5" />} />
             </div>
           </div>
         </div>
