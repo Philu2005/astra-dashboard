@@ -22,6 +22,7 @@ const COMMON_TIMEZONES = [
 const BirthdayPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const [config, setConfig] = useState<BirthdayConfig | null>(null);
+  const [enabled, setEnabled] = useState(false);
   const [channels, setChannels] = useState<GuildChannel[]>([]);
   const [categories, setCategories] = useState<GuildCategory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -45,7 +46,15 @@ const BirthdayPage: React.FC = () => {
 
   const { textChannelResources } = useChannelResources(channels, categories);
 
-  const buildSnapshot = () => JSON.stringify({ channelId, messageTemplate, sendHour, sendMinute, tzName, useEmbed });
+  const buildSnapshot = () => JSON.stringify({
+    enabled,
+    channelId,
+    messageTemplate,
+    sendHour,
+    sendMinute,
+    tzName,
+    useEmbed
+  });
 
   useEffect(() => {
     if (!guildId) return;
@@ -61,6 +70,7 @@ const BirthdayPage: React.FC = () => {
         ]);
         if (cancelled) return;
         setConfig(cfg);
+        setEnabled(cfg.enabled);
         setChannelId(cfg.channel_id || '');
         setMessageTemplate(cfg.message_template || '');
         setSendHour(cfg.send_hour ?? 9);
@@ -88,6 +98,7 @@ const BirthdayPage: React.FC = () => {
   useEffect(() => {
     if (config) {
       initialRef.current = JSON.stringify({
+        enabled: config.enabled,
         channelId: config.channel_id || '',
         messageTemplate: config.message_template || '',
         sendHour: config.send_hour ?? 9,
@@ -106,6 +117,9 @@ const BirthdayPage: React.FC = () => {
       setSaving(true);
       setFeedback(null);
       const payload: BirthdayUpdatePayload = {};
+      if (enabled !== config?.enabled) {
+        await birthdayApi.setEnabled(guildId, enabled);
+      }
       if (channelId) payload.channel_id = channelId;
       if (messageTemplate) payload.message_template = messageTemplate;
       payload.send_hour = sendHour;
@@ -141,6 +155,8 @@ const BirthdayPage: React.FC = () => {
 
   const handleCancel = () => {
     if (!config) return;
+
+    setEnabled(config.enabled);
     setChannelId(config.channel_id || '');
     setMessageTemplate(config.message_template || '');
     setSendHour(config.send_hour ?? 9);
@@ -210,7 +226,7 @@ const BirthdayPage: React.FC = () => {
             <p className="text-sm font-medium text-[#c1c7de]">System aktivieren</p>
             <p className="text-xs text-[#737b98] mt-0.5">Automatische Geburtstagsnachrichten senden</p>
           </div>
-          <StyledSwitch checked={config.enabled} onChange={handleToggle} disabled={toggling} />
+          <StyledSwitch checked={enabled} onChange={setEnabled} />
         </div>
       </SettingsCard>
 
