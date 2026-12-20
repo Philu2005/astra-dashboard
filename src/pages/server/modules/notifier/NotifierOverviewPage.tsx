@@ -4,7 +4,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { notifierApi, type Subscription } from '@/services/notifier-api';
 import { cn } from '@/lib/utils';
-import { Bell, Settings, Video, Tv, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Bell, Settings, Video, Tv, ArrowRight } from 'lucide-react';
 
 const NotifierOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();

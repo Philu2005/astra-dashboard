@@ -4,7 +4,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { goalsApi } from '@/services/goals-api';
 import { cn } from '@/lib/utils';
-import { Target, Settings, Users, Trophy, Activity, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Target, Settings, Users, Trophy, Activity, ArrowRight } from 'lucide-react';
 import type { CommunityGoal } from '@/services/goals-api';
 
 // Use API type to avoid mismatch errors
