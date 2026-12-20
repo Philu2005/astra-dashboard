@@ -102,7 +102,7 @@ const StatusRow: React.FC<StatusRowProps> = ({
         <div className="group flex flex-col gap-3 rounded-xl border border-[#2d3246] bg-[#101321]/80 p-3.5 transition-all duration-200 hover:border-[#414966] hover:bg-[#121629] sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-start gap-3">
                 <span
-                    className={`mt-1.5 h-3 w-3 shrink-0 rounded-full ${currentStatus.dot}`}
+                    className={`h-3 w-3 shrink-0 rounded-full ${currentStatus.dot}`}
                     aria-label={currentStatus.label}
                 />
 

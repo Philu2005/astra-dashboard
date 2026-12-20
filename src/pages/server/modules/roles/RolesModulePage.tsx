@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/AuthContext';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { StyledButton } from '@/components/ui/StyledButton';
 import {
@@ -165,62 +166,74 @@ export const RolesModulePage: React.FC = () => {
   }
 
   return (
-      <div className="space-y-5 pb-8">
-        {/* Module overview */}
-        <section className="relative overflow-hidden rounded-2xl border border-[#292e49] bg-gradient-to-br from-[#171a32] via-[#111428] to-[#101322] p-5 sm:p-6">
-          <div className="pointer-events-none absolute -right-16 -top-24 h-56 w-56 rounded-full bg-[#4b46c8]/15 blur-3xl" />
+      <div className="space-y-4 pb-8">
+        <SettingsPageHeader
+          heading="Rollenverwaltung"
+          description="Verwalte automatische Rollenvergaben und interaktive Rollen-Panels zentral an einem Ort."
+          backTo={`/servers/${guildId}/modules`}
+          backLabel="Modulübersicht"
+        />
 
-          <div className="relative flex flex-col gap-5">
-            <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
-                <Shield className="h-6 w-6" />
-              </div>
-              <div className="min-w-0">
-                <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
-                    Rollenverwaltung
-                  </h2>
-                  <span className="rounded-md border border-[#4b46c8]/30 bg-[#4b46c8]/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#b8b4ff]">
-                  Server-Modul
-                </span>
+        {/* Quick Stats (reference style) */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <StatCard
+            label="Aktive Autoroles"
+            value={loading ? '—' : `${enabledAutoroles}/2`}
+            icon={<Shield className="h-5 w-5" />}
+            trend={enabledAutoroles > 0 ? 'active' : 'neutral'}
+          />
+          <StatCard
+            label="Reaction-Role-Panels"
+            value={loading ? '—' : panels.length}
+            icon={<MessageSquare className="h-5 w-5" />}
+            trend={panels.length > 0 ? 'active' : 'neutral'}
+          />
+          <StatCard
+            label="Rollenoptionen"
+            value={loading ? '—' : panelRoleCount}
+            icon={<Users className="h-5 w-5" />}
+            trend={panelRoleCount > 0 ? 'active' : 'neutral'}
+          />
+        </div>
+
+        {/* Status Section (unified) */}
+        <SettingsCard
+          size="sm"
+          header={
+            <div className="flex items-center gap-2">
+              <Activity className="h-5 w-5 text-astra-accent" />
+              <span className="font-medium text-[#dbe3ff]">Modul-Status</span>
+            </div>
+          }
+        >
+          <div className="space-y-3.5">
+            <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
+              <div className="flex items-center gap-3">
+                <span className={cn('h-3 w-3 rounded-full shrink-0', enabledAutoroles > 0 ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-[#3a3d5a] shadow-transparent')} />
+                <div>
+                  <p className="text-[0.85rem] font-medium text-white">Automatische Rollen</p>
+                  <p className="text-[0.85rem] text-[#8b8fad]">{enabledAutoroles > 0 ? `${enabledAutoroles}/2 aktiv` : 'Derzeit keine Autoroles aktiv.'}</p>
                 </div>
-                <p className="max-w-2xl text-sm leading-6 text-[#969dbb]">
-                  Verwalte automatische Rollenvergaben und interaktive Rollen-Panels zentral an einem Ort.
-                </p>
               </div>
+              <button onClick={() => navigate(`/servers/${guildId}/modules/roles/autorole`)} className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80">
+                Konfigurieren <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-white/[0.06] bg-black/10 px-4 py-3">
-                <div className="flex items-center gap-2 text-xs text-[#8e96b5]">
-                  <Shield className="h-4 w-4 text-[#7de3ff]" />
-                  Aktive Autoroles
+            <div className="flex items-center justify-between rounded-xl border border-[#2a2d4a] bg-[#0f111d] p-4">
+              <div className="flex items-center gap-3">
+                <span className={cn('h-3 w-3 rounded-full shrink-0', panels.length > 0 ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]' : 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.5)]')} />
+                <div>
+                  <p className="text-[0.85rem] font-medium text-white">Reaction-Role-Panels</p>
+                  <p className="text-[0.85rem] text-[#8b8fad]">{panels.length > 0 ? `${panels.length} Panel(s) verfügbar.` : 'Keine Panels konfiguriert.'}</p>
                 </div>
-                <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-                  {loading ? '—' : `${enabledAutoroles}/2`}
-</p>
-</div>
-<div className="rounded-xl border border-white/[0.06] bg-black/10 px-4 py-3">
-  <div className="flex items-center gap-2 text-xs text-[#8e96b5]">
-    <MessageSquare className="h-4 w-4 text-[#aaa5ff]" />
-    Reaction-Role-Panels
-  </div>
-  <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-    {loading ? '—' : panels.length}
-  </p>
-</div>
-<div className="rounded-xl border border-white/[0.06] bg-black/10 px-4 py-3">
-  <div className="flex items-center gap-2 text-xs text-[#8e96b5]">
-    <Users className="h-4 w-4 text-[#8bd9b8]" />
-    Rollenoptionen
-  </div>
-  <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-    {loading ? '—' : panelRoleCount}
-  </p>
-</div>
-</div>
-</div>
-</section>
+              </div>
+              <button onClick={() => navigate(`/servers/${guildId}/modules/roles/reactionroles`)} className="ml-4 flex items-center gap-1 whitespace-nowrap text-[0.85rem] font-medium text-astra-purple hover:text-astra-purple/80">
+                Verwalten <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </SettingsCard>
 
 {loadError && (
     <div
