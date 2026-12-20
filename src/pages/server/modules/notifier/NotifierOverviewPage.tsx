@@ -203,7 +203,7 @@ const NotifierOverviewPage: React.FC = () => {
                       <li key={`${s.platform}-${s.channel_id}-${s.content_id}-${i}`} className="py-3 flex items-start gap-3">
                         <div className="min-w-0">
                           <p className="text-[0.9rem] text-white font-medium truncate">{s.platform.toUpperCase()} · {s.content_name || s.content_id}</p>
-                          <p className="text-[0.82rem] text-[#8b8fad]">Kanal: {s.discord_channel_name || s.channel_id}</p>
+                          <p className="text-[0.82rem] text-[#8b8fad]">Kanal: {s.discord_channel_name}</p>
                         </div>
                       </li>
                     ))}
