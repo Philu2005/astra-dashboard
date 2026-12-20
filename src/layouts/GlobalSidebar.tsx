@@ -43,7 +43,7 @@ const NavItem: React.FC<NavItemProps> = ({ icon: Icon, label, active, external, 
 
   if (!href) return content;
   if (external) return (
-    <a href={href} target="_blank" rel="noreferrer">
+    <a href={href} target="_blank" rel="noopener noreferrer">
       {content}
     </a>
   );
@@ -107,7 +107,7 @@ export const GlobalSidebar: React.FC = () => {
         <a
           href={inviteUrl || '#'}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           aria-disabled={!inviteUrl}
           title={inviteUrl ? 'Astra Bot einladen' : 'Invite-URL fehlt: VITE_BOT_INVITE_URL setzen'}
           className={cn(

@@ -79,7 +79,24 @@ def _get_or_create_visitor_id(request: Request, response: Optional[Response]) ->
     return new_raw
 
 
-@router.get("/{slug}/likes")
+@router.get(
+    "/{slug}/likes",
+    summary="Likes-Zähler und persönlichen Status abrufen",
+    description=(
+        "Öffentlicher Endpunkt. Liefert den Anzahl‑Zähler der Likes (value=1) für einen Artikel‑Slug "
+        "und den persönlichen Zustand (liked/disliked) basierend auf Session oder signierter Besucher‑ID."
+    ),
+    responses={
+        200: {
+            "description": "Zähler und persönlicher Status",
+            "content": {
+                "application/json": {
+                    "example": {"count": 42, "liked": true, "disliked": false}
+                }
+            },
+        },
+    },
+)
 async def get_likes(slug: str, request: Request):
     """Gibt Zähler und aktuellen Status (hat Benutzer geliked?) zurück."""
     user_id = await _get_session_user_id(request)
@@ -150,7 +167,21 @@ async def get_likes(slug: str, request: Request):
     return {"count": count, "liked": liked, "disliked": disliked}
 
 
-@router.post("/{slug}/like", dependencies=[Depends(verify_same_origin)])
+@router.post(
+    "/{slug}/like",
+    dependencies=[Depends(verify_same_origin)],
+    summary="Like setzen (idempotent)",
+    description=(
+        "Setzt ein Like (value=1) für den aktuellen Benutzer (Session) oder Besucher (signierte Besucher‑ID). "
+        "Erfordert Same‑Origin‑Schutz. Antwort enthält aktuellen Like‑Zähler und Status."
+    ),
+    responses={
+        200: {
+            "description": "Like wurde gesetzt (idempotent)",
+            "content": {"application/json": {"example": {"ok": True, "count": 43, "liked": True}}},
+        },
+    },
+)
 async def like_article(slug: str, request: Request, response: Response):
     """Setzt ein Like für den aktuellen Benutzer oder Besucher (idempotent)."""
     user_id = await _get_session_user_id(request)
@@ -198,7 +229,21 @@ async def like_article(slug: str, request: Request, response: Response):
     return {"ok": True, "count": count, "liked": True}
 
 
-@router.delete("/{slug}/like", dependencies=[Depends(verify_same_origin)])
+@router.delete(
+    "/{slug}/like",
+    dependencies=[Depends(verify_same_origin)],
+    summary="Like entfernen (idempotent)",
+    description=(
+        "Entfernt ein vorhandenes Like (value=1) des Benutzers oder Besuchers. Erfordert Same‑Origin. "
+        "Antwort enthält den aktuellen Like‑Zähler und Status."
+    ),
+    responses={
+        200: {
+            "description": "Like wurde entfernt (oder war nicht gesetzt)",
+            "content": {"application/json": {"example": {"ok": True, "count": 41, "liked": False}}},
+        },
+    },
+)
 async def unlike_article(slug: str, request: Request):
     """Entfernt ein Like des aktuellen Benutzers/Besuchers (idempotent)."""
     user_id = await _get_session_user_id(request)
@@ -235,7 +280,21 @@ async def unlike_article(slug: str, request: Request):
     return {"ok": True, "count": count, "liked": False}
 
 
-@router.post("/{slug}/dislike", dependencies=[Depends(verify_same_origin)])
+@router.post(
+    "/{slug}/dislike",
+    dependencies=[Depends(verify_same_origin)],
+    summary="Dislike setzen (idempotent)",
+    description=(
+        "Setzt ein Dislike (value=-1) für den aktuellen Benutzer oder Besucher. Erfordert Same‑Origin. "
+        "Antwort enthält den Like‑Zähler (nur value=1) und disliked=true."
+    ),
+    responses={
+        200: {
+            "description": "Dislike wurde gesetzt (idempotent)",
+            "content": {"application/json": {"example": {"ok": True, "count": 41, "disliked": True}}},
+        },
+    },
+)
 async def dislike_article(slug: str, request: Request, response: Response):
     """Setzt ein Dislike (-1) idempotent; entfernt ggf. vorhandenes Visitor-Rating beim User-Merge."""
     user_id = await _get_session_user_id(request)
@@ -280,7 +339,18 @@ async def dislike_article(slug: str, request: Request, response: Response):
     return {"ok": True, "count": count, "disliked": True}
 
 
-@router.delete("/{slug}/dislike", dependencies=[Depends(verify_same_origin)])
+@router.delete(
+    "/{slug}/dislike",
+    dependencies=[Depends(verify_same_origin)],
+    summary="Dislike entfernen (idempotent)",
+    description="Entfernt ein vorhandenes Dislike (value=-1). Antwort enthält aktuellen Like‑Zähler.",
+    responses={
+        200: {
+            "description": "Dislike wurde entfernt (oder war nicht gesetzt)",
+            "content": {"application/json": {"example": {"ok": True, "count": 42, "disliked": False}}},
+        },
+    },
+)
 async def undislike_article(slug: str, request: Request):
     """Entfernt ein Dislike (-1) idempotent."""
     user_id = await _get_session_user_id(request)

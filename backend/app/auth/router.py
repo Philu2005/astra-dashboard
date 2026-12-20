@@ -36,7 +36,18 @@ def _build_login_error_redirect(error_code: str) -> RedirectResponse:
     return RedirectResponse(url=f"{settings.FRONTEND_URL}/login?error={error_code}")
 
 
-@router.get("/discord/login")
+@router.get(
+    "/discord/login",
+    summary="Discord OAuth2-Login starten",
+    description=(
+        "Leitet den Benutzer zur Discord OAuth2-Autorisierungsseite weiter. "
+        "Setzt zuvor ein kurzlebiges, httpOnly 'oauth_state'-Cookie zur CSRF-Absicherung."
+    ),
+    responses={
+        307: {"description": "Weiterleitung zur Discord Login-Seite."},
+        302: {"description": "Weiterleitung zur Discord Login-Seite."},
+    },
+)
 async def login(response: Response):
     state = await session_manager.create_state()
     logger.info("OAuth2-Login gestartet")
@@ -66,7 +77,19 @@ async def login(response: Response):
     return redirect_response
 
 
-@router.get("/discord/callback")
+@router.get(
+    "/discord/callback",
+    summary="Discord OAuth2-Callback verarbeiten",
+    description=(
+        "Verarbeitet den Discord OAuth2-Callback. Prüft den 'state', tauscht den Code gegen Tokens, "
+        "legt serverseitig eine Session an und leitet mit einem Exchange‑Token zum Frontend um. "
+        "Bei Fehlern erfolgt eine Redirect‑Antwort zur Login-Seite mit Fehlercode."
+    ),
+    responses={
+        302: {"description": "Weiterleitung zurück ins Frontend (erfolgreich oder mit Fehlercode)."},
+        307: {"description": "Weiterleitung zurück ins Frontend (erfolgreich oder mit Fehlercode)."},
+    },
+)
 async def callback(
     request: Request,
     code: str = Query(None),

@@ -300,7 +300,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
         <a
           href={inviteUrl || '#'}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           aria-disabled={!inviteUrl}
           title={inviteUrl ? 'Astra Bot einladen' : 'Invite-URL fehlt: VITE_BOT_INVITE_URL setzen'}
           className={cn(

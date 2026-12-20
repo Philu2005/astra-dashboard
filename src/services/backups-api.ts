@@ -232,13 +232,30 @@ export const backupsApi = {
     form.append('file', file);
     form.append('overwrite', String(overwrite));
 
-    const response = await fetch(`${base}/backups/${encodeURIComponent(guildId)}/import`, {
-      method: 'POST',
-      credentials: 'include',
-      body: form,
-    });
+    // Timeout/Abort zum Schutz gegen hängende Requests
+    const controller = new AbortController();
+    const timeoutMs = 120_000; // 120s
+    const to = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(
+        `${base}/backups/${encodeURIComponent(guildId)}/import`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          body: form,
+          signal: controller.signal,
+        },
+      );
 
-    return handleResponse<{ success: boolean; code?: string }>(response);
+      return handleResponse<{ success: boolean; code?: string }>(response);
+    } catch (e: unknown) {
+      if (e instanceof DOMException && e.name === 'AbortError') {
+        throw new BackupsApiError('Upload abgebrochen (Zeitüberschreitung).', 408);
+      }
+      throw e;
+    } finally {
+      clearTimeout(to);
+    }
   },
 };
 

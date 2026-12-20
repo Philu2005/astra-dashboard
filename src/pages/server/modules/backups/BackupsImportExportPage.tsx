@@ -45,6 +45,18 @@ const BackupsImportExportPage: React.FC = () => {
   const [exportingCode, setExportingCode] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
+  // Upload‑Sicherheitsparameter
+  const MAX_UPLOAD_BYTES = 64 * 1024 * 1024; // 64 MiB Obergrenze clientseitig
+  const ALLOWED_EXTENSIONS = ['.json', '.gz', '.zst'] as const;
+  const ALLOWED_MIME = [
+    'application/json',
+    'text/json',
+    'application/gzip',
+    'application/x-gzip',
+    'application/zstd', // nicht standardisiert, aber einige Backends nutzen das
+    'application/x-zstd',
+    'application/octet-stream', // als Fallback erlaubt, wird zusätzlich per Magic geprüft
+  ];
 
   useEffect(() => {
     const currentRequest = ++requestId.current;
@@ -161,6 +173,108 @@ const BackupsImportExportPage: React.FC = () => {
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
+  };
+
+  // Magic-Byte-Check für gzip und zstd; JSON wird über die ersten sichtbaren Zeichen geprüft
+  const checkMagicBytes = async (f: File): Promise<boolean> => {
+    try {
+      const head = await f.slice(0, 256).arrayBuffer();
+      const bytes = new Uint8Array(head);
+      // gzip: 1F 8B
+      if (bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b) return true;
+      // zstd: 28 B5 2F FD
+      if (
+        bytes.length >= 4 &&
+        bytes[0] === 0x28 &&
+        bytes[1] === 0xb5 &&
+        bytes[2] === 0x2f &&
+        bytes[3] === 0xfd
+      )
+        return true;
+      // json: erstes nicht‑Whitespace Zeichen ist { oder [
+      for (let i = 0; i < bytes.length; i++) {
+        const c = bytes[i];
+        // whitespace
+        if (c === 0x20 || c === 0x09 || c === 0x0a || c === 0x0d) continue;
+        if (c === 0x7b /* { */ || c === 0x5b /* [ */) return true;
+        return false;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    setFeedback(null);
+    const f = event.target.files?.[0] ?? null;
+    if (!f) {
+      setFile(null);
+      return;
+    }
+
+    // Hartes Single‑File
+    if (event.target.files && event.target.files.length > 1) {
+      setFeedback({ type: 'error', message: 'Bitte nur eine Datei auswählen.' });
+      event.target.value = '';
+      setFile(null);
+      return;
+    }
+
+    // Größe prüfen
+    if (typeof f.size === 'number' && f.size > MAX_UPLOAD_BYTES) {
+      setFeedback({
+        type: 'error',
+        message: `Die Datei ist zu groß (max. ${formatSize(MAX_UPLOAD_BYTES)}).`,
+      });
+      event.target.value = '';
+      setFile(null);
+      return;
+    }
+
+    // Extension prüfen
+    const lowerName = (f.name || '').toLowerCase();
+    const hasAllowedExt = ALLOWED_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
+    if (!hasAllowedExt) {
+      setFeedback({
+        type: 'error',
+        message: 'Ungültiger Dateityp. Erlaubt sind: .json, .gz oder .zst.',
+      });
+      event.target.value = '';
+      setFile(null);
+      return;
+    }
+
+    // MIME hint prüfen (nicht allein vertrauen)
+    const mime = f.type || 'application/octet-stream';
+    if (!ALLOWED_MIME.includes(mime)) {
+      // Wir erlauben dennoch, wenn Magic‑Bytes valide sind
+      const ok = await checkMagicBytes(f);
+      if (!ok) {
+        setFeedback({
+          type: 'error',
+          message: 'Die ausgewählte Datei scheint kein gültiges Backup zu enthalten.',
+        });
+        event.target.value = '';
+        setFile(null);
+        return;
+      }
+    } else {
+      // Wenn MIME ok ist, prüfen wir zusätzlich Magic‑Bytes zur Sicherheit
+      const ok = await checkMagicBytes(f);
+      if (!ok) {
+        setFeedback({
+          type: 'error',
+          message: 'Die Datei konnte nicht als gültiges Backup erkannt werden.',
+        });
+        event.target.value = '';
+        setFile(null);
+        return;
+      }
+    }
+
+    // Wenn alle Prüfungen bestanden sind
+    setFile(f);
   };
 
   const formatSize = (size: number) => {
@@ -356,11 +470,10 @@ const BackupsImportExportPage: React.FC = () => {
                         ref={fileInputRef}
                         type="file"
                         className="hidden"
-                        onChange={(event) => {
-                          setFile(event.target.files?.[0] ?? null);
-                          setFeedback(null);
-                        }}
+                        onChange={handleFileChange}
                         accept=".json,.gz,.zst,application/json,application/gzip,application/zstd"
+                        multiple={false}
+                        aria-label="Backup-Datei auswählen (.json, .gz, .zst)"
                         disabled={importing}
                     />
 

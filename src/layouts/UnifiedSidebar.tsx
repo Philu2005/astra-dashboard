@@ -58,7 +58,7 @@ const GlobalNavItem: React.FC<{ href: string; icon: React.ElementType; label: st
     </div>
   );
 
-  if (external) return <a href={href} target="_blank" rel="noreferrer" onClick={onClick}>{content}</a>;
+  if (external) return <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick}>{content}</a>;
   return <Link to={href} onClick={onClick}>{content}</Link>;
 };
 

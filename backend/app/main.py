@@ -98,6 +98,21 @@ settings.validate()
 # our own Swagger UI route with the correct OpenAPI URL.
 app = FastAPI(
     title="Astra Dashboard Backend",
+    description=(
+        "HTTP API für das Astra Dashboard und den Bot-Proxy.\n\n"
+        "Diese API stellt Endpunkte für Authentifizierung, Server‑Verwaltung, Module, Rollen, Levels, Moderation, \n"
+        "Uploads und weitere Verwaltungsfunktionen bereit. Die Spezifikation ist über /api/openapi.json abrufbar."
+    ),
+    version="1.0.0",
+    contact={
+        "name": "Astra Team",
+        "url": "https://astra.bot/",
+        "email": "support@astra.bot",
+    },
+    license_info={
+        "name": "Proprietary",
+        "identifier": "Proprietary",
+    },
     lifespan=lifespan,
     docs_url=None,
 )
@@ -137,7 +152,41 @@ async def legacy_docs_redirect():
 # Alias, damit die OpenAPI-Spezifikation lokal auch unter /api/openapi.json verfügbar ist
 @app.get("/api/openapi.json", include_in_schema=False)
 async def openapi_alias() -> JSONResponse:
-    return JSONResponse(app.openapi())
+    # Generiere (und cache) ein erweitertes OpenAPI‑Dokument mit Tag‑Beschreibungen
+    if not getattr(app, "_cached_openapi", None):
+        schema = app.openapi()
+        # Ergänze Tag‑Beschreibungen nur einmal
+        tag_docs = [
+            {"name": "Auth", "description": "Login/Logout‑Flows über Discord OAuth2 und Session‑Infos."},
+            {"name": "Servers", "description": "Lesender Zugriff auf verwaltbare Discord‑Server (Guilds) des angemeldeten Nutzers."},
+            {"name": "Bot-Module", "description": "Proxy‑Endpunkte zu internen Bot‑Modulen (best effort Weiterleitung)."},
+            {"name": "Roles", "description": "Rollenbezogene Verwaltungsfunktionen (lesen/ändern), sofern vom Bot unterstützt."},
+            {"name": "Levels", "description": "Level‑/XP‑bezogene Lesefunktionen und Einstellungen."},
+            {"name": "Moderation", "description": "Moderationsmodule wie AutoReact, Automod‑Regeln, usw."},
+            {"name": "Support", "description": "Support‑Formulare und Hilfsendpunkte des Dashboards."},
+            {"name": "Tickets", "description": "Ticket‑System Endpunkte (erstellen, listen, Status)."},
+            {"name": "Personalization", "description": "Personalisierungs‑ und Branding‑bezogene Endpunkte."},
+            {"name": "Changelog", "description": "Änderungsprotokoll‑Endpunkte des Dashboards."},
+            {"name": "Monitoring", "description": "Zustands‑/Monitoring‑Endpunkte für Statusanzeigen."},
+            {"name": "Uploads", "description": "Uploads statischer Ressourcen und deren Auslieferung."},
+            {"name": "Docs", "description": "Dokumentations‑bezogene Hilfsendpunkte (Likes/Artikel)."},
+            {"name": "Health", "description": "Einfache Health‑Checks des Dienstes."},
+        ]
+        names_in_schema = {t.get("name") for t in schema.get("tags", [])}
+        for t in tag_docs:
+            if t["name"] not in names_in_schema:
+                schema.setdefault("tags", []).append(t)
+        # Externe Doku/Serverfelder ergänzen (nicht sicherheitskritisch)
+        schema.setdefault("externalDocs", {
+            "description": "Swagger UI",
+            "url": "/api/docs",
+        })
+        schema.setdefault("servers", [
+            {"url": "/", "description": "Standard (gleiches Origin)"},
+            {"url": "/api", "description": "API‑Präfix"},
+        ])
+        app._cached_openapi = schema
+    return JSONResponse(app._cached_openapi)
 
 
 # CORS configuration
