@@ -165,7 +165,7 @@ export const backupsApi = {
     const backups: Backup[] = Array.isArray(backupsIn)
       ? backupsIn.map((b) => backupsApi._normalizeBackup(b))
       : [];
-    return { success: !!raw?.success ?? true, backups };
+    return { success: (raw?.success ?? true) as boolean, backups };
   },
 
   async detail(guildId: string, code: string): Promise<BackupDetailResponse> {
@@ -173,7 +173,7 @@ export const backupsApi = {
     const raw = await handleResponse<any>(res);
     const backupIn = raw?.backup ?? raw?.data ?? raw;
     const backup = backupsApi._normalizeBackup(backupIn);
-    return { success: !!raw?.success ?? true, backup };
+    return { success: (raw?.success ?? true) as boolean, backup };
   },
 
   async detailFull(guildId: string, code: string): Promise<BackupFullDetailResponse> {
