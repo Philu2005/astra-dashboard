@@ -7,12 +7,14 @@ import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import { cn } from '@/lib/utils';
 import { Bell, Settings, Video, Tv, ArrowRight } from 'lucide-react';
 import { SettingsSaveBar } from '@/components/settings/SettingsSaveBar';
+import { serversApi, type GuildChannel } from '@/services/servers-api';
 
 const NotifierOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [subs, setSubs] = useState<Subscription[]>([]);
+  const [channels, setChannels] = useState<GuildChannel[]>([]);
   // Default to disabled until we positively know it's enabled
   const [ytEnabled, setYtEnabled] = useState<boolean>(false);
   const [twEnabled, setTwEnabled] = useState<boolean>(false);
@@ -20,6 +22,8 @@ const NotifierOverviewPage: React.FC = () => {
   const [serverTw, setServerTw] = useState<boolean>(false);
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const channelMap = new Map(channels.map(c => [c.id, c.name]));
+
 
   useEffect(() => {
     let mounted = true;
@@ -28,12 +32,16 @@ const NotifierOverviewPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const [res, yt, tw] = await Promise.all([
+        const [res, yt, tw, channelData] = await Promise.all([
           notifierApi.list(guildId),
-          // If endpoint is missing/fails, treat as disabled by default
           notifierApi.getPlatformEnabled(guildId, 'youtube').catch(() => ({ enabled: false })),
           notifierApi.getPlatformEnabled(guildId, 'twitch').catch(() => ({ enabled: false })),
+          serversApi.getChannels(guildId),
         ]);
+
+        if (!mounted) return;
+
+        setChannels(channelData.channels || []);
         if (!mounted) return;
         let list = res.subscriptions || [];
         // Helper: detect when a value is likely just a raw platform id and not a human name
@@ -203,7 +211,9 @@ const NotifierOverviewPage: React.FC = () => {
                       <li key={`${s.platform}-${s.channel_id}-${s.content_id}-${i}`} className="py-3 flex items-start gap-3">
                         <div className="min-w-0">
                           <p className="text-[0.9rem] text-white font-medium truncate">{s.platform.toUpperCase()} · {s.content_name || s.content_id}</p>
-                          <p className="text-[0.82rem] text-[#8b8fad]">Kanal: {s.discord_channel_name}</p>
+                          <p className="text-[0.82rem] text-[#8b8fad]">
+                            Kanal: {channelMap.get(s.channel_id) || s.discord_channel_name || s.channel_id}
+                          </p>
                         </div>
                       </li>
                     ))}
