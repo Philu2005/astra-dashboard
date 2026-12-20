@@ -1,9 +1,8 @@
 import { ShieldCheck, Settings2, FileWarning, NotebookPen, Ticket, LayoutPanelTop, Inbox, BookOpen, LayoutDashboard, UserPlus } from 'lucide-react';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Mic, Hash, Tag, Cake, Target, SmilePlus, DoorOpen, Gift, Archive, Bell, Paintbrush } from 'lucide-react';
 
 // Module categories are derived from actually available functionality.
-// Per project constraints, only "Moderation" is guaranteed and verified.
-export type ModuleCategory = 'Moderation' | 'Verwaltung';
+export type ModuleCategory = 'Moderation' | 'Verwaltung' | 'Community';
 
 export type ModuleSubpage = {
   id: string; // stable id within the module
@@ -151,6 +150,12 @@ export const modulesRegistry: ModuleMeta[] = [
         icon: Settings2,
       },
       {
+        id: 'autoreact',
+        name: 'AutoReact',
+        path: 'autoreact',
+        icon: SmilePlus,
+      },
+      {
         id: 'warnings',
         name: 'Verwarnungen',
         path: 'warnings',
@@ -163,6 +168,96 @@ export const modulesRegistry: ModuleMeta[] = [
         icon: NotebookPen,
       },
     ],
+  },
+  {
+    key: 'tempvoice',
+    name: 'Temporary Voice',
+    description:
+      'Konfiguriere automatisch erstellte temporäre Sprachkanäle über einen Join-Hub.',
+    category: 'Verwaltung',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/tempvoice`,
+    icon: Mic,
+  },
+  {
+    key: 'counting',
+    name: 'Counting',
+    description:
+      'Verwalte den Zählkanal deines Servers.',
+    category: 'Community',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/counting`,
+    icon: Hash,
+  },
+  {
+    key: 'tags',
+    name: 'Tags',
+    description:
+      'Erstelle und verwalte benutzerdefinierte Textantworten (Custom Commands).',
+    category: 'Verwaltung',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/tags`,
+    icon: Tag,
+  },
+  {
+    key: 'birthday',
+    name: 'Birthday',
+    description:
+      'Konfiguriere automatische Geburtstagsnachrichten für deinen Server.',
+    category: 'Community',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/birthday`,
+    icon: Cake,
+  },
+  {
+    key: 'goals',
+    name: 'Community Goals',
+    description:
+      'Erstelle serverweite Ziele mit Bedingungen und optionalen Belohnungen.',
+    category: 'Community',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/goals`,
+    icon: Target,
+  },
+  {
+    key: 'personalization',
+    name: 'Personalisierung',
+    description:
+      'Ändere den Nickname, das Profilbild und das Banner von Astra auf diesem Server.',
+    category: 'Verwaltung',
+    buildPath: (guildId: string) => `/servers/${guildId}/personalization`,
+    icon: Paintbrush,
+  },
+  {
+    key: 'welcome',
+    name: 'Welcome & Leave',
+    description:
+      'Konfiguriere automatische Begrüßungs- und Verabschiedungsnachrichten.',
+    category: 'Community',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/welcome`,
+    icon: DoorOpen,
+  },
+  {
+    key: 'giveaways',
+    name: 'Giveaways',
+    description:
+      'Erstelle und verwalte Gewinnspiele für deinen Server.',
+    category: 'Community',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/giveaways`,
+    icon: Gift,
+  },
+  {
+    key: 'backups',
+    name: 'Backups',
+    description:
+      'Erstelle und verwalte Server-Backups.',
+    category: 'Verwaltung',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/backups`,
+    icon: Archive,
+  },
+  {
+    key: 'notifier',
+    name: 'YouTube & Twitch',
+    description:
+      'Erhalte Benachrichtigungen bei neuen Videos oder Livestreams.',
+    category: 'Community',
+    buildPath: (guildId: string) => `/servers/${guildId}/modules/notifier`,
+    icon: Bell,
   },
 ];
 

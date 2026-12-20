@@ -31,6 +31,16 @@ import AutomodPage from '@/pages/server/modules/moderation/AutomodPage';
 import WarningsPage from '@/pages/server/modules/moderation/WarningsPage';
 import ModlogPage from '@/pages/server/modules/moderation/ModlogPage';
 import AutomodOverviewPage from '@/pages/server/modules/moderation/AutomodOverviewPage';
+import AutoReactPage from '@/pages/server/modules/moderation/AutoReactPage';
+import TempVoicePage from '@/pages/server/modules/TempVoicePage';
+import CountingPage from '@/pages/server/modules/CountingPage';
+import TagsPage from '@/pages/server/modules/TagsPage';
+import BirthdayPage from '@/pages/server/modules/BirthdayPage';
+import GoalsPage from '@/pages/server/modules/GoalsPage';
+import WelcomeLeavePage from '@/pages/server/modules/WelcomeLeavePage';
+import GiveawaysPage from '@/pages/server/modules/GiveawaysPage';
+import BackupsPage from '@/pages/server/modules/BackupsPage';
+import NotifierPage from '@/pages/server/modules/NotifierPage';
 import ServerLogs from '@/pages/server/ServerLogs.tsx';
 import ServerStats from '@/pages/server/ServerStats.tsx';
 import TicketConfigPage from '@/pages/server/modules/tickets/TicketConfigPage';
@@ -309,7 +319,7 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <Dashboard /> },
           { path: 'settings', element: <ServerSettingsPage /> },
-          { path: 'personalization', element: <Navigate to="../settings" replace /> },
+          { path: 'personalization', element: <BotPersonalizationPage /> },
           { path: 'modules', element: <ModuleOverview /> },
           {
             path: 'modules/moderation',
@@ -318,6 +328,7 @@ const router = createBrowserRouter([
               { index: true, element: <Navigate to="overview" replace /> },
               { path: 'overview', element: <AutomodOverviewPage /> },
               { path: 'automod', element: <AutomodPage /> },
+              { path: 'autoreact', element: <AutoReactPage /> },
               { path: 'warnings', element: <WarningsPage /> },
               { path: 'modlog', element: <ModlogPage /> },
             ],
@@ -354,6 +365,15 @@ const router = createBrowserRouter([
               { path: 'reactionroles', element: <RolesTabWrapper tab="reactionroles" /> },
             ],
           },
+          { path: 'modules/tempvoice', element: <TempVoicePage /> },
+          { path: 'modules/counting', element: <CountingPage /> },
+          { path: 'modules/tags', element: <TagsPage /> },
+          { path: 'modules/birthday', element: <BirthdayPage /> },
+          { path: 'modules/goals', element: <GoalsPage /> },
+          { path: 'modules/welcome', element: <WelcomeLeavePage /> },
+          { path: 'modules/giveaways', element: <GiveawaysPage /> },
+          { path: 'modules/backups', element: <BackupsPage /> },
+          { path: 'modules/notifier', element: <NotifierPage /> },
           { path: 'logs', element: <ServerLogs /> },
           { path: 'stats', element: <ServerStats /> },
         ],

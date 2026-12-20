@@ -1,0 +1,88 @@
+import { apiClient } from '@/lib/api-client';
+
+export interface Giveaway {
+  id: string;
+  channel_id: string;
+  message_id?: string;
+  prize: string;
+  description?: string;
+  winner_count: number;
+  ends_at: string;
+  ended: boolean;
+  winners?: string[];
+  participant_count?: number;
+  created_at?: string;
+}
+
+export interface GiveawaysResponse {
+  success: boolean;
+  giveaways: Giveaway[];
+}
+
+export interface GiveawayCreatePayload {
+  channel_id: string;
+  prize: string;
+  description?: string;
+  winner_count: number;
+  ends_at: string;
+}
+
+class GiveawaysApiError extends Error {
+  constructor(message: string, public readonly statusCode: number) {
+    super(message);
+    this.name = 'GiveawaysApiError';
+  }
+}
+
+async function handleResponse<T>(response: Response): Promise<T> {
+  if (response.status === 401) {
+    throw new GiveawaysApiError('Sitzung abgelaufen. Bitte erneut anmelden.', 401);
+  }
+  if (response.status === 403) {
+    throw new GiveawaysApiError('Keine Berechtigung für diese Aktion.', 403);
+  }
+  if (response.status === 503) {
+    throw new GiveawaysApiError('Astra ist derzeit nicht erreichbar.', 503);
+  }
+  if (!response.ok) {
+    let message = 'Ein unerwarteter Fehler ist aufgetreten.';
+    try {
+      const body = await response.json();
+      if (body?.error) message = body.error;
+      else if (body?.detail) message = body.detail;
+    } catch {
+      // ignore
+    }
+    throw new GiveawaysApiError(message, response.status);
+  }
+  return response.json() as Promise<T>;
+}
+
+export const giveawaysApi = {
+  async list(guildId: string): Promise<GiveawaysResponse> {
+    const res = await apiClient.get(`/giveaways/${guildId}`);
+    return handleResponse<GiveawaysResponse>(res);
+  },
+
+  async create(guildId: string, data: GiveawayCreatePayload): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/giveaways/${guildId}`, data);
+    return handleResponse<{ success: boolean }>(res);
+  },
+
+  async end(guildId: string, giveawayId: string): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/giveaways/${guildId}/${giveawayId}/end`);
+    return handleResponse<{ success: boolean }>(res);
+  },
+
+  async cancel(guildId: string, giveawayId: string): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/giveaways/${guildId}/${giveawayId}/cancel`);
+    return handleResponse<{ success: boolean }>(res);
+  },
+
+  async reroll(guildId: string, giveawayId: string): Promise<{ success: boolean }> {
+    const res = await apiClient.post(`/giveaways/${guildId}/${giveawayId}/reroll`);
+    return handleResponse<{ success: boolean }>(res);
+  },
+};
+
+export { GiveawaysApiError };
