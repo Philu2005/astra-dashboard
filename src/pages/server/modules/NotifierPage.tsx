@@ -10,6 +10,7 @@ import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { CustomSwitch } from '@/components/ui/CustomSwitch';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 
 type Platform = 'youtube' | 'twitch';
 

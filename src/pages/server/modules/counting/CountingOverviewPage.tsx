@@ -192,4 +192,23 @@ const StatusRow: React.FC<StatusRowProps> = ({ ok, title, okText, warnText, to, 
   </div>
 );
 
+type NavTileProps = {
+  to: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+}
+
+const NavTile: React.FC<NavTileProps> = ({ to, title, description, icon }) => (
+  <Link to={to} className="group flex items-start gap-4 rounded-2xl border border-[#2a2d4a] bg-[#13152a]/60 p-5 transition-all hover:border-astra-purple/40 hover:bg-astra-purple/5">
+    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1a1f33] text-[#8b8fad] border border-[#2a2f45] transition-colors group-hover:bg-astra-purple/20 group-hover:text-astra-purple group-hover:border-astra-purple/30">
+      {icon}
+    </div>
+    <div>
+      <h4 className="text-[1.05rem] font-bold text-[#dbe3ff] group-hover:text-white transition-colors">{title}</h4>
+      <p className="mt-1 text-[0.85rem] leading-relaxed text-[#8b8fad] group-hover:text-[#a0a8cc] transition-colors">{description}</p>
+    </div>
+  </Link>
+);
+
 export default CountingOverviewPage;

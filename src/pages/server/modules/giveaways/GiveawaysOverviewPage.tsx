@@ -2,18 +2,16 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
-import { giveawaysApi } from '@/services/giveaways-api';
+import { giveawaysApi, type Giveaway as ApiGiveaway } from '@/services/giveaways-api';
 import { cn } from '@/lib/utils';
 import { Gift, Settings, Timer, Users, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
-
-type Giveaway = { message_id: string; status?: 'active' | 'ended'; prize?: string; ends_at?: string };
 
 const GiveawaysOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [active, setActive] = useState<Giveaway[]>([]);
-  const [ended, setEnded] = useState<Giveaway[]>([]);
+  const [active, setActive] = useState<ApiGiveaway[]>([]);
+  const [ended, setEnded] = useState<ApiGiveaway[]>([]);
 
   useEffect(() => {
     let mounted = true;

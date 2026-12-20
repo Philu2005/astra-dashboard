@@ -5,8 +5,10 @@ import SettingsCard from '@/components/settings/SettingsCard';
 import { goalsApi } from '@/services/goals-api';
 import { cn } from '@/lib/utils';
 import { Target, Settings, Users, Trophy, Activity, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
+import type { CommunityGoal } from '@/services/goals-api';
 
-type Goal = { id: string; active: boolean; ends_at?: string | null };
+// Use API type to avoid mismatch errors
+type Goal = CommunityGoal;
 
 const GoalsOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();

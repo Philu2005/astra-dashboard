@@ -84,7 +84,7 @@ const NotifierOverviewPage: React.FC = () => {
                 )}
               </SettingsCard>
 
-              <SettingsCard header={<div className="flex items-center gap-2"><Youtube className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
+              <SettingsCard header={<div className="flex items-center gap-2"><Video className="h-5 w-5 text-astra-accent" /><span className="font-medium text-[#dbe3ff]">Status & Hinweise</span></div>}>
                 <div className="space-y-3">
                   <StatusRow ok={total > 0} title="Abos vorhanden" okText="Notifier ist eingerichtet." warnText="Noch keine Abos konfiguriert." to={`/servers/${guildId}/modules/notifier/overview`} linkText="Verwalten" />
                 </div>

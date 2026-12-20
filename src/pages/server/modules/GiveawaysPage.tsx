@@ -9,6 +9,7 @@ import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect'
 import { StyledButton } from '@/components/ui/StyledButton';
 import { StyledInput } from '@/components/ui/StyledInput';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
+import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 
 const GiveawaysPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
