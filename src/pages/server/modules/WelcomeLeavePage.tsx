@@ -1,3 +1,9 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Loader2, AlertTriangle, DoorOpen, DoorClosed, Send, Save, Trash2 } from 'lucide-react';
+import { welcomeApi, WelcomeApiError, type WelcomeConfig, type LeaveConfig } from '@/services/welcome-api';
+import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
+import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';

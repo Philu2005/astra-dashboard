@@ -4,7 +4,7 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
 import { notifierApi, type Subscription } from '@/services/notifier-api';
 import { cn } from '@/lib/utils';
-import { Bell, Settings, Youtube, Twitch, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Bell, Settings, Video, Tv, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
 
 const NotifierOverviewPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -59,8 +59,8 @@ const NotifierOverviewPage: React.FC = () => {
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <StatCard label="YouTube" value={yCount} icon={<Youtube className="h-5 w-5" />} trend={yCount > 0 ? 'active' : 'neutral'} />
-            <StatCard label="Twitch" value={tCount} icon={<Twitch className="h-5 w-5" />} trend={tCount > 0 ? 'active' : 'neutral'} />
+            <StatCard label="YouTube" value={yCount} icon={<Video className="h-5 w-5" />} trend={yCount > 0 ? 'active' : 'neutral'} />
+            <StatCard label="Twitch" value={tCount} icon={<Tv className="h-5 w-5" />} trend={tCount > 0 ? 'active' : 'neutral'} />
             <StatCard label="Gesamt" value={total} icon={<Bell className="h-5 w-5" />} trend={total > 0 ? 'active' : 'neutral'} />
           </div>
 

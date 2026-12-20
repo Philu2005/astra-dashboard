@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
-import { tempvoiceApi } from '@/services/tempvoice-api';
+import { tempVoiceApi } from '@/services/tempvoice-api';
 import { cn } from '@/lib/utils';
 import { 
   Mic, LayoutDashboard, Settings, Info, Users, Eye, EyeOff, ArrowRight 
@@ -26,7 +26,7 @@ const TempVoiceOverviewPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await tempvoiceApi.get(guildId);
+        const res = await tempVoiceApi.get(guildId);
         if (!active) return;
         setConfig(res || {});
       } catch (e: any) {

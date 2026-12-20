@@ -21,9 +21,9 @@ const TagsOverviewPage: React.FC = () => {
       setLoading(true);
       setError(null);
       try {
-        const res = await tagsApi.list(guildId);
+        const res = await tagsApi.getTags(guildId);
         if (!active) return;
-        setItems(res || []);
+        setItems(res.tags || []);
       } catch (e: any) {
         if (active) setError(e?.message || 'Fehler beim Laden der Tags-Übersicht.');
       } finally {

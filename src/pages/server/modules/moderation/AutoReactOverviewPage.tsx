@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 import SettingsCard from '@/components/settings/SettingsCard';
-import { autoreactApi } from '@/services/autoreact-api';
+import { autoReactApi } from '@/services/autoreact-api';
 import { serversApi } from '@/services/servers-api';
 import { cn } from '@/lib/utils';
 import { Sparkles, Settings, MessageSquare, Smile, AlertTriangle, CheckCircle2, ArrowRight } from 'lucide-react';
@@ -24,11 +24,11 @@ const AutoReactOverviewPage: React.FC = () => {
       setError(null);
       try {
         const [list, ch] = await Promise.all([
-          autoreactApi.list(guildId),
+          autoReactApi.getRules(guildId),
           serversApi.getChannels(guildId),
         ]);
         if (!active) return;
-        setRules(list || []);
+        setRules(list?.rules || []);
         const map: Record<string, string> = {};
         ch.channels.forEach((c: any) => { map[c.id] = c.name; });
         setChannels(map);

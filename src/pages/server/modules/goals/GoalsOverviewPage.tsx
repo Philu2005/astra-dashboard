@@ -23,7 +23,7 @@ const GoalsOverviewPage: React.FC = () => {
       setError(null);
       try {
         const [list, st] = await Promise.all([
-          goalsApi.list(guildId),
+          goalsApi.getGoals(guildId, true),
           goalsApi.getStatus(guildId).catch(() => null),
         ]);
         if (!active) return;

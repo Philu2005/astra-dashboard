@@ -96,3 +96,16 @@ export const apiClient = {
     return API_BASE_URL;
   }
 };
+
+// Base URL resolution
+const BACKEND_ORIGIN = (import.meta.env.VITE_BACKEND_ORIGIN as string | undefined) || undefined;
+const API_BASE_URL: string = (import.meta.env.VITE_API_BASE_URL as string | undefined)
+  ?? (BACKEND_ORIGIN ? `${BACKEND_ORIGIN.replace(/\/$/, '')}/api` : '/api');
+const AUTH_BASE_URL: string = BACKEND_ORIGIN ? BACKEND_ORIGIN.replace(/\/$/, '') : '';
+
+function resolveBase(endpoint: string): string {
+  // Auth endpoints go via AUTH base (supports dev hitting FastAPI directly)
+  if (endpoint.startsWith('/auth/')) return AUTH_BASE_URL;
+  // Everything else hits API base under /api
+  return API_BASE_URL;
+}

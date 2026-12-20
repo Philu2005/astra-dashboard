@@ -23,8 +23,8 @@ const GiveawaysOverviewPage: React.FC = () => {
       setError(null);
       try {
         const [a, e] = await Promise.all([
-          giveawaysApi.getActive(guildId),
-          giveawaysApi.getEnded(guildId),
+          giveawaysApi.listActive(guildId),
+          giveawaysApi.listEnded(guildId),
         ]);
         if (!mounted) return;
         setActive(a?.giveaways || []);

@@ -1,3 +1,9 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { Loader2, AlertTriangle, Plus, Trash2, Video, Tv, Hash } from 'lucide-react';
+import { notifierApi, NotifierApiError, type Subscription, type SubscribePayload } from '@/services/notifier-api';
+import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
+import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
 import { ModuleChannelSelect } from '@/components/module-ui/ModuleChannelSelect';
 import { StyledButton } from '@/components/ui/StyledButton';
