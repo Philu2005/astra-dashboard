@@ -362,15 +362,15 @@ const BackupsPage: React.FC = () => {
                                   <ul className="space-y-1.5">
                                     {(fullView[b.code]
                                       ? detailMap[b.code]!.data!.payload!.roles!
-                                      : detailMap[b.code]!.data!.payload!.roles!.slice(0, 10)
+                                      : detailMap[b.code]!.data!.payload!.roles!.slice(0, 5)
                                     ).map((r: BackupRoleEntry, idx: number) => (
                                       <li key={`${r.name}-${idx}`} className="flex items-center gap-2 text-sm text-[#c1c7de]">
                                         <span className="inline-block h-1.5 w-1.5 rounded-full bg-astra-cyan" />
                                         <span className="truncate">{r.name}</span>
                                       </li>
                                     ))}
-                                    {!fullView[b.code] && detailMap[b.code]!.data!.payload!.roles!.length > 10 && (
-                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.roles!.length - 10} weitere</li>
+                                    {!fullView[b.code] && detailMap[b.code]!.data!.payload!.roles!.length > 5 && (
+                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.roles!.length - 5} weitere</li>
                                     )}
                                   </ul>
                                 ) : (
@@ -390,7 +390,7 @@ const BackupsPage: React.FC = () => {
                                   <ul className="space-y-2">
                                     {(fullView[b.code]
                                       ? detailMap[b.code]!.data!.payload!.categories!
-                                      : detailMap[b.code]!.data!.payload!.categories!.slice(0, 5)
+                                      : detailMap[b.code]!.data!.payload!.categories!.slice(0, 2)
                                     ).map((cat: BackupCategoryEntry, cidx: number) => (
                                       <li key={`${cat.name}-${cidx}`}> 
                                         <div className="flex items-center gap-2 text-sm text-[#c1c7de]">
@@ -404,7 +404,7 @@ const BackupsPage: React.FC = () => {
                                           <ul className="mt-1 ml-6 space-y-1">
                                             {(fullView[b.code]
                                               ? cat.channels
-                                              : cat.channels.slice(0, 10)
+                                              : cat.channels.slice(0, 3)
                                             ).map((ch: BackupChannelEntry, chIdx: number) => (
                                               <li key={`${cat.name}-ch-${chIdx}`} className="text-[0.85rem] text-[#aab1cf]">
                                                 <div className="truncate">
@@ -415,15 +415,15 @@ const BackupsPage: React.FC = () => {
                                                 {topicText(ch.topic || undefined)}
                                               </li>
                                             ))}
-                                            {!fullView[b.code] && cat.channels.length > 10 && (
-                                              <li className="text-xs text-[#8b8fad]">… und {cat.channels.length - 10} weitere Kanäle</li>
+                                            {!fullView[b.code] && cat.channels.length > 3 && (
+                                              <li className="text-xs text-[#8b8fad]">… und {cat.channels.length - 3} weitere Kanäle</li>
                                             )}
                                           </ul>
                                         )}
                                       </li>
                                     ))}
-                                    {!fullView[b.code] && detailMap[b.code]!.data!.payload!.categories!.length > 5 && (
-                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.categories!.length - 5} weitere Kategorien</li>
+                                    {!fullView[b.code] && detailMap[b.code]!.data!.payload!.categories!.length > 2 && (
+                                      <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.categories!.length - 2} weitere Kategorien</li>
                                     )}
                                   </ul>
                                 ) : (
@@ -439,7 +439,7 @@ const BackupsPage: React.FC = () => {
                                     <ul className="ml-1 space-y-1">
                                       {(fullView[b.code]
                                         ? detailMap[b.code]!.data!.payload!.uncategorized!
-                                        : detailMap[b.code]!.data!.payload!.uncategorized!.slice(0, 10)
+                                        : detailMap[b.code]!.data!.payload!.uncategorized!.slice(0, 3)
                                       ).map((ch: BackupChannelEntry, i: number) => (
                                         <li key={`uncat-${i}`} className="text-[0.85rem] text-[#aab1cf]">
                                           <div className="truncate">
@@ -450,8 +450,8 @@ const BackupsPage: React.FC = () => {
                                           {topicText(ch.topic || undefined)}
                                         </li>
                                       ))}
-                                      {!fullView[b.code] && detailMap[b.code]!.data!.payload!.uncategorized!.length > 10 && (
-                                        <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.uncategorized!.length - 10} weitere Kanäle</li>
+                                      {!fullView[b.code] && detailMap[b.code]!.data!.payload!.uncategorized!.length > 3 && (
+                                        <li className="text-xs text-[#8b8fad]">… und {detailMap[b.code]!.data!.payload!.uncategorized!.length - 3} weitere Kanäle</li>
                                       )}
                                     </ul>
                                   </div>
