@@ -39,24 +39,25 @@ const StatCard: React.FC<StatCardProps> = ({
                                            }) => {
     const accentClasses = {
         purple:
-            'border-astra-purple/20 bg-astra-purple/10 text-astra-purple',
+            'border-[#4b46c8]/25 bg-[#4b46c8]/15 text-[#b8b4ff]',
         cyan:
-            'border-astra-cyan/20 bg-astra-cyan/10 text-astra-cyan',
+            'border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] text-[#8de7fa]',
         green:
-            'border-emerald-500/20 bg-emerald-500/10 text-emerald-400',
+            'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-400',
     };
 
     return (
-        <div className="relative min-w-0 overflow-hidden rounded-2xl border border-[#2d3246] bg-[#141728] p-4 sm:p-5 shadow-sm transition-colors duration-200 hover:border-astra-purple/40">
+        <div className="group relative min-w-0 overflow-hidden rounded-2xl border border-[#292e49] bg-[#111428]/90 p-4 shadow-sm transition-all duration-200 hover:border-[#4b46c8]/45 hover:bg-[#141832] sm:p-5">
+            <div className="pointer-events-none absolute -right-10 -top-12 h-28 w-28 rounded-full bg-[#4b46c8]/10 blur-3xl" />
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="text-[0.75rem] font-semibold uppercase tracking-wider text-[#8b8fad]">
+                    <p className="text-[0.75rem] font-semibold uppercase tracking-wider text-[#858baa]">
                         {label}
                     </p>
                     <p className="mt-2 truncate text-xl font-bold leading-tight text-white sm:text-2xl">
                         {value}
                     </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[#8b8fad]">
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#858baa]">
                         {description}
                     </p>
                 </div>
@@ -201,7 +202,7 @@ const TagsOverviewPage: React.FC = () => {
                                 header={
                                     <div className="flex items-center justify-between gap-3">
                                         <div className="flex min-w-0 items-center gap-2.5">
-                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-astra-cyan/20 bg-astra-cyan/10 text-astra-cyan">
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
                                                 <Tag className="h-4 w-4" />
                                             </div>
 
@@ -209,13 +210,13 @@ const TagsOverviewPage: React.FC = () => {
                                                 <h3 className="text-sm font-semibold text-[#dbe3ff]">
                                                     Deine Tags
                                                 </h3>
-                                                <p className="text-xs text-[#8b8fad]">
+                                                <p className="text-xs text-[#858baa]">
                                                     Übersicht deiner gespeicherten Textantworten
                                                 </p>
                                             </div>
                                         </div>
 
-                                        <span className="shrink-0 rounded-lg border border-[#2d3246] bg-[#0f1220] px-2.5 py-1 text-xs font-medium text-[#aeb6d2]">
+                                        <span className="shrink-0 rounded-lg border border-[#292e49] bg-[#0c1020] px-2.5 py-1 text-xs font-medium text-[#aeb6d2]">
                       {total} Einträge
                     </span>
                                     </div>
@@ -223,8 +224,8 @@ const TagsOverviewPage: React.FC = () => {
                             >
                                 {total === 0 ? (
                                     <div className="py-3">
-                                        <div className="rounded-xl border border-dashed border-[#343a53] bg-[#0f1220]/70 p-6 text-center">
-                                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-astra-purple/20 bg-astra-purple/10 text-astra-purple">
+                                        <div className="rounded-xl border border-dashed border-[#34395b] bg-[#0c1020]/70 p-6 text-center">
+                                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#4b46c8]/20 bg-[#4b46c8]/15 text-[#b8b4ff]">
                                                 <Tag className="h-6 w-6" />
                                             </div>
 
@@ -232,7 +233,7 @@ const TagsOverviewPage: React.FC = () => {
                                                 Noch keine Tags vorhanden
                                             </h3>
 
-                                            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[#8b8fad]">
+                                            <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-[#858baa]">
                                                 Erstelle deinen ersten Tag, um wiederverwendbare
                                                 Textantworten für deinen Server einzurichten.
                                             </p>
@@ -252,13 +253,13 @@ const TagsOverviewPage: React.FC = () => {
                                         </div>
                                     </div>
                                 ) : (
-                                    <div className="divide-y divide-[#252a3d]">
+                                    <div className="divide-y divide-[#292e49]">
                                         {preview.map((item, index) => (
                                             <div
                                                 key={item.name}
                                                 className="group flex items-start gap-3 py-3.5 first:pt-1 last:pb-1"
                                             >
-                                                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-astra-purple/20 bg-astra-purple/10 text-astra-purple transition-colors group-hover:border-astra-purple/40 group-hover:bg-astra-purple/15">
+                                                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/20 bg-[#4b46c8]/15 text-[#b8b4ff] transition-colors group-hover:border-[#4b46c8]/40 group-hover:bg-[#4b46c8]/15">
                                                     <FileText className="h-4 w-4" />
                                                 </div>
 
@@ -269,13 +270,13 @@ const TagsOverviewPage: React.FC = () => {
                                                         </p>
 
                                                         {index === 0 && (
-                                                            <span className="rounded-md border border-astra-cyan/15 bg-astra-cyan/5 px-1.5 py-0.5 text-[0.65rem] font-medium text-astra-cyan">
+                                                            <span className="rounded-md border border-[#7de3ff]/15 bg-[#7de3ff]/[0.05] px-1.5 py-0.5 text-[0.65rem] font-medium text-[#8de7fa]">
                                 Vorschau
                               </span>
                                                         )}
                                                     </div>
 
-                                                    <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[#8b8fad]">
+                                                    <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[#858baa]">
                                                         {item.content}
                                                     </p>
                                                 </div>
@@ -283,7 +284,7 @@ const TagsOverviewPage: React.FC = () => {
                                                 <Link
                                                     to={manageUrl}
                                                     aria-label={`Tag ${item.name} verwalten`}
-                                                    className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-[#7f86a8] transition-colors hover:border-astra-purple/25 hover:bg-astra-purple/10 hover:text-astra-cyan"
+                                                    className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent text-[#7e86a5] transition-colors hover:border-[#4b46c8]/25 hover:bg-[#4b46c8]/10 hover:text-[#7de3ff]"
                                                 >
                                                     <ArrowRight className="h-4 w-4" />
                                                 </Link>
@@ -293,10 +294,10 @@ const TagsOverviewPage: React.FC = () => {
                                 )}
 
                                 {total > 5 && (
-                                    <div className="mt-3 border-t border-[#252a3d] pt-3">
+                                    <div className="mt-3 border-t border-[#292e49] pt-3">
                                         <Link
                                             to={manageUrl}
-                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-astra-cyan transition-colors hover:text-white"
+                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7de3ff] transition-colors hover:text-white"
                                         >
                                             Alle {total} Tags anzeigen
                                             <ArrowRight className="h-3.5 w-3.5" />
@@ -312,7 +313,7 @@ const TagsOverviewPage: React.FC = () => {
                                 size="md"
                                 header={
                                     <div className="flex items-center gap-2.5">
-                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-astra-purple/20 bg-astra-purple/10 text-astra-purple">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#4b46c8]/20 bg-[#4b46c8]/15 text-[#b8b4ff]">
                                             <Settings className="h-4 w-4" />
                                         </div>
 
@@ -320,21 +321,21 @@ const TagsOverviewPage: React.FC = () => {
                                             <h3 className="text-sm font-semibold text-[#dbe3ff]">
                                                 Tag-Verwaltung
                                             </h3>
-                                            <p className="text-xs text-[#8b8fad]">
+                                            <p className="text-xs text-[#858baa]">
                                                 Verwaltung und Bearbeitung
                                             </p>
                                         </div>
                                     </div>
                                 }
                             >
-                                <p className="text-xs leading-relaxed text-[#9ca2be]">
+                                <p className="text-xs leading-relaxed text-[#969dbb]">
                                     Verwalte deine vorhandenen Tags oder erstelle neue
                                     benutzerdefinierte Textantworten für deinen Server.
                                 </p>
 
                                 <div className="mt-4 space-y-2.5">
-                                    <div className="flex items-center justify-between rounded-lg border border-[#292e43] bg-[#0f1220]/70 px-3 py-2.5">
-                    <span className="text-xs text-[#9ca2be]">
+                                    <div className="flex items-center justify-between rounded-lg border border-[#292e49] bg-[#0c1020]/70 px-3 py-2.5">
+                    <span className="text-xs text-[#969dbb]">
                       Gespeicherte Tags
                     </span>
                                         <span className="text-sm font-semibold text-white">
@@ -358,7 +359,7 @@ const TagsOverviewPage: React.FC = () => {
 
                             <ModuleSettingsCard size="md">
                                 <div className="flex items-center gap-2.5">
-                                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-astra-cyan/20 bg-astra-cyan/10 text-astra-cyan">
+                                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#7de3ff]/20 bg-[#7de3ff]/[0.07] text-[#8de7fa]">
                                         <ListChecks className="h-4 w-4" />
                                     </div>
 
@@ -367,7 +368,7 @@ const TagsOverviewPage: React.FC = () => {
                                     </h3>
                                 </div>
 
-                                <p className="mt-3 text-xs leading-relaxed text-[#8b8fad]">
+                                <p className="mt-3 text-xs leading-relaxed text-[#858baa]">
                                     Tags ermöglichen es dir, häufig benötigte Antworten
                                     zentral zu speichern und jederzeit über den jeweiligen
                                     Tag-Namen abzurufen.

@@ -3,7 +3,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   Bot,
-  CheckCircle2,
   ChevronRight,
   Hash,
   Loader2,
@@ -13,7 +12,6 @@ import {
   Sparkles,
   UserRound,
   Users,
-  XCircle,
 } from 'lucide-react';
 
 import { useAuth } from '@/contexts/AuthContext';
@@ -60,23 +58,19 @@ const StatusRow: React.FC<StatusRowProps> = ({
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-medium text-[#e1e4f2]">{title}</p>
-          <span
+          <span className="inline-flex items-center gap-2 text-[10px] font-semibold">
+            <span
               className={cn(
-                  'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold',
-                  enabled
-                      ? tone === 'success'
-                          ? 'border-emerald-500/20 bg-emerald-500/[0.07] text-emerald-300'
-                          : 'border-[#7de3ff]/20 bg-[#7de3ff]/[0.06] text-[#8de7fa]'
-                      : 'border-white/[0.07] bg-white/[0.025] text-[#7b829f]',
+                'h-3 w-3 shrink-0 rounded-full',
+                enabled
+                  ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]'
+                  : 'bg-[#3a3d5a] shadow-transparent',
               )}
-          >
-          {enabled ? (
-              <CheckCircle2 className="h-3 w-3" />
-          ) : (
-              <XCircle className="h-3 w-3" />
-          )}
-            {enabled ? 'Aktiv' : 'Inaktiv'}
-        </span>
+            />
+            <span className={enabled ? 'text-emerald-300' : 'text-[#7b829f]'}>
+              {enabled ? 'Aktiv' : 'Inaktiv'}
+            </span>
+          </span>
         </div>
         <p className="mt-1 truncate text-xs text-[#858baa]">{description}</p>
       </div>
@@ -204,210 +198,211 @@ export const RolesModulePage: React.FC = () => {
                 </div>
                 <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
                   {loading ? '—' : `${enabledAutoroles}/2`}
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/[0.06] bg-black/10 px-4 py-3">
-                <div className="flex items-center gap-2 text-xs text-[#8e96b5]">
-                  <MessageSquare className="h-4 w-4 text-[#aaa5ff]" />
-                  Reaction-Role-Panels
-                </div>
-                <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-                  {loading ? '—' : panels.length}
-                </p>
-              </div>
-              <div className="rounded-xl border border-white/[0.06] bg-black/10 px-4 py-3">
-                <div className="flex items-center gap-2 text-xs text-[#8e96b5]">
-                  <Users className="h-4 w-4 text-[#8bd9b8]" />
-                  Rollenoptionen
-                </div>
-                <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
-                  {loading ? '—' : panelRoleCount}
-                </p>
-              </div>
+</p>
+</div>
+<div className="rounded-xl border border-white/[0.06] bg-black/10 px-4 py-3">
+  <div className="flex items-center gap-2 text-xs text-[#8e96b5]">
+    <MessageSquare className="h-4 w-4 text-[#aaa5ff]" />
+    Reaction-Role-Panels
+  </div>
+  <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
+    {loading ? '—' : panels.length}
+  </p>
+</div>
+<div className="rounded-xl border border-white/[0.06] bg-black/10 px-4 py-3">
+  <div className="flex items-center gap-2 text-xs text-[#8e96b5]">
+    <Users className="h-4 w-4 text-[#8bd9b8]" />
+    Rollenoptionen
+  </div>
+  <p className="mt-1.5 text-2xl font-semibold tabular-nums text-white">
+    {loading ? '—' : panelRoleCount}
+  </p>
+</div>
+</div>
+</div>
+</section>
+
+{loadError && (
+    <div
+        role="status"
+        className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/[0.05] px-4 py-3 text-xs leading-5 text-amber-200/80"
+    >
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+      Einige Rollendaten konnten nicht geladen werden. Die verfügbaren Informationen werden trotzdem angezeigt.
+    </div>
+)}
+
+{loading ? (
+    <div className="grid gap-4 xl:grid-cols-2">
+      {[0, 1].map((item) => (
+          <div
+              key={item}
+              className="flex min-h-[260px] items-center justify-center rounded-2xl border border-[#292e49] bg-[#111428]"
+          >
+            <div className="flex items-center gap-2 text-sm text-[#858baa]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#7de3ff]" />
+              Daten werden geladen…
             </div>
           </div>
-        </section>
-
-        {loadError && (
-            <div
-                role="status"
-                className="flex items-start gap-2.5 rounded-xl border border-amber-500/20 bg-amber-500/[0.05] px-4 py-3 text-xs leading-5 text-amber-200/80"
-            >
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              Einige Rollendaten konnten nicht geladen werden. Die verfügbaren Informationen werden trotzdem angezeigt.
-            </div>
-        )}
-
-        {loading ? (
-            <div className="grid gap-4 xl:grid-cols-2">
-              {[0, 1].map((item) => (
-                  <div
-                      key={item}
-                      className="flex min-h-[260px] items-center justify-center rounded-2xl border border-[#292e49] bg-[#111428]"
-                  >
-                    <div className="flex items-center gap-2 text-sm text-[#858baa]">
-                      <Loader2 className="h-4 w-4 animate-spin text-[#7de3ff]" />
-                      Daten werden geladen…
-                    </div>
-                  </div>
-              ))}
-            </div>
-        ) : (
-            <div className="grid items-start gap-4 xl:grid-cols-2">
-              {/* Autorole */}
-              <SettingsCard
-                  size="sm"
-                  header={
-                    <div className="flex w-full items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.06] text-[#7de3ff]">
-                          <Shield className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-[#e2e5f5]">Automatische Rollen</h3>
-                          <p className="mt-1 text-xs leading-5 text-[#858baa]">
-                            Weise Mitgliedern und Bots beim Beitritt automatisch Rollen zu.
-                          </p>
-                        </div>
-                      </div>
-                      <span className="shrink-0 rounded-md border border-[#34395b] bg-[#191d36] px-2 py-1 text-[10px] font-semibold text-[#aeb4d1]">
+      ))}
+    </div>
+) : (
+    <div className="grid items-start gap-4 xl:grid-cols-2">
+      {/* Autorole */}
+      <SettingsCard
+          size="sm"
+          header={
+            <div className="flex w-full items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.06] text-[#7de3ff]">
+                  <Shield className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-[#e2e5f5]">Automatische Rollen</h3>
+                  <p className="mt-1 text-xs leading-5 text-[#858baa]">
+                    Weise Mitgliedern und Bots beim Beitritt automatisch Rollen zu.
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-md border border-[#34395b] bg-[#191d36] px-2 py-1 text-[10px] font-semibold text-[#aeb4d1]">
                   {enabledAutoroles}/2 aktiv
                 </span>
-                    </div>
-                  }
-              >
-                <div className="mt-3 space-y-2.5">
-                  <StatusRow
-                      icon={<UserRound className="h-4 w-4" />}
-                      title="Mitglieder-Autorole"
-                      description={
-                        joinEnabled && autorole?.join_role?.role_name
-                            ? `Zugewiesene Rolle: @${autorole.join_role.role_name}`
-                            : 'Keine Rolle für neue Mitglieder konfiguriert'
-                      }
-                      enabled={joinEnabled}
-                      tone="success"
-                  />
-                  <StatusRow
-                      icon={<Bot className="h-4 w-4" />}
-                      title="Bot-Autorole"
-                      description={
-                        botEnabled && autorole?.bot_role?.role_name
-                            ? `Zugewiesene Rolle: @${autorole.bot_role.role_name}`
-                            : 'Keine Rolle für neue Bots konfiguriert'
-                      }
-                      enabled={botEnabled}
-                      tone="info"
-                  />
+            </div>
+          }
+      >
+        <div className="mt-3 space-y-2.5">
+          <StatusRow
+              icon={<UserRound className="h-4 w-4" />}
+              title="Mitglieder-Autorole"
+              description={
+                joinEnabled && autorole?.join_role?.role_name
+                    ? `Zugewiesene Rolle: @${autorole.join_role.role_name}`
+                    : 'Keine Rolle für neue Mitglieder konfiguriert'
+              }
+              enabled={joinEnabled}
+              tone="success"
+          />
+          <StatusRow
+              icon={<Bot className="h-4 w-4" />}
+              title="Bot-Autorole"
+              description={
+                botEnabled && autorole?.bot_role?.role_name
+                    ? `Zugewiesene Rolle: @${autorole.bot_role.role_name}`
+                    : 'Keine Rolle für neue Bots konfiguriert'
+              }
+              enabled={botEnabled}
+              tone="info"
+          />
 
-                  <div className="flex items-center justify-between gap-3 border-t border-[#292e49] pt-3">
-                    <p className="text-[11px] leading-5 text-[#737b9b]">
-                      Einstellungen für Beitritte verwalten
-                    </p>
-                    <StyledButton
-                        variant="secondary"
-                        size="sm"
-                        rightIcon={<ChevronRight className="h-4 w-4" />}
-                        onClick={() => navigate(`/servers/${guildId}/modules/roles/autorole`)}
-                    >
-                      Konfigurieren
-                    </StyledButton>
-                  </div>
+          <div className="flex items-center justify-between gap-3 border-t border-[#292e49] pt-3">
+            <p className="text-[11px] leading-5 text-[#737b9b]">
+              Einstellungen für Beitritte verwalten
+            </p>
+            <StyledButton
+                variant="secondary"
+                size="sm"
+                rightIcon={<ChevronRight className="h-4 w-4" />}
+                onClick={() => navigate(`/servers/${guildId}/modules/roles/autorole`)}
+            >
+              Konfigurieren
+            </StyledButton>
+          </div>
+        </div>
+      </SettingsCard>
+
+      {/* Reaction roles */}
+      <SettingsCard
+          size="sm"
+          header={
+            <div className="flex w-full items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#a78bfa]/15 bg-[#a78bfa]/[0.07] text-[#b8a2ff]">
+                  <Sparkles className="h-4 w-4" />
                 </div>
-              </SettingsCard>
-
-              {/* Reaction roles */}
-              <SettingsCard
-                  size="sm"
-                  header={
-                    <div className="flex w-full items-start justify-between gap-3">
-                      <div className="flex items-start gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#a78bfa]/15 bg-[#a78bfa]/[0.07] text-[#b8a2ff]">
-                          <Sparkles className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-[#e2e5f5]">Reaction Roles</h3>
-                          <p className="mt-1 text-xs leading-5 text-[#858baa]">
-                            Stelle Rollen über Discord-Buttons oder Auswahlmenüs bereit.
-                          </p>
-                        </div>
-                      </div>
-                      <span className="shrink-0 rounded-md border border-[#34395b] bg-[#191d36] px-2 py-1 text-[10px] font-semibold tabular-nums text-[#aeb4d1]">
+                <div>
+                  <h3 className="font-semibold text-[#e2e5f5]">Reaction Roles</h3>
+                  <p className="mt-1 text-xs leading-5 text-[#858baa]">
+                    Stelle Rollen über Discord-Buttons oder Auswahlmenüs bereit.
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-md border border-[#34395b] bg-[#191d36] px-2 py-1 text-[10px] font-semibold tabular-nums text-[#aeb4d1]">
                   {panels.length} {panels.length === 1 ? 'Panel' : 'Panels'}
                 </span>
-                    </div>
-                  }
-              >
-                <div className="mt-3 space-y-2.5">
-                  {panels.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-[#34395b] bg-[#0c1020]/60 px-4 py-7 text-center">
-                        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#a78bfa]/10 text-[#b8a2ff]">
-                          <MessageSquare className="h-5 w-5" />
-                        </div>
-                        <p className="mt-3 text-sm font-medium text-[#c5c9dc]">Noch keine Panels vorhanden</p>
-                        <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#737b9b]">
-                          Erstelle ein Panel, damit Mitglieder ihre Rollen selbst auswählen können.
-                        </p>
-                      </div>
-                  ) : (
-                      <div className="max-h-[244px] space-y-2 overflow-y-auto pr-1">
-                        {panels.map((panel) => {
-                          const roleEntries = (panel as any).entries;
-                          const roleCount = Array.isArray(roleEntries) ? roleEntries.length : 0;
-
-                          return (
-                              <div
-                                  key={panel.message_id}
-                                  className="flex min-w-0 items-center gap-3 rounded-xl border border-[#292e49] bg-[#0c1020]/70 p-3 transition-colors hover:border-[#3a4062]"
-                              >
-                                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#a78bfa]/10 text-[#b8a2ff]">
-                                  <MessageSquare className="h-4 w-4" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="truncate text-sm font-medium text-[#dce0ef]">
-                                    {panel.embed_title || 'Unbenanntes Panel'}
-                                  </p>
-                                  <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#7e86a5]">
-                                    <span>{panel.style === 'buttons' ? 'Buttons' : 'Select-Menü'}</span>
-                                    <span className="text-[#4d5472]">·</span>
-                                    <span>{roleCount} {roleCount === 1 ? 'Rolle' : 'Rollen'}</span>
-                                  </div>
-                                </div>
-                                <span className="shrink-0 rounded-md border border-emerald-500/15 bg-emerald-500/[0.06] px-2 py-1 text-[10px] font-medium text-emerald-300">
-                          Aktiv
-                        </span>
-                              </div>
-                          );
-                        })}
-                      </div>
-                  )}
-
-                  <div className="flex items-center justify-between gap-3 border-t border-[#292e49] pt-3">
-                    <p className="text-[11px] leading-5 text-[#737b9b]">
-                      Panels und Rollenoptionen verwalten
-                    </p>
-                    <StyledButton
-                        variant="secondary"
-                        size="sm"
-                        rightIcon={<ChevronRight className="h-4 w-4" />}
-                        onClick={() => navigate(`/servers/${guildId}/modules/roles/reactionroles`)}
-                    >
-                      Verwalten
-                    </StyledButton>
-                  </div>
-                </div>
-              </SettingsCard>
             </div>
-        )}
+          }
+      >
+        <div className="mt-3 space-y-2.5">
+          {panels.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-[#34395b] bg-[#0c1020]/60 px-4 py-7 text-center">
+                <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-[#a78bfa]/10 text-[#b8a2ff]">
+                  <MessageSquare className="h-5 w-5" />
+                </div>
+                <p className="mt-3 text-sm font-medium text-[#c5c9dc]">Noch keine Panels vorhanden</p>
+                <p className="mx-auto mt-1 max-w-xs text-xs leading-5 text-[#737b9b]">
+                  Erstelle ein Panel, damit Mitglieder ihre Rollen selbst auswählen können.
+                </p>
+              </div>
+          ) : (
+              <div className="max-h-[244px] space-y-2 overflow-y-auto pr-1">
+                {panels.map((panel) => {
+                  const roleEntries = (panel as any).entries;
+                  const roleCount = Array.isArray(roleEntries) ? roleEntries.length : 0;
 
-        <div className="flex items-start gap-3 rounded-xl border border-[#292e49] bg-[#111428]/70 px-4 py-3">
-          <Settings2 className="mt-0.5 h-4 w-4 shrink-0 text-[#858baa]" />
-          <p className="text-xs leading-5 text-[#858baa]">
-            <span className="font-medium text-[#b9bfd7]">Hinweis:</span> Bei automatischer Rollenvergabe muss die Bot-Rolle in der Discord-Rollenhierarchie oberhalb der Rollen liegen, die Astra vergeben soll.
-          </p>
+                  return (
+                      <div
+                          key={panel.message_id}
+                          className="flex min-w-0 items-center gap-3 rounded-xl border border-[#292e49] bg-[#0c1020]/70 p-3 transition-colors hover:border-[#3a4062]"
+                      >
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#a78bfa]/10 text-[#b8a2ff]">
+                          <MessageSquare className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-[#dce0ef]">
+                            {panel.embed_title || 'Unbenanntes Panel'}
+                          </p>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-[#7e86a5]">
+                            <span>{panel.style === 'buttons' ? 'Buttons' : 'Select-Menü'}</span>
+                            <span className="text-[#4d5472]">·</span>
+                            <span>{roleCount} {roleCount === 1 ? 'Rolle' : 'Rollen'}</span>
+                          </div>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-2 text-[10px] font-medium text-emerald-300">
+                                  <span className="h-3 w-3 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]" />
+                                  Aktiv
+                                </span>
+                      </div>
+                  );
+                })}
+              </div>
+          )}
+
+          <div className="flex items-center justify-between gap-3 border-t border-[#292e49] pt-3">
+            <p className="text-[11px] leading-5 text-[#737b9b]">
+              Panels und Rollenoptionen verwalten
+            </p>
+            <StyledButton
+                variant="secondary"
+                size="sm"
+                rightIcon={<ChevronRight className="h-4 w-4" />}
+                onClick={() => navigate(`/servers/${guildId}/modules/roles/reactionroles`)}
+            >
+              Verwalten
+            </StyledButton>
+          </div>
         </div>
-      </div>
-  );
+      </SettingsCard>
+    </div>
+)}
+
+<div className="flex items-start gap-3 rounded-xl border border-[#292e49] bg-[#111428]/70 px-4 py-3">
+  <Settings2 className="mt-0.5 h-4 w-4 shrink-0 text-[#858baa]" />
+  <p className="text-xs leading-5 text-[#858baa]">
+    <span className="font-medium text-[#b9bfd7]">Hinweis:</span> Bei automatischer Rollenvergabe muss die Bot-Rolle in der Discord-Rollenhierarchie oberhalb der Rollen liegen, die Astra vergeben soll.
+  </p>
+</div>
+</div>
+);
 };
 
 export default RolesModulePage;
