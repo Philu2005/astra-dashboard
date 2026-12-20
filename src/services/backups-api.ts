@@ -72,13 +72,19 @@ export interface BackupPayload {
 export interface FullBackupDataMeta {
   code: string;
   guild_id: string | number;
-  created_at: string;
+  created_at: string; // normalized ISO string
   version: number;
   size_bytes?: number;
   hash?: string;
   includes?: string;
   includes_list?: string[];
-  export?: { urls?: BackupExportUrls; [k: string]: unknown };
+  export?: {
+    urls?: BackupExportUrls;
+    available_formats?: string[];
+    filenames?: Record<string, string>;
+    mimetypes?: Record<string, string>;
+    [k: string]: unknown;
+  };
   payload?: BackupPayload;
 }
 
@@ -138,7 +144,47 @@ export const backupsApi = {
 
   async detailFull(guildId: string, code: string): Promise<BackupFullDetailResponse> {
     const res = await apiClient.get(`/backups/${guildId}/${code}?full=1`);
-    return handleResponse<BackupFullDetailResponse>(res);
+    // Parse as unknown first to allow normalization of evolving backend shapes
+    const raw = await handleResponse<any>(res);
+
+    const dataIn = raw?.data ?? raw;
+
+    // Normalize created_at (epoch seconds -> ISO string)
+    const createdAtRaw = dataIn?.created_at;
+    const createdAtIso: string = typeof createdAtRaw === 'number'
+      ? new Date(createdAtRaw * 1000).toISOString()
+      : (createdAtRaw ?? '') as string;
+
+    // Normalize payload nesting: backend may return { payload: { backup_version, ... , payload: { version, roles, categories, uncategorized }}}
+    const payloadContainer = dataIn?.payload ?? undefined;
+    const innerPayload = payloadContainer?.payload ?? payloadContainer ?? undefined;
+    const normalizedPayload: BackupPayload | undefined = innerPayload
+      ? {
+          version: Number(
+            innerPayload.version ??
+            payloadContainer?.backup_version ??
+            dataIn?.version ?? 1,
+          ) || 1,
+          roles: innerPayload.roles,
+          categories: innerPayload.categories,
+          uncategorized: innerPayload.uncategorized,
+        }
+      : undefined;
+
+    const normalized: FullBackupDataMeta = {
+      code: dataIn?.code,
+      guild_id: dataIn?.guild_id,
+      created_at: createdAtIso,
+      version: Number(dataIn?.version ?? payloadContainer?.format_version ?? payloadContainer?.backup_version ?? 1) || 1,
+      size_bytes: dataIn?.size_bytes,
+      hash: dataIn?.hash,
+      includes: dataIn?.includes,
+      includes_list: dataIn?.includes_list,
+      export: dataIn?.export,
+      payload: normalizedPayload,
+    };
+
+    return { success: !!raw?.success, data: normalized };
   },
 
   async create(guildId: string): Promise<{ success: boolean }> {
