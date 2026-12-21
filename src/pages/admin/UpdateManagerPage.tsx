@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import {
   Plus,
@@ -23,7 +24,6 @@ import {
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import { invalidateUpdatesCache } from '@/services/updates-api';
-import { Link } from 'react-router-dom';
 import { renderUpdateIllustration } from '@/components/updates/UpdateIllustrations';
 import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateCards';
 import type { UpdateCategory, UpdateEntry } from '@/data/updates/types';
@@ -302,6 +302,7 @@ export const UpdateManagerPage = () => {
           isFeatured: data.isFeatured || false
         });
         setIsEditMode(true);
+        setActiveTab('edit');
         setView('edit');
       }
     } catch (err) {
@@ -374,43 +375,55 @@ export const UpdateManagerPage = () => {
 
             {view === 'list' ? (
                 <button
+                    type="button"
                     onClick={() => {
                       setFormData({
                         id: '', title: '', description: '', category: 'Features', illustration: 'dashboard',
                         tags: 'Update, Neu', detailHeadline: '', detailIntro: '',
                         sections: [{ title: 'Was ist neu?', content: '', list: [] }],
-                        highlights: '', closingSentence: 'Viel Spaß mit dem neuen Update!'
+                        highlights: '', closingSentence: 'Viel Spaß mit dem neuen Update!',
+                        scheduledDate: '', scheduledTime: '', date: '', isFeatured: false
                       });
                       setIsEditMode(false);
+                      setActiveTab('edit');
                       setView('edit');
                     }}
-                    className="group inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3.5 bg-gradient-to-r from-[#4b46c8] to-[#625ce0] hover:from-[#5a54d8] hover:to-[#746eff] text-white rounded-xl font-bold text-sm border border-white/10 transition-all duration-200 shadow-lg shadow-[#4b46c8]/25 hover:shadow-[#4b46c8]/40 hover:-translate-y-0.5 active:translate-y-0"
+                    className="group inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-xl bg-gradient-to-br from-[#5751d2] via-[#4b46c8] to-[#3935a8] text-white font-bold text-sm border border-[#8984ff]/30 shadow-[0_8px_24px_rgba(75,70,200,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#aaa6ff]/50 hover:shadow-[0_12px_30px_rgba(75,70,200,0.34)] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1020]"
                 >
-                  <Plus className="w-5 h-5" /> Neues Update
+                  <Plus className="w-5 h-5 transition-transform duration-200 group-hover:rotate-90" /> Neues Update
                 </button>
             ) : (
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-end gap-3">
                   <button
+                      type="button"
                       onClick={() => setView('list')}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#2a2f45] bg-[#11182b]/70 text-[#9ba4c4] hover:text-white hover:border-[#4b46c8]/50 hover:bg-[#4b46c8]/10 transition-all duration-200 text-sm font-semibold"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[#303753] bg-[#10172a]/70 px-3.5 py-2.5 text-sm font-semibold text-[#8993b2] transition-all duration-200 hover:border-[#596381] hover:bg-white/[0.04] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]"
                   >
-                    <ArrowLeft className="w-4 h-4" /> Abbrechen
+                    <ArrowLeft className="h-4 w-4" /> Zur Übersicht
                   </button>
-                  <div className="inline-flex items-center gap-1 bg-[#0b1020] p-1.5 rounded-xl border border-[#303753] shadow-inner">
+                  <div className="inline-flex items-center gap-1 rounded-xl border border-[#303753] bg-[#090e1b]/90 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_8px_24px_rgba(0,0,0,0.18)]">
                     <button
+                        type="button"
                         onClick={() => setActiveTab('edit')}
+                        aria-pressed={activeTab === 'edit'}
                         className={cn(
-                            "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all duration-200",
-                            activeTab === 'edit' ? "bg-gradient-to-r from-[#4b46c8] to-[#625ce0] text-white shadow-md shadow-[#4b46c8]/25" : "text-[#7f89aa] hover:text-white hover:bg-white/[0.04]"
+                            "relative inline-flex min-w-[112px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]",
+                            activeTab === 'edit'
+                                ? "bg-gradient-to-br from-[#625ce0] to-[#4b46c8] text-white shadow-[0_3px_12px_rgba(75,70,200,0.32)] ring-1 ring-white/10"
+                                : "text-[#8993b2] hover:bg-white/[0.045] hover:text-white"
                         )}
                     >
                       <Type className="w-4 h-4" /> Editor
                     </button>
                     <button
+                        type="button"
                         onClick={() => setActiveTab('preview')}
+                        aria-pressed={activeTab === 'preview'}
                         className={cn(
-                            "flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all duration-200",
-                            activeTab === 'preview' ? "bg-gradient-to-r from-[#4b46c8] to-[#625ce0] text-white shadow-md shadow-[#4b46c8]/25" : "text-[#7f89aa] hover:text-white hover:bg-white/[0.04]"
+                            "relative inline-flex min-w-[112px] items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]",
+                            activeTab === 'preview'
+                                ? "bg-gradient-to-br from-[#625ce0] to-[#4b46c8] text-white shadow-[0_3px_12px_rgba(75,70,200,0.32)] ring-1 ring-white/10"
+                                : "text-[#8993b2] hover:bg-white/[0.045] hover:text-white"
                         )}
                     >
                       <Eye className="w-4 h-4" /> Vorschau
@@ -468,13 +481,10 @@ export const UpdateManagerPage = () => {
                               </div>
                             </div>
                             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0 border-t sm:border-t-0 border-[#29324d] pt-3 sm:pt-0">
-                              <Link to={`/updates/${u.id}`} target="_blank" className="w-10 h-10 inline-flex items-center justify-center text-[#8b96b8] bg-white/[0.03] border border-white/[0.06] hover:text-[#7de3ff] hover:bg-[#7de3ff]/10 hover:border-[#7de3ff]/25 rounded-xl transition-all duration-200" title="Ansehen">
-                                <Eye className="w-5 h-5" />
-                              </Link>
-                              <button onClick={() => handleEdit(u.id)} className="w-10 h-10 inline-flex items-center justify-center text-[#8b96b8] bg-white/[0.03] border border-white/[0.06] hover:text-[#7de3ff] hover:bg-[#7de3ff]/10 hover:border-[#7de3ff]/25 rounded-xl transition-all duration-200" title="Bearbeiten">
+                              <button onClick={() => handleEdit(u.id)} className="w-10 h-10 inline-flex items-center justify-center rounded-xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.045] text-[#91a4c7] shadow-sm transition-all duration-200 hover:border-[#7de3ff]/40 hover:bg-[#7de3ff]/[0.12] hover:text-[#7de3ff] hover:shadow-[0_4px_14px_rgba(125,227,255,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]" title="Bearbeiten">
                                 <Edit2 className="w-5 h-5" />
                               </button>
-                              <button onClick={() => handleDelete(u.id)} className="w-10 h-10 inline-flex items-center justify-center text-[#8b96b8] bg-white/[0.03] border border-white/[0.06] hover:text-red-300 hover:bg-red-400/10 hover:border-red-400/25 rounded-xl transition-all duration-200" title="Löschen">
+                              <button onClick={() => handleDelete(u.id)} className="w-10 h-10 inline-flex items-center justify-center rounded-xl border border-red-400/10 bg-red-400/[0.035] text-[#9b8fa7] transition-all duration-200 hover:border-red-400/35 hover:bg-red-400/[0.12] hover:text-red-300 hover:shadow-[0_4px_14px_rgba(248,113,113,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400" title="Löschen">
                                 <Trash2 className="w-5 h-5" />
                               </button>
                             </div>
@@ -529,11 +539,6 @@ export const UpdateManagerPage = () => {
                   </div>
                 </section>
 
-                <div className="flex justify-center">
-                  <button onClick={() => setActiveTab('edit')} className="flex items-center gap-2 text-[#4b46c8] hover:text-[#7de3ff] font-bold transition-colors">
-                    <Edit2 className="w-4 h-4" /> Zurück zum Editor
-                  </button>
-                </div>
               </div>
           ) : (
               <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_350px] gap-5 sm:gap-8 items-start">
@@ -585,7 +590,7 @@ export const UpdateManagerPage = () => {
                                   type="button"
                                   onClick={() => setFormData(prev => ({ ...prev, category: c }))}
                                   className={cn(
-                                      "px-3.5 py-2.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all duration-200",
+                                      "px-3.5 py-2.5 rounded-xl border text-[10px] font-black uppercase tracking-wider transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0b1020]",
                                       formData.category === c
                                           ? "bg-gradient-to-r from-[#4b46c8] to-[#625ce0] border-[#7771f0] text-white shadow-lg shadow-[#4b46c8]/25"
                                           : "bg-[#0b1120] border-[#303753] text-[#7d88a9] hover:border-[#625ce0]/60 hover:bg-[#4b46c8]/10 hover:text-white"
@@ -611,7 +616,7 @@ export const UpdateManagerPage = () => {
                                   type="button"
                                   onClick={() => setFormData(prev => ({ ...prev, illustration: ill }))}
                                   className={cn(
-                                      "group min-w-0 flex flex-col gap-2.5 p-2.5 sm:p-3 rounded-xl border text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]",
+                                      "group min-w-0 flex flex-col gap-2.5 p-2.5 sm:p-3 rounded-xl border text-left transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1020]",
                                       formData.illustration === ill
                                           ? "bg-[#4b46c8]/12 border-[#7771f0] text-white shadow-lg shadow-[#4b46c8]/15 ring-1 ring-[#7771f0]/30"
                                           : "bg-[#0b1120] border-[#303753] text-[#8994b4] hover:border-[#625ce0]/60 hover:bg-[#4b46c8]/[0.06]"
@@ -694,7 +699,7 @@ export const UpdateManagerPage = () => {
                           <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Sektionen</label>
                           <button
                               type="button" onClick={addSection}
-                              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#4b46c8]/10 border border-[#625ce0]/25 text-[#a6a2ff] hover:text-white hover:bg-[#4b46c8]/25 hover:border-[#7771f0]/50 transition-all duration-200 text-xs font-bold"
+                              className="inline-flex items-center gap-2 rounded-lg border border-[#7771f0]/25 bg-gradient-to-br from-[#4b46c8]/15 to-[#4b46c8]/[0.06] px-3.5 py-2 text-xs font-bold text-[#b4b0ff] shadow-sm transition-all duration-200 hover:border-[#8984ff]/50 hover:bg-[#4b46c8]/25 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]"
                           >
                             <Plus className="w-3 h-3" /> Sektion hinzufügen
                           </button>
@@ -704,7 +709,7 @@ export const UpdateManagerPage = () => {
                             <div key={idx} className="relative p-4 sm:p-5 bg-[#0b1120] border border-[#303753] rounded-2xl space-y-4 shadow-inner">
                               <button
                                   type="button" onClick={() => removeSection(idx)}
-                                  className="absolute top-3 right-3 w-9 h-9 inline-flex items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.03] text-[#7782a2] hover:text-red-300 hover:bg-red-400/10 hover:border-red-400/25 transition-all"
+                                  className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-400/10 bg-red-400/[0.035] text-[#7782a2] transition-all duration-200 hover:border-red-400/35 hover:bg-red-400/10 hover:text-red-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -764,7 +769,7 @@ export const UpdateManagerPage = () => {
                           <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Highlights</label>
                           <button
                               type="button" onClick={addHighlight}
-                              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#4b46c8]/10 border border-[#625ce0]/25 text-[#a6a2ff] hover:text-white hover:bg-[#4b46c8]/25 hover:border-[#7771f0]/50 transition-all duration-200 text-xs font-bold"
+                              className="inline-flex items-center gap-2 rounded-lg border border-[#7771f0]/25 bg-gradient-to-br from-[#4b46c8]/15 to-[#4b46c8]/[0.06] px-3.5 py-2 text-xs font-bold text-[#b4b0ff] shadow-sm transition-all duration-200 hover:border-[#8984ff]/50 hover:bg-[#4b46c8]/25 hover:text-white active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]"
                           >
                             <Plus className="w-3 h-3" /> Highlight hinzufügen
                           </button>
@@ -787,7 +792,7 @@ export const UpdateManagerPage = () => {
                                 />
                                 <button
                                     type="button" onClick={() => removeHighlight(i)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-[#5e6684] hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg border border-transparent p-2 text-[#687493] opacity-0 transition-all duration-200 hover:border-red-400/20 hover:bg-red-400/10 hover:text-red-300 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
                                 >
                                   <X className="w-5 h-5" />
                                 </button>
@@ -796,7 +801,7 @@ export const UpdateManagerPage = () => {
                           {(!formData.highlights || formData.highlights.split('\n').filter(h => h.trim()).length === 0) && (
                               <div className="text-center py-8 border-2 border-dashed border-[#2a2f45] rounded-xl">
                                 <p className="text-sm text-[#5e6684]">Noch keine Highlights hinzugefügt.</p>
-                                <button type="button" onClick={addHighlight} className="mt-2 text-[#4b46c8] hover:text-[#7de3ff] font-bold text-xs">Erstes Highlight erstellen</button>
+                                <button type="button" onClick={addHighlight} className="mt-2 rounded-lg px-3 py-2 text-xs font-bold text-[#a6a2ff] transition-colors hover:bg-[#4b46c8]/10 hover:text-[#7de3ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]">Erstes Highlight erstellen</button>
                               </div>
                           )}
                         </div>
@@ -814,7 +819,7 @@ export const UpdateManagerPage = () => {
                   <button
                       onClick={handleSubmit}
                       disabled={loading}
-                      className="w-full flex items-center justify-center gap-3 py-4 sm:py-5 bg-gradient-to-r from-[#4b46c8] via-[#5751d2] to-[#6862e5] hover:from-[#5751d2] hover:via-[#625ce0] hover:to-[#7771f0] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-black text-base sm:text-lg border border-white/10 transition-all duration-200 shadow-xl shadow-[#4b46c8]/25 hover:shadow-[#4b46c8]/40 hover:-translate-y-0.5 active:translate-y-0 group"
+                      className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-[#9691ff]/30 bg-gradient-to-br from-[#625ce0] via-[#4b46c8] to-[#3935a8] py-4 text-base font-extrabold text-white shadow-[0_10px_28px_rgba(75,70,200,0.24)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#aaa6ff]/50 hover:shadow-[0_14px_34px_rgba(75,70,200,0.34)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 sm:py-5 sm:text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1020]"
                   >
                     {loading ? (
                         isEditMode ? 'Wird gespeichert...' : 'Wird veröffentlicht...'
