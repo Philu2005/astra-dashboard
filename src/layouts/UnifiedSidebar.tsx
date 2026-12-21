@@ -223,12 +223,15 @@ export const UnifiedSidebar: React.FC = () => {
       <div className="flex-1 flex flex-col overflow-y-auto">
         {/* Global Navigation */}
         <div className="px-4 pt-3 space-y-1">
-          <GlobalNavItem icon={Bell} label="Updates" href="/updates" active={location.pathname.startsWith('/updates')} onClick={closeMobile} />
+          <GlobalNavItem icon={Bell} label="Updates" href="/updates" active={location.pathname.startsWith('/updates') && !location.pathname.startsWith('/dashboard/updates')} onClick={closeMobile} />
           <GlobalNavItem icon={BookOpen} label="Documentation" href="/docs" active={location.pathname === '/docs' || location.pathname.startsWith('/dashboard/docs')} onClick={closeMobile} />
           {!isAdmin ? (
             <GlobalNavItem icon={Headset} label="Support" href="/support" active={location.pathname === '/support' || location.pathname.startsWith('/support/ticket/')} onClick={closeMobile} />
           ) : (
-            <GlobalNavItem icon={FileText} label="Support-Tickets" href="/dashboard/tickets" active={location.pathname === '/dashboard/tickets'} onClick={closeMobile} />
+            <>
+              <GlobalNavItem icon={FileText} label="Support-Tickets" href="/dashboard/tickets" active={location.pathname === '/dashboard/tickets'} onClick={closeMobile} />
+              <GlobalNavItem icon={Cog} label="Update Manager" href="/dashboard/updates/manage" active={location.pathname.startsWith('/dashboard/updates/manage')} onClick={closeMobile} />
+            </>
           )}
         </div>
 

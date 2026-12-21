@@ -11,8 +11,7 @@ export type UpdateCategory =
   | 'Backups'
   | 'Economy'
   | 'Update'
-  | 'Spiele'
-  | 'RPG';
+  | 'Spiele';
 
 export interface UpdateSection {
   title: string;

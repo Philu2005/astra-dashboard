@@ -7,6 +7,7 @@ import { DocsPage } from '@/docs/DocsPage';
 import SupportPage from '@/pages/SupportPage';
 import TicketDetailPage from '@/pages/TicketDetailPage';
 import AdminTicketsPage from '@/pages/admin/AdminTicketsPage';
+import { UpdateManagerPage } from '@/pages/admin/UpdateManagerPage';
 import StatusPage from '@/pages/StatusPage';
 import { UpdatesPage } from '@/pages/UpdatesPage';
 import { UpdateDetailPage } from '@/pages/UpdateDetailPage';
@@ -306,6 +307,10 @@ const router = createBrowserRouter([
           {
             path: 'dashboard/tickets',
             element: <AdminTicketsPage />,
+          },
+          {
+            path: 'dashboard/updates/manage',
+            element: <UpdateManagerPage />,
           },
         ],
       },

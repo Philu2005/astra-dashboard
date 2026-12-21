@@ -17,9 +17,16 @@ import {
   Calendar,
   Clock,
   Menu,
-  Settings,
-  ToggleRight,
-  ChevronDown
+  Settings, 
+  ToggleRight, 
+  ChevronDown,
+  ShieldCheck,
+  Users,
+  Zap,
+  Coins,
+  History,
+  Gamepad2,
+  Package
 } from 'lucide-react';
 import { UpdatesSidebar } from '@/components/updates/UpdatesSidebar';
 
@@ -266,6 +273,230 @@ const DashboardControlsDetailBanner = () => (
   </BannerBase>
 );
 
+const ModerationDetailBanner = () => (
+  <BannerBase className="bg-[#0a0510]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-red-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">Security</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Moderation<br />&amp; <span className="text-red-400">Schutz</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(239,68,68,0.08)_0%,transparent_70%)]" />
+      <div className="relative w-32 h-22 sm:w-48 sm:h-32 md:w-64 md:h-44 bg-[#110c1d] border border-red-500/20 rounded-xl shadow-2xl p-4 sm:p-6 flex flex-col justify-center gap-3">
+        <div className="flex items-center gap-3 px-3 py-2 bg-red-500/5 border border-red-500/10 rounded-lg">
+          <ShieldCheck className="w-6 h-6 text-red-400" />
+          <div className="h-2 flex-1 bg-red-500/20 rounded-full" />
+        </div>
+        <div className="flex gap-2">
+          <div className="h-8 flex-1 bg-red-500/5 border border-red-500/10 rounded-lg flex items-center justify-center">
+             <div className="w-6 h-1.5 bg-red-500/20 rounded-full" />
+          </div>
+          <div className="h-8 flex-1 bg-red-500/5 border border-red-500/10 rounded-lg flex items-center justify-center">
+             <div className="w-4 h-1.5 bg-red-500/20 rounded-full" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const FeaturesDetailBanner = () => (
+  <BannerBase className="bg-[#050a10]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-amber-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">New</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Neue<br />Funktionen<br /><span className="text-amber-400">&amp; Power</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(245,158,11,0.08)_0%,transparent_70%)]" />
+      <div className="relative">
+        <div className="w-32 h-32 bg-amber-500/5 border border-amber-500/20 rounded-3xl flex items-center justify-center rotate-12 shadow-2xl">
+          <Zap className="w-14 h-14 text-amber-400 fill-amber-400/20" />
+        </div>
+        <div className="absolute -top-4 -right-4 w-16 h-16 bg-[#111827] border border-amber-500/20 rounded-2xl flex items-center justify-center -rotate-12 shadow-xl">
+          <Sparkles className="w-8 h-8 text-amber-300" />
+        </div>
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const CommunityDetailBanner = () => (
+  <BannerBase className="bg-[#0a1005]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-emerald-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">People</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Community<br />&amp; <span className="text-emerald-400">Interaktion</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(16,185,129,0.08)_0%,transparent_70%)]" />
+      <div className="flex -space-x-6">
+        {[1, 2, 3].map(i => (
+          <div key={i} className="w-20 h-20 rounded-full bg-[#111827] border-4 border-[#070912] flex items-center justify-center shadow-2xl">
+            <Users className="w-10 h-10 text-emerald-400/60" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const EconomyDetailBanner = () => (
+  <BannerBase className="bg-[#100e05]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-yellow-500 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">Finance</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Economy<br />&amp; <span className="text-yellow-500">System</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(234,179,8,0.08)_0%,transparent_70%)]" />
+      <div className="relative w-48 h-32 bg-[#1a1811] border border-yellow-500/20 rounded-2xl shadow-2xl p-6 flex items-center justify-center">
+        <div className="grid grid-cols-4 gap-3">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+            <div key={i} className="w-8 h-8 rounded-full bg-yellow-500/10 border border-yellow-500/20 flex items-center justify-center">
+              <Coins className="w-4 h-4 text-yellow-500" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const AutomationDetailBanner = () => (
+  <BannerBase className="bg-[#050e10]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-cyan-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">Robot</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Automation<br /><span className="text-cyan-400">pur</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(6,182,212,0.08)_0%,transparent_70%)]" />
+      <div className="relative w-56 h-28 bg-[#111827] border border-cyan-500/20 rounded-2xl overflow-hidden flex items-center px-8 gap-8">
+        <div className="w-16 h-16 rounded-full border-4 border-dashed border-cyan-500/30 animate-spin" />
+        <div className="flex-1 space-y-3">
+          <div className="h-2 w-full bg-cyan-500/20 rounded-full" />
+          <div className="h-2 w-2/3 bg-cyan-500/10 rounded-full" />
+          <div className="h-2 w-4/5 bg-cyan-500/10 rounded-full" />
+        </div>
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const TicketsDetailBanner = () => (
+  <BannerBase className="bg-[#0e0510]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-purple-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">Support</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Ticket-<br /><span className="text-purple-400">System</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(168,85,247,0.08)_0%,transparent_70%)]" />
+      <div className="relative w-40 h-40 bg-purple-500/5 border border-purple-500/20 rounded-[2.5rem] flex items-center justify-center">
+        <Ticket className="w-20 h-20 text-purple-400 -rotate-12" />
+        <div className="absolute -bottom-3 -right-3 bg-[#111827] border border-purple-500/20 px-4 py-1.5 rounded-full shadow-2xl">
+          <span className="text-xs font-black text-purple-400">TICKET #0001</span>
+        </div>
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const BackupsDetailBanner = () => (
+  <BannerBase className="bg-[#05100e]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-teal-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-teal-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">Storage</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Backups<br />&amp; <span className="text-teal-400">Safety</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(20,184,166,0.08)_0%,transparent_70%)]" />
+      <div className="relative w-48 h-32 bg-[#0d1816] border border-teal-500/20 rounded-2xl shadow-2xl p-6 flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <History className="w-6 h-6 text-teal-400" />
+          <div className="h-2 flex-1 bg-teal-500/20 rounded-full" />
+        </div>
+        <div className="flex-1 border border-teal-500/10 rounded-xl bg-teal-500/5 flex items-center justify-center">
+          <div className="text-xs font-mono text-teal-400/60 tracking-wider">RESTORE_POINT_A1_STABLE</div>
+        </div>
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const GamesDetailBanner = () => (
+  <BannerBase className="bg-[#100505]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-rose-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">Gaming</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          Spiele<br />&amp; <span className="text-rose-400">Fun</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(244,63,94,0.08)_0%,transparent_70%)]" />
+      <div className="relative w-40 h-40 flex items-center justify-center">
+        <Gamepad2 className="w-24 h-24 text-rose-400 animate-bounce" />
+        <div className="absolute inset-0 bg-rose-500/10 blur-3xl rounded-full" />
+      </div>
+    </div>
+  </BannerBase>
+);
+
+const UpdateIllustrationDetailBanner = () => (
+  <BannerBase className="bg-[#050510]">
+    <div className="relative z-10 flex flex-col justify-center px-4 sm:px-8 md:px-14 w-2/5">
+      <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-transparent" />
+      <div className="relative">
+        <div className="text-[8px] sm:text-[10px] font-bold text-blue-400 uppercase tracking-[0.2em] mb-1.5 sm:mb-3">Core</div>
+        <div className="text-lg sm:text-2xl md:text-4xl font-black text-white leading-[1.1]">
+          System<br /><span className="text-blue-400">Updates</span>
+        </div>
+      </div>
+    </div>
+    <div className="relative w-3/5 flex items-center justify-center">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_50%,rgba(59,130,246,0.08)_0%,transparent_70%)]" />
+      <div className="relative w-40 h-40 flex items-center justify-center">
+        <Package className="w-20 h-20 text-blue-400" />
+        <div className="absolute top-4 right-4 w-10 h-10 bg-blue-500 rounded-full border-4 border-[#070912] flex items-center justify-center shadow-xl">
+          <div className="w-3 h-3 bg-white rounded-full animate-ping" />
+        </div>
+      </div>
+    </div>
+  </BannerBase>
+);
+
 const getDetailIllustration = (type: string) => {
   switch (type) {
     case 'dashboard': return <DashboardDetailBanner />;
@@ -273,6 +504,15 @@ const getDetailIllustration = (type: string) => {
     case 'status': return <StatusDetailBanner />;
     case 'dashboard-navigation': return <DashboardNavigationDetailBanner />;
     case 'dashboard-controls': return <DashboardControlsDetailBanner />;
+    case 'moderation': return <ModerationDetailBanner />;
+    case 'features': return <FeaturesDetailBanner />;
+    case 'community': return <CommunityDetailBanner />;
+    case 'economy': return <EconomyDetailBanner />;
+    case 'automation': return <AutomationDetailBanner />;
+    case 'ticketsystem': return <TicketsDetailBanner />;
+    case 'backups': return <BackupsDetailBanner />;
+    case 'spiele': return <GamesDetailBanner />;
+    case 'update': return <UpdateIllustrationDetailBanner />;
     default: return <DashboardDetailBanner />;
   }
 };
