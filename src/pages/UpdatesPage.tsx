@@ -6,8 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { appConfig } from '@/lib/app-config';
 import { 
   Search, 
-  ArrowRight, 
-  Sparkles
+  ArrowRight
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { UpdatesSidebar } from '@/components/updates/UpdatesSidebar';
