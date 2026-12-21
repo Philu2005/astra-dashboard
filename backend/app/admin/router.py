@@ -97,52 +97,81 @@ export const {var_name}: UpdateEntry = {{
 {scheduled_line}
 {featured_line}
 }};
+// Generated at: {datetime.now().isoformat()}
 """
     # Einfaches Replacing für Python-Typen zu TS (List -> Array)
     content = content.replace("None", "undefined")
 
-    # Wenn dieses Update featured ist, müssen wir bei allen anderen das Flag entfernen
-    if update.isFeatured:
-        for f in os.listdir(articles_dir):
-            if f.endswith(".ts") and f != file_name:
-                p = os.path.join(articles_dir, f)
-                with open(p, "r", encoding="utf-8") as old_file:
-                    old_content = old_file.read()
-                if "isFeatured: true" in old_content:
-                    new_old_content = old_content.replace("isFeatured: true", "isFeatured: false")
-                    with open(p, "w", encoding="utf-8") as old_file:
-                        old_file.write(new_old_content)
+        # Wenn dieses Update featured ist, müssen wir bei allen anderen das Flag entfernen
+        if update.isFeatured:
+            for f in os.listdir(articles_dir):
+                if f.endswith(".ts") and f != file_name:
+                    p = os.path.join(articles_dir, f)
+                    with open(p, "r", encoding="utf-8") as old_file:
+                        old_content = old_file.read()
+                    if "isFeatured: true" in old_content:
+                        new_old_content = old_content.replace("isFeatured: true", "isFeatured: false")
+                        # Zeitstempel aktualisieren für HMR auf dieser Datei
+                        new_old_content = re.sub(r"// Generated at:.*", f"// Generated at: {datetime.now().isoformat()}", new_old_content)
+                        with open(p, "w", encoding="utf-8") as old_file:
+                            old_file.write(new_old_content)
 
     try:
         # Datei schreiben
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
         
-        # In index.ts registrieren (nur wenn es neu ist)
+        # In index.ts registrieren
         with open(index_file, "r", encoding="utf-8") as f:
             index_content = f.read()
         
         import_line = f"import {{ {var_name} }} from './articles/{update.id}';"
+        new_index_content = index_content
         
-        if import_line not in index_content:
-            lines = index_content.splitlines()
+        # 1. Sicherstellen, dass der Import existiert
+        if import_line not in new_index_content:
+            lines = new_index_content.splitlines()
             last_import_idx = -1
             for i, line in enumerate(lines):
                 if line.startswith("import"):
                     last_import_idx = i
-            
             lines.insert(last_import_idx + 1, import_line)
-            
-            # In updatesContent Array einfügen
             new_index_content = "\n".join(lines)
-            match = re.search(r"export const updatesContent: UpdateEntry\[\] = \[(.*?)\];", new_index_content, re.DOTALL)
-            if match:
-                list_content = match.group(1)
-                new_list_content = f"\n  {var_name},{list_content}"
-                new_index_content = new_index_content.replace(list_content, new_list_content)
+        
+        # 2. Array-Inhalt manipulieren
+        match = re.search(r"export const updatesContent: UpdateEntry\[\] = \[(.*?)\];", new_index_content, re.DOTALL)
+        if match:
+            list_content = match.group(1)
+            # Bereinigen: Alle existierenden Vorkommen von var_name entfernen
+            items = [item.strip() for item in list_content.split(",") if item.strip()]
+            if var_name in items:
+                items.remove(var_name)
             
-            with open(index_file, "w", encoding="utf-8") as f:
-                f.write(new_index_content)
+            # Wenn Featured, an den Anfang, sonst (falls neu) ans Ende oder wo es war?
+            # Der User will, dass das Featured-Update GANZ OBEN angezeigt wird.
+            if update.isFeatured:
+                items.insert(0, var_name)
+            else:
+                # Wenn es nicht featured ist, aber vorher in der Liste war, fügen wir es an seiner alten Position wieder ein?
+                # Einfachheitshalber: Wenn nicht featured und nicht in der Liste, ans Ende. 
+                # Aber wir wollen die Reihenfolge der anderen nicht zerstören.
+                # Wenn es ein Edit war, behalten wir es in der Liste (schon erledigt durch items.remove + wieder einfügen)
+                # Da wir es oben entfernt haben, müssen wir es wieder einfügen.
+                # Wenn es vorher nicht drin war, packen wir es nach den Featured-Einträgen oder einfach ans Ende?
+                # Die Seite zeigt das erste Element groß an.
+                items.append(var_name)
+            
+            new_list_content = "\n  " + ",\n  ".join(items) + ",\n"
+            new_index_content = new_index_content.replace(list_content, new_list_content)
+        
+        # Zeitstempel-Kommentar für HMR Trigger
+        if "// Last updated:" in new_index_content:
+            new_index_content = re.sub(r"// Last updated:.*", f"// Last updated: {datetime.now().isoformat()}", new_index_content)
+        else:
+            new_index_content += f"\n// Last updated: {datetime.now().isoformat()}\n"
+
+        with open(index_file, "w", encoding="utf-8") as f:
+            f.write(new_index_content)
 
         return {
             "success": True, 
