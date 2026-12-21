@@ -99,23 +99,46 @@ async def _fetch_discord_user_profile(discord_user_id: str) -> dict:
         "Authorization": f"Bot {settings.DISCORD_CLIENT_SECRET}",
     }
 
+    def _default_avatar_url() -> str:
+        try:
+            index = (int(discord_user_id) >> 22) % 6
+        except (TypeError, ValueError):
+            index = 0
+        return f"https://cdn.discordapp.com/embed/avatars/{index}.png"
+
     if not settings.DISCORD_CLIENT_SECRET:
-        return {"user_id": discord_user_id, "username": None, "global_name": None, "avatar_url": None}
+        return {
+            "user_id": discord_user_id,
+            "username": None,
+            "global_name": None,
+            "avatar_url": _default_avatar_url(),
+        }
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get(endpoint, headers=headers)
     except Exception:
-        return {"user_id": discord_user_id, "username": None, "global_name": None, "avatar_url": None}
+        return {
+            "user_id": discord_user_id,
+            "username": None,
+            "global_name": None,
+            "avatar_url": _default_avatar_url(),
+        }
 
     if response.status_code != 200:
-        return {"user_id": discord_user_id, "username": None, "global_name": None, "avatar_url": None}
+        return {
+            "user_id": discord_user_id,
+            "username": None,
+            "global_name": None,
+            "avatar_url": _default_avatar_url(),
+        }
 
     data = response.json()
     avatar = data.get("avatar")
-    avatar_url = None
+    avatar_url = _default_avatar_url()
     if avatar:
-        avatar_url = f"https://cdn.discordapp.com/avatars/{discord_user_id}/{avatar}.png?size=128"
+        extension = "gif" if str(avatar).startswith("a_") else "png"
+        avatar_url = f"https://cdn.discordapp.com/avatars/{discord_user_id}/{avatar}.{extension}?size=128"
 
     return {
         "user_id": discord_user_id,
