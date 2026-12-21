@@ -28,7 +28,10 @@ import {
   History,
   Gamepad2,
   Package,
-  ChevronDown
+  ChevronDown,
+  LayoutDashboard,
+  Activity,
+  Ticket
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
