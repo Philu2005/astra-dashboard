@@ -13,15 +13,14 @@ import { MessageList } from '@/components/support/MessageList';
 import { ArrowLeft, Ticket } from 'lucide-react';
 import { useTicketMessagesPolling } from '@/hooks/useTicketMessagesPolling';
 
-const ADMIN_ID = '789555434201677824';
-
 // Polling-Intervall für Ticketliste und Counter
 const LIST_POLL_INTERVAL = 8000;
 
 export const AdminTicketsPage: React.FC = () => {
   const { authenticated, loading, user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
-  const isAdmin = authenticated && user?.id === ADMIN_ID;
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminCheckLoading, setAdminCheckLoading] = useState(true);
 
   const [counters, setCounters] = useState<TicketCounters | null>(null);
   const [tickets, setTickets] = useState<TicketSummary[]>([]);
@@ -65,6 +64,33 @@ export const AdminTicketsPage: React.FC = () => {
   }, [status, category, priorityFilter, search]);
 
   // Initiales Laden + Polling der Ticketliste
+  useEffect(() => {
+    let cancelled = false;
+    const verifyAdminAccess = async () => {
+      if (!authenticated) {
+        if (!cancelled) {
+          setIsAdmin(false);
+          setAdminCheckLoading(false);
+        }
+        return;
+      }
+
+      try {
+        await supportApi.counters();
+        if (!cancelled) setIsAdmin(true);
+      } catch {
+        if (!cancelled) setIsAdmin(false);
+      } finally {
+        if (!cancelled) setAdminCheckLoading(false);
+      }
+    };
+
+    verifyAdminAccess();
+    return () => {
+      cancelled = true;
+    };
+  }, [authenticated, user?.id]);
+
   useEffect(() => {
     if (!isAdmin) return;
     load();
@@ -175,7 +201,7 @@ export const AdminTicketsPage: React.FC = () => {
     }
   };
 
-  if ((!authenticated && !loading) || (!isAdmin && !loading)) {
+  if ((!authenticated && !loading) || (!isAdmin && !loading && !adminCheckLoading)) {
     return <StaticInfoPage title="Kein Zugriff" description="Diese Seite ist nur für den Administrator verfügbar." showHomeActions />
   }
 

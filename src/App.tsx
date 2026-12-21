@@ -8,6 +8,7 @@ import SupportPage from '@/pages/SupportPage';
 import TicketDetailPage from '@/pages/TicketDetailPage';
 import AdminTicketsPage from '@/pages/admin/AdminTicketsPage';
 import { UpdateManagerPage } from '@/pages/admin/UpdateManagerPage';
+import { AdminAccessPage } from '@/pages/admin/AdminAccessPage';
 import StatusPage from '@/pages/StatusPage';
 import { UpdatesPage } from '@/pages/UpdatesPage';
 import { UpdateDetailPage } from '@/pages/UpdateDetailPage';
@@ -311,6 +312,10 @@ const router = createBrowserRouter([
           {
             path: 'dashboard/updates/manage',
             element: <UpdateManagerPage />,
+          },
+          {
+            path: 'dashboard/admin-access',
+            element: <AdminAccessPage />,
           },
         ],
       },

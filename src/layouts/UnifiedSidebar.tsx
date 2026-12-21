@@ -9,6 +9,7 @@ import {
   Headset,
   Bell,
   ExternalLink,
+  Shield,
 } from 'lucide-react';
 import { NavLink, Link, useParams, useNavigate, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -184,7 +185,54 @@ export const UnifiedSidebar: React.FC = () => {
   const servers = serverCtx?.servers ?? [];
   const selectedServer = serverCtx?.selectedServer ?? null;
   const { user } = useAuth();
-  const isAdmin = user?.id === '789555434201677824';
+  const [adminPermissions, setAdminPermissions] = useState<string[]>([]);
+  const [isOwnerAdmin, setIsOwnerAdmin] = useState(false);
+  const isAdmin = adminPermissions.length > 0;
+  const hasSupportAccess = adminPermissions.includes('support_tickets');
+  const hasUpdateAccess = adminPermissions.includes('updates_manage');
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPermissions = async () => {
+      try {
+        const res = await fetch('/api/admin/me/permissions', {
+          method: 'GET',
+          credentials: 'include',
+        });
+
+        if (!res.ok) {
+          if (!cancelled) {
+            setAdminPermissions([]);
+            setIsOwnerAdmin(false);
+          }
+          return;
+        }
+
+        const data = await res.json();
+        if (!cancelled) {
+          setAdminPermissions(Array.isArray(data?.permissions) ? data.permissions : []);
+          setIsOwnerAdmin(Boolean(data?.isOwner));
+        }
+      } catch {
+        if (!cancelled) {
+          setAdminPermissions([]);
+          setIsOwnerAdmin(false);
+        }
+      }
+    };
+
+    if (user?.id) {
+      loadPermissions();
+    } else {
+      setAdminPermissions([]);
+      setIsOwnerAdmin(false);
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
   const inviteUrl = appConfig.botInviteUrl;
 
   const hasServer = !!guildId && !!selectedServer;
@@ -229,8 +277,15 @@ export const UnifiedSidebar: React.FC = () => {
             <GlobalNavItem icon={Headset} label="Support" href="/support" active={location.pathname === '/support' || location.pathname.startsWith('/support/ticket/')} onClick={closeMobile} />
           ) : (
             <>
-              <GlobalNavItem icon={FileText} label="Support-Tickets" href="/dashboard/tickets" active={location.pathname === '/dashboard/tickets'} onClick={closeMobile} />
-              <GlobalNavItem icon={Cog} label="Update Manager" href="/dashboard/updates/manage" active={location.pathname.startsWith('/dashboard/updates/manage')} onClick={closeMobile} />
+              {hasSupportAccess && (
+                <GlobalNavItem icon={FileText} label="Support-Tickets" href="/dashboard/tickets" active={location.pathname === '/dashboard/tickets'} onClick={closeMobile} />
+              )}
+              {hasUpdateAccess && (
+                <GlobalNavItem icon={Cog} label="Update Manager" href="/dashboard/updates/manage" active={location.pathname.startsWith('/dashboard/updates/manage')} onClick={closeMobile} />
+              )}
+              {isOwnerAdmin && (
+                <GlobalNavItem icon={Shield} label="Admin-Rechte" href="/dashboard/admin-access" active={location.pathname.startsWith('/dashboard/admin-access')} onClick={closeMobile} />
+              )}
             </>
           )}
         </div>

@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Request, Query, Depends
 
 from app.auth.sessions import session_manager
 from app.config import settings
+from app.admin.permissions import is_dashboard_admin
 from app.security import verify_same_origin
 from . import service
 from .schemas import (
@@ -45,7 +46,7 @@ async def _require_session(request: Request):
 
 
 def _is_admin(discord_user_id: str) -> bool:
-    return discord_user_id == settings.ADMIN_DISCORD_ID
+    return is_dashboard_admin(discord_user_id)
 
 
 @router.get(

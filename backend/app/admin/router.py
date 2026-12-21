@@ -1,10 +1,10 @@
 from datetime import datetime
 from typing import List, Optional
+
+import httpx
 from pydantic import BaseModel
 from fastapi import APIRouter, HTTPException, Depends, Request
 
-from app.config import settings
-from app.auth.sessions import session_manager
 from app.admin.updates_store import (
     get_all_updates,
     get_update as store_get_update,
@@ -12,6 +12,24 @@ from app.admin.updates_store import (
     update_update as store_update_update,
     delete_update as store_delete_update,
 )
+from app.admin.admin_access_store import (
+    add_admin_user_id,
+    get_admin_assignments,
+    remove_admin_user_id,
+    upsert_admin_assignment,
+)
+from app.admin.permissions import (
+    ALL_DASHBOARD_PERMISSIONS,
+    PERMISSION_UPDATES_MANAGE,
+    get_user_permissions,
+    get_all_admin_ids,
+    get_owner_admin_id,
+    is_owner_admin,
+    require_dashboard_admin,
+    require_dashboard_permission,
+    require_owner_admin,
+)
+from app.config import settings
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 
@@ -39,19 +57,72 @@ class UpdateCreate(BaseModel):
     date: Optional[str] = None
     isFeatured: bool = False
 
-async def check_admin(request: Request):
-    session_id = request.cookies.get("session_id")
-    if not session_id:
-        raise HTTPException(status_code=401, detail="Nicht angemeldet.")
-    
-    session = await session_manager.get_session(session_id)
-    if not session:
-        raise HTTPException(status_code=401, detail="Sitzung abgelaufen.")
-    
-    if session.user_id != settings.ADMIN_DISCORD_ID:
-        raise HTTPException(status_code=403, detail="Keine Administrator-Rechte.")
-    
-    return session
+class AdminUserCreate(BaseModel):
+    user_id: str
+
+
+class AdminUserPermissionsPayload(BaseModel):
+    user_id: str
+    permissions: List[str]
+
+
+class DiscordProfileResolvePayload(BaseModel):
+    user_ids: List[str]
+
+
+def _normalize_permissions(permissions: List[str]) -> List[str]:
+    valid_permissions = set(ALL_DASHBOARD_PERMISSIONS)
+    normalized: List[str] = []
+    for permission in permissions:
+        value = str(permission).strip()
+        if value and value in valid_permissions and value not in normalized:
+            normalized.append(value)
+    return normalized
+
+
+def _serialize_admin_assignments() -> List[dict]:
+    assignments = []
+    for entry in get_admin_assignments():
+        assignments.append(
+            {
+                "user_id": entry.get("user_id", ""),
+                "permissions": entry.get("permissions", []),
+            }
+        )
+    return assignments
+
+
+async def _fetch_discord_user_profile(discord_user_id: str) -> dict:
+    api_base = settings.DISCORD_API_BASE_URL.rstrip("/")
+    endpoint = f"{api_base}/users/{discord_user_id}"
+    headers = {
+        "Authorization": f"Bot {settings.DISCORD_CLIENT_SECRET}",
+    }
+
+    if not settings.DISCORD_CLIENT_SECRET:
+        return {"user_id": discord_user_id, "username": None, "global_name": None, "avatar_url": None}
+
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(endpoint, headers=headers)
+    except Exception:
+        return {"user_id": discord_user_id, "username": None, "global_name": None, "avatar_url": None}
+
+    if response.status_code != 200:
+        return {"user_id": discord_user_id, "username": None, "global_name": None, "avatar_url": None}
+
+    data = response.json()
+    avatar = data.get("avatar")
+    avatar_url = None
+    if avatar:
+        avatar_url = f"https://cdn.discordapp.com/avatars/{discord_user_id}/{avatar}.png?size=128"
+
+    return {
+        "user_id": discord_user_id,
+        "username": data.get("username"),
+        "global_name": data.get("global_name"),
+        "avatar_url": avatar_url,
+    }
 
 def _update_from_model(update: UpdateCreate) -> dict:
     """Convert Pydantic model to dict for storage."""
@@ -86,7 +157,7 @@ def _update_from_model(update: UpdateCreate) -> dict:
     }
 
 @router.post("/updates")
-async def create_update(update: UpdateCreate, session = Depends(check_admin)):
+async def create_update(update: UpdateCreate, session = Depends(require_dashboard_permission(PERMISSION_UPDATES_MANAGE))):
     data = _update_from_model(update)
     try:
         result = store_create_update(data)
@@ -98,7 +169,7 @@ async def create_update(update: UpdateCreate, session = Depends(check_admin)):
 
 
 @router.put("/updates/{update_id}")
-async def update_existing_update(update_id: str, update: UpdateCreate, session = Depends(check_admin)):
+async def update_existing_update(update_id: str, update: UpdateCreate, session = Depends(require_dashboard_permission(PERMISSION_UPDATES_MANAGE))):
     data = _update_from_model(update)
     try:
         result = store_update_update(update_id, data)
@@ -112,7 +183,7 @@ async def update_existing_update(update_id: str, update: UpdateCreate, session =
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.delete("/updates/{update_id}")
-async def delete_update(update_id: str, session = Depends(check_admin)):
+async def delete_update(update_id: str, session = Depends(require_dashboard_permission(PERMISSION_UPDATES_MANAGE))):
     try:
         deleted = store_delete_update(update_id)
         if not deleted:
@@ -122,7 +193,7 @@ async def delete_update(update_id: str, session = Depends(check_admin)):
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.get("/updates/{update_id}")
-async def get_update(update_id: str, session = Depends(check_admin)):
+async def get_update(update_id: str, session = Depends(require_dashboard_permission(PERMISSION_UPDATES_MANAGE))):
     data = store_get_update(update_id)
     if not data:
         raise HTTPException(status_code=404, detail="Update nicht gefunden.")
@@ -136,7 +207,7 @@ async def get_update(update_id: str, session = Depends(check_admin)):
     }
 
 @router.get("/updates")
-async def list_updates(session = Depends(check_admin)):
+async def list_updates(session = Depends(require_dashboard_permission(PERMISSION_UPDATES_MANAGE))):
     updates = get_all_updates()
     return [
         {
@@ -147,3 +218,84 @@ async def list_updates(session = Depends(check_admin)):
         }
         for u in updates
     ]
+
+
+@router.get("/admins")
+async def list_dashboard_admins(session=Depends(require_owner_admin)):
+    return {
+        "admins": get_all_admin_ids(),
+        "ownerId": get_owner_admin_id(),
+        "permissionsCatalog": ALL_DASHBOARD_PERMISSIONS,
+        "assignments": _serialize_admin_assignments(),
+    }
+
+
+@router.post("/admins")
+async def add_dashboard_admin(payload: AdminUserCreate, session=Depends(require_owner_admin)):
+    user_id = payload.user_id.strip()
+    if not user_id:
+        raise HTTPException(status_code=400, detail="User-ID ist erforderlich.")
+    if not user_id.isdigit():
+        raise HTTPException(status_code=400, detail="User-ID muss numerisch sein.")
+
+    admins = add_admin_user_id(user_id)
+    return {"success": True, "additionalAdmins": admins, "assignments": _serialize_admin_assignments()}
+
+
+@router.put("/admins/{user_id}/permissions")
+async def set_dashboard_admin_permissions(user_id: str, payload: AdminUserPermissionsPayload, session=Depends(require_owner_admin)):
+    target_user_id = user_id.strip()
+    payload_user_id = payload.user_id.strip()
+
+    if not target_user_id or not payload_user_id or target_user_id != payload_user_id:
+        raise HTTPException(status_code=400, detail="User-ID ist ungültig.")
+    if target_user_id == get_owner_admin_id():
+        raise HTTPException(status_code=400, detail="Berechtigungen des Haupt-Admins können nicht geändert werden.")
+
+    permissions = _normalize_permissions(payload.permissions)
+    upsert_admin_assignment(target_user_id, permissions)
+    return {"success": True, "assignments": _serialize_admin_assignments()}
+
+
+@router.delete("/admins/{user_id}")
+async def remove_dashboard_admin(user_id: str, session=Depends(require_owner_admin)):
+    user_id = user_id.strip()
+    if user_id == get_owner_admin_id():
+        raise HTTPException(status_code=400, detail="Haupt-Admin kann nicht entfernt werden.")
+
+    admins = remove_admin_user_id(user_id)
+    return {"success": True, "additionalAdmins": admins, "assignments": _serialize_admin_assignments()}
+
+
+@router.post("/admins/resolve-profiles")
+async def resolve_admin_profiles(payload: DiscordProfileResolvePayload, session=Depends(require_owner_admin)):
+    ids = []
+    for user_id in payload.user_ids:
+        normalized = str(user_id).strip()
+        if normalized and normalized.isdigit() and normalized not in ids:
+            ids.append(normalized)
+
+    profiles: List[dict] = []
+    for user_id in ids:
+        if user_id == session.user_id:
+            profiles.append(
+                {
+                    "user_id": user_id,
+                    "username": session.username,
+                    "global_name": session.display_name,
+                    "avatar_url": session.avatar_url,
+                }
+            )
+            continue
+        profiles.append(await _fetch_discord_user_profile(user_id))
+
+    return {"profiles": profiles}
+
+
+@router.get("/me/permissions")
+async def my_admin_permissions(session=Depends(require_dashboard_admin)):
+    return {
+        "isOwner": is_owner_admin(session.user_id),
+        "permissions": get_user_permissions(session.user_id),
+        "permissionsCatalog": ALL_DASHBOARD_PERMISSIONS,
+    }
