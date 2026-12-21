@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import datetime, timezone
+import logging
 from typing import List, Optional
 
-import httpx
 from pydantic import BaseModel
 from fastapi import APIRouter, HTTPException, Depends, Request
 
@@ -29,9 +29,12 @@ from app.admin.permissions import (
     require_dashboard_permission,
     require_owner_admin,
 )
+from app.auth.service import discord_service
+from app.auth.token_store import get_tokens, update_access_token
 from app.config import settings
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
+logger = logging.getLogger("astra.admin")
 
 class UpdateSection(BaseModel):
     title: str
@@ -92,60 +95,77 @@ def _serialize_admin_assignments() -> List[dict]:
     return assignments
 
 
-async def _fetch_discord_user_profile(discord_user_id: str) -> dict:
-    api_base = settings.DISCORD_API_BASE_URL.rstrip("/")
-    endpoint = f"{api_base}/users/{discord_user_id}"
-    headers = {
-        "Authorization": f"Bot {settings.DISCORD_CLIENT_SECRET}",
-    }
-
-    def _default_avatar_url() -> str:
-        try:
-            index = (int(discord_user_id) >> 22) % 6
-        except (TypeError, ValueError):
-            index = 0
-        return f"https://cdn.discordapp.com/embed/avatars/{index}.png"
-
-    if not settings.DISCORD_CLIENT_SECRET:
-        return {
-            "user_id": discord_user_id,
-            "username": None,
-            "global_name": None,
-            "avatar_url": _default_avatar_url(),
-        }
-
+def _default_avatar_url(discord_user_id: str) -> str:
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.get(endpoint, headers=headers)
-    except Exception:
-        return {
-            "user_id": discord_user_id,
-            "username": None,
-            "global_name": None,
-            "avatar_url": _default_avatar_url(),
-        }
+        index = (int(discord_user_id) >> 22) % 6
+    except (TypeError, ValueError):
+        index = 0
+    return f"https://cdn.discordapp.com/embed/avatars/{index}.png"
 
-    if response.status_code != 200:
-        return {
-            "user_id": discord_user_id,
-            "username": None,
-            "global_name": None,
-            "avatar_url": _default_avatar_url(),
-        }
 
-    data = response.json()
-    avatar = data.get("avatar")
-    avatar_url = _default_avatar_url()
-    if avatar:
-        extension = "gif" if str(avatar).startswith("a_") else "png"
-        avatar_url = f"https://cdn.discordapp.com/avatars/{discord_user_id}/{avatar}.{extension}?size=128"
+def _discord_avatar_url(discord_user_id: str, avatar_hash: Optional[str]) -> str:
+    if avatar_hash:
+        extension = "gif" if str(avatar_hash).startswith("a_") else "png"
+        return f"https://cdn.discordapp.com/avatars/{discord_user_id}/{avatar_hash}.{extension}?size=128"
+    return _default_avatar_url(discord_user_id)
 
+
+def _profile_payload(
+    discord_user_id: str,
+    username: Optional[str] = None,
+    global_name: Optional[str] = None,
+    avatar_url: Optional[str] = None,
+) -> dict:
     return {
         "user_id": discord_user_id,
-        "username": data.get("username"),
-        "global_name": data.get("global_name"),
-        "avatar_url": avatar_url,
+        "username": username,
+        "global_name": global_name,
+        "avatar_url": avatar_url or _default_avatar_url(discord_user_id),
     }
+
+
+async def _resolve_current_user_profile(session) -> dict:
+    profile = _profile_payload(
+        session.user_id,
+        username=session.username,
+        global_name=session.display_name,
+        avatar_url=session.avatar_url,
+    )
+
+    token_record = await get_tokens(session.user_id)
+    if not token_record:
+        return profile
+
+    access_token = token_record.get("access_token")
+    expires_at = token_record.get("expires_at")
+    refresh_token = token_record.get("refresh_token")
+    now = datetime.now(timezone.utc)
+
+    if expires_at and expires_at <= now and refresh_token:
+        refreshed = await discord_service.refresh_access_token(refresh_token)
+        if refreshed and refreshed.get("access_token"):
+            await update_access_token(
+                user_id=session.user_id,
+                access_token=refreshed["access_token"],
+                expires_in=int(refreshed.get("expires_in", 3600)),
+                token_type=refreshed.get("token_type", "Bearer"),
+            )
+            access_token = refreshed["access_token"]
+
+    if not access_token:
+        return profile
+
+    discord_profile = await discord_service.get_user_profile(access_token)
+    if not discord_profile:
+        logger.info("OAuth2-Profilauflösung für angemeldeten User nicht möglich; nutze Session-Fallback.")
+        return profile
+
+    return _profile_payload(
+        session.user_id,
+        username=discord_profile.get("username") or session.username,
+        global_name=discord_profile.get("global_name") or session.display_name,
+        avatar_url=_discord_avatar_url(session.user_id, discord_profile.get("avatar")),
+    )
 
 def _update_from_model(update: UpdateCreate) -> dict:
     """Convert Pydantic model to dict for storage."""
@@ -301,16 +321,9 @@ async def resolve_admin_profiles(payload: DiscordProfileResolvePayload, session=
     profiles: List[dict] = []
     for user_id in ids:
         if user_id == session.user_id:
-            profiles.append(
-                {
-                    "user_id": user_id,
-                    "username": session.username,
-                    "global_name": session.display_name,
-                    "avatar_url": session.avatar_url,
-                }
-            )
+            profiles.append(await _resolve_current_user_profile(session))
             continue
-        profiles.append(await _fetch_discord_user_profile(user_id))
+        profiles.append(_profile_payload(user_id))
 
     return {"profiles": profiles}
 
