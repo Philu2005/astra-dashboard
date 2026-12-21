@@ -330,7 +330,7 @@ export const UpdateManagerPage = () => {
 
   // --- Banner-style Illustrations for Preview ---
   const BannerBase = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-      <div className={cn("relative w-full h-[180px] sm:h-[180px] flex items-stretch overflow-hidden bg-[#0a0e1a]", className)}>
+      <div className={cn("relative w-full h-full min-h-0 flex items-stretch overflow-hidden bg-[#0a0e1a]", className)}>
         <div className="absolute inset-0 opacity-[0.03]" style={{
           backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
           backgroundSize: '40px 40px'
@@ -341,7 +341,7 @@ export const UpdateManagerPage = () => {
 
   const DashboardBanner = () => (
       <BannerBase>
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-[#4b46c8]/10 to-transparent" />
           <div className="relative">
             <div className="text-[8px] font-bold text-[#7de3ff] uppercase tracking-[0.2em] mb-1">Astra Dashboard</div>
@@ -349,14 +349,14 @@ export const UpdateManagerPage = () => {
           </div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center p-4">
-          <LayoutDashboard className="w-12 h-12 text-[#4b46c8]/40" />
+          <LayoutDashboard className="w-9 h-9 sm:w-12 sm:h-12 text-[#4b46c8]/40" />
         </div>
       </BannerBase>
   );
 
   const DocumentationBanner = () => (
       <BannerBase>
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-[#7de3ff]/5 to-transparent" />
           <div className="relative">
             <div className="text-[8px] font-bold text-[#7de3ff] uppercase tracking-[0.2em] mb-1">Docs</div>
@@ -364,14 +364,14 @@ export const UpdateManagerPage = () => {
           </div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <FileText className="w-12 h-12 text-[#7de3ff]/30" />
+          <FileText className="w-9 h-9 sm:w-12 sm:h-12 text-[#7de3ff]/30" />
         </div>
       </BannerBase>
   );
 
   const StatusBanner = () => (
       <BannerBase>
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/5 to-transparent" />
           <div className="relative">
             <div className="text-[8px] font-bold text-emerald-400 uppercase tracking-[0.2em] mb-1">Status</div>
@@ -379,115 +379,115 @@ export const UpdateManagerPage = () => {
           </div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Activity className="w-12 h-12 text-emerald-400/30" />
+          <Activity className="w-9 h-9 sm:w-12 sm:h-12 text-emerald-400/30" />
         </div>
       </BannerBase>
   );
 
   const ModerationBanner = () => (
       <BannerBase className="bg-[#0a0510]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Moderation<br />&amp; <span className="text-red-400">Schutz</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <ShieldCheck className="w-12 h-12 text-red-400/30" />
+          <ShieldCheck className="w-9 h-9 sm:w-12 sm:h-12 text-red-400/30" />
         </div>
       </BannerBase>
   );
 
   const FeaturesBanner = () => (
       <BannerBase className="bg-[#050a10]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Neue<br />Funktionen<br /><span className="text-amber-400">&amp; Power</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Zap className="w-12 h-12 text-amber-400/30" />
+          <Zap className="w-9 h-9 sm:w-12 sm:h-12 text-amber-400/30" />
         </div>
       </BannerBase>
   );
 
   const CommunityBanner = () => (
       <BannerBase className="bg-[#0a1005]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Community<br />&amp; <span className="text-emerald-400">Interaktion</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Users className="w-12 h-12 text-emerald-400/30" />
+          <Users className="w-9 h-9 sm:w-12 sm:h-12 text-emerald-400/30" />
         </div>
       </BannerBase>
   );
 
   const EconomyBanner = () => (
       <BannerBase className="bg-[#100e05]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Economy<br />&amp; <span className="text-yellow-500">System</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Coins className="w-12 h-12 text-yellow-500/30" />
+          <Coins className="w-9 h-9 sm:w-12 sm:h-12 text-yellow-500/30" />
         </div>
       </BannerBase>
   );
 
   const AutomationBanner = () => (
       <BannerBase className="bg-[#050e10]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Automation<br /><span className="text-cyan-400">pur</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Package className="w-12 h-12 text-cyan-400/30" />
+          <Package className="w-9 h-9 sm:w-12 sm:h-12 text-cyan-400/30" />
         </div>
       </BannerBase>
   );
 
   const TicketsBanner = () => (
       <BannerBase className="bg-[#0e0510]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Ticket-<br /><span className="text-purple-400">System</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Ticket className="w-12 h-12 text-purple-400/30" />
+          <Ticket className="w-9 h-9 sm:w-12 sm:h-12 text-purple-400/30" />
         </div>
       </BannerBase>
   );
 
   const BackupsBanner = () => (
       <BannerBase className="bg-[#05100e]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-teal-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Backups<br />&amp; <span className="text-teal-400">Safety</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <History className="w-12 h-12 text-teal-400/30" />
+          <History className="w-9 h-9 sm:w-12 sm:h-12 text-teal-400/30" />
         </div>
       </BannerBase>
   );
 
   const GamesBanner = () => (
       <BannerBase className="bg-[#100505]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">Spiele<br />&amp; <span className="text-rose-400">Fun</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Gamepad2 className="w-12 h-12 text-rose-400/30" />
+          <Gamepad2 className="w-9 h-9 sm:w-12 sm:h-12 text-rose-400/30" />
         </div>
       </BannerBase>
   );
 
   const UpdateIllustrationBanner = () => (
       <BannerBase className="bg-[#050510]">
-        <div className="relative z-10 flex flex-col justify-center px-6 w-2/5">
+        <div className="relative z-10 flex flex-col justify-center px-3 sm:px-6 w-2/5">
           <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-transparent" />
           <div className="relative text-xs font-black text-white leading-[1.1]">System<br /><span className="text-blue-400">Updates</span></div>
         </div>
         <div className="relative w-3/5 flex items-center justify-center">
-          <Package className="w-12 h-12 text-blue-400/30" />
+          <Package className="w-9 h-9 sm:w-12 sm:h-12 text-blue-400/30" />
         </div>
       </BannerBase>
   );
@@ -512,8 +512,8 @@ export const UpdateManagerPage = () => {
 
   return (
       <div className="min-h-full text-white">
-        <main className="max-w-[1200px] mx-auto py-8 px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+        <main className="w-full max-w-[1320px] mx-auto py-5 sm:py-8 px-3 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6 mb-6 sm:mb-10">
             <div>
               <h1 className="text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
                 <Sparkles className="text-[#4b46c8] w-8 h-8" />
@@ -598,7 +598,7 @@ export const UpdateManagerPage = () => {
                       filteredUpdates.map((u) => (
                           <div key={u.id} className="group bg-[#11182b]/40 border border-[#2a2f45] rounded-xl p-5 flex items-center justify-between hover:border-[#4b46c8]/40 transition-all">
                             <div className="flex items-center gap-4">
-                              <div className="w-12 h-12 bg-[#4b46c8]/10 rounded-lg flex items-center justify-center">
+                              <div className="w-9 h-9 sm:w-12 sm:h-12 bg-[#4b46c8]/10 rounded-lg flex items-center justify-center">
                                 <FileText className="w-6 h-6 text-[#4b46c8]" />
                               </div>
                               <div>
@@ -632,21 +632,23 @@ export const UpdateManagerPage = () => {
                       ))
                   ) : (
                       <div className="text-center py-20 bg-[#11182b]/20 rounded-2xl border border-dashed border-[#2a2f45]">
-                        <List className="w-12 h-12 text-[#2a2f45] mx-auto mb-4" />
+                        <List className="w-9 h-9 sm:w-12 sm:h-12 text-[#2a2f45] mx-auto mb-4" />
                         <p className="text-[#5e6684]">Keine Updates gefunden.</p>
                       </div>
                   )}
                 </div>
               </div>
           ) : activeTab === 'preview' ? (
-              <div className="max-w-[900px] mx-auto space-y-10">
+              <div className="w-full max-w-[1040px] mx-auto space-y-5 sm:space-y-8">
                 {formData.isFeatured && (
                     <div className="relative bg-[#11182b]/60 border-2 border-yellow-400/30 rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.1)]">
                       <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/5 via-transparent to-[#4b46c8]/5 pointer-events-none" />
-                      <div className="h-44 sm:h-56 overflow-hidden relative">
-                        {getIllustration(formData.illustration)}
+                      <div className="relative w-full aspect-[16/5] min-h-[150px] sm:min-h-[190px] overflow-hidden">
+                        <div className="absolute inset-0">
+                          {getIllustration(formData.illustration)}
+                        </div>
                       </div>
-                      <div className="relative p-6 sm:p-8">
+                      <div className="relative p-4 sm:p-6 lg:p-8">
                         <div className="flex items-center gap-3 mb-3">
                           <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-[#4b46c8] text-white uppercase tracking-widest">Featured</span>
                           <span className="text-xs text-[#5e6684] font-medium">{formData.date || 'Vorschau Datum'}</span>
@@ -662,8 +664,10 @@ export const UpdateManagerPage = () => {
                     </div>
                 )}
                 <div className={cn("bg-[#11182b]/60 rounded-2xl overflow-hidden shadow-2xl", formData.isFeatured ? "border-2 border-yellow-400/20" : "border border-[#2a2f45]")}>
-                  {getIllustration(formData.illustration)}
-                  <div className="p-8 sm:p-12">
+                  <div className="relative w-full aspect-[16/5] min-h-[150px] sm:min-h-[210px] overflow-hidden">
+                    {getIllustration(formData.illustration)}
+                  </div>
+                  <div className="p-5 sm:p-8 lg:p-12">
                     <div className="flex items-center gap-4 mb-6 flex-wrap">
                       <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border bg-[#4b46c8]/10 text-[#7de3ff] border-[#4b46c8]/20">{formData.category}</span>
                       {formData.isFeatured && (
@@ -676,7 +680,7 @@ export const UpdateManagerPage = () => {
                     <h1 className="text-3xl sm:text-5xl font-black text-white mb-6 leading-tight">{formData.detailHeadline || formData.title || 'Deine Überschrift'}</h1>
                     <p className="text-lg text-[#b4bbd6] leading-relaxed mb-8">{formData.detailIntro || formData.description || 'Einleitungstext...'}</p>
                     <div className="w-16 h-px bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] mb-12" />
-                    <div className="space-y-12">
+                    <div className="space-y-8 sm:space-y-12">
                       {formData.sections.map((s, i) => (
                           <div key={i} className="space-y-4">
                             <h2 className="text-2xl font-bold text-white flex items-center gap-3">
@@ -725,10 +729,10 @@ export const UpdateManagerPage = () => {
                 </div>
               </div>
           ) : (
-              <div className="flex flex-col lg:flex-row gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_350px] gap-5 sm:gap-8 items-start">
                 {/* Left Column: Form */}
-                <div className="flex-1 space-y-8 min-w-0">
-                  <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-6 sm:p-8">
+                <div className="min-w-0 space-y-5 sm:space-y-8">
+                  <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-4 sm:p-6 lg:p-8">
                     <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
                       <Layout className="w-5 h-5 text-[#7de3ff]" />
                       Basis-Informationen
@@ -785,25 +789,38 @@ export const UpdateManagerPage = () => {
                           ))}
                         </div>
                       </div>
-                      <div className="space-y-4">
-                        <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest block">Illustration</label>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      <div className="md:col-span-2 min-w-0 space-y-3 sm:space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1">
+                          <div>
+                            <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest block">Illustration</label>
+                            <p className="text-xs text-[#5e6684] mt-1">Wähle das Titelbild für deinen Update-Beitrag.</p>
+                          </div>
+                          <span className="text-[11px] text-[#7de3ff] font-semibold">Ausgewählt: {formData.illustration.replace(/-/g, ' ')}</span>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3">
                           {ILLUSTRATIONS.map(ill => (
                               <button
                                   key={ill}
                                   type="button"
                                   onClick={() => setFormData(prev => ({ ...prev, illustration: ill }))}
                                   className={cn(
-                                      "flex flex-col items-center gap-2 p-3 rounded-lg border transition-all text-center",
+                                      "group min-w-0 flex flex-col gap-2 p-2 sm:p-2.5 rounded-xl border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]",
                                       formData.illustration === ill
-                                          ? "bg-[#4b46c8]/10 border-[#4b46c8] text-[#7de3ff] shadow-lg shadow-[#4b46c8]/10"
-                                          : "bg-[#0a0e1a] border-[#2a2f45] text-[#5e6684] hover:border-[#4b46c8]/40"
+                                          ? "bg-[#4b46c8]/10 border-[#4b46c8] text-white shadow-lg shadow-[#4b46c8]/10"
+                                          : "bg-[#0a0e1a] border-[#2a2f45] text-[#8f97b6] hover:border-[#4b46c8]/50"
                                   )}
                               >
-                                <div className="w-full aspect-video rounded bg-[#11182b] flex items-center justify-center overflow-hidden">
-                                  {getIllustration(ill)}
+                                <div className="relative w-full aspect-video rounded-lg bg-[#11182b] overflow-hidden ring-1 ring-white/5">
+                                  <div className="absolute inset-0">
+                                    {getIllustration(ill)}
+                                  </div>
+                                  {formData.illustration === ill && (
+                                      <div className="absolute right-2 top-2 z-20 rounded-full bg-[#4b46c8] p-1 shadow-lg">
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-white" />
+                                      </div>
+                                  )}
                                 </div>
-                                <span className="text-[11px] font-bold uppercase tracking-tight">{ill.replace('-', ' ')}</span>
+                                <span className="w-full text-[10px] sm:text-[11px] font-bold uppercase tracking-tight truncate">{ill.replace(/-/g, ' ')}</span>
                               </button>
                           ))}
                         </div>
@@ -835,7 +852,7 @@ export const UpdateManagerPage = () => {
                     </div>
                   </section>
 
-                  <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-6 sm:p-8">
+                  <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-4 sm:p-6 lg:p-8">
                     <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
                       <FileText className="w-5 h-5 text-[#7de3ff]" />
                       Inhalt Details
@@ -933,7 +950,7 @@ export const UpdateManagerPage = () => {
                     </div>
                   </section>
 
-                  <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-6 sm:p-8">
+                  <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-4 sm:p-6 lg:p-8">
                     <div className="space-y-6">
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
@@ -1004,7 +1021,7 @@ export const UpdateManagerPage = () => {
                 </div>
 
                 {/* Right Column: Settings & Meta */}
-                <div className="w-full lg:w-[350px] space-y-6">
+                <div className="w-full min-w-0 space-y-5 lg:sticky lg:top-6">
                   <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-6">
                     <h3 className="text-sm font-black text-white mb-4 uppercase tracking-widest flex items-center gap-2">
                       <Tag className="w-4 h-4 text-[#4b46c8]" />
