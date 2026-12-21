@@ -114,12 +114,14 @@ export const {var_name}: UpdateEntry = {{
                     if "isFeatured: true" in old_content:
                         new_old_content = old_content.replace("isFeatured: true", "isFeatured: false")
                         # Zeitstempel aktualisieren für HMR auf dieser Datei
-                        new_old_content = re.sub(r"// Generated at:.*", f"// Generated at: {datetime.now().isoformat()}", new_old_content)
+                        if "// Generated at:" in new_old_content:
+                            new_old_content = re.sub(r"// Generated at:.*", f"// Generated at: {datetime.now().isoformat()}", new_old_content)
+                        else:
+                            new_old_content += f"\n// Generated at: {datetime.now().isoformat()}\n"
+                            
                         with open(p, "w", encoding="utf-8") as old_file:
                             old_file.write(new_old_content)
                 except PermissionError:
-                    # Auf dem Server könnten Berechtigungen fehlen. Wir loggen das und machen weiter,
-                    # damit zumindest das neue Update erstellt werden kann.
                     print(f"Warning: Could not update isFeatured status in {p} due to PermissionError.")
                     continue
                 except Exception as e:
@@ -169,19 +171,20 @@ export const {var_name}: UpdateEntry = {{
             if var_name in items:
                 items.remove(var_name)
             
-            # Wenn Featured, an den Anfang, sonst (falls neu) ans Ende oder wo es war?
-            # Der User will, dass das Featured-Update GANZ OBEN angezeigt wird.
+            # Das Featured-Update MUSS immer an erster Stelle stehen
             if update.isFeatured:
                 items.insert(0, var_name)
             else:
-                # Wenn es nicht featured ist, aber vorher in der Liste war, fügen wir es an seiner alten Position wieder ein?
-                # Einfachheitshalber: Wenn nicht featured und nicht in der Liste, ans Ende. 
-                # Aber wir wollen die Reihenfolge der anderen nicht zerstören.
-                # Wenn es ein Edit war, behalten wir es in der Liste (schon erledigt durch items.remove + wieder einfügen)
-                # Da wir es oben entfernt haben, müssen wir es wieder einfügen.
-                # Wenn es vorher nicht drin war, packen wir es nach den Featured-Einträgen oder einfach ans Ende?
-                # Die Seite zeigt das erste Element groß an.
+                # Wenn es ein Edit war, an seiner alten Stelle? 
+                # Da wir es oben entfernt haben, packen wir es ans Ende, wenn es nicht featured ist.
+                # Aber wir müssen sicherstellen, dass nicht ein ANDERES altes featured Update oben bleibt,
+                # falls wir gerade das Featured-Flag bei diesem Update entfernt haben.
                 items.append(var_name)
+            
+            # Zusätzliche Sicherheit: Nur ein Eintrag darf im Array sein (var_name), 
+            # aber wir müssen auch sicherstellen, dass falls ein anderes Update in den Files 
+            # noch isFeatured: true hätte (was wir oben zu fixen versuchen), es hier nicht 
+            # die Position 1 blockiert.
             
             new_list_content = "\n  " + ",\n  ".join(items) + ",\n"
             new_index_content = new_index_content.replace(list_content, new_list_content)

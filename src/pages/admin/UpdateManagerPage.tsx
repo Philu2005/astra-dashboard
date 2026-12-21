@@ -138,6 +138,13 @@ export const UpdateManagerPage = () => {
       
       return next;
     });
+
+    // Auto-resize for textareas
+    if (e.target.tagName === 'TEXTAREA') {
+      const target = e.target as HTMLTextAreaElement;
+      target.style.height = 'auto';
+      target.style.height = `${target.scrollHeight}px`;
+    }
   };
 
   const handleHighlightChange = (index: number, value: string) => {
@@ -658,9 +665,9 @@ export const UpdateManagerPage = () => {
              </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_350px] gap-8">
+          <div className="flex flex-col lg:flex-row gap-8">
             {/* Left Column: Form */}
-            <div className="space-y-8">
+            <div className="flex-1 space-y-8 min-w-0">
               <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-6 sm:p-8">
                 <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
                   <Layout className="w-5 h-5 text-[#7de3ff]" />
@@ -688,8 +695,12 @@ export const UpdateManagerPage = () => {
                     <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Kurzbeschreibung (für die Karte)</label>
                     <textarea 
                       name="description" value={formData.description} onChange={handleInputChange}
-                      rows={2} placeholder="Eine kurze Zusammenfassung für die Übersichtskarte..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d]"
+                      rows={1} placeholder="Eine kurze Zusammenfassung für die Übersichtskarte..."
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d] overflow-hidden"
+                      onFocus={(e) => {
+                        e.target.style.height = 'auto';
+                        e.target.style.height = `${e.target.scrollHeight}px`;
+                      }}
                     />
                   </div>
                   <div className="space-y-4">
@@ -781,8 +792,12 @@ export const UpdateManagerPage = () => {
                     <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Einleitung (Intro)</label>
                     <textarea 
                       name="detailIntro" value={formData.detailIntro} onChange={handleInputChange}
-                      rows={3} placeholder="Ein längerer Einleitungstext..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d]"
+                      rows={1} placeholder="Ein längerer Einleitungstext..."
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d] overflow-hidden"
+                      onFocus={(e) => {
+                        e.target.style.height = 'auto';
+                        e.target.style.height = `${e.target.scrollHeight}px`;
+                      }}
                     />
                   </div>
 
@@ -816,16 +831,34 @@ export const UpdateManagerPage = () => {
                         <div className="space-y-2">
                           <textarea 
                             value={section.content} onChange={(e) => handleSectionChange(idx, 'content', e.target.value)}
-                            rows={3} placeholder="Sektion Inhalt..."
-                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none"
+                            rows={1} placeholder="Sektion Inhalt..."
+                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none overflow-hidden"
+                            onFocus={(e) => {
+                              e.target.style.height = 'auto';
+                              e.target.style.height = `${e.target.scrollHeight}px`;
+                            }}
+                            onInput={(e) => {
+                              const target = e.target as HTMLTextAreaElement;
+                              target.style.height = 'auto';
+                              target.style.height = `${target.scrollHeight}px`;
+                            }}
                           />
                         </div>
                         <div className="space-y-2">
                           <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-widest">Liste (pro Zeile ein Punkt)</label>
                           <textarea 
                             value={section.list.join('\n')} onChange={(e) => handleSectionChange(idx, 'list', e.target.value)}
-                            rows={3} placeholder="Punkt 1\nPunkt 2..."
-                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none"
+                            rows={1} placeholder="Punkt 1\nPunkt 2..."
+                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none overflow-hidden"
+                            onFocus={(e) => {
+                              e.target.style.height = 'auto';
+                              e.target.style.height = `${e.target.scrollHeight}px`;
+                            }}
+                            onInput={(e) => {
+                              const target = e.target as HTMLTextAreaElement;
+                              target.style.height = 'auto';
+                              target.style.height = `${target.scrollHeight}px`;
+                            }}
                           />
                         </div>
                       </div>
@@ -905,7 +938,7 @@ export const UpdateManagerPage = () => {
             </div>
 
             {/* Right Column: Settings & Meta */}
-            <div className="space-y-6">
+            <div className="w-full lg:w-[350px] space-y-6">
               <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-6">
                 <h3 className="text-sm font-black text-white mb-4 uppercase tracking-widest flex items-center gap-2">
                   <Tag className="w-4 h-4 text-[#4b46c8]" />
