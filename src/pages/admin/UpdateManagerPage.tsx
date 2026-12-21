@@ -640,7 +640,28 @@ export const UpdateManagerPage = () => {
               </div>
           ) : activeTab === 'preview' ? (
               <div className="max-w-[900px] mx-auto space-y-10">
-                <div className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl overflow-hidden shadow-2xl">
+                {formData.isFeatured && (
+                    <div className="relative bg-[#11182b]/60 border-2 border-yellow-400/30 rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.1)]">
+                      <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/5 via-transparent to-[#4b46c8]/5 pointer-events-none" />
+                      <div className="h-44 sm:h-56 overflow-hidden relative">
+                        {getIllustration(formData.illustration)}
+                      </div>
+                      <div className="relative p-6 sm:p-8">
+                        <div className="flex items-center gap-3 mb-3">
+                          <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-[#4b46c8] text-white uppercase tracking-widest">Featured</span>
+                          <span className="text-xs text-[#5e6684] font-medium">{formData.date || 'Vorschau Datum'}</span>
+                        </div>
+                        <h2 className="text-2xl sm:text-4xl font-black text-white mb-3 leading-tight">{formData.title || 'Deine Überschrift'}</h2>
+                        <p className="text-[#7de3ff]/80 text-sm sm:text-base font-medium mb-2">Die Verwaltung deines Discord-Servers. Neu gedacht.</p>
+                        <p className="text-[#9fa8c8] text-sm sm:text-base leading-relaxed mb-5 line-clamp-3">{formData.description || 'Kurzbeschreibung...'}</p>
+                        <div className="inline-flex items-center gap-2 text-[#7de3ff] font-bold text-sm">
+                          Mehr erfahren
+                          <ArrowRight className="w-4 h-4" />
+                        </div>
+                      </div>
+                    </div>
+                )}
+                <div className={cn("bg-[#11182b]/60 rounded-2xl overflow-hidden shadow-2xl", formData.isFeatured ? "border-2 border-yellow-400/20" : "border border-[#2a2f45]")}>
                   {getIllustration(formData.illustration)}
                   <div className="p-8 sm:p-12">
                     <div className="flex items-center gap-4 mb-6 flex-wrap">
