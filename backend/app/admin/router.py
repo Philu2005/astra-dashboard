@@ -67,6 +67,9 @@ async def create_update(update: UpdateCreate, session = Depends(check_admin)):
     # CamelCase für Variablenname
     var_name = "".join(word.capitalize() for word in update.id.split("-")) + "Article"
 
+    # Prüfen, ob Update bereits existiert
+    is_edit = os.path.exists(file_path)
+
     # Inhalt generieren
     scheduled_line = f"  scheduledDate: '{update.scheduledDate}'," if update.scheduledDate else ""
     featured_line = f"  isFeatured: {'true' if update.isFeatured else 'false'},"
@@ -111,10 +114,11 @@ export const {var_name}: UpdateEntry = {{
                         old_file.write(new_old_content)
 
     try:
+        # Datei schreiben
         with open(file_path, "w", encoding="utf-8") as f:
             f.write(content)
         
-        # In index.ts registrieren
+        # In index.ts registrieren (nur wenn es neu ist)
         with open(index_file, "r", encoding="utf-8") as f:
             index_content = f.read()
         
@@ -140,7 +144,11 @@ export const {var_name}: UpdateEntry = {{
             with open(index_file, "w", encoding="utf-8") as f:
                 f.write(new_index_content)
 
-        return {"success": True, "message": "Update erfolgreich erstellt und registriert."}
+        return {
+            "success": True, 
+            "message": "Update erfolgreich aktualisiert." if is_edit else "Update erfolgreich erstellt und registriert.",
+            "is_edit": is_edit
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

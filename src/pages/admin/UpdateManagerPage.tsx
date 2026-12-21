@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { SharedNavbar } from '@/components/SharedNavbar';
 import { 
   Plus, 
   Trash2, 
@@ -33,7 +32,8 @@ import {
   Activity,
   Ticket,
   Star,
-  X
+  X,
+  Info
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
@@ -108,6 +108,7 @@ export const UpdateManagerPage = () => {
   const [status, setStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isEditMode, setIsEditMode] = useState(false);
 
   const fetchUpdates = async () => {
     try {
@@ -207,7 +208,11 @@ export const UpdateManagerPage = () => {
 
       const res = await apiClient.post('/admin/updates', payload);
       if (res.ok) {
-        setStatus({ type: 'success', message: 'Update erfolgreich veröffentlicht!' });
+        const data = await res.json();
+        setStatus({ 
+          type: 'success', 
+          message: data.message || (isEditMode ? 'Update erfolgreich aktualisiert!' : 'Update erfolgreich veröffentlicht!') 
+        });
         fetchUpdates();
         setTimeout(() => setView('list'), 1500);
       } else {
@@ -266,6 +271,7 @@ export const UpdateManagerPage = () => {
           date: data.date || '',
           isFeatured: data.isFeatured || false
         });
+        setIsEditMode(true);
         setView('edit');
       }
     } catch (err) {
@@ -464,10 +470,8 @@ export const UpdateManagerPage = () => {
   };
 
   return (
-    <div className="min-h-full text-white bg-[#030711]">
-      <SharedNavbar />
-      
-      <main className="max-w-[1200px] mx-auto py-12 px-6">
+    <div className="min-h-full text-white">
+      <main className="max-w-[1200px] mx-auto py-8 px-4 sm:px-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
           <div>
             <h1 className="text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
@@ -486,6 +490,7 @@ export const UpdateManagerPage = () => {
                   sections: [{ title: 'Was ist neu?', content: '', list: [] }],
                   highlights: '', closingSentence: 'Viel Spaß mit dem neuen Update!'
                 });
+                setIsEditMode(false);
                 setView('edit');
               }}
               className="flex items-center gap-2 px-6 py-3 bg-[#4b46c8] hover:bg-[#5f58d8] text-white rounded-xl font-bold transition-all shadow-lg shadow-[#4b46c8]/20"
@@ -664,27 +669,27 @@ export const UpdateManagerPage = () => {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Titel des Updates</label>
+                    <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Titel des Updates</label>
                     <input 
                       type="text" name="title" value={formData.title} onChange={handleInputChange}
                       placeholder="z.B. Das neue Dashboard ist da!"
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all placeholder:text-[#3f455d]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Eindeutige ID (URL-Slug)</label>
+                    <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Eindeutige ID (URL-Slug)</label>
                     <input 
                       type="text" name="id" value={formData.id} onChange={handleInputChange}
                       placeholder="neues-dashboard"
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all placeholder:text-[#3f455d]"
                     />
                   </div>
                   <div className="md:col-span-2 space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Kurzbeschreibung (für die Karte)</label>
+                    <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Kurzbeschreibung (für die Karte)</label>
                     <textarea 
                       name="description" value={formData.description} onChange={handleInputChange}
                       rows={2} placeholder="Eine kurze Zusammenfassung für die Übersichtskarte..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors resize-none"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d]"
                     />
                   </div>
                   <div className="space-y-4">
@@ -765,19 +770,19 @@ export const UpdateManagerPage = () => {
                 
                 <div className="space-y-6">
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Detail Überschrift (Groß)</label>
+                    <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Detail Überschrift (Groß)</label>
                     <input 
                       type="text" name="detailHeadline" value={formData.detailHeadline} onChange={handleInputChange}
                       placeholder="Die große Überschrift im Artikel..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all placeholder:text-[#3f455d]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Einleitung (Intro)</label>
+                    <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Einleitung (Intro)</label>
                     <textarea 
                       name="detailIntro" value={formData.detailIntro} onChange={handleInputChange}
                       rows={3} placeholder="Ein längerer Einleitungstext..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors resize-none"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d]"
                     />
                   </div>
 
@@ -874,10 +879,10 @@ export const UpdateManagerPage = () => {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Abschlusssatz</label>
+                    <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Abschlusssatz</label>
                     <input 
                       type="text" name="closingSentence" value={formData.closingSentence} onChange={handleInputChange}
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -886,9 +891,16 @@ export const UpdateManagerPage = () => {
               <button 
                 onClick={handleSubmit}
                 disabled={loading}
-                className="w-full flex items-center justify-center gap-2 py-4 bg-[#4b46c8] hover:bg-[#5f58d8] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-black text-lg transition-all shadow-xl shadow-[#4b46c8]/20"
+                className="w-full flex items-center justify-center gap-3 py-5 bg-[#4b46c8] hover:bg-[#5f58d8] disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-2xl font-black text-lg transition-all shadow-xl shadow-[#4b46c8]/25 group"
               >
-                {loading ? 'Wird veröffentlicht...' : <><Save className="w-6 h-6" /> Update Veröffentlichen</>}
+                {loading ? (
+                  isEditMode ? 'Wird gespeichert...' : 'Wird veröffentlicht...'
+                ) : (
+                  <>
+                    <Save className="w-6 h-6 group-hover:scale-110 transition-transform" /> 
+                    {isEditMode ? 'Änderungen speichern' : 'Update veröffentlichen'}
+                  </>
+                )}
               </button>
             </div>
 
@@ -936,7 +948,8 @@ export const UpdateManagerPage = () => {
                 </div>
               </section>
 
-              <div className="p-6 bg-[#4b46c8]/5 border border-[#4b46c8]/10 rounded-2xl">
+              <div className="p-6 bg-[#4b46c8]/5 border border-[#4b46c8]/10 rounded-2xl flex items-start gap-3">
+                <Info className="w-5 h-5 text-[#4b46c8] shrink-0 mt-0.5" />
                 <p className="text-xs text-[#8f97b6] leading-relaxed italic">
                   Tipp: Die ID wird automatisch aus dem Titel generiert, kann aber manuell angepasst werden. Diese ID bestimmt die URL des Beitrags.
                 </p>
