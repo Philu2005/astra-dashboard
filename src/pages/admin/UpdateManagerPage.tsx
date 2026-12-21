@@ -13,6 +13,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Search,
+  ArrowLeft,
   Tag,
   Clock,
   Star,
@@ -392,6 +393,14 @@ export const UpdateManagerPage = () => {
                 </button>
             ) : (
                 <div className="flex flex-wrap items-center justify-end gap-3">
+                  <button
+                      type="button"
+                      onClick={() => setView('list')}
+                      className="group inline-flex h-11 items-center gap-2.5 rounded-xl border border-[#303753] bg-[#10172a]/75 px-4 text-sm font-semibold text-[#9aa5c3] shadow-[inset_0_1px_0_rgba(255,255,255,0.035)] transition-all duration-200 hover:border-[#625ce0]/55 hover:bg-[#171d35] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0b1020]"
+                  >
+                    <ArrowLeft className="h-4 w-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+                    <span>Alle Updates</span>
+                  </button>
                   <div className="inline-flex items-center gap-1 rounded-xl border border-[#303753] bg-[#090e1b]/90 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_8px_24px_rgba(0,0,0,0.18)]">
                     <button
                         type="button"
@@ -493,16 +502,9 @@ export const UpdateManagerPage = () => {
               <div className="w-full space-y-8 sm:space-y-12">
                 {/* Übersicht: gleiche Content-/Sidebar-Aufteilung wie auf der öffentlichen Updates-Seite */}
                 <section className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div>
                     <h2 className="text-sm font-black text-white uppercase tracking-widest">Übersichtsvorschau</h2>
-                    <span className={cn(
-                        'text-[11px] font-bold px-3 py-1 rounded-full border',
-                        formData.isFeatured
-                            ? 'text-yellow-300 border-yellow-400/30 bg-yellow-400/10'
-                            : 'text-[#8f97b6] border-[#2a2f45] bg-[#11182b]/60'
-                    )}>
-                      {formData.isFeatured ? 'Featured aktiv' : 'Featured inaktiv – normale Update-Card'}
-                    </span>
+                    <p className="mt-1.5 text-xs text-[#687493]">So erscheint dein Update in der öffentlichen Übersicht.</p>
                   </div>
 
                   <div className="w-full max-w-[880px] mx-auto px-0 sm:px-2">
@@ -840,17 +842,42 @@ export const UpdateManagerPage = () => {
                       <div className="flex items-center justify-between p-3 bg-[#0a0e1a] border border-[#2a2f45] rounded-xl">
                         <div className="flex items-center gap-3">
                           <Star className={`w-5 h-5 ${formData.isFeatured ? 'text-yellow-400 fill-yellow-400' : 'text-[#5e6684]'}`} />
-                          <div>
-                            <p className="text-[11px] font-black text-white uppercase tracking-wider">Hervorheben</p>
-                            <p className="text-[10px] text-[#5e6684]">Update ganz oben anzeigen</p>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="text-[11px] font-black text-white uppercase tracking-wider">Hervorheben</p>
+                              <span className={cn(
+                                  "inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider",
+                                  formData.isFeatured
+                                      ? "border-yellow-400/20 bg-yellow-400/[0.08] text-yellow-300"
+                                      : "border-[#303753] bg-[#151c2d] text-[#7884a3]"
+                              )}>
+                                <span className={cn(
+                                    "h-1.5 w-1.5 rounded-full",
+                                    formData.isFeatured ? "bg-yellow-300" : "bg-[#687493]"
+                                )} />
+                                {formData.isFeatured ? "Aktiv" : "Inaktiv"}
+                              </span>
+                            </div>
+                            <p className="mt-1 text-[10px] text-[#5e6684]">Update an erster Stelle anzeigen</p>
                           </div>
                         </div>
                         <button
                             type="button"
-                            onClick={() => setFormData({ ...formData, isFeatured: !formData.isFeatured })}
-                            className={`w-10 h-5 rounded-full relative transition-colors ${formData.isFeatured ? 'bg-[#4b46c8]' : 'bg-[#1a1f2e]'}`}
+                            role="switch"
+                            aria-checked={!!formData.isFeatured}
+                            aria-label="Update hervorheben"
+                            onClick={() => setFormData(prev => ({ ...prev, isFeatured: !prev.isFeatured }))}
+                            className={cn(
+                                "relative h-6 w-11 shrink-0 rounded-full border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0e1a]",
+                                formData.isFeatured
+                                    ? "border-[#7771f0]/70 bg-[#4b46c8] shadow-[0_0_14px_rgba(75,70,200,0.28)]"
+                                    : "border-[#303753] bg-[#20283b]"
+                            )}
                         >
-                          <div className={`absolute top-1 w-3 h-3 rounded-full bg-white transition-all ${formData.isFeatured ? 'right-1' : 'left-1'}`} />
+                          <span className={cn(
+                              "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-all duration-200",
+                              formData.isFeatured ? "left-[22px]" : "left-0.5"
+                          )} />
                         </button>
                       </div>
 
@@ -886,4 +913,3 @@ export const UpdateManagerPage = () => {
       </div>
   );
 };
-
