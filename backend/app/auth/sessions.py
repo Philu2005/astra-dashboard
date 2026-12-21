@@ -48,9 +48,13 @@ class SessionManager:
         user_id = user_data.get("id")
         avatar_hash = user_data.get("avatar")
         if avatar_hash:
-            avatar_url = f"https://cdn.discordapp.com/avatars/{user_id}/{avatar_hash}.png"
+            extension = "gif" if str(avatar_hash).startswith("a_") else "png"
+            avatar_url = f"https://cdn.discordapp.com/avatars/{user_id}/{avatar_hash}.{extension}?size=128"
         else:
-            default_avatar_index = (int(user_id) >> 22) % 6
+            try:
+                default_avatar_index = (int(user_id) >> 22) % 6
+            except (TypeError, ValueError):
+                default_avatar_index = 0
             avatar_url = f"https://cdn.discordapp.com/embed/avatars/{default_avatar_index}.png"
 
         username = user_data.get("username", "")
