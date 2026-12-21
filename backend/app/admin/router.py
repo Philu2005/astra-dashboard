@@ -1,9 +1,10 @@
-from datetime import datetime, timezone
+from datetime import datetime
 import logging
 from typing import List, Optional
 
+import httpx
 from pydantic import BaseModel
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import APIRouter, HTTPException, Depends
 
 from app.admin.updates_store import (
     get_all_updates,
@@ -29,9 +30,7 @@ from app.admin.permissions import (
     require_dashboard_permission,
     require_owner_admin,
 )
-from app.auth.service import discord_service
-from app.auth.token_store import get_tokens, update_access_token
-from app.config import settings
+from app.services.astra_client import astra_client
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 logger = logging.getLogger("astra.admin")
@@ -103,69 +102,83 @@ def _default_avatar_url(discord_user_id: str) -> str:
     return f"https://cdn.discordapp.com/embed/avatars/{index}.png"
 
 
-def _discord_avatar_url(discord_user_id: str, avatar_hash: Optional[str]) -> str:
-    if avatar_hash:
-        extension = "gif" if str(avatar_hash).startswith("a_") else "png"
-        return f"https://cdn.discordapp.com/avatars/{discord_user_id}/{avatar_hash}.{extension}?size=128"
-    return _default_avatar_url(discord_user_id)
-
-
 def _profile_payload(
     discord_user_id: str,
+    display_name: Optional[str] = None,
     username: Optional[str] = None,
     global_name: Optional[str] = None,
     avatar_url: Optional[str] = None,
 ) -> dict:
     return {
         "user_id": discord_user_id,
+        "display_name": display_name,
         "username": username,
         "global_name": global_name,
         "avatar_url": avatar_url or _default_avatar_url(discord_user_id),
     }
 
 
-async def _resolve_current_user_profile(session) -> dict:
-    profile = _profile_payload(
-        session.user_id,
-        username=session.username,
-        global_name=session.display_name,
-        avatar_url=session.avatar_url,
-    )
+async def _resolve_profile_via_internal_api(discord_user_id: str) -> dict:
+    fallback = _profile_payload(discord_user_id)
 
-    token_record = await get_tokens(session.user_id)
-    if not token_record:
-        return profile
+    try:
+        response: httpx.Response = await astra_client.proxy(
+            "GET",
+            f"/discord/users/{discord_user_id}/profile",
+        )
+    except httpx.ConnectError:
+        logger.warning("Astra Internal API nicht erreichbar bei Profilauflösung für User %s", discord_user_id)
+        return fallback
+    except httpx.TimeoutException:
+        logger.warning("Timeout bei Profilauflösung über Astra Internal API für User %s", discord_user_id)
+        return fallback
+    except httpx.HTTPError as exc:
+        logger.warning(
+            "HTTP-Fehler bei Profilauflösung über Astra Internal API für User %s (%s)",
+            discord_user_id,
+            exc.__class__.__name__,
+        )
+        return fallback
 
-    access_token = token_record.get("access_token")
-    expires_at = token_record.get("expires_at")
-    refresh_token = token_record.get("refresh_token")
-    now = datetime.now(timezone.utc)
+    status_code = response.status_code
+    if status_code == 200:
+        try:
+            data = response.json()
+        except ValueError:
+            logger.warning("Ungültige JSON-Antwort bei Profilauflösung für User %s", discord_user_id)
+            return fallback
 
-    if expires_at and expires_at <= now and refresh_token:
-        refreshed = await discord_service.refresh_access_token(refresh_token)
-        if refreshed and refreshed.get("access_token"):
-            await update_access_token(
-                user_id=session.user_id,
-                access_token=refreshed["access_token"],
-                expires_in=int(refreshed.get("expires_in", 3600)),
-                token_type=refreshed.get("token_type", "Bearer"),
-            )
-            access_token = refreshed["access_token"]
+        profile_data = data.get("profile") if isinstance(data, dict) else None
+        if not isinstance(profile_data, dict):
+            logger.warning("Unerwartetes Antwortformat bei Profilauflösung für User %s", discord_user_id)
+            return fallback
 
-    if not access_token:
-        return profile
+        return _profile_payload(
+            discord_user_id,
+            display_name=profile_data.get("display_name"),
+            username=profile_data.get("username"),
+            global_name=profile_data.get("global_name"),
+            avatar_url=profile_data.get("avatar_url"),
+        )
 
-    discord_profile = await discord_service.get_user_profile(access_token)
-    if not discord_profile:
-        logger.info("OAuth2-Profilauflösung für angemeldeten User nicht möglich; nutze Session-Fallback.")
-        return profile
+    if status_code == 400:
+        logger.info("Internal API meldet ungültige User-ID bei Profilauflösung: %s", discord_user_id)
+        return fallback
 
-    return _profile_payload(
-        session.user_id,
-        username=discord_profile.get("username") or session.username,
-        global_name=discord_profile.get("global_name") or session.display_name,
-        avatar_url=_discord_avatar_url(session.user_id, discord_profile.get("avatar")),
-    )
+    if status_code in (401, 403):
+        logger.error("Internal API Auth/Berechtigungsfehler (%s) bei Profilauflösung für User %s", status_code, discord_user_id)
+        return fallback
+
+    if status_code == 404:
+        logger.info("Kein Discord-Profil gefunden für User %s", discord_user_id)
+        return fallback
+
+    if status_code == 503:
+        logger.warning("Internal API/IPC nicht verfügbar bei Profilauflösung für User %s", discord_user_id)
+        return fallback
+
+    logger.warning("Unerwarteter Status %s bei Profilauflösung für User %s", status_code, discord_user_id)
+    return fallback
 
 def _update_from_model(update: UpdateCreate) -> dict:
     """Convert Pydantic model to dict for storage."""
@@ -320,10 +333,7 @@ async def resolve_admin_profiles(payload: DiscordProfileResolvePayload, session=
 
     profiles: List[dict] = []
     for user_id in ids:
-        if user_id == session.user_id:
-            profiles.append(await _resolve_current_user_profile(session))
-            continue
-        profiles.append(_profile_payload(user_id))
+        profiles.append(await _resolve_profile_via_internal_api(user_id))
 
     return {"profiles": profiles}
 
