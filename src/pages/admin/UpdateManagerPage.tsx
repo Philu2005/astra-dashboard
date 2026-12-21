@@ -522,11 +522,9 @@ export const UpdateManagerPage = () => {
                 {/* Detail: gleiche max-width-, Spalten- und Artikelstruktur wie auf der öffentlichen Detailseite */}
                 <section className="space-y-4 pt-6 sm:pt-8 border-t border-[#2a2f45]">
                   <h2 className="text-sm font-black text-white uppercase tracking-widest">Detailseitenvorschau</h2>
-                  <div className="w-full max-w-[1200px] mx-auto px-0 sm:px-2">
-                    <div className="grid grid-cols-1 gap-6 sm:gap-10 items-start">
-                      <div className="min-w-0">
-                        <UpdateDetailArticle entry={previewEntry} />
-                      </div>
+                  <div className="w-full max-w-[880px] mx-auto px-0 sm:px-2">
+                    <div className="min-w-0">
+                      <UpdateDetailArticle entry={previewEntry} />
                     </div>
                   </div>
                 </section>
