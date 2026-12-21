@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { SharedNavbar } from '@/components/SharedNavbar';
 import type { UpdateCategory } from '@/data/updates/types';
@@ -525,6 +525,105 @@ const CategoryBadge = ({ category }: { category: UpdateCategory }) => (
   </span>
 );
 
+interface UpdateDetailArticleProps {
+  entry: UpdateEntry;
+  backLinkTo?: string;
+}
+
+export const UpdateDetailArticle = ({ entry, backLinkTo = '/updates' }: UpdateDetailArticleProps) => (
+  <>
+    <Link
+      to={backLinkTo}
+      className="inline-flex items-center gap-2 text-[#8f97b6] hover:text-[#7de3ff] text-sm font-medium transition-colors mb-4 sm:mb-8 group"
+    >
+      <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
+      Zurück zur Übersicht
+    </Link>
+
+    <article className="bg-[#11182b]/60 border border-[#2a2f45] rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl shadow-black/20">
+      {getDetailIllustration(entry.illustration)}
+
+      <div className="p-5 sm:p-8 md:p-12 lg:p-16">
+        <div className="flex flex-wrap items-center gap-4 mb-6">
+          <CategoryBadge category={entry.category} />
+          <div className="flex items-center gap-1.5 text-xs text-[#5e6684] font-medium">
+            <Calendar className="w-3.5 h-3.5" />
+            {entry.date}
+          </div>
+          {entry.readTime && (
+            <div className="flex items-center gap-1.5 text-xs text-[#5e6684] font-medium">
+              <Clock className="w-3.5 h-3.5" />
+              {entry.readTime}
+            </div>
+          )}
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl md:text-5xl font-black text-white mb-5 sm:mb-8 tracking-tight leading-[1.1]">
+          {entry.detailHeadline}
+        </h1>
+
+        <p className="text-base sm:text-lg md:text-xl text-[#b4bbd6] leading-relaxed mb-8 sm:mb-12 font-medium">
+          {entry.detailIntro}
+        </p>
+
+        <div className="w-16 h-px bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] mb-8 sm:mb-12" />
+
+        <div className="space-y-8 sm:space-y-12">
+          {entry.sections.map((section, idx) => (
+            <section key={idx}>
+              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-3 sm:mb-4 flex items-center gap-2 sm:gap-3">
+                <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#4b46c8] text-white text-xs font-black shadow-[0_0_12px_rgba(75,70,200,0.4)]">
+                  {idx + 1}
+                </span>
+                {section.title}
+              </h2>
+
+              <div className="text-[#9fa8c8] text-sm sm:text-base md:text-lg leading-relaxed space-y-3 sm:space-y-4 pl-0 sm:pl-10">
+                <p>{section.content}</p>
+
+                {section.list && (
+                  <ul className="space-y-2.5 mt-4">
+                    {section.list.map((item, lidx) => (
+                      <li key={lidx} className="flex items-start gap-3">
+                        <div className="mt-2 w-1.5 h-1.5 rounded-full bg-[#7de3ff] shadow-[0_0_6px_rgba(125,227,255,0.5)] flex-shrink-0" />
+                        <span className="text-[#d7ddf2]">{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        <div className="mt-10 sm:mt-16 p-4 sm:p-6 md:p-8 bg-[#0a0e1a] border border-[#2a2f45] rounded-xl">
+          <h3 className="text-sm font-black text-white mb-5 sm:mb-8 uppercase tracking-[0.15em] flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[#7de3ff]" />
+            Highlights auf einen Blick
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+            {entry.highlights.map((highlight, idx) => (
+              <div key={idx} className="flex items-start gap-3 group">
+                <div className="mt-0.5 flex items-center justify-center w-5 h-5 rounded-full bg-[#7de3ff]/10 border border-[#7de3ff]/20 text-[#7de3ff] group-hover:bg-[#7de3ff] group-hover:text-[#070912] transition-all flex-shrink-0">
+                  <CheckCircle2 className="w-3 h-3" />
+                </div>
+                <span className="text-sm md:text-base text-[#d7ddf2] font-medium leading-snug">{highlight}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-[#2a2f45]">
+          <p className="text-base sm:text-lg md:text-xl text-[#b4bbd6] italic leading-relaxed">
+            „{entry.closingSentence}"
+          </p>
+          <div className="mt-3 text-[#5e6684] font-bold uppercase tracking-widest text-xs">— Astra Developer</div>
+        </div>
+      </div>
+    </article>
+  </>
+);
+
 export const UpdateDetailPage = () => {
   const { id } = useParams<{ id: string }>();
   const [entry, setEntry] = useState<UpdateEntry | null | undefined>(undefined);
@@ -558,115 +657,13 @@ export const UpdateDetailPage = () => {
 
       <main className="relative z-10 max-w-[1200px] mx-auto px-4 py-6 sm:py-12 sm:px-6 lg:px-8">
         
-        {/* Back Link */}
-        <Link 
-          to="/updates" 
-          className="inline-flex items-center gap-2 text-[#8f97b6] hover:text-[#7de3ff] text-sm font-medium transition-colors mb-4 sm:mb-8 group"
-        >
-          <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-          Zurück zur Übersicht
-        </Link>
-
         {/* Grid: Article + Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 sm:gap-10">
 
         {/* Left: Article + Recommendations */}
         <div>
 
-        {/* === SINGLE CONTENT CARD === */}
-        <article className="bg-[#11182b]/60 border border-[#2a2f45] rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl shadow-black/20">
-          
-          {/* Banner inside card */}
-          {getDetailIllustration(entry.illustration)}
-
-          {/* Article content */}
-          <div className="p-5 sm:p-8 md:p-12 lg:p-16">
-            
-            {/* Meta */}
-            <div className="flex flex-wrap items-center gap-4 mb-6">
-              <CategoryBadge category={entry.category} />
-              <div className="flex items-center gap-1.5 text-xs text-[#5e6684] font-medium">
-                <Calendar className="w-3.5 h-3.5" />
-                {entry.date}
-              </div>
-              {entry.readTime && (
-                <div className="flex items-center gap-1.5 text-xs text-[#5e6684] font-medium">
-                  <Clock className="w-3.5 h-3.5" />
-                  {entry.readTime}
-                </div>
-              )}
-            </div>
-
-            {/* Headline */}
-            <h1 className="text-2xl sm:text-3xl md:text-5xl font-black text-white mb-5 sm:mb-8 tracking-tight leading-[1.1]">
-              {entry.detailHeadline}
-            </h1>
-
-            {/* Intro */}
-            <p className="text-base sm:text-lg md:text-xl text-[#b4bbd6] leading-relaxed mb-8 sm:mb-12 font-medium">
-              {entry.detailIntro}
-            </p>
-
-            {/* Divider */}
-            <div className="w-16 h-px bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] mb-8 sm:mb-12" />
-
-            {/* Content Sections */}
-            <div className="space-y-8 sm:space-y-12">
-              {entry.sections.map((section, idx) => (
-                <section key={idx}>
-                  <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-white mb-3 sm:mb-4 flex items-center gap-2 sm:gap-3">
-                    <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-[#4b46c8] text-white text-xs font-black shadow-[0_0_12px_rgba(75,70,200,0.4)]">
-                      {idx + 1}
-                    </span>
-                    {section.title}
-                  </h2>
-                  
-                  <div className="text-[#9fa8c8] text-sm sm:text-base md:text-lg leading-relaxed space-y-3 sm:space-y-4 pl-0 sm:pl-10">
-                    <p>{section.content}</p>
-                    
-                    {section.list && (
-                      <ul className="space-y-2.5 mt-4">
-                        {section.list.map((item, lidx) => (
-                          <li key={lidx} className="flex items-start gap-3">
-                            <div className="mt-2 w-1.5 h-1.5 rounded-full bg-[#7de3ff] shadow-[0_0_6px_rgba(125,227,255,0.5)] flex-shrink-0" />
-                            <span className="text-[#d7ddf2]">{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </section>
-              ))}
-            </div>
-
-            {/* Highlights */}
-            <div className="mt-10 sm:mt-16 p-4 sm:p-6 md:p-8 bg-[#0a0e1a] border border-[#2a2f45] rounded-xl">
-              <h3 className="text-sm font-black text-white mb-5 sm:mb-8 uppercase tracking-[0.15em] flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#7de3ff]" />
-                Highlights auf einen Blick
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                {entry.highlights.map((highlight, idx) => (
-                  <div key={idx} className="flex items-start gap-3 group">
-                    <div className="mt-0.5 flex items-center justify-center w-5 h-5 rounded-full bg-[#7de3ff]/10 border border-[#7de3ff]/20 text-[#7de3ff] group-hover:bg-[#7de3ff] group-hover:text-[#070912] transition-all flex-shrink-0">
-                      <CheckCircle2 className="w-3 h-3" />
-                    </div>
-                    <span className="text-sm md:text-base text-[#d7ddf2] font-medium leading-snug">{highlight}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Closing */}
-            <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-[#2a2f45]">
-              <p className="text-base sm:text-lg md:text-xl text-[#b4bbd6] italic leading-relaxed">
-                „{entry.closingSentence}"
-              </p>
-              <div className="mt-3 text-[#5e6684] font-bold uppercase tracking-widest text-xs">— Astra Developer</div>
-            </div>
-
-          </div>
-        </article>
+        <UpdateDetailArticle entry={entry} />
 
         {/* Recommendations – outside the card */}
         {recommendations.length > 0 && (

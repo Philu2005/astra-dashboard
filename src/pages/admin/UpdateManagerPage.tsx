@@ -15,9 +15,7 @@ import {
   Search,
   ArrowLeft,
   Tag,
-  ArrowRight,
   Clock,
-  Calendar,
   Star,
   X,
   Info
@@ -27,7 +25,9 @@ import { cn } from '@/lib/utils';
 import { invalidateUpdatesCache } from '@/services/updates-api';
 import { Link } from 'react-router-dom';
 import { renderUpdateIllustration } from '@/components/updates/UpdateIllustrations';
-import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateCards';
+import { UpdateFeaturedCard } from '@/components/updates/UpdateCards';
+import type { UpdateCategory, UpdateEntry } from '@/data/updates/types';
+import { UpdateDetailArticle } from '@/pages/UpdateDetailPage';
 
 // --- Types ---
 interface UpdateSection {
@@ -319,6 +319,47 @@ export const UpdateManagerPage = () => {
 
   const getIllustration = (type: string, isFeatured = false) => renderUpdateIllustration(type, isFeatured);
 
+  const previewHighlights = formData.highlights
+      .split('\n')
+      .map((highlight) => highlight.trim())
+      .filter((highlight) => highlight.length > 0);
+
+  const estimatedReadTime = (() => {
+    const words = [
+      formData.title,
+      formData.description,
+      formData.detailHeadline,
+      formData.detailIntro,
+      formData.closingSentence,
+      ...formData.sections.map((section) => `${section.title} ${section.content} ${(section.list || []).join(' ')}`),
+      ...previewHighlights
+    ]
+        .join(' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+
+    const minutes = Math.max(1, Math.ceil(words / 200));
+    return `${minutes} Min. Lesezeit`;
+  })();
+
+  const previewEntry: UpdateEntry = {
+    id: formData.id || 'preview-update',
+    title: formData.title || 'Deine Überschrift',
+    description: formData.description || 'Kurzbeschreibung...',
+    category: formData.category as UpdateCategory,
+    date: formData.date || 'Vorschau Datum',
+    illustration: formData.illustration,
+    isFeatured: formData.isFeatured,
+    tags: formData.tags.split(',').map((tag) => tag.trim()).filter((tag) => tag.length > 0),
+    detailHeadline: formData.detailHeadline || formData.title || 'Detailüberschrift',
+    detailIntro: formData.detailIntro || formData.description || 'Einleitungstext',
+    sections: normalizeSections(formData.sections),
+    highlights: previewHighlights,
+    closingSentence: formData.closingSentence || 'Viel Spaß mit dem neuen Update!',
+    readTime: estimatedReadTime
+  };
+
   return (
       <div className="min-h-full text-white">
         <main className="w-full max-w-[1320px] mx-auto py-5 sm:py-8 px-3 sm:px-6 lg:px-8">
@@ -449,35 +490,26 @@ export const UpdateManagerPage = () => {
               </div>
           ) : activeTab === 'preview' ? (
               <div className="w-full max-w-[1200px] mx-auto space-y-6 sm:space-y-10">
-                {formData.isFeatured ? (
-                    <div className="mb-0 sm:mb-0">
-                      <UpdateFeaturedCard
-                          interactive={false}
-                          entry={{
-                            id: formData.id || 'preview-update',
-                            title: formData.title || 'Deine Überschrift',
-                            description: formData.description || 'Kurzbeschreibung...',
-                            category: formData.category,
-                            date: formData.date || 'Vorschau Datum',
-                            illustration: formData.illustration
-                          }}
-                      />
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
-                      <UpdateGridCard
-                          interactive={false}
-                          entry={{
-                            id: formData.id || 'preview-update',
-                            title: formData.title || 'Deine Überschrift',
-                            description: formData.description || 'Kurzbeschreibung...',
-                            category: formData.category,
-                            date: formData.date || 'Vorschau Datum',
-                            illustration: formData.illustration
-                          }}
-                      />
-                    </div>
-                )}
+                <section className="space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <h2 className="text-sm font-black text-white uppercase tracking-widest">Übersichtsvorschau (Featured-Card)</h2>
+                    <span className={cn(
+                        'text-[11px] font-bold px-3 py-1 rounded-full border',
+                        formData.isFeatured
+                            ? 'text-yellow-300 border-yellow-400/30 bg-yellow-400/10'
+                            : 'text-[#8f97b6] border-[#2a2f45] bg-[#11182b]/60'
+                    )}>
+                      {formData.isFeatured ? 'Featured aktiv' : 'Featured inaktiv'}
+                    </span>
+                  </div>
+                  <UpdateFeaturedCard interactive={false} entry={previewEntry} />
+                </section>
+
+                <section className="space-y-4 pt-2 sm:pt-4 border-t border-[#2a2f45]">
+                  <h2 className="text-sm font-black text-white uppercase tracking-widest">Detailseitenvorschau</h2>
+                  <UpdateDetailArticle entry={previewEntry} />
+                </section>
+
                 <div className="flex justify-center">
                   <button onClick={() => setActiveTab('edit')} className="flex items-center gap-2 text-[#4b46c8] hover:text-[#7de3ff] font-bold transition-colors">
                     <Edit2 className="w-4 h-4" /> Zurück zum Editor
