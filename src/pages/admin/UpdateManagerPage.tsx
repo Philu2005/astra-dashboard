@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import {
   Plus,
@@ -14,7 +13,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Search,
-  ArrowLeft,
   Tag,
   Clock,
   Star,
@@ -394,13 +392,6 @@ export const UpdateManagerPage = () => {
                 </button>
             ) : (
                 <div className="flex flex-wrap items-center justify-end gap-3">
-                  <button
-                      type="button"
-                      onClick={() => setView('list')}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#303753] bg-[#10172a]/70 px-3.5 py-2.5 text-sm font-semibold text-[#8993b2] transition-all duration-200 hover:border-[#596381] hover:bg-white/[0.04] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7de3ff]"
-                  >
-                    <ArrowLeft className="h-4 w-4" /> Zur Übersicht
-                  </button>
                   <div className="inline-flex items-center gap-1 rounded-xl border border-[#303753] bg-[#090e1b]/90 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_8px_24px_rgba(0,0,0,0.18)]">
                     <button
                         type="button"
@@ -521,7 +512,7 @@ export const UpdateManagerPage = () => {
                             <UpdateFeaturedCard interactive={false} entry={previewEntry} />
                           </div>
                       ) : (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+                          <div className="grid grid-cols-[minmax(0,380px)] justify-start">
                             <UpdateGridCard entry={previewEntry} />
                           </div>
                       )}
@@ -533,7 +524,13 @@ export const UpdateManagerPage = () => {
                 <section className="space-y-4 pt-6 sm:pt-8 border-t border-[#2a2f45]">
                   <h2 className="text-sm font-black text-white uppercase tracking-widest">Detailseitenvorschau</h2>
                   <div className="w-full max-w-[880px] mx-auto px-0 sm:px-2">
-                    <div className="min-w-0">
+                    <style>{`
+                      .update-detail-preview a[href="/updates"],
+                      .update-detail-preview a[href="/updates/"] {
+                        display: none !important;
+                      }
+                    `}</style>
+                    <div className="update-detail-preview min-w-0">
                       <UpdateDetailArticle entry={previewEntry} />
                     </div>
                   </div>
@@ -889,3 +886,4 @@ export const UpdateManagerPage = () => {
       </div>
   );
 };
+
