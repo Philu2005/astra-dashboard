@@ -5,7 +5,8 @@ import { Users, MessageSquare, Mic, ArrowRight, Clock, User, Globe, ChevronRight
 import { Link, useParams } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { modulesRegistry } from '@/modules/registry';
-import { updatesContent } from '@/data/updates';
+import { fetchAllUpdates } from '@/services/updates-api';
+import type { UpdateEntry } from '@/data/updates/types';
 import { apiClient } from '@/lib/api-client';
 import { serverStatsApi, type ServerStats30d } from '@/services/server-stats-api';
 
@@ -113,7 +114,11 @@ const ServerChangelog: React.FC<{ guildId: string }> = ({ guildId }) => {
 
 // --- Global Updates Section ---
 const GlobalUpdates: React.FC = () => {
-  const latestUpdates = updatesContent.slice(0, 3);
+  const [latestUpdates, setLatestUpdates] = useState<UpdateEntry[]>([]);
+
+  useEffect(() => {
+    fetchAllUpdates().then(all => setLatestUpdates(all.slice(0, 3))).catch(console.error);
+  }, []);
 
   return (
     <div className="space-y-2">

@@ -1,7 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { SharedNavbar } from '@/components/SharedNavbar';
-import { updatesContent } from '@/data/updates';
-import type { UpdateEntry } from '@/data/updates';
+import type { UpdateEntry } from '@/data/updates/types';
+import { fetchAllUpdates } from '@/services/updates-api';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { appConfig } from '@/lib/app-config';
@@ -542,11 +542,16 @@ const UpdateCard = ({ entry }: { entry: UpdateEntry }) => (
 
 export const UpdatesPage = () => {
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [allUpdates, setAllUpdates] = useState<UpdateEntry[]>([]);
   const { user } = useAuth();
   const isAdmin = user?.id === appConfig.adminDiscordId;
+
+  useEffect(() => {
+    fetchAllUpdates().then(setAllUpdates).catch(console.error);
+  }, []);
   
   const filteredUpdates = useMemo(() => {
-    return updatesContent.filter((entry: UpdateEntry) => {
+    return allUpdates.filter((entry: UpdateEntry) => {
       // Filter out scheduled updates if not admin
       if (!isAdmin && entry.scheduledDate) {
         if (new Date(entry.scheduledDate) > new Date()) {
@@ -557,11 +562,15 @@ export const UpdatesPage = () => {
       const matchesTag = !activeTag || entry.tags?.includes(activeTag);
       return matchesTag;
     });
-  }, [activeTag, isAdmin]);
+  }, [activeTag, isAdmin, allUpdates]);
 
   const featured = useMemo(() => {
-    return filteredUpdates.find((u: UpdateEntry) => u.isFeatured);
-  }, [filteredUpdates]);
+    // Falls ein Tag aktiv ist, zeigen wir kein Featured-Banner an (laut aktueller Logik)
+    if (activeTag) return null;
+    
+    // Wir nehmen das ERSTE Update, das isFeatured: true hat
+    return allUpdates.find((u: UpdateEntry) => u.isFeatured);
+  }, [activeTag, allUpdates]);
 
   return (
     <div className="min-h-screen bg-[#070912] text-white">
@@ -595,7 +604,7 @@ export const UpdatesPage = () => {
             {!activeTag && featured && (
               <div className="mb-6 sm:mb-10">
                 <Link to={`/updates/${featured.id}`} className="group relative block bg-[#11182b]/60 border border-[#2a2f45] rounded-xl sm:rounded-2xl overflow-hidden transition-all duration-500 hover:border-[#4b46c8]/50 active:scale-[0.99] shadow-2xl shadow-[#4b46c8]/5">
-                  <div className="h-36 sm:h-44 md:h-52 overflow-hidden relative">
+                  <div className="h-32 sm:h-44 md:h-52 overflow-hidden relative">
                     {getIllustration(featured.illustration, true)}
                   </div>
                   <div className="p-4 sm:p-6 md:p-8">
@@ -606,13 +615,13 @@ export const UpdatesPage = () => {
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-black text-white mb-2 sm:mb-3 group-hover:text-[#7de3ff] transition-colors leading-tight">
                       {featured.title}
                     </h2>
-                    <p className="text-[#7de3ff]/80 text-sm sm:text-base font-medium mb-2 sm:mb-3">
+                    <p className="text-[#7de3ff]/80 text-[13px] sm:text-base font-medium mb-2 sm:mb-3">
                       Die Verwaltung deines Discord-Servers. Neu gedacht.
                     </p>
-                    <p className="text-[#9fa8c8] text-[13px] sm:text-sm md:text-base leading-relaxed mb-4 sm:mb-6 max-w-3xl line-clamp-2 sm:line-clamp-3">
+                    <p className="text-[#9fa8c8] text-[12px] sm:text-sm md:text-base leading-relaxed mb-4 sm:mb-6 max-w-3xl line-clamp-2 sm:line-clamp-3">
                       {featured.description}
                     </p>
-                    <div className="inline-flex items-center gap-2 text-[#7de3ff] font-bold text-[13px] sm:text-sm group-hover:gap-3 transition-all">
+                    <div className="inline-flex items-center gap-2 text-[#7de3ff] font-bold text-[12px] sm:text-sm group-hover:gap-3 transition-all">
                       Mehr erfahren
                       <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:translate-x-1" />
                     </div>

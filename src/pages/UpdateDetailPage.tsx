@@ -1,8 +1,9 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { SharedNavbar } from '@/components/SharedNavbar';
-import { updatesContent } from '@/data/updates';
-import type { UpdateCategory } from '@/data/updates';
+import type { UpdateCategory } from '@/data/updates/types';
+import { fetchUpdate, fetchAllUpdates } from '@/services/updates-api';
+import type { UpdateEntry } from '@/data/updates/types';
 import { cn } from '@/lib/utils';
 import { 
   ArrowLeft, 
@@ -526,16 +527,24 @@ const CategoryBadge = ({ category }: { category: UpdateCategory }) => (
 
 export const UpdateDetailPage = () => {
   const { id } = useParams<{ id: string }>();
-  const entry = useMemo(() => updatesContent.find(u => u.id === id), [id]);
+  const [entry, setEntry] = useState<UpdateEntry | null | undefined>(undefined);
+  const [recommendations, setRecommendations] = useState<UpdateEntry[]>([]);
+
+  useEffect(() => {
+    if (!id) return;
+    fetchUpdate(id).then(setEntry).catch(() => setEntry(null));
+    fetchAllUpdates().then(all => {
+      setRecommendations(all.filter(u => u.id !== id).slice(0, 2));
+    }).catch(console.error);
+  }, [id]);
+
+  if (entry === undefined) {
+    return <div className="min-h-screen bg-[#070912]" />;
+  }
 
   if (!entry) {
     return <Navigate to="/updates" replace />;
   }
-
-  const recommendations = useMemo(() => 
-    updatesContent.filter(u => u.id !== entry.id).slice(0, 2),
-    [entry.id]
-  );
 
   return (
     <div className="min-h-screen bg-[#070912] text-white">

@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { updatesContent } from '@/data/updates';
-import type { UpdateEntry } from '@/data/updates';
+import type { UpdateEntry } from '@/data/updates/types';
+import { fetchAllUpdates } from '@/services/updates-api';
 
 interface UpdatesSidebarProps {
   activeTag?: string | null;
@@ -10,18 +10,23 @@ interface UpdatesSidebarProps {
 
 export const UpdatesSidebar: React.FC<UpdatesSidebarProps> = ({ activeTag, onTagClick }) => {
   const navigate = useNavigate();
+  const [allUpdates, setAllUpdates] = useState<UpdateEntry[]>([]);
 
-  const latestUpdates = useMemo(() => [...updatesContent].slice(0, 5), []);
+  useEffect(() => {
+    fetchAllUpdates().then(setAllUpdates).catch(console.error);
+  }, []);
+
+  const latestUpdates = useMemo(() => [...allUpdates].slice(0, 5), [allUpdates]);
 
   const allTags = useMemo(() => {
     const tags: Record<string, number> = {};
-    updatesContent.forEach((u: UpdateEntry) => {
+    allUpdates.forEach((u: UpdateEntry) => {
       u.tags?.forEach((tag: string) => {
         tags[tag] = (tags[tag] || 0) + 1;
       });
     });
     return Object.entries(tags).sort((a, b) => b[1] - a[1]);
-  }, []);
+  }, [allUpdates]);
 
   const handleTagClick = (tag: string) => {
     if (onTagClick) {

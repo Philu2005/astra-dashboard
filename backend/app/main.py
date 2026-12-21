@@ -32,6 +32,7 @@ from app.uploads.router import router as uploads_router
 from app.modules.router import router as modules_router
 from app.integrations.router import router as integrations_router
 from app.admin.router import router as admin_router
+from app.admin.updates_public import router as updates_public_router
 
 
 logging.basicConfig(level=logging.INFO)
@@ -67,6 +68,18 @@ async def lifespan(app: FastAPI):
 
     # Monitoring-Scheduler starten
     await start_scheduler(interval=120)
+
+    # Seed updates from TypeScript migration (idempotent)
+    try:
+        from app.admin.updates_store import import_updates
+        from app.admin.updates_seed import SEED_UPDATES
+        added = import_updates(SEED_UPDATES)
+        if added > 0:
+            logger.info("Updates-Migration: %d neue Einträge importiert", added)
+        else:
+            logger.info("Updates-Migration: Alle Einträge bereits vorhanden")
+    except Exception:
+        logger.exception("Fehler bei der Updates-Migration")
 
     logger.info("Astra Dashboard Backend gestartet")
 
@@ -220,6 +233,7 @@ app.include_router(uploads_router)
 app.include_router(modules_router, prefix="/api")
 app.include_router(integrations_router)
 app.include_router(admin_router)
+app.include_router(updates_public_router)
 
 
 # Health check – available at both /health (direct) and /api/health (via reverse proxy)

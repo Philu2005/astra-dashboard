@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
+import { invalidateUpdatesCache } from '@/services/updates-api';
 import { Link } from 'react-router-dom';
 
 // --- Types ---
@@ -142,7 +143,7 @@ export const UpdateManagerPage = () => {
     // Auto-resize for textareas
     if (e.target.tagName === 'TEXTAREA') {
       const target = e.target as HTMLTextAreaElement;
-      target.style.height = 'auto';
+      target.style.height = 'inherit';
       target.style.height = `${target.scrollHeight}px`;
     }
   };
@@ -216,6 +217,7 @@ export const UpdateManagerPage = () => {
       const res = await apiClient.post('/admin/updates', payload);
       if (res.ok) {
         const data = await res.json();
+        invalidateUpdatesCache();
         setStatus({ 
           type: 'success', 
           message: data.message || (isEditMode ? 'Update erfolgreich aktualisiert!' : 'Update erfolgreich veröffentlicht!') 
@@ -239,6 +241,7 @@ export const UpdateManagerPage = () => {
     try {
       const res = await apiClient.delete(`/admin/updates/${id}`);
       if (res.ok) {
+        invalidateUpdatesCache();
         setUpdates(prev => prev.filter(u => u.id !== id));
       }
     } catch (err) {
@@ -696,9 +699,9 @@ export const UpdateManagerPage = () => {
                     <textarea 
                       name="description" value={formData.description} onChange={handleInputChange}
                       rows={1} placeholder="Eine kurze Zusammenfassung für die Übersichtskarte..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d] overflow-hidden"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d] overflow-hidden min-h-[54px]"
                       onFocus={(e) => {
-                        e.target.style.height = 'auto';
+                        e.target.style.height = 'inherit';
                         e.target.style.height = `${e.target.scrollHeight}px`;
                       }}
                     />
@@ -793,9 +796,9 @@ export const UpdateManagerPage = () => {
                     <textarea 
                       name="detailIntro" value={formData.detailIntro} onChange={handleInputChange}
                       rows={1} placeholder="Ein längerer Einleitungstext..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d] overflow-hidden"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all resize-none placeholder:text-[#3f455d] overflow-hidden min-h-[54px]"
                       onFocus={(e) => {
-                        e.target.style.height = 'auto';
+                        e.target.style.height = 'inherit';
                         e.target.style.height = `${e.target.scrollHeight}px`;
                       }}
                     />
@@ -832,14 +835,14 @@ export const UpdateManagerPage = () => {
                           <textarea 
                             value={section.content} onChange={(e) => handleSectionChange(idx, 'content', e.target.value)}
                             rows={1} placeholder="Sektion Inhalt..."
-                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none overflow-hidden"
+                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none overflow-hidden min-h-[38px]"
                             onFocus={(e) => {
-                              e.target.style.height = 'auto';
+                              e.target.style.height = 'inherit';
                               e.target.style.height = `${e.target.scrollHeight}px`;
                             }}
                             onInput={(e) => {
                               const target = e.target as HTMLTextAreaElement;
-                              target.style.height = 'auto';
+                              target.style.height = 'inherit';
                               target.style.height = `${target.scrollHeight}px`;
                             }}
                           />
@@ -849,14 +852,14 @@ export const UpdateManagerPage = () => {
                           <textarea 
                             value={section.list.join('\n')} onChange={(e) => handleSectionChange(idx, 'list', e.target.value)}
                             rows={1} placeholder="Punkt 1\nPunkt 2..."
-                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none overflow-hidden"
+                            className="w-full bg-[#11182b] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-[#9fa8c8] focus:border-[#4b46c8] outline-none transition-colors resize-none overflow-hidden min-h-[38px]"
                             onFocus={(e) => {
-                              e.target.style.height = 'auto';
+                              e.target.style.height = 'inherit';
                               e.target.style.height = `${e.target.scrollHeight}px`;
                             }}
                             onInput={(e) => {
                               const target = e.target as HTMLTextAreaElement;
-                              target.style.height = 'auto';
+                              target.style.height = 'inherit';
                               target.style.height = `${target.scrollHeight}px`;
                             }}
                           />
