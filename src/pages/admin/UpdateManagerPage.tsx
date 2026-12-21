@@ -217,13 +217,14 @@ export const UpdateManagerPage = () => {
     setStatus(null);
 
     try {
+      const isEditing = Boolean(editingUpdateId);
       const scheduledIso = formData.scheduledDate && formData.scheduledTime
           ? `${formData.scheduledDate}T${formData.scheduledTime}:00`
           : undefined;
 
       const payload = {
         ...formData,
-        id: isEditMode && editingUpdateId ? editingUpdateId : formData.id,
+        id: isEditing ? editingUpdateId : formData.id,
         tags: formData.tags.split(',').map(t => t.trim()).filter(t => t !== ''),
         highlights: formData.highlights.split('\n').filter(h => h.trim() !== ''),
         sections: normalizeSections(formData.sections).map(section => ({
@@ -235,7 +236,7 @@ export const UpdateManagerPage = () => {
         isFeatured: formData.isFeatured
       };
 
-      const res = isEditMode && editingUpdateId
+      const res = isEditing
           ? await apiClient.put(`/admin/updates/${editingUpdateId}`, payload)
           : await apiClient.post('/admin/updates', payload);
       if (res.ok) {
@@ -243,10 +244,10 @@ export const UpdateManagerPage = () => {
         invalidateUpdatesCache();
         setStatus({
           type: 'success',
-          message: data.message || (isEditMode ? 'Update erfolgreich aktualisiert!' : 'Update erfolgreich veröffentlicht!')
+          message: data.message || (isEditing ? 'Update erfolgreich aktualisiert!' : 'Update erfolgreich veröffentlicht!')
         });
         fetchUpdates();
-        if (isEditMode) {
+        if (isEditing) {
           setEditingUpdateId('');
           setIsEditMode(false);
         }
