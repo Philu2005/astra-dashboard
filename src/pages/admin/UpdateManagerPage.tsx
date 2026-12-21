@@ -32,6 +32,7 @@ import {
   LayoutDashboard,
   Activity,
   Ticket,
+  Star,
   X
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
