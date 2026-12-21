@@ -102,28 +102,50 @@ export const {var_name}: UpdateEntry = {{
     # Einfaches Replacing für Python-Typen zu TS (List -> Array)
     content = content.replace("None", "undefined")
 
-        # Wenn dieses Update featured ist, müssen wir bei allen anderen das Flag entfernen
-        if update.isFeatured:
-            for f in os.listdir(articles_dir):
-                if f.endswith(".ts") and f != file_name:
-                    p = os.path.join(articles_dir, f)
+    # Alle anderen Updates: isFeatured auf false setzen, wenn das neue Update featured ist
+    if update.isFeatured:
+        for f in os.listdir(articles_dir):
+            if f.endswith(".ts") and f != file_name:
+                p = os.path.join(articles_dir, f)
+                try:
                     with open(p, "r", encoding="utf-8") as old_file:
                         old_content = old_file.read()
+                    
                     if "isFeatured: true" in old_content:
                         new_old_content = old_content.replace("isFeatured: true", "isFeatured: false")
                         # Zeitstempel aktualisieren für HMR auf dieser Datei
                         new_old_content = re.sub(r"// Generated at:.*", f"// Generated at: {datetime.now().isoformat()}", new_old_content)
                         with open(p, "w", encoding="utf-8") as old_file:
                             old_file.write(new_old_content)
+                except PermissionError:
+                    # Auf dem Server könnten Berechtigungen fehlen. Wir loggen das und machen weiter,
+                    # damit zumindest das neue Update erstellt werden kann.
+                    print(f"Warning: Could not update isFeatured status in {p} due to PermissionError.")
+                    continue
+                except Exception as e:
+                    print(f"Warning: Could not process {p}: {str(e)}")
+                    continue
 
     try:
         # Datei schreiben
-        with open(file_path, "w", encoding="utf-8") as f:
-            f.write(content)
+        try:
+            with open(file_path, "w", encoding="utf-8") as f:
+                f.write(content)
+        except PermissionError:
+            raise HTTPException(
+                status_code=500, 
+                detail=f"Permission denied: Could not write to {file_path}. Please check server file permissions (chown/chmod)."
+            )
         
         # In index.ts registrieren
-        with open(index_file, "r", encoding="utf-8") as f:
-            index_content = f.read()
+        try:
+            with open(index_file, "r", encoding="utf-8") as f:
+                index_content = f.read()
+        except PermissionError:
+            raise HTTPException(
+                status_code=500, 
+                detail=f"Permission denied: Could not read {index_file}."
+            )
         
         import_line = f"import {{ {var_name} }} from './articles/{update.id}';"
         new_index_content = index_content
@@ -170,8 +192,14 @@ export const {var_name}: UpdateEntry = {{
         else:
             new_index_content += f"\n// Last updated: {datetime.now().isoformat()}\n"
 
-        with open(index_file, "w", encoding="utf-8") as f:
-            f.write(new_index_content)
+        try:
+            with open(index_file, "w", encoding="utf-8") as f:
+                f.write(new_index_content)
+        except PermissionError:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Permission denied: Could not write to {index_file}."
+            )
 
         return {
             "success": True, 
@@ -196,12 +224,18 @@ async def delete_update(update_id: str, session = Depends(check_admin)):
     try:
         # Datei löschen
         if os.path.exists(file_path):
-            os.remove(file_path)
+            try:
+                os.remove(file_path)
+            except PermissionError:
+                raise HTTPException(status_code=500, detail=f"Permission denied: Could not delete {file_path}")
         
         # Aus index.ts entfernen
         if os.path.exists(index_file):
-            with open(index_file, "r", encoding="utf-8") as f:
-                index_content = f.read()
+            try:
+                with open(index_file, "r", encoding="utf-8") as f:
+                    index_content = f.read()
+            except PermissionError:
+                raise HTTPException(status_code=500, detail=f"Permission denied: Could not read {index_file}")
             
             # Import entfernen
             import_pattern = fr"import\s+{{\s*{var_name}\s*}}\s+from\s+'\./articles/{update_id}';\s*\n?"
@@ -215,8 +249,11 @@ async def delete_update(update_id: str, session = Depends(check_admin)):
             array_pattern_last = fr"\s*{var_name}\s*(?=\])"
             index_content = re.sub(array_pattern_last, "", index_content)
 
-            with open(index_file, "w", encoding="utf-8") as f:
-                f.write(index_content)
+            try:
+                with open(index_file, "w", encoding="utf-8") as f:
+                    f.write(index_content)
+            except PermissionError:
+                raise HTTPException(status_code=500, detail=f"Permission denied: Could not write to {index_file}")
 
         return {"success": True, "message": "Update erfolgreich gelöscht."}
     except Exception as e:
