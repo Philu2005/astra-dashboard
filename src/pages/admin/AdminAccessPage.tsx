@@ -402,13 +402,12 @@ export const AdminAccessPage: React.FC = () => {
   }
 
   return (
-      <div className="relative min-h-screen overflow-hidden bg-[#080b16] text-[#e5eaff]">
-        {/* Ambient background */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -top-56 left-[15%] h-[460px] w-[460px] rounded-full bg-[#4b46c8]/[0.13] blur-[140px]" />
-          <div className="absolute right-[-180px] top-[25%] h-[420px] w-[420px] rounded-full bg-[#7de3ff]/[0.055] blur-[150px]" />
-          <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.012)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.012)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent_75%)]" />
-        </div>
+      <div className="relative isolate min-h-screen w-full bg-transparent text-[#e5eaff]">
+        {/* Full-viewport background: stays behind the page and is not clipped by content height. */}
+        <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[radial-gradient(ellipse_at_18%_0%,rgba(75,70,200,0.16),transparent_42%),radial-gradient(ellipse_at_88%_38%,rgba(125,227,255,0.055),transparent_38%),linear-gradient(180deg,#0b0e1c_0%,#080b16_48%,#080b16_100%)]"
+        />
 
         <div className="relative mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
           {/* Header */}
