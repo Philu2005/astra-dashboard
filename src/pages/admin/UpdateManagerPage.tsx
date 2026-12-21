@@ -504,19 +504,17 @@ export const UpdateManagerPage = () => {
                     </span>
                   </div>
 
-                  <div className="w-full max-w-[1200px] mx-auto px-0 sm:px-2">
-                    <div className="grid grid-cols-1 gap-6 sm:gap-10 items-start">
-                      <div className="min-w-0">
-                        {formData.isFeatured ? (
-                            <div className="mb-6 sm:mb-10">
-                              <UpdateFeaturedCard interactive={false} entry={previewEntry} />
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
-                              <UpdateGridCard entry={previewEntry} />
-                            </div>
-                        )}
-                      </div>
+                  <div className="w-full max-w-[880px] mx-auto px-0 sm:px-2">
+                    <div className="min-w-0">
+                      {formData.isFeatured ? (
+                          <div className="mb-6 sm:mb-10">
+                            <UpdateFeaturedCard interactive={false} entry={previewEntry} />
+                          </div>
+                      ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+                            <UpdateGridCard entry={previewEntry} />
+                          </div>
+                      )}
                     </div>
                   </div>
                 </section>

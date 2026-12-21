@@ -217,8 +217,8 @@ const DashboardControlsBanner = () => (
     <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
       <div className="absolute inset-0 bg-gradient-to-r from-[#4b46c8]/10 to-transparent" />
       <div className="relative">
-        <div className="text-[10px] font-bold text-[#7de3ff] uppercase tracking-[0.2em] mb-2">Controls</div>
-        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Bedien-<br />elemente<br /><span className="text-[#7de3ff]">neu gestaltet</span></div>
+        <div className="text-[10px] font-bold text-[#7de3ff] uppercase tracking-[0.2em] mb-2">Dashboard</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Einfacher<br />einstellen.<br /><span className="text-[#7de3ff]">Mehr Kontrolle.</span></div>
       </div>
     </div>
     <div className="relative w-3/5 flex items-center justify-center">
@@ -284,8 +284,8 @@ const FeaturesBanner = () => (
     <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
       <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-transparent" />
       <div className="relative">
-        <div className="text-[10px] font-bold text-amber-400 uppercase tracking-[0.2em] mb-2">New</div>
-        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Neue<br />Funktionen<br /><span className="text-amber-400">&amp; Power</span></div>
+        <div className="text-[10px] font-bold text-amber-400 uppercase tracking-[0.2em] mb-2">Features</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Neue Funktionen<br /><span className="text-amber-400">für deinen Server</span></div>
       </div>
     </div>
     <div className="relative w-3/5 flex items-center justify-center">
@@ -330,8 +330,8 @@ const EconomyBanner = () => (
     <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
       <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/10 to-transparent" />
       <div className="relative">
-        <div className="text-[10px] font-bold text-yellow-500 uppercase tracking-[0.2em] mb-2">Finance</div>
-        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Economy<br />&amp; <span className="text-yellow-500">System</span></div>
+        <div className="text-[10px] font-bold text-yellow-500 uppercase tracking-[0.2em] mb-2">Economy</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Virtuelle Wirtschaft<br /><span className="text-yellow-500">für deinen Server</span></div>
       </div>
     </div>
     <div className="relative w-3/5 flex items-center justify-center">
@@ -354,8 +354,8 @@ const AutomationBanner = () => (
     <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
       <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 to-transparent" />
       <div className="relative">
-        <div className="text-[10px] font-bold text-cyan-400 uppercase tracking-[0.2em] mb-2">Robot</div>
-        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Automation<br /><span className="text-cyan-400">pur</span></div>
+        <div className="text-[10px] font-bold text-cyan-400 uppercase tracking-[0.2em] mb-2">Automatisierung</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Abläufe<br /><span className="text-cyan-400">automatisieren</span></div>
       </div>
     </div>
     <div className="relative w-3/5 flex items-center justify-center">
@@ -397,8 +397,8 @@ const BackupsBanner = () => (
     <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
       <div className="absolute inset-0 bg-gradient-to-r from-teal-500/10 to-transparent" />
       <div className="relative">
-        <div className="text-[10px] font-bold text-teal-400 uppercase tracking-[0.2em] mb-2">Storage</div>
-        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Backups<br />&amp; <span className="text-teal-400">Safety</span></div>
+        <div className="text-[10px] font-bold text-teal-400 uppercase tracking-[0.2em] mb-2">Backups</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Backups<br /><span className="text-teal-400">zuverlässig sichern</span></div>
       </div>
     </div>
     <div className="relative w-3/5 flex items-center justify-center">
@@ -421,8 +421,8 @@ const GamesBanner = () => (
     <div className="relative z-10 flex flex-col justify-center px-6 md:px-10 w-2/5">
       <div className="absolute inset-0 bg-gradient-to-r from-rose-500/10 to-transparent" />
       <div className="relative">
-        <div className="text-[10px] font-bold text-rose-400 uppercase tracking-[0.2em] mb-2">Gaming</div>
-        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Spiele<br />&amp; <span className="text-rose-400">Fun</span></div>
+        <div className="text-[10px] font-bold text-rose-400 uppercase tracking-[0.2em] mb-2">Spiele</div>
+        <div className="text-lg md:text-xl font-black text-white leading-[1.1]">Spiele<br /><span className="text-rose-400">für deine Community</span></div>
       </div>
     </div>
     <div className="relative w-3/5 flex items-center justify-center">
