@@ -38,4 +38,5 @@ export interface UpdateEntry {
   highlights: string[];
   closingSentence: string;
   readTime?: string;
+  scheduledDate?: string;
 }

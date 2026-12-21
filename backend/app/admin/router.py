@@ -30,6 +30,9 @@ class UpdateCreate(BaseModel):
     closingSentence: str
     author_name: str = "Astra Developer"
     author_role: str = "Developer"
+    scheduledDate: Optional[str] = None
+    date: Optional[str] = None
+    isFeatured: bool = False
 
 async def check_admin(request: Request):
     session_id = request.cookies.get("session_id")
@@ -59,12 +62,15 @@ async def create_update(update: UpdateCreate, session = Depends(check_admin)):
     file_path = os.path.join(articles_dir, file_name)
 
     # Datum formatieren
-    date_str = datetime.now().strftime("%d. %b %Y") # e.g. "21. Dez 2026"
+    date_str = update.date if update.date else datetime.now().strftime("%d. %b %Y") # e.g. "21. Dez 2026"
 
     # CamelCase für Variablenname
     var_name = "".join(word.capitalize() for word in update.id.split("-")) + "Article"
 
     # Inhalt generieren
+    scheduled_line = f"  scheduledDate: '{update.scheduledDate}'," if update.scheduledDate else ""
+    featured_line = f"  isFeatured: {'true' if update.isFeatured else 'false'},"
+    
     content = f"""import {{ UpdateEntry }} from '../types';
 
 export const {var_name}: UpdateEntry = {{
@@ -84,11 +90,25 @@ export const {var_name}: UpdateEntry = {{
   detailIntro: '{update.detailIntro}',
   sections: {update.sections},
   highlights: {update.highlights},
-  closingSentence: '{update.closingSentence}'
+  closingSentence: '{update.closingSentence}',
+{scheduled_line}
+{featured_line}
 }};
 """
     # Einfaches Replacing für Python-Typen zu TS (List -> Array)
     content = content.replace("None", "undefined")
+
+    # Wenn dieses Update featured ist, müssen wir bei allen anderen das Flag entfernen
+    if update.isFeatured:
+        for f in os.listdir(articles_dir):
+            if f.endswith(".ts") and f != file_name:
+                p = os.path.join(articles_dir, f)
+                with open(p, "r", encoding="utf-8") as old_file:
+                    old_content = old_file.read()
+                if "isFeatured: true" in old_content:
+                    new_old_content = old_content.replace("isFeatured: true", "isFeatured: false")
+                    with open(p, "w", encoding="utf-8") as old_file:
+                        old_file.write(new_old_content)
 
     try:
         with open(file_path, "w", encoding="utf-8") as f:
@@ -165,6 +185,75 @@ async def delete_update(update_id: str, session = Depends(check_admin)):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+@router.get("/updates/{update_id}")
+async def get_update(update_id: str, session = Depends(check_admin)):
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    articles_dir = os.path.join(base_dir, "src", "data", "updates", "articles")
+    file_path = os.path.join(articles_dir, f"{update_id}.ts")
+    
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Update nicht gefunden.")
+    
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        
+        # Helper zum Extrahieren von Feldern (sehr rudimentär für TS-Files)
+        def extract(pattern, text):
+            m = re.search(pattern, text, re.DOTALL)
+            return m.group(1) if m else None
+
+        def extract_list(field, text):
+            # Findet [ ... ] nach dem Feldnamen
+            pattern = fr"{field}:\s*\[(.*?)\]"
+            m = re.search(pattern, text, re.DOTALL)
+            if not m: return []
+            items_str = m.group(1)
+            # Findet alle 'item' oder "item"
+            items = re.findall(r"['\"](.*?)['\"]", items_str)
+            return items
+
+        # Sections parsen ist am komplexesten
+        sections = []
+        sections_match = re.search(r"sections:\s*\[(.*?)\]\s*,\s*\n\s*highlights", content, re.DOTALL)
+        if sections_match:
+            sections_blob = sections_match.group(1)
+            # Findet einzelne Objekte { ... }
+            section_objects = re.findall(r"\{.*?\}", sections_blob, re.DOTALL)
+            for obj in section_objects:
+                s_title = extract(r"title:\s*['\"](.*?)['\"]", obj)
+                s_content = extract(r"content:\s*['\"](.*?)['\"]", obj)
+                s_list = extract_list("list", obj)
+                if s_title or s_content:
+                    sections.append({
+                        "title": s_title or "",
+                        "content": s_content or "",
+                        "list": s_list
+                    })
+
+        data = {
+            "id": update_id,
+            "title": extract(r"title:\s*['\"](.*?)['\"]", content),
+            "description": extract(r"description:\s*['\"](.*?)['\"]", content),
+            "category": extract(r"category:\s*['\"](.*?)['\"]", content),
+            "illustration": extract(r"illustration:\s*['\"](.*?)['\"]", content) or "dashboard",
+            "tags": extract_list("tags", content),
+            "readTime": extract(r"readTime:\s*['\"](.*?)['\"]", content) or "2 Min. Lesezeit",
+            "detailHeadline": extract(r"detailHeadline:\s*['\"](.*?)['\"]", content),
+            "detailIntro": extract(r"detailIntro:\s*['\"](.*?)['\"]", content),
+            "sections": sections,
+            "highlights": extract_list("highlights", content),
+            "closingSentence": extract(r"closingSentence:\s*['\"](.*?)['\"]", content),
+            "author_name": extract(r"name:\s*['\"](.*?)['\"]", content) or "Astra Developer",
+            "author_role": extract(r"role:\s*['\"](.*?)['\"]", content) or "Developer",
+            "scheduledDate": extract(r"scheduledDate:\s*['\"](.*?)['\"]", content),
+            "date": extract(r"date:\s*['\"](.*?)['\"]", content),
+            "isFeatured": "isFeatured: true" in content
+        }
+        return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Fehler beim Lesen der Datei: {str(e)}")
+
 @router.get("/updates")
 async def list_updates(session = Depends(check_admin)):
     # Da wir keine DB haben, lesen wir die index.ts oder scannen den Ordner.
@@ -186,8 +275,14 @@ async def list_updates(session = Depends(check_admin)):
                         title = title_match.group(1) if title_match else update_id
                         date_match = re.search(r"date:\s*'(.*?)'", content)
                         date = date_match.group(1) if date_match else ""
-                        updates.append({"id": update_id, "title": title, "date": date})
+                        is_featured = "isFeatured: true" in content
+                        updates.append({
+                            "id": update_id, 
+                            "title": title, 
+                            "date": date, 
+                            "isFeatured": is_featured
+                        })
                 except:
-                    updates.append({"id": update_id, "title": update_id, "date": ""})
+                    updates.append({"id": update_id, "title": update_id, "date": "", "isFeatured": False})
     
     return updates

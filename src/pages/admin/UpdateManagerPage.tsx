@@ -31,7 +31,8 @@ import {
   ChevronDown,
   LayoutDashboard,
   Activity,
-  Ticket
+  Ticket,
+  X
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
@@ -56,12 +57,17 @@ interface UpdateFormData {
   sections: UpdateSection[];
   highlights: string;
   closingSentence: string;
+  scheduledDate?: string;
+  scheduledTime?: string;
+  date?: string;
+  isFeatured?: boolean;
 }
 
 interface UpdateListItem {
   id: string;
   title: string;
   date: string;
+  isFeatured?: boolean;
 }
 
 const CATEGORIES = [
@@ -90,7 +96,11 @@ export const UpdateManagerPage = () => {
       { title: 'Was ist neu?', content: '', list: [] }
     ],
     highlights: '',
-    closingSentence: 'Viel Spaß mit dem neuen Update!'
+    closingSentence: 'Viel Spaß mit dem neuen Update!',
+    scheduledDate: '',
+    scheduledTime: '',
+    date: '',
+    isFeatured: false
   });
 
   const [loading, setLoading] = useState(false);
@@ -116,12 +126,34 @@ export const UpdateManagerPage = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    
-    if (name === 'title' && !formData.id && view === 'edit') {
-      const generatedId = value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
-      setFormData(prev => ({ ...prev, title: value, id: generatedId }));
-    }
+    setFormData(prev => {
+      const next = { ...prev, [name]: value };
+      
+      // Auto-ID generation only if ID is empty and we are typing title
+      if (name === 'title' && !prev.id && view === 'edit') {
+        next.id = value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      }
+      
+      return next;
+    });
+  };
+
+  const handleHighlightChange = (index: number, value: string) => {
+    const highlightsArray = formData.highlights.split('\n');
+    highlightsArray[index] = value;
+    setFormData(prev => ({ ...prev, highlights: highlightsArray.join('\n') }));
+  };
+
+  const addHighlight = () => {
+    const highlightsArray = formData.highlights ? formData.highlights.split('\n') : [];
+    highlightsArray.push('');
+    setFormData(prev => ({ ...prev, highlights: highlightsArray.join('\n') }));
+  };
+
+  const removeHighlight = (index: number) => {
+    const highlightsArray = formData.highlights.split('\n');
+    highlightsArray.splice(index, 1);
+    setFormData(prev => ({ ...prev, highlights: highlightsArray.join('\n') }));
   };
 
   const handleSectionChange = (index: number, field: keyof UpdateSection, value: string) => {
@@ -155,14 +187,21 @@ export const UpdateManagerPage = () => {
     setStatus(null);
 
     try {
+      const scheduledIso = formData.scheduledDate && formData.scheduledTime 
+        ? `${formData.scheduledDate}T${formData.scheduledTime}:00`
+        : undefined;
+
       const payload = {
         ...formData,
         tags: formData.tags.split(',').map(t => t.trim()).filter(t => t !== ''),
         highlights: formData.highlights.split('\n').filter(h => h.trim() !== ''),
         sections: formData.sections.map(s => ({
           ...s,
-          list: s.list.length > 0 ? s.list : null
-        }))
+          list: s.list && s.list.length > 0 ? s.list : null
+        })),
+        scheduledDate: scheduledIso,
+        date: formData.date || undefined,
+        isFeatured: formData.isFeatured
       };
 
       const res = await apiClient.post('/admin/updates', payload);
@@ -195,13 +234,45 @@ export const UpdateManagerPage = () => {
   };
 
   const handleEdit = async (id: string) => {
-    // Da wir kein GET für ein einzelnes Update haben (nur Scan), 
-    // müssten wir es im Frontend laden oder ein Backend-Endpoint bauen.
-    // Für dieses Beispiel gehen wir davon aus, dass wir es neu anlegen oder ID beibehalten.
-    // In einer echten App würde man hier die Daten vom Server holen.
-    alert('Bearbeiten-Funktion: Bitte ID manuell eingeben, um zu überschreiben.');
-    setFormData(prev => ({ ...prev, id }));
-    setView('edit');
+    setLoading(true);
+    try {
+      const res = await apiClient.get(`/admin/updates/${id}`);
+      if (res.ok) {
+        const data = await res.json();
+        
+        let sDate = '';
+        let sTime = '';
+        if (data.scheduledDate) {
+          const dt = new Date(data.scheduledDate);
+          sDate = dt.toISOString().split('T')[0];
+          sTime = dt.toTimeString().split(':').slice(0, 2).join(':');
+        }
+
+        setFormData({
+          id: data.id,
+          title: data.title || '',
+          description: data.description || '',
+          category: data.category || 'Features',
+          illustration: data.illustration || 'dashboard',
+          tags: data.tags?.join(', ') || '',
+          detailHeadline: data.detailHeadline || '',
+          detailIntro: data.detailIntro || '',
+          sections: data.sections || [{ title: 'Was ist neu?', content: '', list: [] }],
+          highlights: data.highlights?.join('\n') || '',
+          closingSentence: data.closingSentence || 'Viel Spaß mit dem neuen Update!',
+          scheduledDate: sDate,
+          scheduledTime: sTime,
+          date: data.date || '',
+          isFeatured: data.isFeatured || false
+        });
+        setView('edit');
+      }
+    } catch (err) {
+      console.error('Edit fetch failed:', err);
+      alert('Fehler beim Laden der Update-Daten.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const filteredUpdates = updates.filter(u => 
@@ -392,10 +463,10 @@ export const UpdateManagerPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#070912] text-white">
-      <SharedNavbar activeRoute="/dashboard" />
+    <div className="min-h-full text-white bg-[#030711]">
+      <SharedNavbar />
       
-      <main className="max-w-[1200px] mx-auto px-4 py-12">
+      <main className="max-w-[1200px] mx-auto py-12 px-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
           <div>
             <h1 className="text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
@@ -484,7 +555,15 @@ export const UpdateManagerPage = () => {
                         <FileText className="w-6 h-6 text-[#4b46c8]" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-white group-hover:text-[#7de3ff] transition-colors">{u.title}</h3>
+                        <h3 className="font-bold text-white group-hover:text-[#7de3ff] transition-colors flex items-center gap-2">
+                          {u.title}
+                          {u.isFeatured && (
+                            <div className="px-1.5 py-0.5 bg-yellow-400/10 border border-yellow-400/20 rounded flex items-center gap-1" title="Hervorgehoben">
+                              <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                              <span className="text-[8px] font-black text-yellow-400 uppercase">Hervorgehoben</span>
+                            </div>
+                          )}
+                        </h3>
                         <p className="text-xs text-[#5e6684] mt-1 flex items-center gap-2">
                           ID: <span className="text-[#8f97b6]">{u.id}</span>
                           {u.date && <>• <span>{u.date}</span></>}
@@ -607,23 +686,72 @@ export const UpdateManagerPage = () => {
                       className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors resize-none"
                     />
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Kategorie</label>
-                    <select 
-                      name="category" value={formData.category} onChange={handleInputChange}
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors appearance-none"
-                    >
-                      {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
+                  <div className="space-y-4">
+                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest block">Kategorie</label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {CATEGORIES.map(c => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, category: c }))}
+                          className={cn(
+                            "px-3 py-2 rounded-lg border text-[10px] font-black uppercase tracking-wider transition-all",
+                            formData.category === c 
+                              ? "bg-[#4b46c8] border-[#4b46c8] text-white shadow-lg shadow-[#4b46c8]/20" 
+                              : "bg-[#0a0e1a] border-[#2a2f45] text-[#5e6684] hover:border-[#4b46c8]/40 hover:text-[#8f97b6]"
+                          )}
+                        >
+                          {c}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Illustration</label>
-                    <select 
-                      name="illustration" value={formData.illustration} onChange={handleInputChange}
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors appearance-none"
-                    >
-                      {ILLUSTRATIONS.map(i => <option key={i} value={i}>{i}</option>)}
-                    </select>
+                  <div className="space-y-4">
+                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest block">Illustration</label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {ILLUSTRATIONS.map(ill => (
+                        <button
+                          key={ill}
+                          type="button"
+                          onClick={() => setFormData(prev => ({ ...prev, illustration: ill }))}
+                          className={cn(
+                            "flex flex-col items-center gap-2 p-3 rounded-lg border transition-all text-center",
+                            formData.illustration === ill 
+                              ? "bg-[#4b46c8]/10 border-[#4b46c8] text-[#7de3ff] shadow-lg shadow-[#4b46c8]/10" 
+                              : "bg-[#0a0e1a] border-[#2a2f45] text-[#5e6684] hover:border-[#4b46c8]/40"
+                          )}
+                        >
+                          <div className="w-full aspect-video rounded bg-[#11182b] flex items-center justify-center overflow-hidden scale-75 opacity-60">
+                             {getIllustration(ill)}
+                          </div>
+                          <span className="text-[10px] font-bold uppercase tracking-tight">{ill.replace('-', ' ')}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-2 pt-4 border-t border-[#2a2f45] space-y-4">
+                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                       <Clock className="w-4 h-4 text-[#4b46c8]" />
+                       Veröffentlichung planen (Optional)
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-widest">Datum</label>
+                        <input 
+                          type="date" name="scheduledDate" value={formData.scheduledDate} onChange={handleInputChange}
+                          className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-2.5 text-sm text-white focus:border-[#4b46c8] outline-none transition-colors [color-scheme:dark]"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-widest">Uhrzeit</label>
+                        <input 
+                          type="time" name="scheduledTime" value={formData.scheduledTime} onChange={handleInputChange}
+                          className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-2.5 text-sm text-white focus:border-[#4b46c8] outline-none transition-colors [color-scheme:dark]"
+                        />
+                      </div>
+                    </div>
+                    <p className="text-[10px] text-[#5e6684] italic">Wenn leer, wird das Update sofort veröffentlicht.</p>
                   </div>
                 </div>
               </section>
@@ -702,13 +830,47 @@ export const UpdateManagerPage = () => {
 
               <section className="bg-[#11182b]/60 border border-[#2a2f45] rounded-2xl p-6 sm:p-8">
                 <div className="space-y-6">
-                  <div className="space-y-2">
-                    <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Highlights (pro Zeile ein Punkt)</label>
-                    <textarea 
-                      name="highlights" value={formData.highlights} onChange={handleInputChange}
-                      rows={4} placeholder="Feature 1\nFeature 2..."
-                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-4 py-3 text-white focus:border-[#4b46c8] outline-none transition-colors resize-none"
-                    />
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Highlights</label>
+                      <button 
+                        type="button" onClick={addHighlight}
+                        className="text-xs font-bold text-[#4b46c8] hover:text-[#7de3ff] flex items-center gap-1 transition-colors"
+                      >
+                        <Plus className="w-3 h-3" /> Highlight hinzufügen
+                      </button>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      {formData.highlights.split('\n').filter((h, i, arr) => h !== '' || i === arr.length - 1).map((h, i) => (
+                        <div key={i} className="group relative">
+                          <div className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center gap-3">
+                            <div className="w-6 h-6 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                            </div>
+                          </div>
+                          <input 
+                            type="text"
+                            value={h}
+                            onChange={(e) => handleHighlightChange(i, e.target.value)}
+                            placeholder="Wichtiges Feature oder Änderung..."
+                            className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl pl-14 pr-12 py-4 text-white focus:border-[#4b46c8] focus:bg-[#4b46c8]/5 outline-none transition-all"
+                          />
+                          <button 
+                            type="button" onClick={() => removeHighlight(i)}
+                            className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-[#5e6684] hover:text-red-400 opacity-0 group-hover:opacity-100 transition-all"
+                          >
+                            <X className="w-5 h-5" />
+                          </button>
+                        </div>
+                      ))}
+                      {(!formData.highlights || formData.highlights.split('\n').filter(h => h.trim()).length === 0) && (
+                        <div className="text-center py-8 border-2 border-dashed border-[#2a2f45] rounded-xl">
+                           <p className="text-sm text-[#5e6684]">Noch keine Highlights hinzugefügt.</p>
+                           <button type="button" onClick={addHighlight} className="mt-2 text-[#4b46c8] hover:text-[#7de3ff] font-bold text-xs">Erstes Highlight erstellen</button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs font-black text-[#5e6684] uppercase tracking-widest">Abschlusssatz</label>
@@ -737,11 +899,36 @@ export const UpdateManagerPage = () => {
                   Metadaten
                 </h3>
                 <div className="space-y-4">
+                  <div className="flex items-center justify-between p-3 bg-[#0a0e1a] border border-[#2a2f45] rounded-xl">
+                    <div className="flex items-center gap-3">
+                      <Star className={`w-5 h-5 ${formData.isFeatured ? 'text-yellow-400 fill-yellow-400' : 'text-[#5e6684]'}`} />
+                      <div>
+                        <p className="text-[11px] font-black text-white uppercase tracking-wider">Hervorheben</p>
+                        <p className="text-[10px] text-[#5e6684]">Update ganz oben anzeigen</p>
+                      </div>
+                    </div>
+                    <button 
+                      type="button" 
+                      onClick={() => setFormData({ ...formData, isFeatured: !formData.isFeatured })}
+                      className={`w-10 h-5 rounded-full relative transition-colors ${formData.isFeatured ? 'bg-[#4b46c8]' : 'bg-[#1a1f2e]'}`}
+                    >
+                      <div className={`absolute top-1 w-3 h-3 rounded-full bg-white transition-all ${formData.isFeatured ? 'right-1' : 'left-1'}`} />
+                    </button>
+                  </div>
+
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-widest">Tags (kommagetrennt)</label>
                     <input 
                       type="text" name="tags" value={formData.tags} onChange={handleInputChange}
                       placeholder="Neu, Update, Dashboard"
+                      className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-white focus:border-[#4b46c8] outline-none transition-colors"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-widest">Anzeigedatum (z.B. 21. Dez 2026)</label>
+                    <input 
+                      type="text" name="date" value={formData.date} onChange={handleInputChange}
+                      placeholder="Wird automatisch gesetzt wenn leer"
                       className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-lg px-3 py-2 text-sm text-white focus:border-[#4b46c8] outline-none transition-colors"
                     />
                   </div>

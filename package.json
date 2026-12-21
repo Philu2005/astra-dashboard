@@ -16,8 +16,7 @@
     "emoji:generate:15.1": "node scripts/generate-unicode-emoji.mjs --version=15.1",
     "emoji:validate": "node scripts/generate-unicode-emoji.mjs --validate",
     "test:visual": "playwright test",
-    "test:visual:update": "playwright test --update-snapshots",
-    "create-update": "node scripts/create-update.mjs"
+    "test:visual:update": "playwright test --update-snapshots"
   },
   "keywords": [],
   "author": "",

@@ -2,4 +2,5 @@ const DEFAULT_BOT_INVITE_URL = 'https://discord.com/oauth2/authorize?client_id=1
 
 export const appConfig = {
   botInviteUrl: (import.meta.env.VITE_BOT_INVITE_URL as string | undefined) ?? DEFAULT_BOT_INVITE_URL,
+  adminDiscordId: (import.meta.env.VITE_ADMIN_DISCORD_ID as string | undefined) ?? '315152222713118721', // Ersetze dies durch deine Discord ID
 };

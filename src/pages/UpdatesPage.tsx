@@ -3,6 +3,8 @@ import { SharedNavbar } from '@/components/SharedNavbar';
 import { updatesContent } from '@/data/updates';
 import type { UpdateEntry } from '@/data/updates';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/contexts/AuthContext';
+import { appConfig } from '@/lib/app-config';
 import { 
   Search, 
   ArrowRight, 
@@ -540,16 +542,26 @@ const UpdateCard = ({ entry }: { entry: UpdateEntry }) => (
 
 export const UpdatesPage = () => {
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const { user } = useAuth();
+  const isAdmin = user?.id === appConfig.adminDiscordId;
   
-
   const filteredUpdates = useMemo(() => {
     return updatesContent.filter((entry: UpdateEntry) => {
+      // Filter out scheduled updates if not admin
+      if (!isAdmin && entry.scheduledDate) {
+        if (new Date(entry.scheduledDate) > new Date()) {
+          return false;
+        }
+      }
+
       const matchesTag = !activeTag || entry.tags?.includes(activeTag);
       return matchesTag;
     });
-  }, [activeTag]);
+  }, [activeTag, isAdmin]);
 
-  const featured = updatesContent.find((u: UpdateEntry) => u.isFeatured);
+  const featured = useMemo(() => {
+    return filteredUpdates.find((u: UpdateEntry) => u.isFeatured);
+  }, [filteredUpdates]);
 
   return (
     <div className="min-h-screen bg-[#070912] text-white">
