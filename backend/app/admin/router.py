@@ -104,7 +104,10 @@ async def update_existing_update(update_id: str, update: UpdateCreate, session =
         result = store_update_update(update_id, data)
         return {"success": True, "message": "Update erfolgreich aktualisiert.", "is_edit": True}
     except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        message = str(e)
+        if "existiert bereits" in message:
+            raise HTTPException(status_code=409, detail=message)
+        raise HTTPException(status_code=404, detail=message)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

@@ -224,7 +224,7 @@ export const UpdateManagerPage = () => {
 
       const payload = {
         ...formData,
-        id: isEditing ? editingUpdateId : formData.id,
+        id: formData.id,
         tags: formData.tags.split(',').map(t => t.trim()).filter(t => t !== ''),
         highlights: formData.highlights.split('\n').filter(h => h.trim() !== ''),
         sections: normalizeSections(formData.sections).map(section => ({
@@ -585,11 +585,10 @@ export const UpdateManagerPage = () => {
                         <input
                             type="text" name="id" value={formData.id} onChange={handleInputChange}
                             placeholder="neues-dashboard"
-                            readOnly={isEditMode}
                             className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all placeholder:text-[#3f455d]"
                         />
                         {isEditMode && (
-                            <p className="text-[11px] text-[#8f97b6]">Die ID bleibt beim Bearbeiten unverändert, damit der bestehende Beitrag aktualisiert wird.</p>
+                            <p className="text-[11px] text-[#8f97b6]">Du kannst den Slug ändern. Gespeichert wird weiterhin über die ursprüngliche ID dieses Beitrags.</p>
                         )}
                       </div>
                       <div className="md:col-span-2 space-y-2">

@@ -116,6 +116,12 @@ def update_update(update_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
         if idx is None:
             raise ValueError(f"Update mit ID '{update_id}' nicht gefunden.")
 
+        new_id = data.get("id", update_id)
+        if new_id != update_id:
+            for i, u in enumerate(updates):
+                if i != idx and u.get("id") == new_id:
+                    raise ValueError(f"Update mit ID '{new_id}' existiert bereits.")
+
         # If this update is featured, un-feature all others
         if data.get("isFeatured"):
             for u in updates:
@@ -125,7 +131,7 @@ def update_update(update_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
         if not data.get("date"):
             data["date"] = datetime.now().strftime("%d. %b %Y")
 
-        data["id"] = update_id
+        data["id"] = new_id
         updates[idx] = data
 
         # Move featured to front
