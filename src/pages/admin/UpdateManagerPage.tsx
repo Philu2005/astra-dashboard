@@ -236,9 +236,20 @@ export const UpdateManagerPage = () => {
         isFeatured: formData.isFeatured
       };
 
-      const res = isEditing
-          ? await apiClient.put(`/admin/updates/${editingUpdateId}`, payload)
-          : await apiClient.post('/admin/updates', payload);
+      let res: Response;
+      if (isEditing) {
+        res = await apiClient.put(`/admin/updates/${editingUpdateId}`, payload);
+
+        // Backward-compatibility fallback:
+        // Some deployed environments may still run a backend/proxy that does not
+        // allow PUT on this route yet (HTTP 405). In that case, retry with POST
+        // so legacy "POST updates existing id" behavior can still update entries.
+        if (res.status === 405) {
+          res = await apiClient.post('/admin/updates', payload);
+        }
+      } else {
+        res = await apiClient.post('/admin/updates', payload);
+      }
       if (res.ok) {
         const data = await res.json();
         invalidateUpdatesCache();
