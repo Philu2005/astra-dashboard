@@ -69,15 +69,16 @@ async def lifespan(app: FastAPI):
     # Monitoring-Scheduler starten
     await start_scheduler(interval=120)
 
-    # Seed updates from TypeScript migration (idempotent)
+    # Seed updates only if the JSON file was just created (empty)
     try:
-        from app.admin.updates_store import import_updates
+        from app.admin.updates_store import get_all_updates, import_updates
         from app.admin.updates_seed import SEED_UPDATES
-        added = import_updates(SEED_UPDATES)
-        if added > 0:
-            logger.info("Updates-Migration: %d neue Einträge importiert", added)
+        existing = get_all_updates()
+        if len(existing) == 0:
+            added = import_updates(SEED_UPDATES)
+            logger.info("Updates-Migration: %d Einträge initial importiert", added)
         else:
-            logger.info("Updates-Migration: Alle Einträge bereits vorhanden")
+            logger.info("Updates-Datei enthält bereits %d Einträge, Seed übersprungen", len(existing))
     except Exception:
         logger.exception("Fehler bei der Updates-Migration")
 
