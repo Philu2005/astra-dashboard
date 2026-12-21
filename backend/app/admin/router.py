@@ -88,18 +88,23 @@ def _update_from_model(update: UpdateCreate) -> dict:
 @router.post("/updates")
 async def create_update(update: UpdateCreate, session = Depends(check_admin)):
     data = _update_from_model(update)
-
-    # Check if update already exists (edit case)
-    existing = store_get_update(update.id)
     try:
-        if existing:
-            result = store_update_update(update.id, data)
-            return {"success": True, "message": "Update erfolgreich aktualisiert.", "is_edit": True}
-        else:
-            result = store_create_update(data)
-            return {"success": True, "message": "Update erfolgreich erstellt.", "is_edit": False}
+        result = store_create_update(data)
+        return {"success": True, "message": "Update erfolgreich erstellt.", "is_edit": False}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.put("/updates/{update_id}")
+async def update_existing_update(update_id: str, update: UpdateCreate, session = Depends(check_admin)):
+    data = _update_from_model(update)
+    try:
+        result = store_update_update(update_id, data)
+        return {"success": True, "message": "Update erfolgreich aktualisiert.", "is_edit": True}
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

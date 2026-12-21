@@ -120,6 +120,7 @@ export const UpdateManagerPage = () => {
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [searchQuery, setSearchQuery] = useState('');
   const [isEditMode, setIsEditMode] = useState(false);
+  const [editingUpdateId, setEditingUpdateId] = useState<string>('');
 
   // Auto-resize all textareas when form data changes (e.g. after loading an update)
   useEffect(() => {
@@ -222,6 +223,7 @@ export const UpdateManagerPage = () => {
 
       const payload = {
         ...formData,
+        id: isEditMode && editingUpdateId ? editingUpdateId : formData.id,
         tags: formData.tags.split(',').map(t => t.trim()).filter(t => t !== ''),
         highlights: formData.highlights.split('\n').filter(h => h.trim() !== ''),
         sections: normalizeSections(formData.sections).map(section => ({
@@ -233,7 +235,9 @@ export const UpdateManagerPage = () => {
         isFeatured: formData.isFeatured
       };
 
-      const res = await apiClient.post('/admin/updates', payload);
+      const res = isEditMode && editingUpdateId
+          ? await apiClient.put(`/admin/updates/${editingUpdateId}`, payload)
+          : await apiClient.post('/admin/updates', payload);
       if (res.ok) {
         const data = await res.json();
         invalidateUpdatesCache();
@@ -242,6 +246,10 @@ export const UpdateManagerPage = () => {
           message: data.message || (isEditMode ? 'Update erfolgreich aktualisiert!' : 'Update erfolgreich veröffentlicht!')
         });
         fetchUpdates();
+        if (isEditMode) {
+          setEditingUpdateId('');
+          setIsEditMode(false);
+        }
         setTimeout(() => setView('list'), 1500);
       } else {
         const errorData = await res.json();
@@ -300,6 +308,7 @@ export const UpdateManagerPage = () => {
           date: data.date || '',
           isFeatured: data.isFeatured || false
         });
+        setEditingUpdateId(data.id || id);
         setIsEditMode(true);
         setActiveTab('edit');
         setView('edit');
@@ -383,6 +392,7 @@ export const UpdateManagerPage = () => {
                         highlights: '', closingSentence: 'Viel Spaß mit dem neuen Update!',
                         scheduledDate: '', scheduledTime: '', date: '', isFeatured: false
                       });
+                      setEditingUpdateId('');
                       setIsEditMode(false);
                       setActiveTab('edit');
                       setView('edit');
@@ -563,8 +573,12 @@ export const UpdateManagerPage = () => {
                         <input
                             type="text" name="id" value={formData.id} onChange={handleInputChange}
                             placeholder="neues-dashboard"
+                            readOnly={isEditMode}
                             className="w-full bg-[#0a0e1a] border border-[#2a2f45] rounded-xl px-4 py-3.5 text-white focus:border-[#4b46c8] focus:ring-2 focus:ring-[#4b46c8]/20 outline-none transition-all placeholder:text-[#3f455d]"
                         />
+                        {isEditMode && (
+                            <p className="text-[11px] text-[#8f97b6]">Die ID bleibt beim Bearbeiten unverändert, damit der bestehende Beitrag aktualisiert wird.</p>
+                        )}
                       </div>
                       <div className="md:col-span-2 space-y-2">
                         <label className="text-[10px] font-black text-[#5e6684] uppercase tracking-[0.2em] ml-1">Kurzbeschreibung (für die Karte)</label>
