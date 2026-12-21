@@ -25,7 +25,8 @@ import { cn } from '@/lib/utils';
 import { invalidateUpdatesCache } from '@/services/updates-api';
 import { Link } from 'react-router-dom';
 import { renderUpdateIllustration } from '@/components/updates/UpdateIllustrations';
-import { UpdateFeaturedCard } from '@/components/updates/UpdateCards';
+import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateCards';
+import { UpdatesSidebar } from '@/components/updates/UpdatesSidebar';
 import type { UpdateCategory, UpdateEntry } from '@/data/updates/types';
 import { UpdateDetailArticle } from '@/pages/UpdateDetailPage';
 
@@ -489,25 +490,50 @@ export const UpdateManagerPage = () => {
                 </div>
               </div>
           ) : activeTab === 'preview' ? (
-              <div className="w-full max-w-[1200px] mx-auto space-y-6 sm:space-y-10">
+              <div className="w-full space-y-8 sm:space-y-12">
+                {/* Übersicht: gleiche Content-/Sidebar-Aufteilung wie auf der öffentlichen Updates-Seite */}
                 <section className="space-y-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-sm font-black text-white uppercase tracking-widest">Übersichtsvorschau (Featured-Card)</h2>
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <h2 className="text-sm font-black text-white uppercase tracking-widest">Übersichtsvorschau</h2>
                     <span className={cn(
                         'text-[11px] font-bold px-3 py-1 rounded-full border',
                         formData.isFeatured
                             ? 'text-yellow-300 border-yellow-400/30 bg-yellow-400/10'
                             : 'text-[#8f97b6] border-[#2a2f45] bg-[#11182b]/60'
                     )}>
-                      {formData.isFeatured ? 'Featured aktiv' : 'Featured inaktiv'}
+                      {formData.isFeatured ? 'Featured aktiv' : 'Featured inaktiv – normale Update-Card'}
                     </span>
                   </div>
-                  <UpdateFeaturedCard interactive={false} entry={previewEntry} />
+
+                  <div className="w-full max-w-[1200px] mx-auto px-0 sm:px-2">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 sm:gap-10 items-start">
+                      <div className="min-w-0">
+                        {formData.isFeatured ? (
+                            <div className="mb-6 sm:mb-10">
+                              <UpdateFeaturedCard interactive={false} entry={previewEntry} />
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+                              <UpdateGridCard entry={previewEntry} />
+                            </div>
+                        )}
+                      </div>
+                      <UpdatesSidebar activeTag={null} onTagClick={() => undefined} />
+                    </div>
+                  </div>
                 </section>
 
-                <section className="space-y-4 pt-2 sm:pt-4 border-t border-[#2a2f45]">
+                {/* Detail: gleiche max-width-, Spalten- und Artikelstruktur wie auf der öffentlichen Detailseite */}
+                <section className="space-y-4 pt-6 sm:pt-8 border-t border-[#2a2f45]">
                   <h2 className="text-sm font-black text-white uppercase tracking-widest">Detailseitenvorschau</h2>
-                  <UpdateDetailArticle entry={previewEntry} />
+                  <div className="w-full max-w-[1200px] mx-auto px-0 sm:px-2">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 sm:gap-10 items-start">
+                      <div className="min-w-0">
+                        <UpdateDetailArticle entry={previewEntry} />
+                      </div>
+                      <UpdatesSidebar activeTag={null} onTagClick={() => undefined} />
+                    </div>
+                  </div>
                 </section>
 
                 <div className="flex justify-center">
