@@ -27,6 +27,7 @@ import { cn } from '@/lib/utils';
 import { invalidateUpdatesCache } from '@/services/updates-api';
 import { Link } from 'react-router-dom';
 import { renderUpdateIllustration } from '@/components/updates/UpdateIllustrations';
+import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateCards';
 
 // --- Types ---
 interface UpdateSection {
@@ -447,89 +448,36 @@ export const UpdateManagerPage = () => {
                 </div>
               </div>
           ) : activeTab === 'preview' ? (
-              <div className="w-full max-w-[1040px] mx-auto space-y-5 sm:space-y-8">
-                {formData.isFeatured && (
-                    <div className="relative bg-[#11182b]/60 border-2 border-yellow-400/30 rounded-2xl overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.1)]">
-                      <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/5 via-transparent to-[#4b46c8]/5 pointer-events-none" />
-                      <div className="relative w-full aspect-[16/5] min-h-[150px] sm:min-h-[190px] overflow-hidden">
-                        <div className="absolute inset-0">
-                          {getIllustration(formData.illustration, true)}
-                        </div>
-                      </div>
-                      <div className="relative p-4 sm:p-6 lg:p-8">
-                        <div className="flex items-center gap-3 mb-3">
-                          <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-[#4b46c8] text-white uppercase tracking-widest">Featured</span>
-                          <span className="text-xs text-[#5e6684] font-medium">{formData.date || 'Vorschau Datum'}</span>
-                        </div>
-                        <h2 className="text-2xl sm:text-4xl font-black text-white mb-3 leading-tight">{formData.title || 'Deine Überschrift'}</h2>
-                        <p className="text-[#7de3ff]/80 text-sm sm:text-base font-medium mb-2">Die Verwaltung deines Discord-Servers. Neu gedacht.</p>
-                        <p className="text-[#9fa8c8] text-sm sm:text-base leading-relaxed mb-5 line-clamp-3">{formData.description || 'Kurzbeschreibung...'}</p>
-                        <div className="inline-flex items-center gap-2 text-[#7de3ff] font-bold text-sm">
-                          Mehr erfahren
-                          <ArrowRight className="w-4 h-4" />
-                        </div>
-                      </div>
+              <div className="w-full max-w-[1200px] mx-auto space-y-6 sm:space-y-10">
+                {formData.isFeatured ? (
+                    <div className="mb-0 sm:mb-0">
+                      <UpdateFeaturedCard
+                          interactive={false}
+                          entry={{
+                            id: formData.id || 'preview-update',
+                            title: formData.title || 'Deine Überschrift',
+                            description: formData.description || 'Kurzbeschreibung...',
+                            category: formData.category,
+                            date: formData.date || 'Vorschau Datum',
+                            illustration: formData.illustration
+                          }}
+                      />
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+                      <UpdateGridCard
+                          interactive={false}
+                          entry={{
+                            id: formData.id || 'preview-update',
+                            title: formData.title || 'Deine Überschrift',
+                            description: formData.description || 'Kurzbeschreibung...',
+                            category: formData.category,
+                            date: formData.date || 'Vorschau Datum',
+                            illustration: formData.illustration
+                          }}
+                      />
                     </div>
                 )}
-                <div className={cn("bg-[#11182b]/60 rounded-2xl overflow-hidden shadow-2xl", formData.isFeatured ? "border-2 border-yellow-400/20" : "border border-[#2a2f45]")}>
-                  <div className="relative w-full aspect-[16/5] min-h-[150px] sm:min-h-[210px] overflow-hidden">
-                    {getIllustration(formData.illustration)}
-                  </div>
-                  <div className="p-5 sm:p-8 lg:p-12">
-                    <div className="flex items-center gap-4 mb-6 flex-wrap">
-                      <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border bg-[#4b46c8]/10 text-[#7de3ff] border-[#4b46c8]/20">{formData.category}</span>
-                      {formData.isFeatured && (
-                          <span className="px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border bg-yellow-500/10 text-yellow-400 border-yellow-500/20 flex items-center gap-1.5">
-                            <Star className="w-3 h-3 fill-yellow-400" /> Hervorgehoben
-                          </span>
-                      )}
-                      <div className="flex items-center gap-1.5 text-xs text-[#5e6684] font-medium"><Calendar className="w-3.5 h-3.5" /> Vorschau Datum</div>
-                    </div>
-                    <h1 className="text-3xl sm:text-5xl font-black text-white mb-6 leading-tight">{formData.detailHeadline || formData.title || 'Deine Überschrift'}</h1>
-                    <p className="text-lg text-[#b4bbd6] leading-relaxed mb-8">{formData.detailIntro || formData.description || 'Einleitungstext...'}</p>
-                    <div className="w-16 h-px bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] mb-12" />
-                    <div className="space-y-8 sm:space-y-12">
-                      {formData.sections.map((s, i) => (
-                          <div key={i} className="space-y-4">
-                            <h2 className="text-2xl font-bold text-white flex items-center gap-3">
-                              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#4b46c8] text-white text-xs font-black">{i+1}</span>
-                              {s.title}
-                            </h2>
-                            <div className="text-[#9fa8c8] text-lg leading-relaxed pl-11">
-                              <p>{s.content}</p>
-                              {(Array.isArray(s.list) ? s.list : []).length > 0 && (
-                                  <ul className="space-y-2 mt-4">
-                                    {(Array.isArray(s.list) ? s.list : []).map((li, j) => (
-                                        <li key={j} className="flex items-start gap-3">
-                                          <div className="mt-2.5 w-1.5 h-1.5 rounded-full bg-[#7de3ff] flex-shrink-0" />
-                                          <span className="text-[#d7ddf2]">{li}</span>
-                                        </li>
-                                    ))}
-                                  </ul>
-                              )}
-                            </div>
-                          </div>
-                      ))}
-                    </div>
-                    {formData.highlights.trim() && (
-                        <div className="mt-16 p-8 bg-[#0a0e1a] border border-[#2a2f45] rounded-xl">
-                          <h3 className="text-sm font-black text-white mb-6 uppercase tracking-widest flex items-center gap-2"><Sparkles className="w-4 h-4 text-[#7de3ff]" /> Highlights</h3>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {formData.highlights.split('\n').map((h, i) => (
-                                <div key={i} className="flex items-start gap-3">
-                                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                                  <span className="text-[#d7ddf2]">{h}</span>
-                                </div>
-                            ))}
-                          </div>
-                        </div>
-                    )}
-                    <div className="mt-12 pt-8 border-t border-[#2a2f45]">
-                      <p className="text-lg text-[#b4bbd6] italic">„{formData.closingSentence}"</p>
-                      <div className="mt-3 text-[#5e6684] font-bold uppercase tracking-widest text-xs">— Astra Developer</div>
-                    </div>
-                  </div>
-                </div>
                 <div className="flex justify-center">
                   <button onClick={() => setActiveTab('edit')} className="flex items-center gap-2 text-[#4b46c8] hover:text-[#7de3ff] font-bold transition-colors">
                     <Edit2 className="w-4 h-4" /> Zurück zum Editor
