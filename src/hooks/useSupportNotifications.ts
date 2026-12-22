@@ -15,6 +15,19 @@ function usePersistentLastSeen(userId: string | null) {
     }
   });
 
+  useEffect(() => {
+    if (!storageKey) {
+      setLastSeen(null);
+      return;
+    }
+
+    try {
+      setLastSeen(localStorage.getItem(storageKey));
+    } catch {
+      setLastSeen(null);
+    }
+  }, [storageKey]);
+
   const update = useCallback((iso: string) => {
     if (!storageKey) return;
     try {
@@ -24,6 +37,59 @@ function usePersistentLastSeen(userId: string | null) {
   }, [storageKey]);
 
   return { lastSeen, setLastSeen: update } as const;
+}
+
+function usePersistentReadIds(userId: string | null) {
+  const storageKey = userId ? `supportNotif:readIds:${userId}` : null;
+  const [readIds, setReadIds] = useState<Set<string>>(() => {
+    if (!storageKey) return new Set();
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []);
+    } catch {
+      return new Set();
+    }
+  });
+
+  useEffect(() => {
+    if (!storageKey) {
+      setReadIds(new Set());
+      return;
+    }
+
+    try {
+      const raw = localStorage.getItem(storageKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      setReadIds(new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []));
+    } catch {
+      setReadIds(new Set());
+    }
+  }, [storageKey]);
+
+  const addReadId = useCallback((id: string) => {
+    if (!storageKey) return;
+
+    setReadIds((prev) => {
+      const next = new Set(prev);
+      next.add(id);
+      const serialized = Array.from(next).slice(-200);
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(serialized));
+      } catch {}
+      return new Set(serialized);
+    });
+  }, [storageKey]);
+
+  const clearReadIds = useCallback(() => {
+    if (!storageKey) return;
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {}
+    setReadIds(new Set());
+  }, [storageKey]);
+
+  return { readIds, addReadId, clearReadIds } as const;
 }
 
 function isSupportReplyForUser(msg: TicketMessage, currentUserId: string | null): boolean {
@@ -62,6 +128,7 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
   const { user, authenticated } = useAuth();
   const currentUserId = user?.id ?? null;
   const { lastSeen, setLastSeen } = usePersistentLastSeen(currentUserId);
+  const { readIds, addReadId, clearReadIds } = usePersistentReadIds(currentUserId);
   const [items, setItems] = useState<SupportReplyNotification[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +156,9 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
           if (!isSupportReplyForUser(msg, currentUserId)) continue;
           const ts = new Date(msg.created_at).getTime();
           if (since && ts <= since) continue;
-          notifs.push(toNotification(currentUserId, td, msg));
+          const notification = toNotification(currentUserId, td, msg);
+          if (readIds.has(notification.id)) continue;
+          notifs.push(notification);
         }
       }
       // Newest first
@@ -101,7 +170,7 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
     } finally {
       setLoading(false);
     }
-  }, [authenticated, currentUserId, lastSeen, takeTickets]);
+  }, [authenticated, currentUserId, lastSeen, readIds, takeTickets]);
 
   useEffect(() => {
     // Initial fetch
@@ -116,6 +185,23 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
     };
   }, [authenticated, currentUserId, interval, fetchOnce]);
 
+  useEffect(() => {
+    if (!authenticated || !currentUserId) return;
+
+    const refetchWhenVisible = () => {
+      if (document.visibilityState === 'visible') {
+        fetchOnce();
+      }
+    };
+
+    window.addEventListener('focus', fetchOnce);
+    document.addEventListener('visibilitychange', refetchWhenVisible);
+    return () => {
+      window.removeEventListener('focus', fetchOnce);
+      document.removeEventListener('visibilitychange', refetchWhenVisible);
+    };
+  }, [authenticated, currentUserId, fetchOnce]);
+
   const unreadCount = items.length;
 
   const markAllRead = useCallback(() => {
@@ -129,8 +215,17 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
       : new Date().toISOString();
 
     setLastSeen(readAtIso);
+    clearReadIds();
     setItems([]);
-  }, [items, setLastSeen]);
+  }, [clearReadIds, items, setLastSeen]);
 
-  return useMemo(() => ({ items, unreadCount, loading, error, lastSeen, markAllRead, refetch: fetchOnce }), [items, unreadCount, loading, error, lastSeen, markAllRead, fetchOnce]);
+  const markRead = useCallback((notificationId: string) => {
+    addReadId(notificationId);
+    setItems((prev) => prev.filter((item) => item.id !== notificationId));
+  }, [addReadId]);
+
+  return useMemo(
+    () => ({ items, unreadCount, loading, error, lastSeen, markAllRead, markRead, refetch: fetchOnce }),
+    [items, unreadCount, loading, error, lastSeen, markAllRead, markRead, fetchOnce],
+  );
 }

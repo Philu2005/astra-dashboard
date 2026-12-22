@@ -36,6 +36,26 @@ export const SupportPage: React.FC = () => {
   const SUBJECT_WARN = 20;
   const DESCRIPTION_WARN = 200;
 
+  const selectTicket = useCallback((ticket: TicketSummary) => {
+    setSelected(ticket);
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('ticket', String(ticket.id));
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
+
+  const clearSelectedTicket = useCallback(() => {
+    setSelected(null);
+    setDetail(null);
+    setReply('');
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete('ticket');
+      return next;
+    }, { replace: true });
+  }, [setSearchParams]);
+
   const getCurrentMessages = useCallback(() => detail?.messages ?? [], [detail]);
   const handleUpdate = useCallback((updated: TicketDetail) => {
     setDetail(updated);
@@ -65,7 +85,11 @@ export const SupportPage: React.FC = () => {
   // Handle URL param for ticket selection
   useEffect(() => {
     const ticketId = searchParams.get('ticket');
-    if (!ticketId || !tickets || tickets.length === 0) return;
+    if (!ticketId) {
+      if (selected) setSelected(null);
+      return;
+    }
+    if (!tickets || tickets.length === 0) return;
     
     const found = tickets.find(t => String(t.id) === ticketId);
     if (found) {
@@ -132,7 +156,7 @@ export const SupportPage: React.FC = () => {
         ...prev,
       ] : prev);
       setForm({ subject: '', category: SUPPORT_CATEGORIES[0], description: '' });
-      setSelected({
+      selectTicket({
         id: created.id,
         ticket_number: created.ticket_number,
         user_id: created.user_id,
@@ -232,7 +256,7 @@ export const SupportPage: React.FC = () => {
                   )}
                   <div className="space-y-2">
                     {activeTickets.map((t) => (
-                        <TicketRow key={t.id} t={t} active={selected?.id === t.id} onClick={() => setSelected(t)} />
+                        <TicketRow key={t.id} t={t} active={selected?.id === t.id} onClick={() => selectTicket(t)} />
                     ))}
                   </div>
                 </div>
@@ -250,7 +274,7 @@ export const SupportPage: React.FC = () => {
                   )}
                   <div className="space-y-2">
                     {resolvedTickets.map((t) => (
-                        <TicketRow key={t.id} t={t} active={selected?.id === t.id} onClick={() => setSelected(t)} subtle />
+                        <TicketRow key={t.id} t={t} active={selected?.id === t.id} onClick={() => selectTicket(t)} subtle />
                     ))}
                   </div>
                 </div>
@@ -351,7 +375,7 @@ export const SupportPage: React.FC = () => {
                   <div className="w-full min-w-0 rounded-2xl border border-[#2a2f45] bg-[#131625] flex flex-col min-h-[600px] xl:h-[min(820px,max(680px,calc(100dvh-8rem)))] xl:min-h-0 shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] overflow-hidden">
                     <div className="px-5 pt-5 pb-2 shrink-0 space-y-3">
                       <button
-                          onClick={() => setSelected(null)}
+                          onClick={clearSelectedTicket}
                           className="inline-flex items-center gap-2 rounded-xl border border-[#1e2235] bg-transparent px-4 py-2 text-[0.85rem] font-medium text-[#9ca2bd] transition-all duration-200 hover:border-[#4b46c8]/30 hover:bg-[#4b46c8]/8 hover:text-[#c4b5fd] active:scale-[0.97]"
                       >
                         <ArrowLeft className="h-4 w-4" />

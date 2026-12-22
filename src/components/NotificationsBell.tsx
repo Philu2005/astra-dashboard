@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bell, Check, CheckCheck, CircleCheck, ExternalLink, MessageSquareText } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useSupportNotifications } from '@/hooks/useSupportNotifications';
 import { cn } from '@/lib/utils';
 
@@ -7,7 +8,8 @@ export const NotificationsBell: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [markingRead, setMarkingRead] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const { items, unreadCount, loading, error, markAllRead } = useSupportNotifications({ intervalMs: 30000, recentTickets: 5 });
+  const navigate = useNavigate();
+  const { items, unreadCount, loading, error, markAllRead, markRead } = useSupportNotifications({ intervalMs: 10000, recentTickets: 8 });
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -27,12 +29,21 @@ export const NotificationsBell: React.FC = () => {
     }, 520);
   };
 
+  const handleNotificationClick = (event: React.MouseEvent<HTMLAnchorElement>, notificationId: string, href?: string) => {
+    event.preventDefault();
+    markRead(notificationId);
+    setOpen(false);
+    if (href) {
+      navigate(href);
+    }
+  };
+
   return (
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          'relative grid h-10 w-10 place-items-center rounded-xl border transition-all duration-300',
+          'group relative grid h-10 w-10 place-items-center rounded-xl border transition-all duration-300',
           open
             ? 'border-[#4f58d8]/60 bg-[#1a1f3a] text-white shadow-[0_0_0_1px_rgba(125,227,255,0.08),0_12px_30px_rgba(0,0,0,0.26)]'
             : 'border-transparent text-[#a2a8c2] hover:border-[#303752] hover:bg-[#171b2c] hover:text-white',
@@ -48,17 +59,17 @@ export const NotificationsBell: React.FC = () => {
       </button>
 
       {open && (
-        <div className="astra-notification-panel fixed sm:absolute left-3 right-3 top-[86px] sm:top-auto sm:left-auto sm:right-0 sm:mt-3 sm:w-[410px] overflow-hidden rounded-[18px] border border-[#2b324d] bg-[#101421]/95 shadow-[0_28px_90px_rgba(0,0,0,0.62),0_0_0_1px_rgba(255,255,255,0.04)_inset] backdrop-blur-2xl z-50">
-          <div className="h-1 bg-[linear-gradient(90deg,#7de3ff_0%,#6f68ff_46%,#34d399_100%)]" />
-          <div className="astra-notification-header px-4 py-4 border-b border-[#252c46] bg-[linear-gradient(180deg,rgba(24,30,52,0.98)_0%,rgba(16,20,33,0.94)_100%)] flex items-center justify-between gap-3">
+        <div className="astra-notification-panel fixed sm:absolute left-3 right-3 top-[86px] sm:top-auto sm:left-auto sm:right-0 sm:mt-3 sm:w-[360px] overflow-hidden rounded-2xl border border-[#2b324d] bg-[#101421]/95 shadow-[0_24px_70px_rgba(0,0,0,0.58),0_0_0_1px_rgba(255,255,255,0.04)_inset] backdrop-blur-2xl z-50">
+          <div className="h-0.5 bg-[linear-gradient(90deg,#7de3ff_0%,#6f68ff_46%,#34d399_100%)]" />
+          <div className="astra-notification-header px-3.5 py-3 border-b border-[#252c46] bg-[linear-gradient(180deg,rgba(24,30,52,0.98)_0%,rgba(16,20,33,0.94)_100%)] flex items-center justify-between gap-3">
             <div className="min-w-0 flex items-center gap-3 text-white font-semibold">
-              <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#35405f] bg-[#171d31] shadow-[0_12px_30px_rgba(0,0,0,0.22),0_0_0_1px_rgba(125,227,255,0.06)_inset]">
-                <MessageSquareText className="w-4 h-4 text-astra-cyan" />
+              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#35405f] bg-[#171d31] shadow-[0_12px_30px_rgba(0,0,0,0.22),0_0_0_1px_rgba(125,227,255,0.06)_inset]">
+                <MessageSquareText className="w-3.5 h-3.5 text-astra-cyan" />
                 {unreadCount > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#171d31] bg-[#34d399]" />}
               </div>
               <div className="min-w-0">
-                <div className="truncate text-[0.95rem] tracking-[0.01em]">Support Inbox</div>
-                <div className="mt-0.5 text-[0.74rem] font-normal text-[#8991b2]">
+                <div className="truncate text-[0.9rem] tracking-[0.01em]">Support Inbox</div>
+                <div className="mt-0.5 text-[0.7rem] font-normal text-[#8991b2]">
                   {unreadCount === 0 ? 'Keine neuen Antworten' : unreadCount === 1 ? '1 ungelesene Antwort' : `${unreadCount} ungelesene Antworten`}
                 </div>
               </div>
@@ -67,7 +78,7 @@ export const NotificationsBell: React.FC = () => {
               onClick={handleMarkRead}
               disabled={markingRead || items.length === 0}
               className={cn(
-                'relative inline-flex h-9 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl border px-3 text-[0.78rem] font-semibold transition-all duration-300',
+                'relative inline-flex h-8 shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-xl border px-2.5 text-[0.74rem] font-semibold transition-all duration-300',
                 markingRead
                   ? 'border-emerald-400/45 bg-emerald-400/12 text-emerald-200'
                   : items.length === 0
@@ -81,7 +92,7 @@ export const NotificationsBell: React.FC = () => {
             </button>
           </div>
 
-          <div className="relative max-h-[62vh] overflow-y-auto overscroll-contain scrollbar-hide bg-[linear-gradient(180deg,#101421_0%,#0d111d_100%)]">
+          <div className="relative max-h-[48vh] overflow-y-auto overscroll-contain scrollbar-hide bg-[linear-gradient(180deg,#101421_0%,#0d111d_100%)]">
             {markingRead && (
               <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#0d111d]/66 backdrop-blur-[3px] astra-notification-read-overlay">
                 <div className="astra-notification-read-check flex h-16 w-16 items-center justify-center rounded-2xl border border-emerald-400/40 bg-[#10251f] text-emerald-200 shadow-[0_0_44px_rgba(52,211,153,0.24),0_0_0_1px_rgba(255,255,255,0.05)_inset]">
@@ -91,14 +102,14 @@ export const NotificationsBell: React.FC = () => {
             )}
 
             {loading && (
-              <div className="px-5 py-7 text-sm text-[#8a90ad]">Lade Benachrichtigungen...</div>
+              <div className="px-4 py-5 text-sm text-[#8a90ad]">Lade Benachrichtigungen...</div>
             )}
             {error && (
-              <div className="px-5 py-7 text-sm text-red-300">{error}</div>
+              <div className="px-4 py-5 text-sm text-red-300">{error}</div>
             )}
             {!loading && !error && items.length === 0 && (
-              <div className="astra-notification-empty px-6 py-11 text-center">
-                <div className="mx-auto mb-3 flex h-13 w-13 items-center justify-center rounded-2xl border border-[#303753] bg-[#161c2f] text-[#8c95b6] shadow-[0_16px_34px_rgba(0,0,0,0.22)]">
+              <div className="astra-notification-empty px-5 py-8 text-center">
+                <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-2xl border border-[#303753] bg-[#161c2f] text-[#8c95b6] shadow-[0_16px_34px_rgba(0,0,0,0.22)]">
                   <CircleCheck className="h-5 w-5" />
                 </div>
                 <div className="text-sm font-semibold text-[#e2e7fb]">Alles gelesen</div>
@@ -106,7 +117,7 @@ export const NotificationsBell: React.FC = () => {
               </div>
             )}
             {!loading && !error && items.length > 0 && (
-              <ul className="p-2">
+              <ul className="p-1.5">
                 {items.map((n, index) => (
                   <li
                     key={n.id}
@@ -119,20 +130,20 @@ export const NotificationsBell: React.FC = () => {
                       transitionDelay: markingRead ? `${index * 55}ms` : '0ms',
                     }}
                   >
-                    <a href={n.link?.href} className="block px-3 py-3 group/item">
-                      <div className="flex items-start gap-3.5">
-                        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#343c5c] bg-[#181e32] transition-all duration-300 group-hover/item:border-[#7de3ff]/35 group-hover/item:bg-[#13283a]">
-                          <MessageSquareText className="w-4 h-4 text-[#7de3ff]" />
+                    <a href={n.link?.href} onClick={(event) => handleNotificationClick(event, n.id, n.link?.href)} className="block px-2.5 py-2.5 group/item">
+                      <div className="flex items-start gap-3">
+                        <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#343c5c] bg-[#181e32] transition-all duration-300 group-hover/item:border-[#7de3ff]/35 group-hover/item:bg-[#13283a]">
+                          <MessageSquareText className="w-3.5 h-3.5 text-[#7de3ff]" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-2">
-                            <div className="text-[0.9rem] font-semibold text-[#f4f6ff] truncate">{n.title}</div>
+                            <div className="text-[0.84rem] font-semibold text-[#f4f6ff] truncate">{n.title}</div>
                             <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#657093] opacity-0 transition-all duration-200 group-hover/item:translate-x-0.5 group-hover/item:opacity-100" />
                           </div>
-                          <div className="mt-1 text-[0.84rem] leading-relaxed text-[#a8b0cc] line-clamp-2 break-words">{n.message}</div>
-                          <div className="mt-2 flex items-center justify-between gap-3">
-                            <span className="text-[0.72rem] text-[#697394]">{new Date(n.createdAt).toLocaleString('de-DE')}</span>
-                            <span className="rounded-full border border-[#334061] bg-[#12182a] px-2 py-0.5 text-[0.68rem] font-medium text-[#95a1c5]">Support</span>
+                          <div className="mt-0.5 text-[0.8rem] leading-relaxed text-[#a8b0cc] line-clamp-2 break-words">{n.message}</div>
+                          <div className="mt-1.5 flex items-center justify-between gap-3">
+                            <span className="text-[0.68rem] text-[#697394]">{new Date(n.createdAt).toLocaleString('de-DE')}</span>
+                            <span className="rounded-full border border-[#334061] bg-[#12182a] px-1.5 py-0.5 text-[0.64rem] font-medium text-[#95a1c5]">Support</span>
                           </div>
                         </div>
                       </div>
