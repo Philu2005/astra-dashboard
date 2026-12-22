@@ -190,7 +190,7 @@ export const SupportPage: React.FC = () => {
 
   return (
       <>
-        <div className="mx-auto w-full min-w-0 py-6 pb-8 2xl:max-w-[1680px] flex flex-col min-h-0 h-full">
+        <div className="mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-8 xl:px-10 py-6 pb-8 2xl:max-w-[1680px] flex flex-col min-h-0 h-full">
           {/* Hero / Header */}
           <div className="mb-6 rounded-2xl border border-[#2a2f45] bg-[#0f1220] overflow-hidden shadow-[0_0_0_1px_rgba(104,97,225,0.08),0_30px_60px_-20px_rgba(0,0,0,0.45)] shrink-0">
             <div className="relative px-6 py-6 md:px-8 md:py-7">

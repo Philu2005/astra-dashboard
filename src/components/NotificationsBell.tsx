@@ -31,7 +31,7 @@ export const NotificationsBell: React.FC = () => {
       </button>
 
       {open && (
-        <div className="absolute right-0 sm:right-0 -right-2 mt-2 w-[360px] max-w-[calc(100vw-2rem)] bg-[#161a2d] border border-layout-divider rounded-2xl shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="fixed sm:absolute left-3 right-3 top-[86px] sm:top-auto sm:left-auto sm:right-0 sm:mt-2 sm:w-[360px] bg-[#161a2d] border border-layout-divider rounded-2xl shadow-2xl z-50 animate-in fade-in slide-in-from-top-2 duration-150">
           <div className="px-4 py-3 border-b border-layout-divider flex items-center justify-between">
             <div className="flex items-center gap-2 text-white font-semibold">
               <MessageSquareText className="w-4 h-4 text-astra-cyan" />
