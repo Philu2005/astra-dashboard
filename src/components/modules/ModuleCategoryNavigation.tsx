@@ -1,6 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import { FolderTree, ShieldCheck } from 'lucide-react';
+import { FolderTree, ShieldCheck, Users, Heart, Bell, Wrench } from 'lucide-react';
 import type { ModuleCategory } from '@/modules/registry';
 
 type CategoryId = 'all' | ModuleCategory;
@@ -16,8 +16,16 @@ const iconForCategory = (id: CategoryId) => {
   switch (id) {
     case 'all':
       return FolderTree;
-    case 'Moderation':
+    case 'Moderation & Sicherheit':
       return ShieldCheck;
+    case 'Rollen & Verwaltung':
+      return Users;
+    case 'Community & Engagement':
+      return Heart;
+    case 'Benachrichtigungen':
+      return Bell;
+    case 'Server-Tools':
+      return Wrench;
     default:
       return FolderTree;
   }

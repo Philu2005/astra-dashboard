@@ -2,7 +2,12 @@ import { ShieldCheck, Settings2, FileWarning, NotebookPen, Ticket, LayoutPanelTo
 import { Sparkles, Mic, Hash, Tag, Cake, Target, SmilePlus, DoorOpen, Gift, Archive, Bell, ListChecks } from 'lucide-react';
 
 // Module categories are derived from actually available functionality.
-export type ModuleCategory = 'Moderation' | 'Verwaltung' | 'Community';
+export type ModuleCategory =
+  | 'Moderation & Sicherheit'
+  | 'Rollen & Verwaltung'
+  | 'Community & Engagement'
+  | 'Benachrichtigungen'
+  | 'Server-Tools';
 
 export type ModuleSubpage = {
   id: string; // stable id within the module
@@ -34,7 +39,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Levelsystem',
     description:
       'Aktiviere das Levelsystem, konfiguriere XP‑Boost/Meldungen und verwalte Level‑Rollen.',
-    category: 'Verwaltung',
+    category: 'Rollen & Verwaltung',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/levels`,
     icon: Sparkles,
     subpages: [
@@ -63,7 +68,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Ticket-System',
     description:
       'Erstelle und verwalte ein Ticket-System mit Panels, Log-Kanälen und offenen Tickets.',
-    category: 'Verwaltung',
+    category: 'Rollen & Verwaltung',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/tickets`,
     icon: Ticket,
     subpages: [
@@ -104,7 +109,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Rollen-Management',
     description:
       'Verwalte automatische Rollenzuweisungen und erstelle Reaction-Role Panels.',
-    category: 'Verwaltung',
+    category: 'Rollen & Verwaltung',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/roles`,
     icon: UserPlus,
     subpages: [
@@ -133,7 +138,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Moderation',
     description:
       'Richte automatische Moderation ein, verwalte Verwarnungen und protokolliere Moderationsereignisse.',
-    category: 'Moderation',
+    category: 'Moderation & Sicherheit',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/moderation`,
     icon: ShieldCheck,
     subpages: [
@@ -174,7 +179,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Temporary Voice',
     description:
       'Konfiguriere automatisch erstellte temporäre Sprachkanäle über einen Join-Hub.',
-    category: 'Verwaltung',
+    category: 'Server-Tools',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/tempvoice`,
     icon: Mic,
     subpages: [
@@ -187,7 +192,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Counting',
     description:
       'Verwalte den Zählkanal deines Servers.',
-    category: 'Community',
+    category: 'Community & Engagement',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/counting`,
     icon: Hash,
     subpages: [
@@ -200,7 +205,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Tags',
     description:
       'Erstelle und verwalte benutzerdefinierte Textantworten (Custom Commands).',
-    category: 'Verwaltung',
+    category: 'Server-Tools',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/tags`,
     icon: Tag,
     subpages: [
@@ -213,7 +218,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Birthday',
     description:
       'Konfiguriere automatische Geburtstagsnachrichten für deinen Server.',
-    category: 'Community',
+    category: 'Community & Engagement',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/birthday`,
     icon: Cake,
     subpages: [
@@ -226,7 +231,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Community Goals',
     description:
       'Erstelle serverweite Ziele mit Bedingungen und optionalen Belohnungen.',
-    category: 'Community',
+    category: 'Community & Engagement',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/goals`,
     icon: Target,
     subpages: [
@@ -239,7 +244,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Welcome & Leave',
     description:
       'Konfiguriere automatische Begrüßungs- und Verabschiedungsnachrichten.',
-    category: 'Community',
+    category: 'Community & Engagement',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/welcome`,
     icon: DoorOpen,
     subpages: [
@@ -252,7 +257,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Giveaways',
     description:
       'Erstelle und verwalte Gewinnspiele für deinen Server.',
-    category: 'Community',
+    category: 'Community & Engagement',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/giveaways`,
     icon: Gift,
     subpages: [
@@ -265,7 +270,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'Backups',
     description:
       'Erstelle und verwalte Server-Backups.',
-    category: 'Verwaltung',
+    category: 'Server-Tools',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/backups`,
     icon: Archive,
     subpages: [
@@ -279,7 +284,7 @@ export const modulesRegistry: ModuleMeta[] = [
     name: 'YouTube & Twitch',
     description:
       'Erhalte Benachrichtigungen bei neuen Videos oder Livestreams.',
-    category: 'Community',
+    category: 'Benachrichtigungen',
     buildPath: (guildId: string) => `/servers/${guildId}/modules/notifier`,
     icon: Bell,
     subpages: [
