@@ -8,6 +8,7 @@ from app.auth.sessions import session_manager
 from app.config import settings
 from app.services.astra_client import astra_client, AstraApiError
 from app.changelog.service import log_change
+from app.security import verify_same_origin
 
 
 router = APIRouter(prefix="/api", tags=["Integrations"])
@@ -39,6 +40,9 @@ async def _forward(
     internal_path: str,
     body: Optional[dict[str, Any]] = None,
 ) -> Response:
+    if method in {"POST", "PUT", "PATCH", "DELETE"}:
+        await verify_same_origin(request)
+
     user_id = await _get_user_id_from_session(request)
     # Query-Parameter übernehmen und user_id anhängen
     params = dict(request.query_params) if request.query_params else {}
@@ -696,71 +700,3 @@ async def post_notifier_platform_enabled(guild_id: str, platform: str, request: 
 @router.get("/giveaways/{guild_id}/{message_id}")
 async def get_giveaway(guild_id: str, message_id: str, request: Request):
     return await _forward(request, "GET", f"/giveaways/{guild_id}/{message_id}")
-
-
-# 9) Backups
-@router.get("/backups/{guild_id}")
-async def get_backups(guild_id: str, request: Request):
-    return await _forward(request, "GET", f"/backups/{guild_id}")
-
-
-@router.get("/backups/{guild_id}/{code}")
-async def get_backup(guild_id: str, code: str, request: Request):
-    return await _forward(request, "GET", f"/backups/{guild_id}/{code}")
-
-
-@router.post("/backups/{guild_id}")
-async def post_backup(guild_id: str, request: Request):
-    body = None
-    if request.headers.get("content-type", "").startswith("application/json"):
-        try:
-            body = await request.json()
-        except Exception:
-            body = None
-    return await _forward(request, "POST", f"/backups/{guild_id}", body)
-
-
-@router.delete("/backups/{guild_id}/{code}")
-async def delete_backup(guild_id: str, code: str, request: Request):
-    body = None
-    if request.headers.get("content-type", "").startswith("application/json"):
-        try:
-            body = await request.json()
-        except Exception:
-            body = None
-    return await _forward(request, "DELETE", f"/backups/{guild_id}/{code}", body)
-
-
-@router.post("/backups/{guild_id}/{code}/restore")
-async def post_backup_restore(guild_id: str, code: str, request: Request):
-    body = await request.json()
-    return await _forward(request, "POST", f"/backups/{guild_id}/{code}/restore", body)
-
-
-@router.get("/backups/{guild_id}/status")
-async def get_backups_status(guild_id: str, request: Request):
-    return await _forward(request, "GET", f"/backups/{guild_id}/status")
-
-
-# 10) YouTube / Twitch Notifier
-@router.get("/notifier/{guild_id}/subscriptions")
-async def get_notifier_subscriptions(guild_id: str, request: Request):
-    return await _forward(request, "GET", f"/notifier/{guild_id}/subscriptions")
-
-
-@router.post("/notifier/{guild_id}/subscriptions")
-async def post_notifier_subscriptions(guild_id: str, request: Request):
-    body = await request.json()
-    return await _forward(request, "POST", f"/notifier/{guild_id}/subscriptions", body)
-
-
-@router.delete("/notifier/{guild_id}/subscriptions")
-async def delete_notifier_subscriptions(guild_id: str, request: Request):
-    body = await request.json()
-    return await _forward(request, "DELETE", f"/notifier/{guild_id}/subscriptions", body)
-
-
-@router.post("/notifier/{guild_id}/platform/{platform}/enabled")
-async def post_notifier_platform_enabled(guild_id: str, platform: str, request: Request):
-    body = await request.json()
-    return await _forward(request, "POST", f"/notifier/{guild_id}/platform/{platform}/enabled", body)

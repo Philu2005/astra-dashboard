@@ -7,7 +7,7 @@ from app.auth.sessions import session_manager
 from app.config import settings
 from app.services.astra_client import astra_client, AstraApiError
 from app.changelog.service import log_change
-
+from app.security import verify_same_origin
 
 router = APIRouter(prefix="/api/moderation", tags=["Moderation"])
 logger = logging.getLogger("astra.moderation")
@@ -84,6 +84,7 @@ async def get_automod(guild_id: str, request: Request) -> dict[str, Any]:
     },
 )
 async def put_automod(guild_id: str, request: Request, body: dict[str, Any]) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
 
     # Nur die von der internen API unterstützten Felder weiterleiten.
@@ -159,6 +160,7 @@ async def post_blacklist_status(
     request: Request,
     body: dict[str, Any],
 ) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     enabled = body.get("enabled")
 
@@ -223,6 +225,7 @@ async def post_blacklist_words(
     request: Request,
     body: dict[str, Any],
 ) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     words = body.get("words")
 
@@ -256,6 +259,7 @@ async def delete_blacklist_words(
     request: Request,
     body: dict[str, Any],
 ) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     words = body.get("words")
 
@@ -307,6 +311,7 @@ async def get_modlog(guild_id: str, request: Request) -> dict[str, Any]:
     },
 )
 async def put_modlog(guild_id: str, request: Request, body: dict[str, Any]) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     channel_id = body.get("channel_id")
     if not isinstance(channel_id, str) or not channel_id:
@@ -333,6 +338,7 @@ async def put_modlog(guild_id: str, request: Request, body: dict[str, Any]) -> d
     },
 )
 async def delete_modlog(guild_id: str, request: Request) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.delete_modlog(guild_id, user_id)
@@ -375,6 +381,7 @@ async def get_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
     },
 )
 async def delete_guild_warns(guild_id: str, request: Request) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.delete_warns_guild(guild_id, user_id)
@@ -416,6 +423,7 @@ async def get_warns(guild_id: str, member_id: str, request: Request) -> dict[str
     },
 )
 async def delete_warns(guild_id: str, member_id: str, request: Request, warn_id: str | None = None, all: bool = False) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.delete_warn(guild_id, member_id, user_id, warn_id=warn_id, delete_all=all)

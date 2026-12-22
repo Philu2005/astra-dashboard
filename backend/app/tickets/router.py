@@ -20,6 +20,7 @@ from app.auth.sessions import session_manager
 from app.config import settings
 from app.services.astra_client import astra_client, AstraApiError
 from app.changelog.service import log_change
+from app.security import verify_same_origin
 from app.tickets.schemas import (
     TicketConfigResponse,
     TicketConfigUpdateRequest,
@@ -106,6 +107,7 @@ async def get_ticket_config(guild_id: str, request: Request) -> dict[str, Any]:
     },
 )
 async def put_ticket_config(guild_id: str, request: Request, body: TicketConfigUpdateRequest) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         data = await astra_client.put_ticket_config(guild_id, user_id, body.config)
@@ -165,6 +167,7 @@ async def get_ticket_panels(guild_id: str, request: Request) -> dict[str, Any]:
     },
 )
 async def publish_ticket_panel(guild_id: str, request: Request, body: TicketPanelPublishRequest) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     payload: dict[str, Any] = {"channel_id": body.channel_id}
     
@@ -209,6 +212,7 @@ async def publish_ticket_panel(guild_id: str, request: Request, body: TicketPane
     },
 )
 async def update_ticket_panel(guild_id: str, channel_id: str, request: Request, body: TicketPanelUpdateRequest) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     payload: dict[str, Any] = {}
     if body.title is not None:
@@ -237,12 +241,13 @@ async def update_ticket_panel(guild_id: str, channel_id: str, request: Request, 
         502: {"description": "Kommunikationsfehler."},
     },
 )
-async def update_ticket_panel_config(
+async def update_ticket_panel_config_endpoint(
     guild_id: str,
     channel_id: str,
     request: Request,
     body: TicketPanelConfigRequest
 ) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     payload: dict[str, Any] = {}
 
@@ -300,6 +305,7 @@ async def update_ticket_panel_config(
     },
 )
 async def delete_ticket_panel(guild_id: str, channel_id: str, message_id: str, request: Request) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         data = await astra_client.delete_ticket_panel(guild_id, channel_id, message_id, user_id)
@@ -401,6 +407,7 @@ async def get_ticket_log(guild_id: str, request: Request) -> dict[str, Any]:
     },
 )
 async def put_ticket_log(guild_id: str, request: Request, body: TicketLogUpdateRequest) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         data = await astra_client.put_ticket_log(guild_id, user_id, body.channel_id)
@@ -427,6 +434,7 @@ async def put_ticket_log(guild_id: str, request: Request, body: TicketLogUpdateR
     },
 )
 async def delete_ticket_log(guild_id: str, request: Request) -> dict[str, Any]:
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         await astra_client.delete_ticket_log(guild_id, user_id)

@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, validator
 from app.config import settings
 from app.auth.sessions import session_manager
 from app.services.astra_client import astra_client, AstraApiError
-
+from app.security import verify_same_origin
 
 router = APIRouter(prefix="/api", tags=["Levels"])
 logger = logging.getLogger("astra.levels")
@@ -120,6 +120,7 @@ async def get_levels_config(guild_id: str, request: Request):
 
 @router.put("/guilds/{guild_id}/levels/status", summary="Levelsystem an/aus schalten")
 async def put_levels_status(guild_id: str, payload: LevelsStatusPayload, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.put_levels_status(guild_id, user_id, {"enabled": payload.enabled})
@@ -131,6 +132,7 @@ async def put_levels_status(guild_id: str, payload: LevelsStatusPayload, request
 
 @router.put("/guilds/{guild_id}/levels/config", summary="Konfiguration des Levelsystems setzen")
 async def put_levels_config(guild_id: str, payload: LevelsConfigPayload, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     body = payload.dict(exclude_unset=True)
     try:
@@ -143,6 +145,7 @@ async def put_levels_config(guild_id: str, payload: LevelsConfigPayload, request
 
 @router.put("/guilds/{guild_id}/levels/style/{user_id}", summary="Benutzer-Style für Levelkarte setzen")
 async def put_levels_style(guild_id: str, user_id: str, payload: LevelsStylePayload, request: Request):
+    await verify_same_origin(request)
     # Session-Überprüfung (Rechte via interner API geprüft)
     _ = await _get_user_id_from_session(request)
     try:
@@ -155,6 +158,7 @@ async def put_levels_style(guild_id: str, user_id: str, payload: LevelsStylePayl
 
 @router.post("/guilds/{guild_id}/levels/roles", summary="Level-Rolle hinzufügen")
 async def post_levels_role(guild_id: str, payload: LevelsRoleCreatePayload, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.post_levels_role(guild_id, user_id, {"role_id": str(payload.role_id), "level": payload.level})
@@ -166,6 +170,7 @@ async def post_levels_role(guild_id: str, payload: LevelsRoleCreatePayload, requ
 
 @router.delete("/guilds/{guild_id}/levels/roles", summary="Level-Rolle(n) entfernen")
 async def delete_levels_roles(guild_id: str, payload: LevelsRoleDeletePayload, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     body: dict[str, Union[str, int]] = {}
     if payload.role_id is not None:

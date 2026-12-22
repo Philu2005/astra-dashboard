@@ -5,6 +5,7 @@ from fastapi import HTTPException, Request
 from app.admin.admin_access_store import get_permissions_for_user
 from app.auth.sessions import session_manager
 from app.config import settings
+from app.security import verify_same_origin
 
 
 def _normalize_user_id(value: str) -> str:
@@ -57,9 +58,16 @@ async def require_dashboard_admin(request: Request):
     if not session_id:
         raise HTTPException(status_code=401, detail="Nicht angemeldet.")
 
-    session = await session_manager.get_session(session_id)
+    session = await session_manager.get_session(
+        session_id,
+        inactivity_timeout=settings.SESSION_INACTIVITY_TIMEOUT,
+    )
     if not session:
         raise HTTPException(status_code=401, detail="Sitzung abgelaufen.")
+
+    # CSRF-Schutz für schreibende Methoden
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        await verify_same_origin(request)
 
     if not is_dashboard_admin(session.user_id):
         raise HTTPException(status_code=403, detail="Keine Administrator-Rechte.")

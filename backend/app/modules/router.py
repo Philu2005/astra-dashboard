@@ -18,6 +18,7 @@ from app.auth.sessions import session_manager
 from app.config import settings
 from app.services.astra_client import astra_client
 from app.changelog.service import log_change
+from app.security import verify_same_origin
 
 logger = logging.getLogger("astra.modules_proxy")
 
@@ -50,6 +51,9 @@ async def _proxy(
     extra_params: Optional[dict[str, str]] = None,
 ) -> JSONResponse:
     """Generischer Proxy: leitet den Request an die interne Flask-API weiter."""
+    if method in ("POST", "PUT", "PATCH", "DELETE"):
+        await verify_same_origin(request)
+
     user_id = await _get_user_id(request)
 
     # Query-Parameter aus dem Original-Request übernehmen + user_id hinzufügen

@@ -7,6 +7,7 @@ from app.config import settings
 from app.auth.sessions import session_manager
 from app.services.astra_client import astra_client, AstraApiError
 from app.changelog.service import log_change
+from app.security import verify_same_origin
 
 router = APIRouter(prefix="/api", tags=["Roles"])
 logger = logging.getLogger("astra.roles")
@@ -83,6 +84,7 @@ async def get_autorole(guild_id: str, request: Request):
 
 @router.put("/guilds/{guild_id}/autorole", summary="Autorole-Konfiguration aktualisieren")
 async def put_autorole(guild_id: str, payload: AutoroleUpdate, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.put_autorole(guild_id, user_id, payload.dict(exclude_unset=True))
@@ -135,6 +137,7 @@ async def get_reaction_role_detail(guild_id: str, message_id: str, request: Requ
 
 @router.post("/guilds/{guild_id}/reactionroles", summary="Neues Reaction-Role Panel erstellen")
 async def create_reaction_role(guild_id: str, payload: CreateReactionRoleRequest, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.create_reaction_role(guild_id, user_id, payload.dict())
@@ -147,6 +150,7 @@ async def create_reaction_role(guild_id: str, payload: CreateReactionRoleRequest
 
 @router.put("/guilds/{guild_id}/reactionroles/{message_id}", summary="Reaction-Role Metadaten aktualisieren")
 async def update_reaction_role_meta(guild_id: str, message_id: str, payload: UpdateReactionRoleMeta, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     data = payload.dict(exclude_unset=True)
     if not data:
@@ -161,6 +165,7 @@ async def update_reaction_role_meta(guild_id: str, message_id: str, payload: Upd
 
 @router.put("/guilds/{guild_id}/reactionroles/{message_id}/entries", summary="Reaction-Role Einträge ersetzen")
 async def replace_reaction_role_entries(guild_id: str, message_id: str, payload: ReplaceReactionRoleEntries, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     if not payload.entries:
         raise HTTPException(status_code=400, detail="Einträge dürfen nicht leer sein.")
@@ -174,6 +179,7 @@ async def replace_reaction_role_entries(guild_id: str, message_id: str, payload:
 
 @router.post("/guilds/{guild_id}/reactionroles/{message_id}/refresh", summary="Reaction-Role neu anwenden (Resync)")
 async def refresh_reaction_role(guild_id: str, message_id: str, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.refresh_reaction_role(guild_id, message_id, user_id)
@@ -188,6 +194,7 @@ class RepublishBody(BaseModel):
 
 @router.post("/guilds/{guild_id}/reactionroles/{message_id}/republish", summary="Reaction-Role in anderem Kanal neu veröffentlichen")
 async def republish_reaction_role(guild_id: str, message_id: str, body: RepublishBody, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.republish_reaction_role(guild_id, message_id, user_id, body.channel_id)
@@ -200,6 +207,7 @@ async def republish_reaction_role(guild_id: str, message_id: str, body: Republis
 
 @router.delete("/guilds/{guild_id}/reactionroles/{message_id}", summary="Reaction-Role Panel löschen")
 async def delete_reaction_role(guild_id: str, message_id: str, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.delete_reaction_role(guild_id, message_id, user_id)

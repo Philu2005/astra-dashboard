@@ -9,6 +9,7 @@ from app.config import settings
 from app.auth.sessions import session_manager
 from app.services.astra_client import astra_client, AstraApiError
 from app.changelog.service import log_change
+from app.security import verify_same_origin
 
 router = APIRouter(prefix="/api", tags=["Personalization"])
 logger = logging.getLogger("astra.personalization")
@@ -80,6 +81,7 @@ async def get_personalization(guild_id: str, request: Request):
     },
 )
 async def put_personalization_name(guild_id: str, payload: NicknamePayload, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.put_personalization_name(guild_id, user_id, payload.nickname)
@@ -103,6 +105,7 @@ async def put_personalization_name(guild_id: str, payload: NicknamePayload, requ
     },
 )
 async def upload_avatar(guild_id: str, request: Request, file: UploadFile = File(...)):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.upload_personalization_avatar(guild_id, user_id, file)
@@ -126,6 +129,7 @@ async def upload_avatar(guild_id: str, request: Request, file: UploadFile = File
     },
 )
 async def upload_banner(guild_id: str, request: Request, file: UploadFile = File(...)):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.upload_personalization_banner(guild_id, user_id, file)
@@ -149,6 +153,7 @@ async def upload_banner(guild_id: str, request: Request, file: UploadFile = File
     },
 )
 async def delete_avatar(guild_id: str, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.delete_personalization_avatar(guild_id, user_id)
@@ -172,6 +177,7 @@ async def delete_avatar(guild_id: str, request: Request):
     },
 )
 async def delete_banner(guild_id: str, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.delete_personalization_banner(guild_id, user_id)
@@ -195,6 +201,7 @@ async def delete_banner(guild_id: str, request: Request):
     },
 )
 async def reset_personalization(guild_id: str, request: Request):
+    await verify_same_origin(request)
     user_id = await _get_user_id_from_session(request)
     try:
         result = await astra_client.reset_personalization(guild_id, user_id)

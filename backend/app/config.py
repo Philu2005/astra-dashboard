@@ -15,7 +15,7 @@ class Config:
     FRONTEND_URL: str = os.getenv("FRONTEND_URL", "http://localhost:5173")
 
     SESSION_SECRET: str = os.getenv("SESSION_SECRET", "")
-    SESSION_COOKIE_SECURE: bool = os.getenv("SESSION_COOKIE_SECURE", "false").lower() == "true"
+    SESSION_COOKIE_SECURE: bool = os.getenv("SESSION_COOKIE_SECURE", "true").lower() == "true"
     SESSION_MAX_AGE: int = int(os.getenv("SESSION_MAX_AGE", "2592000"))  # Default 30 Tage
     SESSION_INACTIVITY_TIMEOUT: int = int(os.getenv("SESSION_INACTIVITY_TIMEOUT", "2592000"))  # Default 30 Tage
 
