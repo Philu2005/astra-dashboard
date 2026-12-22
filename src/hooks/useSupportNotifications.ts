@@ -119,10 +119,18 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
   const unreadCount = items.length;
 
   const markAllRead = useCallback(() => {
-    const nowIso = new Date().toISOString();
-    setLastSeen(nowIso);
+    const newestReadAt = items.reduce((latest, item) => {
+      const timestamp = new Date(item.createdAt).getTime();
+      return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
+    }, 0);
+
+    const readAtIso = newestReadAt > 0
+      ? new Date(newestReadAt + 1).toISOString()
+      : new Date().toISOString();
+
+    setLastSeen(readAtIso);
     setItems([]);
-  }, [setLastSeen]);
+  }, [items, setLastSeen]);
 
   return useMemo(() => ({ items, unreadCount, loading, error, lastSeen, markAllRead, refetch: fetchOnce }), [items, unreadCount, loading, error, lastSeen, markAllRead, fetchOnce]);
 }
