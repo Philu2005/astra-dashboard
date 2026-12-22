@@ -147,9 +147,9 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
   const interval = options?.intervalMs ?? 30000;
   const takeTickets = options?.recentTickets ?? 5;
 
-  const fetchOnce = useCallback(async () => {
+  const fetchOnce = useCallback(async (options?: { silent?: boolean }) => {
     if (!authenticated || !currentUserId) return;
-    setLoading(true);
+    if (!options?.silent) setLoading(true);
     try {
       // Fetch the most recently updated tickets for the current user
       const summaries = await supportApi.listMyTickets({ limit: 10 });
@@ -173,12 +173,16 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
       }
       // Newest first
       notifs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-      setItems(notifs);
+      setItems((prev) => {
+        const prevSignature = prev.map((item) => item.id).join('|');
+        const nextSignature = notifs.map((item) => item.id).join('|');
+        return prevSignature === nextSignature ? prev : notifs;
+      });
       setError(null);
     } catch (e: any) {
       setError(e.message || 'Benachrichtigungen konnten nicht geladen werden');
     } finally {
-      setLoading(false);
+      if (!options?.silent) setLoading(false);
     }
   }, [authenticated, currentUserId, lastSeen, readIds, takeTickets]);
 
@@ -188,7 +192,9 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
     // Polling
     if (timerRef.current) window.clearInterval(timerRef.current);
     if (authenticated && currentUserId) {
-      timerRef.current = window.setInterval(fetchOnce, interval) as unknown as number;
+      timerRef.current = window.setInterval(() => {
+        fetchOnce({ silent: true });
+      }, interval) as unknown as number;
     }
     return () => {
       if (timerRef.current) window.clearInterval(timerRef.current);
@@ -200,14 +206,16 @@ export function useSupportNotifications(options?: { intervalMs?: number; recentT
 
     const refetchWhenVisible = () => {
       if (document.visibilityState === 'visible') {
-        fetchOnce();
+        fetchOnce({ silent: true });
       }
     };
 
-    window.addEventListener('focus', fetchOnce);
+    const refetchOnFocus = () => fetchOnce({ silent: true });
+
+    window.addEventListener('focus', refetchOnFocus);
     document.addEventListener('visibilitychange', refetchWhenVisible);
     return () => {
-      window.removeEventListener('focus', fetchOnce);
+      window.removeEventListener('focus', refetchOnFocus);
       document.removeEventListener('visibilitychange', refetchWhenVisible);
     };
   }, [authenticated, currentUserId, fetchOnce]);
