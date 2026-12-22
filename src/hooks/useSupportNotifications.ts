@@ -41,12 +41,15 @@ function usePersistentLastSeen(userId: string | null) {
 
 function usePersistentReadIds(userId: string | null) {
   const storageKey = userId ? `supportNotif:readIds:${userId}` : null;
+  const readIdsRef = useRef<Set<string>>(new Set());
   const [readIds, setReadIds] = useState<Set<string>>(() => {
     if (!storageKey) return new Set();
     try {
       const raw = localStorage.getItem(storageKey);
       const parsed = raw ? JSON.parse(raw) : [];
-      return new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []);
+      const initial = new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []);
+      readIdsRef.current = initial;
+      return initial;
     } catch {
       return new Set();
     }
@@ -61,8 +64,11 @@ function usePersistentReadIds(userId: string | null) {
     try {
       const raw = localStorage.getItem(storageKey);
       const parsed = raw ? JSON.parse(raw) : [];
-      setReadIds(new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []));
+      const next = new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []);
+      readIdsRef.current = next;
+      setReadIds(next);
     } catch {
+      readIdsRef.current = new Set();
       setReadIds(new Set());
     }
   }, [storageKey]);
@@ -70,15 +76,17 @@ function usePersistentReadIds(userId: string | null) {
   const addReadId = useCallback((id: string) => {
     if (!storageKey) return;
 
-    setReadIds((prev) => {
-      const next = new Set(prev);
-      next.add(id);
-      const serialized = Array.from(next).slice(-200);
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(serialized));
-      } catch {}
-      return new Set(serialized);
-    });
+    const next = new Set(readIdsRef.current);
+    next.add(id);
+    const serialized = Array.from(next).slice(-200);
+    const persisted = new Set(serialized);
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(serialized));
+    } catch {}
+
+    readIdsRef.current = persisted;
+    setReadIds(persisted);
   }, [storageKey]);
 
   const clearReadIds = useCallback(() => {
@@ -86,7 +94,9 @@ function usePersistentReadIds(userId: string | null) {
     try {
       localStorage.removeItem(storageKey);
     } catch {}
-    setReadIds(new Set());
+    const empty = new Set<string>();
+    readIdsRef.current = empty;
+    setReadIds(empty);
   }, [storageKey]);
 
   return { readIds, addReadId, clearReadIds } as const;

@@ -9,7 +9,7 @@ export const NotificationsBell: React.FC = () => {
   const [markingRead, setMarkingRead] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const { items, unreadCount, loading, error, markAllRead, markRead } = useSupportNotifications({ intervalMs: 10000, recentTickets: 8 });
+  const { items, unreadCount, loading, error, markAllRead, markRead } = useSupportNotifications({ intervalMs: 3000, recentTickets: 12 });
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
