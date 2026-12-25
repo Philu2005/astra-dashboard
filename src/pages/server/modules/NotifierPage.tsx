@@ -1,7 +1,24 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, AlertTriangle, Plus, Trash2, Video, Tv, Hash } from 'lucide-react';
-import { notifierApi, NotifierApiError, type Subscription, type SubscribePayload } from '@/services/notifier-api';
+import {
+  AlertTriangle,
+  Bell,
+  Check,
+  CircleAlert,
+  Hash,
+  Loader2,
+  Plus,
+  Radio,
+  Trash2,
+  Tv,
+  Video,
+} from 'lucide-react';
+import {
+  notifierApi,
+  type NotifierPlatform,
+  type Subscription,
+  type SubscribePayload,
+} from '@/services/notifier-api';
 import { serversApi, type GuildChannel, type GuildCategory } from '@/services/servers-api';
 import { useChannelResources } from '@/hooks/useChannelResources';
 import { ModuleSettingsCard as SettingsCard } from '@/components/module-ui/ModuleSettingsCard';
@@ -12,8 +29,33 @@ import { StyledSwitch } from '@/components/ui/StyledSwitch';
 import { SettingsSaveBar } from '@/components/settings/SettingsSaveBar';
 import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
 import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
+import { cn } from '@/lib/utils';
 
-type Platform = 'youtube' | 'twitch';
+type PlatformState = Record<NotifierPlatform, boolean>;
+
+const getDisplayName = (subscription: Subscription) => {
+  const name = subscription.content_name?.trim();
+  return name && name.toLowerCase() !== 'absent' ? name : subscription.content_id;
+};
+
+const resolveNames = async (guildId: string, subscriptions: Subscription[]) => {
+  const candidates = subscriptions.filter((subscription) => {
+    const name = subscription.content_name?.trim();
+    return !name || name.toLowerCase() === 'absent';
+  }).slice(0, 25);
+
+  await Promise.all(candidates.map(async (subscription) => {
+    try {
+      const result = await notifierApi.resolveContentName(guildId, subscription.platform, subscription.content_id);
+      const resolved = result?.name?.trim();
+      if (resolved && resolved.toLowerCase() !== 'absent') subscription.content_name = resolved;
+    } catch {
+      // Keep the content ID as a fallback if name resolution is unavailable.
+    }
+  }));
+
+  return subscriptions.map((subscription) => ({ ...subscription }));
+};
 
 const NotifierPage: React.FC = () => {
   const { guildId } = useParams<{ guildId: string }>();
@@ -23,104 +65,73 @@ const NotifierPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-
-  // Platform enabled states
-  const [ytEnabled, setYtEnabled] = useState(false);
-  const [twEnabled, setTwEnabled] = useState(false);
-  const [togglingPlatform, setTogglingPlatform] = useState<Platform | null>(null);
-
-  // Save bar state
+  const [platformEnabled, setPlatformEnabled] = useState<PlatformState>({ youtube: false, twitch: false });
+  const [serverPlatformEnabled, setServerPlatformEnabled] = useState<PlatformState>({ youtube: false, twitch: false });
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [serverYt, setServerYt] = useState<boolean>(false);
-  const [serverTw, setServerTw] = useState<boolean>(false);
-
-  // Create form
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [formPlatform, setFormPlatform] = useState<Platform>('youtube');
+  const [formPlatform, setFormPlatform] = useState<NotifierPlatform>('youtube');
   const [formContentId, setFormContentId] = useState('');
   const [formDiscordChannel, setFormDiscordChannel] = useState('');
   const [formPingRoleId, setFormPingRoleId] = useState('');
-
-  // Delete dialog
   const [deleteTarget, setDeleteTarget] = useState<Subscription | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
+  const [pendingSubscriptions, setPendingSubscriptions] = useState<Set<string>>(new Set());
 
   const activeGuildRef = useRef(guildId);
   const { textChannelResources } = useChannelResources(channels, categories);
-  const channelMap = new Map(channels.map(c => [c.id, c.name]));
+  const channelMap = useMemo(() => new Map(channels.map((channel) => [channel.id, channel.name])), [channels]);
 
-  const loadData = async (gid: string) => {
+  const loadData = useCallback(async (gid: string) => {
     setLoading(true);
     setError(null);
     try {
-      const [sData, chData, catData] = await Promise.all([
+      const [subscriptionResponse, channelResponse, categoryResponse, youtube, twitch] = await Promise.all([
         notifierApi.list(gid),
         serversApi.getChannels(gid),
         serversApi.getCategories(gid),
+        notifierApi.getPlatformEnabled(gid, 'youtube'),
+        notifierApi.getPlatformEnabled(gid, 'twitch'),
       ]);
       if (activeGuildRef.current !== gid) return;
-      let subs = sData.subscriptions || [];
-      // Try to resolve human-readable names when missing or likely still an id
-      const isLikelyId = (platform: Platform, value?: string) => {
-        if (!value) return true;
-        const v = String(value).trim();
-        if (platform === 'youtube') return /^UC[0-9A-Za-z_-]{16,}$/.test(v);
-        // Twitch ids: long hex/numeric tokens
-        return /^[0-9a-f]{13,}$/i.test(v);
-      };
-      const toResolve = subs.filter(s => !s.content_name || isLikelyId(s.platform, s.content_name)).slice(0, 25); // cap to avoid flooding
-      if (toResolve.length > 0) {
-        await Promise.all(
-          toResolve.map(async s => {
-            try {
-              const r = await notifierApi.resolveContentName(gid, s.platform, s.content_id);
-              const name = (r?.name ?? '').trim();
-              if (name) s.content_name = name;
-            } catch {
-              // ignore resolution failures; keep ID fallback
-            }
-          }),
-        );
-        // ensure new array reference for React state update
-        subs = subs.map(x => ({ ...x }));
-      }
-      setSubscriptions(subs);
-      setChannels(chData.channels);
-      setCategories(catData.categories);
-    } catch (err) {
+
+      const resolvedSubscriptions = await resolveNames(gid, subscriptionResponse.subscriptions || []);
       if (activeGuildRef.current !== gid) return;
-      const msg = err instanceof NotifierApiError ? err.message : 'Benachrichtigungen konnten nicht geladen werden.';
-      setError(msg);
+
+      const nextPlatformState = { youtube: Boolean(youtube.enabled), twitch: Boolean(twitch.enabled) };
+      setSubscriptions(resolvedSubscriptions);
+      setChannels(channelResponse.channels || []);
+      setCategories(categoryResponse.categories || []);
+      setPlatformEnabled(nextPlatformState);
+      setServerPlatformEnabled(nextPlatformState);
+      setDirty(false);
+    } catch (loadError) {
+      if (activeGuildRef.current !== gid) return;
+      setError(loadError instanceof Error ? loadError.message : 'Die Notifier-Einstellungen konnten nicht geladen werden.');
     } finally {
       if (activeGuildRef.current === gid) setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     if (!guildId) return;
     activeGuildRef.current = guildId;
-    loadData(guildId);
-    // Load initial platform enabled states
-    (async () => {
-      try {
-        const [yt, tw] = await Promise.all([
-          notifierApi.getPlatformEnabled(guildId, 'youtube'),
-          notifierApi.getPlatformEnabled(guildId, 'twitch'),
-        ]);
-        setYtEnabled(!!yt.enabled);
-        setTwEnabled(!!tw.enabled);
-        setServerYt(!!yt.enabled);
-        setServerTw(!!tw.enabled);
-      } catch {
-        // Keep defaults (false) if endpoint not available
-      }
-    })();
-  }, [guildId]);
+    void loadData(guildId);
+  }, [guildId, loadData]);
+
+  const showSuccess = (message: string) => setFeedback({ type: 'success', message });
+  const showError = (actionError: unknown, fallback: string) => {
+    const message = actionError instanceof Error ? actionError.message : fallback;
+    setFeedback({ type: 'error', message });
+  };
 
   const handleCreate = async () => {
     if (!guildId || creating || !formContentId.trim() || !formDiscordChannel) return;
+    if (formPingRoleId.trim() && !/^\d{15,22}$/.test(formPingRoleId.trim())) {
+      setFeedback({ type: 'error', message: 'Bitte gib eine gültige Discord-Rollen-ID ein oder lasse das Feld leer.' });
+      return;
+    }
     setCreating(true);
     setFeedback(null);
     try {
@@ -136,17 +147,16 @@ const NotifierPage: React.FC = () => {
       setFormDiscordChannel('');
       setFormPingRoleId('');
       await loadData(guildId);
-      setFeedback({ type: 'success', message: 'Abonnement hinzugef\u00fcgt.' });
-    } catch (err) {
-      const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Hinzuf\u00fcgen.';
-      setFeedback({ type: 'error', message: msg });
+      showSuccess('Das Abonnement wurde hinzugefügt.');
+    } catch (actionError) {
+      showError(actionError, 'Das Abonnement konnte nicht hinzugefügt werden.');
     } finally {
       setCreating(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!guildId || !deleteTarget) return;
+    if (!guildId || !deleteTarget || actionLoading) return;
     setActionLoading(true);
     try {
       await notifierApi.unsubscribe(guildId, {
@@ -156,256 +166,328 @@ const NotifierPage: React.FC = () => {
       });
       setDeleteTarget(null);
       await loadData(guildId);
-      setFeedback({ type: 'success', message: 'Abonnement entfernt.' });
-    } catch (err) {
-      const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Entfernen.';
-      setFeedback({ type: 'error', message: msg });
+      showSuccess('Das Abonnement wurde entfernt.');
+    } catch (actionError) {
+      showError(actionError, 'Das Abonnement konnte nicht entfernt werden.');
     } finally {
       setActionLoading(false);
     }
   };
 
-  const handleTogglePlatform = (platform: Platform) => {
-    // Do not persist immediately; use the floating save bar
-    if (togglingPlatform) return;
+  const subscriptionKey = (subscription: Subscription) => `${subscription.platform}:${subscription.channel_id}:${subscription.content_id}`;
+
+  const handleToggleSubscription = async (subscription: Subscription) => {
+    if (!guildId) return;
+    const key = subscriptionKey(subscription);
+    if (pendingSubscriptions.has(key)) return;
+    const nextEnabled = subscription.enabled === false;
     setFeedback(null);
-    // Prevent enabling when there are no subscriptions for that platform
-    const ytCount = subscriptions.filter(s => s.platform === 'youtube').length;
-    const twCount = subscriptions.filter(s => s.platform === 'twitch').length;
-    if (platform === 'youtube') {
-      if (!ytEnabled && ytCount === 0) return; // cannot enable without subs
-      setYtEnabled(!ytEnabled);
-    } else {
-      if (!twEnabled && twCount === 0) return;
-      setTwEnabled(!twEnabled);
+    setPendingSubscriptions((current) => new Set(current).add(key));
+    setSubscriptions((current) => current.map((item) => (
+        subscriptionKey(item) === key ? { ...item, enabled: nextEnabled } : item
+    )));
+    try {
+      await notifierApi.setSubscriptionEnabled(guildId, {
+        platform: subscription.platform,
+        channel_id: subscription.channel_id,
+        content_id: subscription.content_id,
+        enabled: nextEnabled,
+      });
+      showSuccess(nextEnabled ? 'Abonnement aktiviert.' : 'Abonnement pausiert.');
+    } catch (actionError) {
+      setSubscriptions((current) => current.map((item) => (
+          subscriptionKey(item) === key ? { ...item, enabled: !nextEnabled } : item
+      )));
+      showError(actionError, 'Der Status des Abonnements konnte nicht geändert werden.');
+    } finally {
+      setPendingSubscriptions((current) => {
+        const next = new Set(current);
+        next.delete(key);
+        return next;
+      });
     }
+  };
+
+  const handleTogglePlatform = (platform: NotifierPlatform) => {
+    setFeedback(null);
+    const count = subscriptions.filter((subscription) => subscription.platform === platform).length;
+    if (!platformEnabled[platform] && count === 0) return;
+    setPlatformEnabled((current) => ({ ...current, [platform]: !current[platform] }));
     setDirty(true);
   };
 
   const handleSavePlatforms = async () => {
-    if (!guildId) return;
+    if (!guildId || saving) return;
     setSaving(true);
+    setFeedback(null);
     try {
-      // Persist only if changed vs server snapshot
-      if (ytEnabled !== serverYt) {
-        await notifierApi.setPlatformEnabled(guildId, 'youtube', ytEnabled);
-        setServerYt(ytEnabled);
-      }
-      if (twEnabled !== serverTw) {
-        await notifierApi.setPlatformEnabled(guildId, 'twitch', twEnabled);
-        setServerTw(twEnabled);
+      for (const platform of ['youtube', 'twitch'] as const) {
+        if (platformEnabled[platform] !== serverPlatformEnabled[platform]) {
+          await notifierApi.setPlatformEnabled(guildId, platform, platformEnabled[platform]);
+          setServerPlatformEnabled((current) => ({ ...current, [platform]: platformEnabled[platform] }));
+        }
       }
       setDirty(false);
-      setFeedback({ type: 'success', message: 'Einstellungen gespeichert.' });
-    } catch (err) {
-      const msg = err instanceof NotifierApiError ? err.message : 'Fehler beim Speichern.';
-      setFeedback({ type: 'error', message: msg });
+      showSuccess('Die Plattform-Einstellungen wurden gespeichert.');
+    } catch (actionError) {
+      showError(actionError, 'Die Plattform-Einstellungen konnten nicht vollständig gespeichert werden.');
     } finally {
       setSaving(false);
     }
   };
 
   const handleCancelChanges = () => {
-    // Revert to server snapshot
-    setYtEnabled(serverYt);
-    setTwEnabled(serverTw);
+    setPlatformEnabled(serverPlatformEnabled);
     setDirty(false);
+    setFeedback(null);
   };
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-[#7de3ff]" />
-      </div>
+        <div className="flex min-h-[280px] items-center justify-center">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="h-8 w-8 animate-spin text-[#7de3ff]" />
+            <span className="text-sm text-[#858ca9]">Einstellungen werden geladen …</span>
+          </div>
+        </div>
     );
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 gap-4">
-        <AlertTriangle className="h-8 w-8 text-rose-400" />
-        <p className="text-[#c1c7de] text-center max-w-md">{error}</p>
-        <StyledButton variant="secondary" onClick={() => guildId && loadData(guildId)}>Erneut versuchen</StyledButton>
-      </div>
+        <div className="flex min-h-[280px] flex-col items-center justify-center gap-4">
+          <AlertTriangle className="h-8 w-8 text-rose-400" />
+          <p className="max-w-md text-center text-sm text-[#c1c7de]">{error}</p>
+          <StyledButton variant="secondary" onClick={() => guildId && void loadData(guildId)}>Erneut versuchen</StyledButton>
+        </div>
     );
   }
 
-  const ytSubs = subscriptions.filter(s => s.platform === 'youtube');
-  const twSubs = subscriptions.filter(s => s.platform === 'twitch');
+  const youtubeSubscriptions = subscriptions.filter((subscription) => subscription.platform === 'youtube');
+  const twitchSubscriptions = subscriptions.filter((subscription) => subscription.platform === 'twitch');
+  const activeCount = subscriptions.filter((subscription) => subscription.enabled !== false && platformEnabled[subscription.platform]).length;
 
-  const renderSubList = (subs: Subscription[], platform: Platform) => {
+  const renderSubscriptionList = (items: Subscription[], platform: NotifierPlatform) => {
     const PlatformIcon = platform === 'youtube' ? Video : Tv;
-    const color = platform === 'youtube' ? 'text-red-400' : 'text-purple-400';
+    const platformColor = platform === 'youtube' ? 'text-red-400' : 'text-purple-300';
+    const platformLabel = platform === 'youtube' ? 'YouTube' : 'Twitch';
 
-    if (subs.length === 0) {
+    if (items.length === 0) {
       return (
-        <div className="text-center py-6">
-          <PlatformIcon className={`h-8 w-8 ${color} mx-auto mb-2 opacity-40`} />
-          <p className="text-[#6b7194] text-[0.85rem]">Keine {platform === 'youtube' ? 'YouTube' : 'Twitch'}-Abonnements.</p>
-        </div>
+          <div className="rounded-xl border border-dashed border-[#343951] bg-[#101321] px-5 py-7 text-center">
+            <PlatformIcon className={cn('mx-auto h-7 w-7 opacity-50', platformColor)} />
+            <p className="mt-2 text-sm font-medium text-[#c1c7de]">Noch keine {platformLabel}-Abos</p>
+            <p className="mt-1 text-xs text-[#777f9e]">Füge einen Kanal hinzu, um Benachrichtigungen zu erhalten.</p>
+          </div>
       );
     }
 
     return (
-      <div className="space-y-3">
-        {subs.map((sub, idx) => (
-          <div key={`${sub.platform}-${sub.content_id}-${idx}`} className="rounded-xl border border-[#2d3246] bg-[#0e1120] p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <PlatformIcon className={`h-4 w-4 ${color} shrink-0`} />
-                  <span className="text-white font-medium truncate">{(sub.content_name && sub.content_name.trim()) || sub.content_id}</span>
+        <div className="space-y-2.5">
+          {items.map((subscription) => {
+            const key = subscriptionKey(subscription);
+            const enabled = subscription.enabled !== false;
+            const pending = pendingSubscriptions.has(key);
+            const channelName = channelMap.get(subscription.channel_id) || subscription.discord_channel_name || subscription.channel_id;
+            return (
+                <div key={key} className="rounded-xl border border-[#2a2f45] bg-[#101321] p-4 transition hover:border-[#3a4060]">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                      <div className={cn('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border', platform === 'youtube' ? 'border-red-500/20 bg-red-500/10' : 'border-purple-500/20 bg-purple-500/10')}>
+                        <PlatformIcon className={cn('h-5 w-5', platformColor)} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-white">{getDisplayName(subscription)}</p>
+                        <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-[#858ca9]">
+                          <Hash className="h-3.5 w-3.5 shrink-0" />
+                          <span className="truncate">{channelName}</span>
+                        </p>
+                        {subscription.ping_role_id && (
+                            <p className="mt-1 text-[11px] text-[#777f9e]">Ping-Rolle hinterlegt</p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 border-t border-[#242940] pt-3 sm:justify-end sm:border-0 sm:pt-0">
+                      <div className="flex items-center gap-2.5">
+                    <span className={cn('text-xs font-medium', enabled ? 'text-emerald-300' : 'text-[#858ca9]')}>
+                      {enabled ? 'Abo aktiv' : 'Pausiert'}
+                    </span>
+                        <div className="relative">
+                          <StyledSwitch checked={enabled} onChange={() => void handleToggleSubscription(subscription)} disabled={pending} />
+                          {pending && <Loader2 className="absolute -right-5 top-1 h-3.5 w-3.5 animate-spin text-[#7de3ff]" />}
+                        </div>
+                      </div>
+                      <StyledButton
+                          size="sm"
+                          variant="danger"
+                          onClick={() => setDeleteTarget(subscription)}
+                          disabled={pending}
+                          leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                      >
+                        Entfernen
+                      </StyledButton>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-3 text-[0.78rem] text-[#6b7194]">
-                  <span className="flex items-center gap-1"><Hash className="h-3.5 w-3.5" />{channelMap.get(sub.channel_id) || sub.channel_id}</span>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <StyledButton size="sm" variant="danger" onClick={() => setDeleteTarget(sub)} leftIcon={<Trash2 className="h-3.5 w-3.5" />}>
-                  Entfernen
-                </StyledButton>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
     );
   };
 
   return (
-    <div className="space-y-4 pb-8">
-      <SettingsPageHeader
-        heading="YouTube & Twitch Notifier"
-        description="Erhalte Benachrichtigungen, wenn deine Lieblingskan\u00e4le live gehen oder neue Videos hochladen."
-        backTo={`/servers/${guildId}/modules/notifier`}
-        backLabel="Übersicht"
-        actions={
-          <StyledButton onClick={() => setShowCreate(!showCreate)} leftIcon={<Plus className="h-4 w-4" />} className="gap-1.5">
-            Abo hinzufügen
-          </StyledButton>
-        }
-      />
+      <div className="space-y-5 pb-10">
+        <SettingsPageHeader
+            heading="Notifier-Einstellungen"
+            description="Verwalte deine YouTube- und Twitch-Abos, ihre Zielkanäle und den Benachrichtigungsstatus."
+            backTo={`/servers/${guildId}/modules/notifier`}
+            backLabel="Übersicht"
+            actions={(
+                <StyledButton onClick={() => setShowCreate((current) => !current)} leftIcon={<Plus className="h-4 w-4" />}>
+                  Abo hinzufügen
+                </StyledButton>
+            )}
+        />
 
-      {feedback && (
-        <div className={`rounded-xl border px-4 py-3 text-[0.88rem] mb-4 ${feedback.type === 'success' ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-rose-500/30 bg-rose-500/10 text-rose-300'}`}>
-          {feedback.message}
-        </div>
-      )}
+        {feedback && (
+            <div className={cn('flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm', feedback.type === 'success' ? 'border-emerald-500/25 bg-emerald-500/5 text-emerald-200' : 'border-rose-500/25 bg-rose-500/5 text-rose-200')}>
+              {feedback.type === 'success' ? <Check className="mt-0.5 h-4 w-4 shrink-0" /> : <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />}
+              <span>{feedback.message}</span>
+            </div>
+        )}
 
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <SummaryCard label="Abonnements" value={subscriptions.length} icon={<Bell className="h-5 w-5" />} />
+          <SummaryCard label="Aktuell aktiv" value={activeCount} icon={<Radio className="h-5 w-5" />} tone="success" />
+          <SummaryCard label="Pausiert" value={subscriptions.length - activeCount} icon={<CircleAlert className="h-5 w-5" />} tone="warning" />
+        </section>
 
-      {/* Create Form */}
-      {showCreate && (
-        <SettingsCard header={<h3 className="text-[#dbe3ff] font-medium">Neues Abonnement</h3>}>
-          <div className="space-y-4">
-            <div>
-              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Plattform</label>
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setFormPlatform('youtube')}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[0.88rem] font-medium transition-all ${formPlatform === 'youtube' ? 'border-red-500/50 bg-red-500/10 text-red-300' : 'border-[#2d3246] bg-[#0e1120] text-[#6b7194] hover:border-[#3d4260]'}`}
-                >
-                  <Video className="h-4 w-4" /> YouTube
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFormPlatform('twitch')}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-[0.88rem] font-medium transition-all ${formPlatform === 'twitch' ? 'border-purple-500/50 bg-purple-500/10 text-purple-300' : 'border-[#2d3246] bg-[#0e1120] text-[#6b7194] hover:border-[#3d4260]'}`}
-                >
-                  <Tv className="h-4 w-4" /> Twitch
-                </button>
+        {showCreate && (
+            <SettingsCard header={<div className="flex items-center gap-2"><Plus className="h-5 w-5 text-[#7de3ff]" /><h3 className="font-semibold text-[#dbe3ff]">Neues Abonnement</h3></div>}>
+              <div className="space-y-5">
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Plattform auswählen</label>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <PlatformChoice platform="youtube" selected={formPlatform === 'youtube'} onClick={() => setFormPlatform('youtube')} />
+                    <PlatformChoice platform="twitch" selected={formPlatform === 'twitch'} onClick={() => setFormPlatform('twitch')} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-[#c1c7de]">{formPlatform === 'youtube' ? 'YouTube-Kanal' : 'Twitch-Benutzername'}</label>
+                    <StyledInput
+                        value={formContentId}
+                        onChange={(event) => setFormContentId(event.target.value)}
+                        placeholder={formPlatform === 'youtube' ? 'Kanal-ID oder YouTube-URL' : 'z. B. twitchusername'}
+                    />
+                    <p className="mt-1.5 text-xs text-[#777f9e]">{formPlatform === 'youtube' ? 'Du kannst eine Kanal-ID oder einen Link zum Kanal einfügen.' : 'Gib den Twitch-Kanalnamen ein.'}</p>
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Discord-Zielkanal</label>
+                    <ModuleChannelSelect
+                        items={textChannelResources}
+                        value={formDiscordChannel}
+                        onChange={setFormDiscordChannel}
+                        placeholder="Textkanal auswählen …"
+                    />
+                    <p className="mt-1.5 text-xs text-[#777f9e]">Dort sendet Astra die neuen Video- oder Stream-Meldungen.</p>
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Ping-Rolle <span className="font-normal text-[#777f9e]">(optional)</span></label>
+                  <StyledInput
+                      value={formPingRoleId}
+                      onChange={(event) => setFormPingRoleId(event.target.value)}
+                      placeholder="Discord-Rollen-ID"
+                  />
+                  <p className="mt-1.5 text-xs text-[#777f9e]">Wenn angegeben, wird diese Rolle bei einer Benachrichtigung erwähnt. Leer lassen, wenn niemand angepingt werden soll.</p>
+                </div>
+                <div className="flex flex-col-reverse gap-2 border-t border-[#242940] pt-4 sm:flex-row sm:justify-end">
+                  <StyledButton variant="secondary" onClick={() => setShowCreate(false)} disabled={creating}>Abbrechen</StyledButton>
+                  <StyledButton
+                      onClick={() => void handleCreate()}
+                      disabled={creating || !formContentId.trim() || !formDiscordChannel}
+                      leftIcon={creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                  >
+                    {creating ? 'Wird hinzugefügt …' : 'Abonnement hinzufügen'}
+                  </StyledButton>
+                </div>
               </div>
-            </div>
-            <div>
-              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">
-                {formPlatform === 'youtube' ? 'YouTube Kanal-ID oder URL' : 'Twitch Benutzername'}
-              </label>
-              <StyledInput
-                value={formContentId}
-                onChange={e => setFormContentId(e.target.value)}
-                placeholder={formPlatform === 'youtube' ? 'UCxxxxxxxx oder URL' : 'twitchusername'}
-              />
-            </div>
-            <div>
-              <label className="text-[0.88rem] font-medium text-[#c1c7de] mb-1.5 block">Discord-Kanal</label>
-              <ModuleChannelSelect
-                items={textChannelResources}
-                value={formDiscordChannel}
-                onChange={setFormDiscordChannel}
-                placeholder="Benachrichtigungskanal ausw\u00e4hlen\u2026"
-              />
-            </div>
-            <div className="flex justify-end gap-3 pt-2">
-              <StyledButton variant="secondary" onClick={() => setShowCreate(false)}>Abbrechen</StyledButton>
-              <StyledButton
-                onClick={handleCreate}
-                disabled={creating || !formContentId.trim() || !formDiscordChannel}
-                leftIcon={creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
-              >
-                {creating ? 'Hinzuf\u00fcgen\u2026' : 'Hinzuf\u00fcgen'}
-              </StyledButton>
-            </div>
-          </div>
+            </SettingsCard>
+        )}
+
+        <SettingsCard header={<div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><Video className="h-5 w-5 text-red-400" /><h3 className="font-semibold text-[#dbe3ff]">YouTube</h3><span className="rounded-full bg-[#20243a] px-2 py-0.5 text-xs text-[#aeb4cc]">{youtubeSubscriptions.length}</span></div><div className="flex items-center gap-2"><span className={cn('hidden text-xs sm:inline', platformEnabled.youtube ? 'text-emerald-300' : 'text-[#858ca9]')}>{platformEnabled.youtube ? 'Plattform aktiv' : 'Plattform pausiert'}</span><StyledSwitch checked={platformEnabled.youtube} onChange={() => handleTogglePlatform('youtube')} disabled={youtubeSubscriptions.length === 0} /></div></div>}>
+          {renderSubscriptionList(youtubeSubscriptions, 'youtube')}
         </SettingsCard>
-      )}
 
-      {/* YouTube */}
-      <SettingsCard
-        header={
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2">
-              <Video className="h-5 w-5 text-red-400" />
-              <h3 className="text-[#dbe3ff] font-medium">YouTube ({ytSubs.length})</h3>
-            </div>
-            <StyledSwitch
-              checked={ytEnabled && ytSubs.length > 0}
-              onChange={() => handleTogglePlatform('youtube')}
-              disabled={togglingPlatform === 'youtube' || ytSubs.length === 0}
-            />
-          </div>
-        }
-      >
-        {renderSubList(ytSubs, 'youtube')}
-      </SettingsCard>
+        <SettingsCard header={<div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><Tv className="h-5 w-5 text-purple-300" /><h3 className="font-semibold text-[#dbe3ff]">Twitch</h3><span className="rounded-full bg-[#20243a] px-2 py-0.5 text-xs text-[#aeb4cc]">{twitchSubscriptions.length}</span></div><div className="flex items-center gap-2"><span className={cn('hidden text-xs sm:inline', platformEnabled.twitch ? 'text-emerald-300' : 'text-[#858ca9]')}>{platformEnabled.twitch ? 'Plattform aktiv' : 'Plattform pausiert'}</span><StyledSwitch checked={platformEnabled.twitch} onChange={() => handleTogglePlatform('twitch')} disabled={twitchSubscriptions.length === 0} /></div></div>}>
+          {renderSubscriptionList(twitchSubscriptions, 'twitch')}
+        </SettingsCard>
 
-      {/* Twitch */}
-      <SettingsCard
-        header={
-          <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-2">
-              <Tv className="h-5 w-5 text-purple-400" />
-              <h3 className="text-[#dbe3ff] font-medium">Twitch ({twSubs.length})</h3>
-            </div>
-            <StyledSwitch
-              checked={twEnabled && twSubs.length > 0}
-              onChange={() => handleTogglePlatform('twitch')}
-              disabled={togglingPlatform === 'twitch' || twSubs.length === 0}
-            />
-          </div>
-        }
-      >
-        {renderSubList(twSubs, 'twitch')}
-      </SettingsCard>
+        <div className="rounded-xl border border-[#2a2f45] bg-[#111421] px-4 py-3 text-xs leading-relaxed text-[#858ca9]">
+          <span className="font-semibold text-[#c1c7de]">Wichtig:</span> Der Plattform-Schalter pausiert alle Abos dieser Plattform. Ein einzelner Abo-Schalter pausiert dagegen nur diesen einen Kanal. Individuell pausierte Abos bleiben auch dann pausiert, wenn du die Plattform wieder aktivierst.
+        </div>
 
-      {/* Delete Dialog */}
-      <AstraConfirmDialog
-        open={!!deleteTarget}
-        title="Abonnement entfernen"
-        description={`M\u00f6chtest du das Abonnement f\u00fcr \u201e${deleteTarget?.content_name || deleteTarget?.content_id}\u201c wirklich entfernen?`}
-        confirmLabel="Entfernen"
-        cancelLabel="Abbrechen"
-        loading={actionLoading}
-        onConfirm={handleDelete}
-        onCancel={() => !actionLoading && setDeleteTarget(null)}
-      />
-      <SettingsSaveBar
-        dirty={dirty}
-        saving={saving}
-        onSave={handleSavePlatforms}
-        onCancel={handleCancelChanges}
-      />
-    </div>
+        <AstraConfirmDialog
+            open={Boolean(deleteTarget)}
+            title="Abonnement entfernen"
+            description={`Möchtest du „${deleteTarget ? getDisplayName(deleteTarget) : ''}“ wirklich aus dem Notifier entfernen?`}
+            confirmLabel="Endgültig entfernen"
+            cancelLabel="Abbrechen"
+            loading={actionLoading}
+            onConfirm={() => void handleDelete()}
+            onCancel={() => !actionLoading && setDeleteTarget(null)}
+        />
+
+        <SettingsSaveBar
+            dirty={dirty}
+            saving={saving}
+            onSave={() => void handleSavePlatforms()}
+            onCancel={handleCancelChanges}
+        />
+      </div>
   );
 };
+
+function SummaryCard({ label, value, icon, tone = 'default' }: {
+  label: string;
+  value: number;
+  icon: React.ReactNode;
+  tone?: 'default' | 'success' | 'warning';
+}) {
+  return (
+      <div className="flex items-center gap-3 rounded-2xl border border-[#2a2f45] bg-[#141728] p-4">
+        <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border', tone === 'success' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300' : tone === 'warning' ? 'border-amber-500/20 bg-amber-500/10 text-amber-300' : 'border-[#343951] bg-[#1c2035] text-[#7de3ff]')}>
+          {icon}
+        </div>
+        <div>
+          <p className="text-xl font-semibold tabular-nums text-white">{value}</p>
+          <p className="text-xs text-[#858ca9]">{label}</p>
+        </div>
+      </div>
+  );
+}
+
+function PlatformChoice({ platform, selected, onClick }: { platform: NotifierPlatform; selected: boolean; onClick: () => void }) {
+  const isYouTube = platform === 'youtube';
+  const Icon = isYouTube ? Video : Tv;
+  const label = isYouTube ? 'YouTube' : 'Twitch';
+  return (
+      <button
+          type="button"
+          onClick={onClick}
+          className={cn(
+              'flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition',
+              selected
+                  ? isYouTube ? 'border-red-500/40 bg-red-500/10' : 'border-purple-500/40 bg-purple-500/10'
+                  : 'border-[#2a2f45] bg-[#101321] hover:border-[#424967]',
+          )}
+      >
+        <Icon className={cn('h-5 w-5', isYouTube ? 'text-red-400' : 'text-purple-300')} />
+        <span className={cn('flex-1 text-sm font-medium', selected ? 'text-white' : 'text-[#aeb4cc]')}>{label}</span>
+        {selected && <Check className="h-4 w-4 text-[#7de3ff]" />}
+      </button>
+  );
+}
 
 export default NotifierPage;
