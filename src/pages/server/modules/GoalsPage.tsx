@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useId } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   Activity, AlertTriangle, CalendarClock, Check, CheckCircle2, Clock3, Edit3, Gift,
@@ -102,6 +102,26 @@ const GoalsPage: React.FC = () => {
   }, [guildId, showFinished]);
 
   useEffect(() => { void loadGoals(); }, [loadGoals]);
+
+  // Refresh only goal data every 10 seconds; channel and role resources stay untouched.
+  useEffect(() => {
+    if (!guildId) return;
+    let inFlight = false;
+    const refreshProgress = async () => {
+      if (inFlight || document.visibilityState === 'hidden') return;
+      inFlight = true;
+      try {
+        const data = await goalsApi.getGoals(guildId, showFinished);
+        setGoals(data.goals || []);
+      } catch {
+        // Keep the last known progress visible if a background refresh temporarily fails.
+      } finally {
+        inFlight = false;
+      }
+    };
+    const timer = window.setInterval(() => { void refreshProgress(); }, 10_000);
+    return () => window.clearInterval(timer);
+  }, [guildId, showFinished]);
 
   const resetForm = () => { setForm(emptyForm()); setEditingGoal(null); };
   const openCreate = () => { resetForm(); setFormOpen(true); };
@@ -243,9 +263,49 @@ const GoalsPage: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="rounded-xl border border-[#292f48] bg-[#101523] p-3.5"><div className="mb-3 flex items-center justify-between gap-3"><p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#9299b5]">Gesamtfortschritt</p><span className="text-xs font-semibold tabular-nums text-[#bfc7e1]">{Math.round(progress)}%</span></div><div className="mb-4 h-2 overflow-hidden rounded-full bg-[#242a40]"><div className="h-full rounded-full bg-gradient-to-r from-[#4b46c8] to-[#7de3ff] transition-[width] duration-500" style={{ width: `${progress}%` }} /></div><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{goal.conditions.map((condition) => { const meta = CONDITION_TYPES.find((item) => item.value === condition.type); const current = condition.current ?? condition.progress ?? 0; const value = percent(current, condition.target); return <div key={condition.type} className="rounded-lg border border-[#272d43] bg-[#151b2b] p-3"><div className="flex items-center justify-between gap-2"><span className="min-w-0 truncate text-xs font-medium text-[#c5cbe0]">{meta?.icon || '🎯'} {meta?.label || condition.type}</span><span className="shrink-0 text-[11px] tabular-nums text-[#8e96b2]">{value.toFixed(0)}%</span></div><div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-[#858ba8]"><span>{current.toLocaleString('de-DE')} / {condition.target.toLocaleString('de-DE')}</span>{condition.announced && <span className="text-emerald-300">Erreicht</span>}</div><div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#242a40]"><div className="h-full rounded-full bg-gradient-to-r from-[#655fe0] to-[#7de3ff]" style={{ width: `${value}%` }} /></div></div>; })}</div></div>
-
-                        {(goal.reward_role_id || goal.reward_text) && <div className="flex flex-wrap items-start gap-x-5 gap-y-2 border-t border-[#282e45] pt-3"><div className="inline-flex items-center gap-2 text-xs font-medium text-[#aeb5cc]"><Trophy className="h-4 w-4 text-amber-300" /><span>Belohnung</span></div>{goal.reward_role_id && <span className="rounded-lg border border-[#343b57] bg-[#1a2032] px-2.5 py-1 text-xs text-[#cbd2e7]">Rolle: {roleName(goal.reward_role_id)}</span>}{goal.reward_text && <span className="text-xs leading-6 text-[#aeb5cc]">{goal.reward_text}</span>}{goal.reward_granted && <span className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.08] px-2.5 py-1 text-xs text-emerald-300">Rolle vergeben</span>}</div>}
+                        <div className="rounded-xl border border-[#292f48] bg-[#101523] p-3.5"><div className="overflow-hidden rounded-2xl border border-[#303753] bg-[linear-gradient(135deg,rgba(75,70,200,0.10),rgba(16,21,35,0.96)_48%,rgba(125,227,255,0.045))] p-4 sm:p-5">
+                          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="flex items-center gap-4">
+                              <ProgressRing value={progress} />
+                              <div>
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9299b5]">Gesamtfortschritt</p>
+                                <p className="mt-1 text-xl font-semibold tracking-tight text-white">{Math.round(progress)}<span className="ml-0.5 text-sm text-[#9ba4c0]">%</span></p>
+                                <p className="mt-1 text-xs text-[#858ba8]">{goal.conditions.filter((item) => percent(item.current ?? item.progress, item.target) >= 100).length} von {goal.conditions.length} Bedingungen abgeschlossen</p>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 self-start rounded-xl border border-white/[0.06] bg-[#0c1120]/60 px-3 py-2 sm:self-center">
+                              <span className={`h-2 w-2 rounded-full ${finished ? 'bg-emerald-400' : goal.active ? 'bg-[#7de3ff] shadow-[0_0_10px_rgba(125,227,255,0.7)]' : 'bg-amber-400'}`} />
+                              <span className="text-xs font-medium text-[#c5cce1]">{finished ? 'Endstand' : goal.active ? 'Live-Fortschritt' : 'Fortschritt gespeichert'}</span>
+                            </div>
+                          </div>
+                          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            {goal.conditions.map((condition) => {
+                              const meta = CONDITION_TYPES.find((item) => item.value === condition.type);
+                              const current = condition.current ?? condition.progress ?? 0;
+                              const value = percent(current, condition.target);
+                              const reached = value >= 100;
+                              return (
+                                  <div key={condition.type} className={`rounded-xl border p-3.5 transition-colors ${reached ? 'border-emerald-500/25 bg-emerald-500/[0.055]' : 'border-[#2b334d] bg-[#101625]/80'}`}>
+                                    <div className="flex items-start justify-between gap-3">
+                                      <div className="flex min-w-0 items-center gap-2.5">
+                                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base ${reached ? 'bg-emerald-500/10' : 'bg-[#4b46c8]/15'}`}>{reached ? <CheckCircle2 className="h-4 w-4 text-emerald-300" /> : meta?.icon || '🎯'}</span>
+                                        <div className="min-w-0"><p className="truncate text-xs font-semibold text-[#dce2f4]">{meta?.label || condition.type}</p><p className="mt-0.5 text-[10px] text-[#7f89a7]">{reached ? 'Zielwert erreicht' : 'Noch ausstehend'}</p></div>
+                                      </div>
+                                      <span className={`shrink-0 text-sm font-semibold tabular-nums ${reached ? 'text-emerald-300' : 'text-[#cbd4ed]'}`}>{Math.round(value)}%</span>
+                                    </div>
+                                    <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#252d45]">
+                                      <div className={`h-full rounded-full transition-[width] duration-700 ease-out ${reached ? 'bg-gradient-to-r from-emerald-500 to-emerald-300 shadow-[0_0_12px_rgba(52,211,153,0.22)]' : 'bg-gradient-to-r from-[#5a55d6] via-[#7772e8] to-[#7de3ff]'}`} style={{ width: `${value}%` }} />
+                                    </div>
+                                    <div className="mt-2.5 flex items-center justify-between gap-2 text-[11px]">
+                                      <span className="tabular-nums text-[#a0a9c3]"><strong className="font-semibold text-[#e0e6f7]">{current.toLocaleString('de-DE')}</strong> / {condition.target.toLocaleString('de-DE')}</span>
+                                      {reached && <span className="inline-flex items-center gap-1 font-medium text-emerald-300"><Check className="h-3 w-3" /> Erreicht</span>}
+                                    </div>
+                                  </div>
+                              );
+                            })}
+                          </div>
+                        </div>{(goal.reward_role_id || goal.reward_text) && <div className="flex flex-wrap items-start gap-x-5 gap-y-2 border-t border-[#282e45] pt-3"><div className="inline-flex items-center gap-2 text-xs font-medium text-[#aeb5cc]"><Trophy className="h-4 w-4 text-amber-300" /><span>Belohnung</span></div>{goal.reward_role_id && <span className="rounded-lg border border-[#343b57] bg-[#1a2032] px-2.5 py-1 text-xs text-[#cbd2e7]">Rolle: {roleName(goal.reward_role_id)}</span>}{goal.reward_text && <span className="text-xs leading-6 text-[#aeb5cc]">{goal.reward_text}</span>}{goal.reward_granted && <span className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.08] px-2.5 py-1 text-xs text-emerald-300">Rolle vergeben</span>}</div>}
+                        </div>
                       </div>
                     </SettingsCard>
                 );
@@ -283,6 +343,23 @@ const GoalFormDialog: React.FC<{
           </div>
           <div className="flex flex-col-reverse gap-2 border-t border-[#2a3048] bg-[#111625] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6"><p className="text-[11px] text-[#737b99]">Mindestens eine Bedingung ist erforderlich.</p><div className="flex items-center justify-end gap-2"><StyledButton variant="ghost" size="sm" onClick={onClose} disabled={saving}>Abbrechen</StyledButton><StyledButton variant="primary" size="sm" onClick={onSave} loading={saving} disabled={!form.channelId || !form.endsAt || !form.conditions.length || form.conditions.some((item) => item.target <= 0)} leftIcon={<Check />}>{editing ? 'Änderungen speichern' : 'Goal erstellen'}</StyledButton></div></div>
         </div>
+      </div>
+  );
+};
+
+const ProgressRing: React.FC<{ value: number }> = ({ value }) => {
+  const gradientId = useId();
+  const radius = 27;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (Math.min(100, Math.max(0, value)) / 100) * circumference;
+  return (
+      <div className="relative flex h-[76px] w-[76px] shrink-0 items-center justify-center">
+        <svg viewBox="0 0 64 64" className="h-[76px] w-[76px] -rotate-90" aria-hidden="true">
+          <circle cx="32" cy="32" r={radius} fill="none" stroke="rgba(125,139,174,0.18)" strokeWidth="5" />
+          <circle cx="32" cy="32" r={radius} fill="none" stroke={`url(#${gradientId})`} strokeWidth="5" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={offset} className="transition-[stroke-dashoffset] duration-700 ease-out" />
+          <defs><linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#655fe0" /><stop offset="100%" stopColor="#7de3ff" /></linearGradient></defs>
+        </svg>
+        <Target className="absolute h-5 w-5 text-[#d9ddff]" />
       </div>
   );
 };
