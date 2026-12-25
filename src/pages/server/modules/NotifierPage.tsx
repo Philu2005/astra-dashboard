@@ -8,6 +8,7 @@ import {
   Hash,
   Loader2,
   Plus,
+  Pencil,
   Radio,
   Trash2,
   Tv,
@@ -35,8 +36,8 @@ type PlatformState = Record<NotifierPlatform, boolean>;
 
 const getDisplayName = (subscription: Subscription) => {
   const name = subscription.content_name?.trim();
-  if (!name) return subscription.content_id;
-  return name.toLowerCase() === 'absent' ? 'absent.mp3' : name;
+  if (!name || name.toLowerCase() === 'absent') return subscription.content_id;
+  return name;
 };
 
 const resolveNames = async (guildId: string, subscriptions: Subscription[]) => {
@@ -51,7 +52,7 @@ const resolveNames = async (guildId: string, subscriptions: Subscription[]) => {
     try {
       const result = await notifierApi.resolveContentName(guildId, subscription.platform, subscription.content_id);
       const resolved = result?.name?.trim();
-      if (resolved) subscription.content_name = resolved;
+      if (resolved && resolved.toLowerCase() !== 'absent') subscription.content_name = resolved;
     } catch {
       // Keep the content ID as a fallback if name resolution is unavailable.
     }
@@ -74,6 +75,11 @@ const NotifierPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [editingTarget, setEditingTarget] = useState<Subscription | null>(null);
+  const [editContentId, setEditContentId] = useState('');
+  const [editDiscordChannel, setEditDiscordChannel] = useState('');
+  const [editPingRoleId, setEditPingRoleId] = useState('');
+  const [updating, setUpdating] = useState(false);
   const [formPlatform, setFormPlatform] = useState<NotifierPlatform>('youtube');
   const [formContentId, setFormContentId] = useState('');
   const [formDiscordChannel, setFormDiscordChannel] = useState('');
@@ -155,6 +161,44 @@ const NotifierPage: React.FC = () => {
       showError(actionError, 'Das Abonnement konnte nicht hinzugefügt werden.');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const startEditing = (subscription: Subscription) => {
+    setShowCreate(false);
+    setEditingTarget(subscription);
+    setEditContentId(subscription.content_id);
+    setEditDiscordChannel(subscription.channel_id);
+    setEditPingRoleId(subscription.ping_role_id || '');
+    setFeedback(null);
+  };
+
+  const handleUpdate = async () => {
+    if (!guildId || !editingTarget || updating || !editContentId.trim() || !editDiscordChannel) return;
+    const roleId = editPingRoleId.trim();
+    if (roleId && !/^\d{15,22}$/.test(roleId)) {
+      setFeedback({ type: 'error', message: 'Bitte gib eine gültige Discord-Rollen-ID ein oder lasse das Feld leer.' });
+      return;
+    }
+
+    setUpdating(true);
+    setFeedback(null);
+    try {
+      await notifierApi.updateSubscription(guildId, {
+        platform: editingTarget.platform,
+        old_channel_id: editingTarget.channel_id,
+        old_content_id: editingTarget.content_id,
+        channel_id: editDiscordChannel,
+        content_id: editContentId.trim(),
+        ping_role_id: roleId || null,
+      });
+      setEditingTarget(null);
+      await loadData(guildId);
+      showSuccess('Das Abonnement wurde aktualisiert.');
+    } catch (actionError) {
+      showError(actionError, 'Das Abonnement konnte nicht bearbeitet werden.');
+    } finally {
+      setUpdating(false);
     }
   };
 
@@ -327,6 +371,15 @@ const NotifierPage: React.FC = () => {
                       </div>
                       <StyledButton
                           size="sm"
+                          variant="secondary"
+                          onClick={() => startEditing(subscription)}
+                          disabled={pending || updating}
+                          leftIcon={<Pencil className="h-3.5 w-3.5" />}
+                      >
+                        Bearbeiten
+                      </StyledButton>
+                      <StyledButton
+                          size="sm"
                           variant="danger"
                           onClick={() => setDeleteTarget(subscription)}
                           disabled={pending}
@@ -351,7 +404,7 @@ const NotifierPage: React.FC = () => {
             backTo={`/servers/${guildId}/modules/notifier`}
             backLabel="Übersicht"
             actions={(
-                <StyledButton onClick={() => setShowCreate((current) => !current)} leftIcon={<Plus className="h-4 w-4" />}>
+                <StyledButton onClick={() => { setEditingTarget(null); setShowCreate((current) => !current); }} leftIcon={<Plus className="h-4 w-4" />}>
                   Abo hinzufügen
                 </StyledButton>
             )}
@@ -418,6 +471,60 @@ const NotifierPage: React.FC = () => {
                       leftIcon={creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                   >
                     {creating ? 'Wird hinzugefügt …' : 'Abonnement hinzufügen'}
+                  </StyledButton>
+                </div>
+              </div>
+            </SettingsCard>
+        )}
+
+        {editingTarget && (
+            <SettingsCard header={<div className="flex items-center gap-2"><Pencil className="h-5 w-5 text-[#7de3ff]" /><h3 className="font-semibold text-[#dbe3ff]">Abonnement bearbeiten</h3></div>}>
+              <div className="space-y-5">
+                <div className="flex items-center gap-2 rounded-lg border border-[#2a2f45] bg-[#101321] px-3 py-2.5">
+                  {editingTarget.platform === 'youtube'
+                      ? <Video className="h-4 w-4 text-red-400" />
+                      : <Tv className="h-4 w-4 text-purple-300" />}
+                  <span className="text-sm font-medium text-white">{editingTarget.platform === 'youtube' ? 'YouTube' : 'Twitch'}</span>
+                  <span className="text-xs text-[#777f9e]">Plattform kann beim Bearbeiten nicht gewechselt werden.</span>
+                </div>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-[#c1c7de]">{editingTarget.platform === 'youtube' ? 'YouTube-Kanal' : 'Twitch-Benutzername'}</label>
+                    <StyledInput
+                        value={editContentId}
+                        onChange={(event) => setEditContentId(event.target.value)}
+                        placeholder={editingTarget.platform === 'youtube' ? 'Kanal-ID oder YouTube-URL' : 'Twitch-Benutzername'}
+                    />
+                    <p className="mt-1.5 text-xs text-[#777f9e]">Ändere den überwachten Kanal oder lasse den bisherigen Wert bestehen.</p>
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Discord-Zielkanal</label>
+                    <ModuleChannelSelect
+                        items={textChannelResources}
+                        value={editDiscordChannel}
+                        onChange={setEditDiscordChannel}
+                        placeholder="Textkanal auswählen …"
+                    />
+                    <p className="mt-1.5 text-xs text-[#777f9e]">Hier werden neue Video- oder Stream-Meldungen veröffentlicht.</p>
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Ping-Rolle <span className="font-normal text-[#777f9e]">(optional)</span></label>
+                  <StyledInput
+                      value={editPingRoleId}
+                      onChange={(event) => setEditPingRoleId(event.target.value)}
+                      placeholder="Discord-Rollen-ID"
+                  />
+                  <p className="mt-1.5 text-xs text-[#777f9e]">Leer lassen, um die bisherige Ping-Rolle zu entfernen.</p>
+                </div>
+                <div className="flex flex-col-reverse gap-2 border-t border-[#242940] pt-4 sm:flex-row sm:justify-end">
+                  <StyledButton variant="secondary" onClick={() => setEditingTarget(null)} disabled={updating}>Abbrechen</StyledButton>
+                  <StyledButton
+                      onClick={() => void handleUpdate()}
+                      disabled={updating || !editContentId.trim() || !editDiscordChannel}
+                      leftIcon={updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                  >
+                    {updating ? 'Wird gespeichert …' : 'Änderungen speichern'}
                   </StyledButton>
                 </div>
               </div>
@@ -499,3 +606,4 @@ function PlatformChoice({ platform, selected, onClick }: { platform: NotifierPla
 }
 
 export default NotifierPage;
+

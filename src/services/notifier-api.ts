@@ -25,6 +25,15 @@ export interface SubscribePayload {
   ping_role_id?: string;
 }
 
+export interface UpdateSubscriptionPayload {
+  platform: NotifierPlatform;
+  old_channel_id: string;
+  old_content_id: string;
+  channel_id: string;
+  content_id: string;
+  ping_role_id?: string | null;
+}
+
 export interface SubscriptionEnabledPayload {
   platform: NotifierPlatform;
   channel_id: string;
@@ -76,6 +85,14 @@ export const notifierApi = {
 
   async subscribe(guildId: string, data: SubscribePayload): Promise<{ success: boolean }> {
     const res = await apiClient.post(`/notifier/${guildId}/subscriptions`, data);
+    return handleResponse<{ success: boolean }>(res);
+  },
+
+  async updateSubscription(
+      guildId: string,
+      data: UpdateSubscriptionPayload,
+  ): Promise<{ success: boolean }> {
+    const res = await apiClient.patch(`/notifier/${guildId}/subscriptions`, data);
     return handleResponse<{ success: boolean }>(res);
   },
 
