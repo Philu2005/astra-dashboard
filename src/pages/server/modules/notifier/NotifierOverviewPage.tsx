@@ -24,21 +24,22 @@ const SETTINGS_PATH = (guildId: string) => `/servers/${guildId}/modules/notifier
 
 const getDisplayName = (subscription: Subscription) => {
   const name = subscription.content_name?.trim();
-  if (!name || name.toLowerCase() === 'absent') return subscription.content_id;
-  return name;
+  return name || subscription.content_id;
 };
 
 const resolveNames = async (guildId: string, subscriptions: Subscription[]) => {
   const candidates = subscriptions.filter((subscription) => {
     const name = subscription.content_name?.trim();
-    return !name || name.toLowerCase() === 'absent';
-  }).slice(0, 25);
+    // Always resolve YouTube IDs through the GET endpoint so the current
+    // channel title is available even when the list response has no name.
+    return subscription.platform === 'youtube' || !name;
+  });
 
   await Promise.all(candidates.map(async (subscription) => {
     try {
       const result = await notifierApi.resolveContentName(guildId, subscription.platform, subscription.content_id);
       const resolved = result?.name?.trim();
-      if (resolved && resolved.toLowerCase() !== 'absent') subscription.content_name = resolved;
+      if (resolved) subscription.content_name = resolved;
     } catch {
       // A name lookup is optional; the content ID is a reliable fallback.
     }
@@ -203,6 +204,11 @@ const NotifierOverviewPage: React.FC = () => {
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <p className="truncate text-sm font-medium text-white">{getDisplayName(subscription)}</p>
+                                    {subscription.content_name?.trim() && subscription.content_name.trim() !== subscription.content_id && (
+                                        <p className="mt-0.5 truncate font-mono text-[11px] text-[#777f9e]" title={subscription.content_id}>
+                                          {subscription.content_id}
+                                        </p>
+                                    )}
                                     <p className="mt-0.5 truncate text-xs text-[#858ca9]">{subscription.platform === 'youtube' ? 'YouTube' : 'Twitch'} · Ziel: {destination}</p>
                                   </div>
                                   <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium', active ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300')}>

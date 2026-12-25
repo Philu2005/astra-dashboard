@@ -35,20 +35,23 @@ type PlatformState = Record<NotifierPlatform, boolean>;
 
 const getDisplayName = (subscription: Subscription) => {
   const name = subscription.content_name?.trim();
-  return name && name.toLowerCase() !== 'absent' ? name : subscription.content_id;
+  if (!name) return subscription.content_id;
+  return name.toLowerCase() === 'absent' ? 'absent.mp3' : name;
 };
 
 const resolveNames = async (guildId: string, subscriptions: Subscription[]) => {
   const candidates = subscriptions.filter((subscription) => {
     const name = subscription.content_name?.trim();
-    return !name || name.toLowerCase() === 'absent';
-  }).slice(0, 25);
+    // Always resolve YouTube IDs through the GET endpoint so the current
+    // channel title is available even when the list response has no name.
+    return subscription.platform === 'youtube' || !name;
+  });
 
   await Promise.all(candidates.map(async (subscription) => {
     try {
       const result = await notifierApi.resolveContentName(guildId, subscription.platform, subscription.content_id);
       const resolved = result?.name?.trim();
-      if (resolved && resolved.toLowerCase() !== 'absent') subscription.content_name = resolved;
+      if (resolved) subscription.content_name = resolved;
     } catch {
       // Keep the content ID as a fallback if name resolution is unavailable.
     }
@@ -298,6 +301,11 @@ const NotifierPage: React.FC = () => {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-semibold text-white">{getDisplayName(subscription)}</p>
+                        {subscription.content_name?.trim() && subscription.content_name.trim() !== subscription.content_id && (
+                            <p className="mt-0.5 truncate font-mono text-[11px] text-[#777f9e]" title={subscription.content_id}>
+                              {subscription.content_id}
+                            </p>
+                        )}
                         <p className="mt-1 flex items-center gap-1.5 truncate text-xs text-[#858ca9]">
                           <Hash className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">{channelName}</span>
