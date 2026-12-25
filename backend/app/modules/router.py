@@ -194,13 +194,24 @@ async def _proxy(
             # Notifier
             elif path.startswith("/notifier/"):
                 module = "Notifier"
-                if "/subscriptions" in path:
+
+                if path.endswith("/subscriptions/enabled") and method == "POST":
+                    action = "notifier_subscription_enabled_toggled"
+                    platform = (body or {}).get("platform", "unknown")
+                    enabled = (body or {}).get("enabled")
+                    desc = (
+                        f"Notifier-Abonnement auf {platform} "
+                        f"{'aktiviert' if enabled is True else 'deaktiviert'}"
+                    )
+
+                elif "/subscriptions" in path:
                     if method == "POST":
                         action = "notifier_subscription_added"
                         desc = "Notifier-Abo hinzugefügt"
                     elif method == "DELETE":
                         action = "notifier_subscription_removed"
                         desc = "Notifier-Abo entfernt"
+
                 elif "/platform/" in path and path.endswith("/enabled") and method == "POST":
                     action = "notifier_platform_enabled_toggled"
                     platform = request.path_params.get("platform") or request.query_params.get("platform")
@@ -545,6 +556,40 @@ async def delete_notifier_subscription(guild_id: str, request: Request):
 async def get_notifier_platform_enabled(guild_id: str, platform: str, request: Request):
     return await _proxy("GET", f"/notifier/{guild_id}/platform/{platform}/enabled", request)
 
+@router.post("/notifier/{guild_id}/subscriptions/enabled")
+async def post_notifier_subscription_enabled(guild_id: str, request: Request):
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(status_code=415, detail="Content-Type muss application/json sein.")
+
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Ungültiger JSON-Body.")
+
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Ungültiger Request-Body.")
+
+    platform = body.get("platform")
+    if platform not in {"youtube", "twitch"}:
+        raise HTTPException(status_code=400, detail="Ungültige Plattform.")
+
+    enabled = body.get("enabled")
+    if type(enabled) is not bool:
+        raise HTTPException(status_code=400, detail="enabled muss ein Boolean sein.")
+
+    channel_id = body.get("channel_id")
+    if isinstance(channel_id, bool) or not str(channel_id or "").isdigit():
+        raise HTTPException(status_code=400, detail="Ungültige channel_id.")
+
+    content_id = body.get("content_id")
+    if not isinstance(content_id, str) or not content_id.strip():
+        raise HTTPException(status_code=400, detail="content_id fehlt.")
+
+    return await _proxy(
+        "POST",
+        f"/notifier/{guild_id}/subscriptions/enabled",
+        request,
+    )
 
 @router.get("/notifier/{guild_id}/platform/{platform}/resolve")
 async def get_notifier_resolve_content_name(guild_id: str, platform: str, request: Request):
