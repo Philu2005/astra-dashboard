@@ -1,20 +1,41 @@
 import { apiClient } from '@/lib/api-client';
 
+export type GoalConditionType =
+    | 'messages'
+    | 'voice_minutes'
+    | 'xp'
+    | 'levelups'
+    | 'new_users'
+    | 'ban_free'
+    | 'commands_used';
+
 export interface GoalCondition {
-  type: string;
+  type: GoalConditionType;
   target: number;
   current?: number;
+  progress?: number;
+  announced?: boolean;
 }
+
+export type GoalStatus = 'active' | 'paused' | 'completed' | 'expired' | 'cancelled';
 
 export interface CommunityGoal {
   id: string;
+  goal_id?: string;
+  guild_id?: string;
   channel_id: string;
-  ends_at: string;
+  message_id?: string | null;
+  started_at: number;
+  ends_at: number;
+  finished_at?: number | null;
+  created_by?: string | null;
   reward_role_id?: string | null;
   reward_text?: string | null;
+  reward_granted?: boolean;
   conditions: GoalCondition[];
-  active?: boolean;
-  finished?: boolean;
+  status: GoalStatus;
+  active: boolean;
+  finished: boolean;
 }
 
 export interface GoalsResponse {
@@ -24,65 +45,84 @@ export interface GoalsResponse {
 
 export interface GoalStatusResponse {
   success: boolean;
-  goal?: CommunityGoal | null;
+  active_goal?: CommunityGoal | null;
+  active?: number;
+  finished?: number;
 }
 
-export interface CreateGoalPayload {
+export interface GoalConditionInput {
+  type: GoalConditionType;
+  target: number;
+}
+
+export interface GoalPayload {
   channel_id: string;
-  ends_at: string;
+  ends_at: string | number;
   reward_role_id?: string;
   reward_text?: string;
-  conditions: { type: string; target: number }[];
+  conditions: GoalConditionInput[];
 }
 
-function ensureJson<T = unknown>(res: Response): Promise<T> {
-  const ct = res.headers.get('content-type') || '';
-  if (ct.includes('application/json')) return res.json();
-  return res.text().then((t) => {
-    const preview = t.slice(0, 160).replace(/\s+/g, ' ').trim();
-    throw new Error(`Unerwartete Antwort (${res.status}): ${preview}`);
-  });
+async function readJson<T>(response: Response): Promise<T> {
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) return response.json() as Promise<T>;
+  const body = await response.text();
+  throw new Error(`Unerwartete Antwort (${response.status}): ${body.slice(0, 180).replace(/\s+/g, ' ')}`);
+}
+
+async function throwApiError(response: Response, fallback: string): Promise<never> {
+  let message = fallback;
+  try {
+    const data = await readJson<{ error?: string; detail?: string; code?: string }>(response);
+    message = data.error || data.detail || data.code || fallback;
+  } catch {
+    // Keep the readable fallback if the server returned a non-JSON response.
+  }
+  throw new Error(`${message} (${response.status})`);
 }
 
 export const goalsApi = {
   async getGoals(guildId: string, includeFinished = false): Promise<GoalsResponse> {
-    const qs = includeFinished ? '?include_finished=true' : '';
-    const res = await apiClient.get(`/goals/${guildId}${qs}`);
-    if (!res.ok) throw new Error(`Ziele konnten nicht geladen werden (${res.status})`);
-    return ensureJson(res);
+    const query = includeFinished ? '?include_finished=true' : '';
+    const response = await apiClient.get(`/goals/${guildId}${query}`);
+    if (!response.ok) return throwApiError(response, 'Community Goals konnten nicht geladen werden.');
+    return readJson<GoalsResponse>(response);
   },
 
   async getStatus(guildId: string): Promise<GoalStatusResponse> {
-    const res = await apiClient.get(`/goals/${guildId}/status`);
-    if (!res.ok) throw new Error(`Ziel-Status konnte nicht geladen werden (${res.status})`);
-    return ensureJson(res);
+    const response = await apiClient.get(`/goals/${guildId}/status`);
+    if (!response.ok) return throwApiError(response, 'Der Goal-Status konnte nicht geladen werden.');
+    return readJson<GoalStatusResponse>(response);
   },
 
-  async createGoal(guildId: string, payload: CreateGoalPayload): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/goals/${guildId}`, payload);
-    if (!res.ok) {
-      const data = await ensureJson<{ error?: string }>(res);
-      throw new Error(data.error || `Fehler beim Erstellen (${res.status})`);
-    }
-    return ensureJson(res);
+  async createGoal(guildId: string, payload: GoalPayload): Promise<{ success: boolean; goal_id?: string }> {
+    const response = await apiClient.post(`/goals/${guildId}`, payload);
+    if (!response.ok) return throwApiError(response, 'Community Goal konnte nicht erstellt werden.');
+    return readJson(response);
+  },
+
+  async updateGoal(guildId: string, goalId: string, payload: GoalPayload): Promise<{ success: boolean }> {
+    const response = await apiClient.patch(`/goals/${guildId}/${goalId}`, payload);
+    if (!response.ok) return throwApiError(response, 'Community Goal konnte nicht gespeichert werden.');
+    return readJson(response);
   },
 
   async setActive(guildId: string, goalId: string, active: boolean): Promise<{ success: boolean }> {
-    const res = await apiClient.post(`/goals/${guildId}/${goalId}/active`, { active });
-    if (!res.ok) {
-      const data = await ensureJson<{ error?: string }>(res);
-      throw new Error(data.error || `Fehler beim Aktivieren/Deaktivieren (${res.status})`);
-    }
-    return ensureJson(res);
+    const response = await apiClient.post(`/goals/${guildId}/${goalId}/active`, { active });
+    if (!response.ok) return throwApiError(response, 'Der Goal-Status konnte nicht geändert werden.');
+    return readJson(response);
+  },
+
+  async finishGoal(guildId: string, goalId: string): Promise<{ success: boolean }> {
+    const response = await apiClient.post(`/goals/${guildId}/${goalId}/finish`, {});
+    if (!response.ok) return throwApiError(response, 'Community Goal konnte nicht beendet werden.');
+    return readJson(response);
   },
 
   async deleteGoal(guildId: string, goalId: string): Promise<{ success: boolean }> {
-    const res = await apiClient.delete(`/goals/${guildId}/${goalId}`);
-    if (!res.ok) {
-      const data = await ensureJson<{ error?: string }>(res);
-      throw new Error(data.error || `Fehler beim Löschen (${res.status})`);
-    }
-    return ensureJson(res);
+    const response = await apiClient.delete(`/goals/${guildId}/${goalId}`);
+    if (!response.ok) return throwApiError(response, 'Community Goal konnte nicht gelöscht werden.');
+    return readJson(response);
   },
 };
 

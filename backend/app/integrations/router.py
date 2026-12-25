@@ -272,6 +272,18 @@ async def get_goals_status(guild_id: str, request: Request):
     return await _forward(request, "GET", f"/goals/{guild_id}/status")
 
 
+@router.patch("/goals/{guild_id}/{goal_id}")
+async def patch_goals(guild_id: str, goal_id: str, request: Request):
+    body = await request.json()
+    return await _forward(request, "PATCH", f"/goals/{guild_id}/{goal_id}", body)
+
+
+@router.post("/goals/{guild_id}/{goal_id}/finish")
+async def finish_goals(guild_id: str, goal_id: str, request: Request):
+    body = await request.json() if request.headers.get("content-type", "").startswith("application/json") else {}
+    return await _forward(request, "POST", f"/goals/{guild_id}/{goal_id}/finish", body)
+
+
 @router.post("/goals/{guild_id}")
 async def post_goals(guild_id: str, request: Request):
     body = await request.json()

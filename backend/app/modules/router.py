@@ -337,6 +337,16 @@ async def post_goal_active(guild_id: str, goal_id: str, request: Request):
     return await _proxy("POST", f"/goals/{guild_id}/{goal_id}/active", request)
 
 
+@router.patch("/goals/{guild_id}/{goal_id}")
+async def patch_goal(guild_id: str, goal_id: str, request: Request):
+    return await _proxy("PATCH", f"/goals/{guild_id}/{goal_id}", request)
+
+
+@router.post("/goals/{guild_id}/{goal_id}/finish")
+async def finish_goal(guild_id: str, goal_id: str, request: Request):
+    return await _proxy("POST", f"/goals/{guild_id}/{goal_id}/finish", request)
+
+
 @router.post("/goals/{guild_id}")
 async def post_goal(guild_id: str, request: Request):
     return await _proxy("POST", f"/goals/{guild_id}", request)
