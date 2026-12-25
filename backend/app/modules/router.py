@@ -208,6 +208,9 @@ async def _proxy(
                     if method == "POST":
                         action = "notifier_subscription_added"
                         desc = "Notifier-Abo hinzugefügt"
+                    elif method == "PATCH":
+                        action = "notifier_subscription_updated"
+                        desc = "Notifier-Abo bearbeitet"
                     elif method == "DELETE":
                         action = "notifier_subscription_removed"
                         desc = "Notifier-Abo entfernt"
@@ -547,6 +550,41 @@ async def post_notifier_subscription(guild_id: str, request: Request):
     return await _proxy("POST", f"/notifier/{guild_id}/subscriptions", request)
 
 
+
+@router.patch("/notifier/{guild_id}/subscriptions")
+async def patch_notifier_subscription(guild_id: str, request: Request):
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() != "application/json":
+        raise HTTPException(status_code=415, detail="Content-Type muss application/json sein.")
+
+    try:
+        body = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Ungültiger JSON-Body.")
+
+    if not isinstance(body, dict):
+        raise HTTPException(status_code=400, detail="Ungültiger Request-Body.")
+    if body.get("platform") not in {"youtube", "twitch"}:
+        raise HTTPException(status_code=400, detail="Ungültige Plattform.")
+
+    for key in ("old_channel_id", "channel_id"):
+        value = body.get(key)
+        if isinstance(value, bool) or not str(value or "").isdigit() or int(value) <= 0:
+            raise HTTPException(status_code=400, detail=f"Ungültige {key}.")
+
+    for key in ("old_content_id", "content_id"):
+        value = body.get(key)
+        if not isinstance(value, str) or not value.strip() or len(value.strip()) > 255:
+            raise HTTPException(status_code=400, detail=f"{key} fehlt oder ist ungültig.")
+
+    role_id = body.get("ping_role_id")
+    if role_id is not None and (
+        isinstance(role_id, bool) or not str(role_id).isdigit() or int(role_id) <= 0
+    ):
+        raise HTTPException(status_code=400, detail="Ungültige ping_role_id.")
+
+    return await _proxy("PATCH", f"/notifier/{guild_id}/subscriptions", request)
+
+
 @router.delete("/notifier/{guild_id}/subscriptions")
 async def delete_notifier_subscription(guild_id: str, request: Request):
     return await _proxy("DELETE", f"/notifier/{guild_id}/subscriptions", request)
@@ -610,3 +648,4 @@ async def get_notifier_resolve_content_name(guild_id: str, platform: str, reques
 @router.post("/notifier/{guild_id}/platform/{platform}/enabled")
 async def post_notifier_platform_enabled(guild_id: str, platform: str, request: Request):
     return await _proxy("POST", f"/notifier/{guild_id}/platform/{platform}/enabled", request)
+
