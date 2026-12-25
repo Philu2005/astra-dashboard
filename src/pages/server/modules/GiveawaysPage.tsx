@@ -33,9 +33,18 @@ import { SettingsPageHeader } from '@/components/settings/SettingsPageHeader';
 
 type Feedback = { type: 'success' | 'error'; message: string };
 
+const toGiveawayDate = (value: string | number | undefined): Date | null => {
+  if (value === undefined || value === null || value === '') return null;
+  const numeric = typeof value === 'number' ? value : /^\d+$/.test(value) ? Number(value) : null;
+  // Die Bot-API liefert Unix-Zeitstempel in Sekunden, JavaScript erwartet Millisekunden.
+  const date = new Date(numeric !== null ? (numeric < 1_000_000_000_000 ? numeric * 1000 : numeric) : value);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
 const formatDate = (value: string | number | undefined) => {
   if (!value) return 'Kein Endzeitpunkt';
-  const date = new Date(value);
+  const date = toGiveawayDate(value);
+  if (!date) return 'Ungültiges Datum';
   if (Number.isNaN(date.getTime())) return 'Ungültiges Datum';
   return new Intl.DateTimeFormat('de-DE', {
     day: '2-digit',
@@ -47,9 +56,9 @@ const formatDate = (value: string | number | undefined) => {
 };
 
 const getRemaining = (value: string | number | undefined) => {
-  if (!value) return '';
-  const timestamp = new Date(value).getTime();
-  if (Number.isNaN(timestamp)) return '';
+  const date = toGiveawayDate(value);
+  if (!date) return '';
+  const timestamp = date.getTime();
   const difference = timestamp - Date.now();
   if (difference <= 0) return 'Endzeit erreicht';
 
@@ -140,11 +149,11 @@ const GiveawayCard: React.FC<{
               {getRemaining(giveaway.ends_at)}
             </span>
                 <div className="flex flex-wrap gap-2">
-                  <StyledButton size="sm" variant="secondary" onClick={onEnd} disabled={busy}>
-                    <Trophy className="mr-1.5 h-3.5 w-3.5" /> Beenden & auslosen
+                  <StyledButton size="sm" variant="secondary" onClick={onEnd} disabled={busy} leftIcon={<Trophy />}>
+                    Beenden & auslosen
                   </StyledButton>
-                  <StyledButton size="sm" variant="danger" onClick={onCancel} disabled={busy}>
-                    <X className="mr-1.5 h-3.5 w-3.5" /> Abbrechen
+                  <StyledButton size="sm" variant="danger" onClick={onCancel} disabled={busy} leftIcon={<X />}>
+                    Abbrechen
                   </StyledButton>
                 </div>
               </div>
@@ -152,8 +161,13 @@ const GiveawayCard: React.FC<{
 
           {ended && onReroll && (
               <div className="flex justify-end border-t border-[#292f49] pt-3">
-                <StyledButton size="sm" variant="secondary" onClick={onReroll} disabled={busy}>
-                  {busy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />}
+                <StyledButton
+                    size="sm"
+                    variant="secondary"
+                    onClick={onReroll}
+                    disabled={busy}
+                    leftIcon={busy ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+                >
                   Erneut auslosen
                 </StyledButton>
               </div>
@@ -174,6 +188,7 @@ const GiveawaysPage: React.FC = () => {
 
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
+  const creatingRef = useRef(false);
   const [formChannel, setFormChannel] = useState('');
   const [formPrize, setFormPrize] = useState('');
   const [formWinners, setFormWinners] = useState(1);
@@ -199,7 +214,12 @@ const GiveawaysPage: React.FC = () => {
         serversApi.getCategories(gid),
       ]);
       if (activeGuildRef.current !== gid) return;
-      setGiveaways([...(activeData.giveaways || []), ...(endedData.giveaways || [])]);
+      const uniqueGiveaways = new Map<string, Giveaway>();
+      for (const giveaway of [...(activeData.giveaways || []), ...(endedData.giveaways || [])]) {
+        const key = giveaway.message_id || giveaway.id;
+        if (key) uniqueGiveaways.set(String(key), giveaway);
+      }
+      setGiveaways(Array.from(uniqueGiveaways.values()));
       setChannels(channelData.channels || []);
       setCategories(categoryData.categories || []);
     } catch (err) {
@@ -224,7 +244,7 @@ const GiveawaysPage: React.FC = () => {
   };
 
   const handleCreate = async () => {
-    if (!guildId || creating || !formPrize.trim() || !formChannel || !formEndsAt) return;
+    if (!guildId || creatingRef.current || !formPrize.trim() || !formChannel || !formEndsAt) return;
 
     const endDate = new Date(formEndsAt);
     if (Number.isNaN(endDate.getTime()) || endDate.getTime() <= Date.now()) {
@@ -232,6 +252,7 @@ const GiveawaysPage: React.FC = () => {
       return;
     }
 
+    creatingRef.current = true;
     setCreating(true);
     setFeedback(null);
     try {
@@ -252,6 +273,7 @@ const GiveawaysPage: React.FC = () => {
         message: err instanceof GiveawaysApiError ? err.message : 'Fehler beim Erstellen des Giveaways.',
       });
     } finally {
+      creatingRef.current = false;
       setCreating(false);
     }
   };
@@ -330,8 +352,8 @@ const GiveawaysPage: React.FC = () => {
         <div className="flex min-h-[280px] flex-col items-center justify-center gap-4 px-4">
           <AlertTriangle className="h-8 w-8 text-rose-400" />
           <p className="max-w-md text-center text-sm text-[#c1c7de]">{error}</p>
-          <StyledButton variant="secondary" onClick={() => guildId && void loadData(guildId)}>
-            <RefreshCw className="mr-2 h-4 w-4" /> Erneut versuchen
+          <StyledButton variant="secondary" onClick={() => guildId && void loadData(guildId)} leftIcon={<RefreshCw />}>
+            Erneut versuchen
           </StyledButton>
         </div>
     );
@@ -388,8 +410,10 @@ const GiveawaysPage: React.FC = () => {
               <h2 className="text-base font-semibold text-[#e2e7fb]">Giveaways verwalten</h2>
               <p className="mt-0.5 text-xs text-[#7782a5]">Laufende und abgeschlossene Gewinnspiele an einem Ort.</p>
             </div>
-            <StyledButton onClick={() => setShowCreate((open) => !open)}>
-              {showCreate ? <X className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
+            <StyledButton
+                onClick={() => setShowCreate((open) => !open)}
+                leftIcon={showCreate ? <X /> : <Plus />}
+            >
               {showCreate ? 'Schließen' : 'Neues Giveaway'}
             </StyledButton>
           </div>
@@ -459,8 +483,8 @@ const GiveawaysPage: React.FC = () => {
                   <StyledButton
                       onClick={handleCreate}
                       disabled={creating || !formPrize.trim() || !formChannel || !formEndsAt}
+                      leftIcon={creating ? <Loader2 className="animate-spin" /> : <Plus />}
                   >
-                    {creating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                     {creating ? 'Wird erstellt …' : 'Giveaway erstellen'}
                   </StyledButton>
                 </div>

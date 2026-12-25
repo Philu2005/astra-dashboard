@@ -8,7 +8,7 @@ export interface Giveaway {
   description?: string;
   winner_count: number;
   winners?: number;
-  ends_at: string;
+  ends_at: string | number;
   ended: boolean;
   winner_list?: string[];
   participant_count?: number;
@@ -63,6 +63,19 @@ async function handleResponse<T>(response: Response): Promise<T> {
       const body = await response.json();
       if (body?.error) message = body.error;
       else if (body?.detail) message = body.detail;
+      else if (body?.code) {
+        const messages: Record<string, string> = {
+          invalid_payload: 'Die Angaben für das Gewinnspiel sind ungültig.',
+          invalid_time: 'Bitte gib eine gültige Laufzeit oder Endzeit an.',
+          end_time_must_be_future: 'Der Endzeitpunkt muss in der Zukunft liegen.',
+          already_ended: 'Dieses Gewinnspiel wurde bereits beendet.',
+          still_active: 'Das Gewinnspiel läuft noch und kann noch nicht neu ausgelost werden.',
+          no_entries: 'Es gibt keine Teilnahmen für dieses Gewinnspiel.',
+          no_valid_entries: 'Es gibt keine gültigen Teilnehmer für eine erneute Auslosung.',
+          not_found: 'Das Gewinnspiel wurde nicht gefunden.',
+        };
+        message = messages[body.code] || message;
+      }
     } catch {
       // ignore
     }

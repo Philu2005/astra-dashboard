@@ -217,8 +217,8 @@ const GoalsPage: React.FC = () => {
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-rose-200">Die Ziele konnten nicht geladen werden.</p>
                 <p className="mt-1 text-sm text-[#a6abc2]">{error}</p>
-                <StyledButton variant="ghost" size="sm" onClick={() => void loadGoals()} className="mt-4 gap-2">
-                  <RefreshCw className="h-4 w-4" /> Erneut versuchen
+                <StyledButton variant="ghost" size="sm" onClick={() => void loadGoals()} className="mt-4" leftIcon={<RefreshCw />}>
+                  Erneut versuchen
                 </StyledButton>
               </div>
             </div>
@@ -235,8 +235,8 @@ const GoalsPage: React.FC = () => {
             backTo={`/servers/${guildId}/modules/goals`}
             backLabel="Übersicht"
             actions={
-              <StyledButton variant="primary" size="sm" onClick={() => setCreateOpen(true)} className="gap-2">
-                <Plus className="h-4 w-4" /> Neues Ziel
+              <StyledButton variant="primary" size="sm" onClick={() => setCreateOpen(true)} leftIcon={<Plus />}>
+                Neues Ziel
               </StyledButton>
             }
         />
@@ -292,8 +292,8 @@ const GoalsPage: React.FC = () => {
                       ? 'Für diese Ansicht gibt es aktuell keine Ziele.'
                       : 'Starte eine gemeinsame Herausforderung und bring deine Community näher zusammen.'}
                   action={
-                    <StyledButton variant="primary" size="sm" onClick={() => setCreateOpen(true)} className="gap-2">
-                      <Plus className="h-4 w-4" /> Erstes Ziel erstellen
+                    <StyledButton variant="primary" size="sm" onClick={() => setCreateOpen(true)} leftIcon={<Plus />}>
+                      Erstes Ziel erstellen
                     </StyledButton>
                   }
               />
@@ -594,9 +594,9 @@ const GoalsPage: React.FC = () => {
                         onClick={() => void handleCreate()}
                         loading={creating}
                         disabled={!createChannelId || !createEndsAt || createConditions.length === 0 || createConditions.some((condition) => condition.target <= 0)}
-                        className="gap-2"
+                        leftIcon={<Check />}
                     >
-                      <Check className="h-4 w-4" /> Ziel erstellen
+                      Ziel erstellen
                     </StyledButton>
                   </div>
                 </div>
