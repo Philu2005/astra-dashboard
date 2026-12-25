@@ -650,53 +650,6 @@ async def delete_backup(guild_id: str, code: str, request: Request):
     return resp
 
 
-# 10) Notifier
-@router.get("/notifier/{guild_id}/subscriptions")
-async def get_notifier_subscriptions(guild_id: str, request: Request):
-    return await _forward(request, "GET", f"/notifier/{guild_id}/subscriptions")
-
-
-@router.post("/notifier/{guild_id}/subscriptions")
-async def post_notifier_subscription(guild_id: str, request: Request):
-    body = await request.json()
-    resp = await _forward(request, "POST", f"/notifier/{guild_id}/subscriptions", body)
-    try:
-        if 200 <= resp.status_code < 300:
-            user_id = await _get_user_id_from_session(request)
-            await log_change(guild_id, user_id, "Notifier", "notifier_subscription_added", "Notifier-Abo hinzugefügt")
-    except Exception:
-        logger.exception("Changelog-Logging für Notifier (add subscription) fehlgeschlagen")
-    return resp
-
-
-@router.delete("/notifier/{guild_id}/subscriptions")
-async def delete_notifier_subscription(guild_id: str, request: Request):
-    body = await request.json()
-    resp = await _forward(request, "DELETE", f"/notifier/{guild_id}/subscriptions", body)
-    try:
-        if 200 <= resp.status_code < 300:
-            user_id = await _get_user_id_from_session(request)
-            await log_change(guild_id, user_id, "Notifier", "notifier_subscription_removed", "Notifier-Abo entfernt")
-    except Exception:
-        logger.exception("Changelog-Logging für Notifier (remove subscription) fehlgeschlagen")
-    return resp
-
-
-@router.post("/notifier/{guild_id}/platform/{platform}/enabled")
-async def post_notifier_platform_enabled(guild_id: str, platform: str, request: Request):
-    body = await request.json()
-    resp = await _forward(request, "POST", f"/notifier/{guild_id}/platform/{platform}/enabled", body)
-    try:
-        if 200 <= resp.status_code < 300:
-            user_id = await _get_user_id_from_session(request)
-            enabled = (body or {}).get("enabled")
-            desc = f"Notifier {platform} {'aktiviert' if enabled else 'deaktiviert'}"
-            await log_change(guild_id, user_id, "Notifier", "notifier_platform_enabled_toggled", desc)
-    except Exception:
-        logger.exception("Changelog-Logging für Notifier (platform enabled) fehlgeschlagen")
-    return resp
-
-
 @router.get("/giveaways/{guild_id}/{message_id}")
 async def get_giveaway(guild_id: str, message_id: str, request: Request):
     return await _forward(request, "GET", f"/giveaways/{guild_id}/{message_id}")
