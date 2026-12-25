@@ -189,10 +189,12 @@ const GoalsPage: React.FC = () => {
 
   const channelName = (id: string) => channels.find((channel) => channel.id === id)?.name || `#${id}`;
   const roleName = (id: string) => roles.find((role) => role.id === id)?.name || id;
-  const activeCount = goals.filter((goal) => goal.status === 'active' || (goal.active && !goal.finished)).length;
-  const pausedCount = goals.filter((goal) => goal.status === 'paused' || (!goal.active && !goal.finished)).length;
-  const completedCount = goals.filter((goal) => goal.status === 'completed').length;
-  const archivedCount = goals.filter((goal) => goal.finished).length;
+  const isGoalFinished = (goal: CommunityGoal) =>
+      Boolean(goal.finished || ['completed', 'expired', 'cancelled'].includes(goal.status));
+  const activeCount = goals.filter((goal) => !isGoalFinished(goal) && (goal.status === 'active' || goal.active)).length;
+  const pausedCount = goals.filter((goal) => !isGoalFinished(goal) && (goal.status === 'paused' || !goal.active)).length;
+  const successfulCount = goals.filter((goal) => goal.status === 'completed').length;
+  const completedCount = goals.filter(isGoalFinished).length;
 
   if (loading) return <div className="flex min-h-[360px] items-center justify-center"><div className="flex flex-col items-center gap-3"><Loader2 className="h-8 w-8 animate-spin text-[#7de3ff]" /><span className="text-sm text-[#858ba8]">Community Goals werden geladen …</span></div></div>;
 
@@ -213,7 +215,7 @@ const GoalsPage: React.FC = () => {
           <StatCard label="Gesamt" value={goals.length} detail="Gespeicherte Ziele" icon={<Target />} tone="purple" />
           <StatCard label="Aktiv" value={activeCount} detail="Laufen aktuell" icon={<Activity />} tone="cyan" />
           <StatCard label="Pausiert" value={pausedCount} detail="Warten auf Fortsetzung" icon={<Pause />} tone="amber" />
-          <StatCard label="Abgeschlossen" value={archivedCount} detail={`${completedCount} erfolgreich`} icon={<Trophy />} tone="green" />
+          <StatCard label="Abgeschlossen" value={completedCount} detail={`${successfulCount} erfolgreich`} icon={<Trophy />} tone="green" />
         </section>
 
         <div className="flex flex-col gap-3 rounded-2xl border border-[#292e46] bg-[#121625] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -225,8 +227,9 @@ const GoalsPage: React.FC = () => {
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3 px-1"><div><h2 className="text-sm font-semibold text-[#e2e6f5]">Deine Ziele</h2><p className="mt-0.5 text-xs text-[#7f86a3]">{goals.length} gespeicherte {goals.length === 1 ? 'Herausforderung' : 'Herausforderungen'}</p></div><button type="button" onClick={() => void loadGoals(false)} className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[#aeb5ce] transition hover:bg-white/[0.04] hover:text-white"><RefreshCw className="h-3.5 w-3.5" /> Aktualisieren</button></div>
               {goals.map((goal) => {
-                const status = goal.finished
-                    ? goal.status === 'completed' ? { label: 'Geschafft', color: 'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-300', dot: 'bg-emerald-400' } : goal.status === 'cancelled' ? { label: 'Abgebrochen', color: 'border-[#454b65] bg-[#252b40] text-[#b8bfd5]', dot: 'bg-[#858ba8]' } : { label: 'Abgelaufen', color: 'border-[#454b65] bg-[#252b40] text-[#b8bfd5]', dot: 'bg-[#858ba8]' }
+                const finished = isGoalFinished(goal);
+                const status = finished
+                    ? { label: 'Abgeschlossen', color: 'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-300', dot: 'bg-emerald-400' }
                     : goal.active ? { label: 'Aktiv', color: 'border-emerald-500/20 bg-emerald-500/[0.08] text-emerald-300', dot: 'bg-emerald-400' } : { label: 'Pausiert', color: 'border-amber-500/20 bg-amber-500/[0.08] text-amber-300', dot: 'bg-amber-400' };
                 const progress = goal.conditions.length ? goal.conditions.reduce((sum, item) => sum + percent(item.current ?? item.progress, item.target), 0) / goal.conditions.length : 0;
                 return (
@@ -235,7 +238,7 @@ const GoalsPage: React.FC = () => {
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div className="flex min-w-0 items-start gap-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#4b46c8]/25 bg-[#4b46c8]/10 text-[#9b97ff]"><Target className="h-5 w-5" /></div><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="truncate text-sm font-semibold text-[#edf0fb]">#{channelName(goal.channel_id)}</h3><span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${status.color}`}><span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />{status.label}</span></div><div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#858ba8]"><span className="inline-flex items-center gap-1.5"><CalendarClock className="h-3.5 w-3.5" />Endet {formatDate(goal.ends_at)}</span><span className="inline-flex items-center gap-1.5"><Gift className="h-3.5 w-3.5" />{goal.reward_role_id || goal.reward_text ? 'Belohnung konfiguriert' : 'Keine Belohnung'}</span></div></div></div>
                           <div className="flex flex-wrap items-center gap-1 self-end sm:self-start">
-                            {!goal.finished && <><button type="button" onClick={() => openEdit(goal)} className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#30364f] bg-[#171c2d] px-3 text-xs font-medium text-[#b9c1d9] transition hover:border-[#5b56ce]/50 hover:bg-[#4b46c8]/10 hover:text-white"><Edit3 className="h-3.5 w-3.5" />Bearbeiten</button><button type="button" onClick={() => void handleToggle(goal)} disabled={busyGoal === goal.id} className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#30364f] bg-[#171c2d] px-3 text-xs font-medium text-[#b9c1d9] transition hover:border-[#5b56ce]/50 hover:bg-[#4b46c8]/10 hover:text-white disabled:opacity-50">{busyGoal === goal.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : goal.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{goal.active ? 'Pausieren' : 'Fortsetzen'}</button><button type="button" onClick={() => setFinishTarget(goal.id)} title="Ziel beenden" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-[#858ba8] transition hover:border-amber-500/20 hover:bg-amber-500/[0.08] hover:text-amber-300"><StopCircle className="h-4 w-4" /></button></>}
+                            {!finished && <><button type="button" onClick={() => openEdit(goal)} className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#30364f] bg-[#171c2d] px-3 text-xs font-medium text-[#b9c1d9] transition hover:border-[#5b56ce]/50 hover:bg-[#4b46c8]/10 hover:text-white"><Edit3 className="h-3.5 w-3.5" />Bearbeiten</button><button type="button" onClick={() => void handleToggle(goal)} disabled={busyGoal === goal.id} className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#30364f] bg-[#171c2d] px-3 text-xs font-medium text-[#b9c1d9] transition hover:border-[#5b56ce]/50 hover:bg-[#4b46c8]/10 hover:text-white disabled:opacity-50">{busyGoal === goal.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : goal.active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}{goal.active ? 'Pausieren' : 'Fortsetzen'}</button><button type="button" onClick={() => setFinishTarget(goal.id)} title="Ziel beenden" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-[#858ba8] transition hover:border-amber-500/20 hover:bg-amber-500/[0.08] hover:text-amber-300"><StopCircle className="h-4 w-4" /></button></>}
                             <button type="button" onClick={() => setDeleteTarget(goal.id)} title="Ziel endgültig löschen" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-[#858ba8] transition hover:border-rose-500/20 hover:bg-rose-500/[0.08] hover:text-rose-300"><Trash2 className="h-4 w-4" /></button>
                           </div>
                         </div>
