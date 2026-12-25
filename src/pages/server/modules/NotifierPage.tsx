@@ -89,6 +89,7 @@ const NotifierPage: React.FC = () => {
   const [pendingSubscriptions, setPendingSubscriptions] = useState<Set<string>>(new Set());
 
   const activeGuildRef = useRef(guildId);
+  const editFormRef = useRef<HTMLDivElement | null>(null);
   const { textChannelResources } = useChannelResources(channels, categories);
   const channelMap = useMemo(() => new Map(channels.map((channel) => [channel.id, channel.name])), [channels]);
 
@@ -128,6 +129,16 @@ const NotifierPage: React.FC = () => {
     activeGuildRef.current = guildId;
     void loadData(guildId);
   }, [guildId, loadData]);
+
+  // On phones the edited card can be far below the fold. Move the newly
+  // opened editor into view so the tap never appears to have done nothing.
+  useEffect(() => {
+    if (!editingTarget || !editFormRef.current) return;
+    const frame = window.requestAnimationFrame(() => {
+      editFormRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [editingTarget]);
 
   const showSuccess = (message: string) => setFeedback({ type: 'success', message });
   const showError = (actionError: unknown, fallback: string) => {
@@ -337,9 +348,9 @@ const NotifierPage: React.FC = () => {
             const pending = pendingSubscriptions.has(key);
             const channelName = channelMap.get(subscription.channel_id) || subscription.discord_channel_name || subscription.channel_id;
             return (
-                <div key={key} className="rounded-xl border border-[#2a2f45] bg-[#101321] p-4 transition hover:border-[#3a4060]">
+                <div key={key} className="min-w-0 rounded-xl border border-[#2a2f45] bg-[#101321] p-3 transition hover:border-[#3a4060] sm:p-4">
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <div className="flex min-w-0 flex-1 items-start gap-3">
+                    <div className="flex min-w-0 w-full flex-1 items-start gap-3">
                       <div className={cn('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border', platform === 'youtube' ? 'border-red-500/20 bg-red-500/10' : 'border-purple-500/20 bg-purple-500/10')}>
                         <PlatformIcon className={cn('h-5 w-5', platformColor)} />
                       </div>
@@ -359,8 +370,8 @@ const NotifierPage: React.FC = () => {
                         )}
                       </div>
                     </div>
-                    <div className="flex items-center justify-between gap-4 border-t border-[#242940] pt-3 sm:justify-end sm:border-0 sm:pt-0">
-                      <div className="flex items-center gap-2.5">
+                    <div className="flex w-full min-w-0 flex-col gap-3 border-t border-[#242940] pt-3 sm:w-auto sm:flex-row sm:items-center sm:justify-end sm:gap-4 sm:border-0 sm:pt-0">
+                      <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
                     <span className={cn('text-xs font-medium', enabled ? 'text-emerald-300' : 'text-[#858ca9]')}>
                       {enabled ? 'Abo aktiv' : 'Pausiert'}
                     </span>
@@ -369,24 +380,26 @@ const NotifierPage: React.FC = () => {
                           {pending && <Loader2 className="absolute -right-5 top-1 h-3.5 w-3.5 animate-spin text-[#7de3ff]" />}
                         </div>
                       </div>
-                      <StyledButton
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => startEditing(subscription)}
-                          disabled={pending || updating}
-                          leftIcon={<Pencil className="h-3.5 w-3.5" />}
-                      >
-                        Bearbeiten
-                      </StyledButton>
-                      <StyledButton
-                          size="sm"
-                          variant="danger"
-                          onClick={() => setDeleteTarget(subscription)}
-                          disabled={pending}
-                          leftIcon={<Trash2 className="h-3.5 w-3.5" />}
-                      >
-                        Entfernen
-                      </StyledButton>
+                      <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+                        <StyledButton
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => startEditing(subscription)}
+                            disabled={pending || updating}
+                            leftIcon={<Pencil className="h-3.5 w-3.5" />}
+                        >
+                          Bearbeiten
+                        </StyledButton>
+                        <StyledButton
+                            size="sm"
+                            variant="danger"
+                            onClick={() => setDeleteTarget(subscription)}
+                            disabled={pending}
+                            leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+                        >
+                          Entfernen
+                        </StyledButton>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -478,57 +491,59 @@ const NotifierPage: React.FC = () => {
         )}
 
         {editingTarget && (
-            <SettingsCard header={<div className="flex items-center gap-2"><Pencil className="h-5 w-5 text-[#7de3ff]" /><h3 className="font-semibold text-[#dbe3ff]">Abonnement bearbeiten</h3></div>}>
-              <div className="space-y-5">
-                <div className="flex items-center gap-2 rounded-lg border border-[#2a2f45] bg-[#101321] px-3 py-2.5">
-                  {editingTarget.platform === 'youtube'
-                      ? <Video className="h-4 w-4 text-red-400" />
-                      : <Tv className="h-4 w-4 text-purple-300" />}
-                  <span className="text-sm font-medium text-white">{editingTarget.platform === 'youtube' ? 'YouTube' : 'Twitch'}</span>
-                  <span className="text-xs text-[#777f9e]">Plattform kann beim Bearbeiten nicht gewechselt werden.</span>
-                </div>
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div ref={editFormRef} className="scroll-mt-24">
+              <SettingsCard header={<div className="flex items-center gap-2"><Pencil className="h-5 w-5 text-[#7de3ff]" /><h3 className="font-semibold text-[#dbe3ff]">Abonnement bearbeiten</h3></div>}>
+                <div className="space-y-5">
+                  <div className="flex items-center gap-2 rounded-lg border border-[#2a2f45] bg-[#101321] px-3 py-2.5">
+                    {editingTarget.platform === 'youtube'
+                        ? <Video className="h-4 w-4 text-red-400" />
+                        : <Tv className="h-4 w-4 text-purple-300" />}
+                    <span className="text-sm font-medium text-white">{editingTarget.platform === 'youtube' ? 'YouTube' : 'Twitch'}</span>
+                    <span className="text-xs text-[#777f9e]">Plattform kann beim Bearbeiten nicht gewechselt werden.</span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-[#c1c7de]">{editingTarget.platform === 'youtube' ? 'YouTube-Kanal' : 'Twitch-Benutzername'}</label>
+                      <StyledInput
+                          value={editContentId}
+                          onChange={(event) => setEditContentId(event.target.value)}
+                          placeholder={editingTarget.platform === 'youtube' ? 'Kanal-ID oder YouTube-URL' : 'Twitch-Benutzername'}
+                      />
+                      <p className="mt-1.5 text-xs text-[#777f9e]">Ändere den überwachten Kanal oder lasse den bisherigen Wert bestehen.</p>
+                    </div>
+                    <div>
+                      <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Discord-Zielkanal</label>
+                      <ModuleChannelSelect
+                          items={textChannelResources}
+                          value={editDiscordChannel}
+                          onChange={setEditDiscordChannel}
+                          placeholder="Textkanal auswählen …"
+                      />
+                      <p className="mt-1.5 text-xs text-[#777f9e]">Hier werden neue Video- oder Stream-Meldungen veröffentlicht.</p>
+                    </div>
+                  </div>
                   <div>
-                    <label className="mb-2 block text-sm font-medium text-[#c1c7de]">{editingTarget.platform === 'youtube' ? 'YouTube-Kanal' : 'Twitch-Benutzername'}</label>
+                    <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Ping-Rolle <span className="font-normal text-[#777f9e]">(optional)</span></label>
                     <StyledInput
-                        value={editContentId}
-                        onChange={(event) => setEditContentId(event.target.value)}
-                        placeholder={editingTarget.platform === 'youtube' ? 'Kanal-ID oder YouTube-URL' : 'Twitch-Benutzername'}
+                        value={editPingRoleId}
+                        onChange={(event) => setEditPingRoleId(event.target.value)}
+                        placeholder="Discord-Rollen-ID"
                     />
-                    <p className="mt-1.5 text-xs text-[#777f9e]">Ändere den überwachten Kanal oder lasse den bisherigen Wert bestehen.</p>
+                    <p className="mt-1.5 text-xs text-[#777f9e]">Leer lassen, um die bisherige Ping-Rolle zu entfernen.</p>
                   </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Discord-Zielkanal</label>
-                    <ModuleChannelSelect
-                        items={textChannelResources}
-                        value={editDiscordChannel}
-                        onChange={setEditDiscordChannel}
-                        placeholder="Textkanal auswählen …"
-                    />
-                    <p className="mt-1.5 text-xs text-[#777f9e]">Hier werden neue Video- oder Stream-Meldungen veröffentlicht.</p>
+                  <div className="flex flex-col-reverse gap-2 border-t border-[#242940] pt-4 sm:flex-row sm:justify-end">
+                    <StyledButton variant="secondary" onClick={() => setEditingTarget(null)} disabled={updating}>Abbrechen</StyledButton>
+                    <StyledButton
+                        onClick={() => void handleUpdate()}
+                        disabled={updating || !editContentId.trim() || !editDiscordChannel}
+                        leftIcon={updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+                    >
+                      {updating ? 'Wird gespeichert …' : 'Änderungen speichern'}
+                    </StyledButton>
                   </div>
                 </div>
-                <div>
-                  <label className="mb-2 block text-sm font-medium text-[#c1c7de]">Ping-Rolle <span className="font-normal text-[#777f9e]">(optional)</span></label>
-                  <StyledInput
-                      value={editPingRoleId}
-                      onChange={(event) => setEditPingRoleId(event.target.value)}
-                      placeholder="Discord-Rollen-ID"
-                  />
-                  <p className="mt-1.5 text-xs text-[#777f9e]">Leer lassen, um die bisherige Ping-Rolle zu entfernen.</p>
-                </div>
-                <div className="flex flex-col-reverse gap-2 border-t border-[#242940] pt-4 sm:flex-row sm:justify-end">
-                  <StyledButton variant="secondary" onClick={() => setEditingTarget(null)} disabled={updating}>Abbrechen</StyledButton>
-                  <StyledButton
-                      onClick={() => void handleUpdate()}
-                      disabled={updating || !editContentId.trim() || !editDiscordChannel}
-                      leftIcon={updating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                  >
-                    {updating ? 'Wird gespeichert …' : 'Änderungen speichern'}
-                  </StyledButton>
-                </div>
-              </div>
-            </SettingsCard>
+              </SettingsCard>
+            </div>
         )}
 
         <SettingsCard header={<div className="flex items-center justify-between gap-3"><div className="flex items-center gap-2"><Video className="h-5 w-5 text-red-400" /><h3 className="font-semibold text-[#dbe3ff]">YouTube</h3><span className="rounded-full bg-[#20243a] px-2 py-0.5 text-xs text-[#aeb4cc]">{youtubeSubscriptions.length}</span></div><div className="flex items-center gap-2"><span className={cn('hidden text-xs sm:inline', platformEnabled.youtube ? 'text-emerald-300' : 'text-[#858ca9]')}>{platformEnabled.youtube ? 'Plattform aktiv' : 'Plattform pausiert'}</span><StyledSwitch checked={platformEnabled.youtube} onChange={() => handleTogglePlatform('youtube')} disabled={youtubeSubscriptions.length === 0} /></div></div>}>
