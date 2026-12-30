@@ -180,16 +180,16 @@ const AstraOrb = () => (
         <circle cx="250" cy="225" r="63" fill="#0B1028" fillOpacity=".88" stroke="#8B85FF" strokeOpacity=".42" strokeWidth="1.2" />
         <defs>
             <clipPath id="astra-orb-logo-clip">
-                <circle cx="250" cy="225" r="58" />
+                <circle cx="250" cy="225" r="62" />
             </clipPath>
         </defs>
         <image
             className="astra-orb-logo"
             href={AstraLogo}
-            x="192"
-            y="167"
-            width="116"
-            height="116"
+            x="188"
+            y="163"
+            width="124"
+            height="124"
             preserveAspectRatio="xMidYMid meet"
             clipPath="url(#astra-orb-logo-clip)"
         />
@@ -1148,23 +1148,52 @@ const AnimatedBackground = () => {
         if (!network || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
         let frame = 0;
+        let targetScroll = Math.min(window.scrollY, 4200);
+        let currentScroll = targetScroll;
+        let running = false;
+
+        // Ease toward the scroll position instead of snapping on every event.
+        const animateParallax = () => {
+            const delta = targetScroll - currentScroll;
+            currentScroll += delta * 0.085;
+
+            // Snap only when the remaining distance is visually negligible.
+            if (Math.abs(delta) < 0.12) {
+                currentScroll = targetScroll;
+            }
+
+            const progress = currentScroll;
+            const networkY = progress * -0.065;
+            const glowY = progress * -0.032;
+            const networkScale = 1.12 + Math.min(progress / 4200, 1) * 0.045;
+
+            network.style.transform =
+                `translate3d(0, ${networkY}px, 0) scale(${networkScale})`;
+            if (glow) {
+                glow.style.transform = `translate3d(0, ${glowY}px, 0)`;
+            }
+
+            if (Math.abs(targetScroll - currentScroll) >= 0.12) {
+                frame = requestAnimationFrame(animateParallax);
+            } else {
+                running = false;
+                frame = 0;
+            }
+        };
+
         const updateParallax = () => {
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => {
-                const scroll = Math.min(window.scrollY, 4200);
-                const offset = scroll * -0.035;
-                network.style.transform = `translate3d(0, ${offset}px, 0) scale(1.12)`;
-                if (glow) {
-                    glow.style.transform = `translate3d(0, ${scroll * -0.012}px, 0)`;
-                }
-            });
+            targetScroll = Math.min(window.scrollY, 4200);
+            if (!running) {
+                running = true;
+                frame = requestAnimationFrame(animateParallax);
+            }
         };
 
         updateParallax();
         window.addEventListener('scroll', updateParallax, { passive: true });
         return () => {
             window.removeEventListener('scroll', updateParallax);
-            cancelAnimationFrame(frame);
+            if (frame) cancelAnimationFrame(frame);
         };
     }, []);
 
@@ -1261,17 +1290,11 @@ export const LandingPage = () => {
         }
 
         .astra-orb-logo {
-          transform-box: view-box;
-          transform-origin: 250px 225px;
           filter: drop-shadow(0 0 12px rgba(125,227,255,.28)) drop-shadow(0 0 26px rgba(75,70,200,.42));
-          animation: astraLogoFloat 5.2s ease-in-out infinite, astraLogoGlow 4.4s ease-in-out infinite;
-          will-change: transform, filter;
         }
 
         .astra-orb-logo-halo {
-          transform-box: view-box;
-          transform-origin: 250px 225px;
-          animation: astraLogoHalo 5.5s ease-in-out infinite;
+          opacity: .24;
         }
 
         .astra-orb-logo-aura {
@@ -1520,7 +1543,7 @@ export const LandingPage = () => {
           overflow: visible;
           transform: translate3d(0, 0, 0) scale(1.12);
           transform-origin: center;
-          transition: transform .18s ease-out;
+          transition: none;
           will-change: transform;
         }
 
@@ -1564,7 +1587,7 @@ export const LandingPage = () => {
 
         .astra-ambient-glows {
           will-change: transform;
-          transition: transform .22s ease-out;
+          transition: none;
         }
 
         .astra-ambient-glow {
@@ -1666,4 +1689,5 @@ export const LandingPage = () => {
         </div>
     );
 };
+
 
