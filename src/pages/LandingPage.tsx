@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { ctaLinks } from '@/lib/landing-content';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { AstraLandingLoader } from '@/components/landing/AstraLandingLoader';
-import AstraCenterArtwork from '@/assets/Idee_2_blau.jpg';
+import AstraLogo from '@/assets/Idee_2_blau.jpg';
 
 const A = {
     purple: '#4b46c8',
@@ -120,9 +120,6 @@ const AstraOrb = () => (
             <filter id="orbCoreGlow" x="-200%" y="-200%" width="500%" height="500%">
                 <feGaussianBlur stdDeviation="8" />
             </filter>
-            <clipPath id="astraCenterClip">
-                <rect x="190" y="165" width="120" height="120" rx="24" />
-            </clipPath>
         </defs>
 
         {/* Soft ambient glow */}
@@ -178,18 +175,23 @@ const AstraOrb = () => (
         />
 
         {/* Branded center: the real Astra logo, framed by a soft energy halo */}
-        <circle className="astra-orb-logo-halo" cx="250" cy="225" r="78" fill="#4B46C8" fillOpacity=".30" filter="url(#orbCoreGlow)" />
-        <circle className="astra-orb-logo-aura" cx="250" cy="225" r="70" stroke="#7DE3FF" strokeOpacity=".42" strokeWidth="1.4" strokeDasharray="2 8" />
-        <rect x="187" y="162" width="126" height="126" rx="27" fill="#09152B" stroke="#8B85FF" strokeOpacity=".58" strokeWidth="1.5" />
+        <circle className="astra-orb-logo-halo" cx="250" cy="225" r="78" fill="#4B46C8" fillOpacity=".24" filter="url(#orbCoreGlow)" />
+        <circle className="astra-orb-logo-aura" cx="250" cy="225" r="70" stroke="#7DE3FF" strokeOpacity=".34" strokeWidth="1.2" strokeDasharray="2 8" />
+        <circle cx="250" cy="225" r="63" fill="#0B1028" fillOpacity=".88" stroke="#8B85FF" strokeOpacity=".42" strokeWidth="1.2" />
+        <defs>
+            <clipPath id="astra-orb-logo-clip">
+                <circle cx="250" cy="225" r="58" />
+            </clipPath>
+        </defs>
         <image
             className="astra-orb-logo"
-            href={AstraCenterArtwork}
-            x="190"
-            y="165"
-            width="120"
-            height="120"
-            preserveAspectRatio="xMidYMid slice"
-            clipPath="url(#astraCenterClip)"
+            href={AstraLogo}
+            x="192"
+            y="167"
+            width="116"
+            height="116"
+            preserveAspectRatio="xMidYMid meet"
+            clipPath="url(#astra-orb-logo-clip)"
         />
 
         {/* Orbiting particles */}
@@ -292,13 +294,13 @@ function discordIconUrl(serverId: string, iconHash: string): string {
 
 const ServerCard = ({ server }: { server: CarouselServer }) => (
     <article
-        className="server-card group relative flex h-[126px] w-[316px] shrink-0 items-center gap-4 overflow-hidden rounded-[20px] border border-white/[0.085] bg-[#101426]/90 px-4 shadow-[0_12px_34px_rgba(0,0,0,0.22)] backdrop-blur-xl transition-all duration-500 sm:h-[136px] sm:w-[350px] sm:gap-4 sm:px-5"
+        className="server-card group relative flex h-[112px] w-[292px] shrink-0 items-center gap-4 overflow-hidden rounded-[20px] border border-white/[0.085] bg-[#101426]/90 px-4 shadow-[0_12px_34px_rgba(0,0,0,0.22)] backdrop-blur-xl transition-all duration-500 sm:h-[122px] sm:w-[326px] sm:gap-4 sm:px-5"
         style={{ '--server-accent': server.color } as CSSProperties}
     >
         <div className="server-card-glow pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full opacity-[0.12] blur-[42px] transition-all duration-700 group-hover:opacity-35" />
         <div className="server-card-sheen pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
 
-        <div className="relative z-10 flex h-[64px] w-[64px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#171b30] shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-colors duration-300 sm:h-[70px] sm:w-[70px]">
+        <div className="relative z-10 flex h-[58px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#171b30] shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-colors duration-300 sm:h-[64px] sm:w-[64px]">
             <div className="absolute inset-0 opacity-80" style={{ background: `radial-gradient(circle at 30% 20%, ${server.color} 0%, #171b30 78%)` }} />
             {server.id && server.icon ? (
                 <img
@@ -316,11 +318,11 @@ const ServerCard = ({ server }: { server: CarouselServer }) => (
         <div className="relative z-10 min-w-0 flex-1">
             <div className="mb-2 flex items-center gap-2">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#7de3ff] shadow-[0_0_9px_rgba(125,227,255,0.8)]" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.17em] text-[#7f8aa9]">Discord Community</span>
+                <span className="text-[9px] font-bold uppercase tracking-[0.17em] text-[#7f8aa9]">Discord Community</span>
             </div>
-            <p className="truncate text-[15px] font-bold tracking-[-0.025em] text-[#f4f6ff] transition-colors duration-300 group-hover:text-white sm:text-base">{server.name}</p>
+            <p className="truncate text-[14px] font-bold tracking-[-0.025em] text-[#f4f6ff] transition-colors duration-300 group-hover:text-white sm:text-[15px]">{server.name}</p>
             <div className="mt-2.5 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.075] bg-white/[0.045] px-2.5 py-1.5 text-xs font-semibold tabular-nums text-[#b8c2df]">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.075] bg-white/[0.045] px-2 py-1 text-[11px] font-semibold tabular-nums text-[#b8c2df]">
             <Users className="h-3 w-3 text-[#7de3ff]" />
               {server.members}
               <span className="font-medium text-[#7884a4]">Mitglieder</span>
@@ -433,27 +435,27 @@ const HeroSection = ({ authenticated }: { authenticated: boolean }) => (
                         <AstraOrb />
                     </div>
 
-                    <div className="astra-feature-card astra-feature-card-one absolute left-0 top-[23%] z-20 rounded-2xl border border-white/10 bg-[#11152a]/95 px-4 py-3.5 shadow-[0_16px_45px_rgba(0,0,0,.32)] backdrop-blur-xl">
+                    <div className="absolute left-0 top-[23%] z-20 rounded-xl border border-white/10 bg-[#11152a]/90 p-3 shadow-xl backdrop-blur-xl">
                         <div className="flex items-center gap-2.5">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#4b46c8]/25 text-[#a49fff]">
-                                <Shield className="h-[18px] w-[18px]" />
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#4b46c8]/25 text-[#a49fff]">
+                                <Shield className="h-4 w-4" />
                             </div>
                             <div>
-                                <p className="text-[13px] font-semibold text-white">Moderation aktiv</p>
-                                <p className="mt-0.5 text-[11px] text-[#a2acc8]">Automatische Überwachung</p>
+                                <p className="text-[11px] font-semibold text-white">Moderation aktiv</p>
+                                <p className="text-[9px] text-[#8993af]">Automatische Überwachung</p>
                             </div>
                             <span className="ml-1 h-2 w-2 rounded-full bg-emerald-400" />
                         </div>
                     </div>
 
-                    <div className="astra-feature-card astra-feature-card-two absolute bottom-[18%] right-0 z-20 rounded-2xl border border-white/10 bg-[#11152a]/95 px-4 py-3.5 shadow-[0_16px_45px_rgba(0,0,0,.32)] backdrop-blur-xl">
+                    <div className="absolute bottom-[18%] right-0 z-20 rounded-xl border border-white/10 bg-[#11152a]/90 p-3 shadow-xl backdrop-blur-xl">
                         <div className="flex items-center gap-2.5">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7de3ff]/10 text-[#7de3ff]">
-                                <Activity className="h-[18px] w-[18px]" />
+                            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#7de3ff]/10 text-[#7de3ff]">
+                                <Activity className="h-4 w-4" />
                             </div>
                             <div>
-                                <p className="text-[13px] font-semibold text-white">Alles im Überblick</p>
-                                <p className="mt-0.5 text-[11px] text-[#a2acc8]">Ein Dashboard. Viele Möglichkeiten.</p>
+                                <p className="text-[11px] font-semibold text-white">Alles im Überblick</p>
+                                <p className="text-[9px] text-[#8993af]">Ein Dashboard. Viele Möglichkeiten.</p>
                             </div>
                         </div>
                     </div>
@@ -1238,51 +1240,44 @@ export const LandingPage = () => {
         }
 
         .astra-orb-ring-one {
-          transform-box: view-box;
-          transform-origin: 250px 225px;
-          animation: astraOrbitalRotate 30s linear infinite;
-          will-change: transform;
+          animation: astraOrbitalRotate 42s linear infinite;
         }
 
         .astra-orb-ring-two {
-          transform-box: view-box;
-          transform-origin: 250px 225px;
-          animation: astraOrbitalRotateReverse 39s linear infinite;
-          will-change: transform;
+          animation: astraOrbitalRotateReverse 56s linear infinite;
         }
 
         .astra-orb-dashed-ring {
           transform-box: view-box;
           transform-origin: 250px 225px;
-          animation: astraOrbitalRotate 22s linear infinite;
+          animation: astraOrbitalRotate 34s linear infinite;
           will-change: transform;
         }
 
         .astra-orb-shell {
           transform-box: fill-box;
           transform-origin: center;
-          animation: astraOrbShellPulse 5.8s cubic-bezier(.45,0,.2,1) infinite;
-          filter: drop-shadow(0 0 22px rgba(91,83,232,.16));
+          animation: astraOrbShellPulse 7s ease-in-out infinite;
         }
 
         .astra-orb-logo {
           transform-box: view-box;
           transform-origin: 250px 225px;
-          filter: drop-shadow(0 0 14px rgba(125,227,255,.34)) drop-shadow(0 0 30px rgba(75,70,200,.48));
-          animation: astraLogoFloat 4.2s cubic-bezier(.42,0,.22,1) infinite, astraLogoGlow 3.8s ease-in-out infinite;
+          filter: drop-shadow(0 0 12px rgba(125,227,255,.28)) drop-shadow(0 0 26px rgba(75,70,200,.42));
+          animation: astraLogoFloat 5.2s ease-in-out infinite, astraLogoGlow 4.4s ease-in-out infinite;
           will-change: transform, filter;
         }
 
         .astra-orb-logo-halo {
           transform-box: view-box;
           transform-origin: 250px 225px;
-          animation: astraLogoHalo 4.8s ease-in-out infinite;
+          animation: astraLogoHalo 5.5s ease-in-out infinite;
         }
 
         .astra-orb-logo-aura {
           transform-box: view-box;
           transform-origin: 250px 225px;
-          animation: astraOrbitalRotate 16s linear infinite;
+          animation: astraOrbitalRotate 24s linear infinite;
         }
 
         .astra-orb-hex {
@@ -1342,31 +1337,10 @@ export const LandingPage = () => {
           animation-delay: -2.7s;
         }
 
-        .astra-feature-card {
-          border-color: rgba(167, 174, 255, .16);
-          box-shadow: 0 16px 45px rgba(0,0,0,.32), 0 0 28px rgba(75,70,200,.12);
-          animation: astraFeatureFloat 6.4s cubic-bezier(.42,0,.2,1) infinite;
-          will-change: transform;
-        }
-
-        .astra-feature-card-one {
-          animation-delay: -1.8s;
-        }
-
-        .astra-feature-card-two {
-          animation-delay: -4.1s;
-        }
-
-        @keyframes astraFeatureFloat {
-          0%, 100% { transform: translate3d(0, 0, 0); }
-          50% { transform: translate3d(0, -7px, 0); }
-        }
-
         .astra-orb-status-card {
           transform-box: view-box;
           transform-origin: 367px 307px;
-          animation: astraOrbCardFloat 5.2s cubic-bezier(.42,0,.2,1) infinite;
-          filter: drop-shadow(0 10px 24px rgba(0,0,0,.2));
+          animation: astraOrbCardFloat 6s ease-in-out infinite;
         }
 
         @keyframes astraOrbitalRotate {
@@ -1380,23 +1354,23 @@ export const LandingPage = () => {
         }
 
         @keyframes astraOrbShellPulse {
-          0%, 100% { opacity: .9; stroke-width: 1.7; }
-          50% { opacity: 1; stroke-width: 2.2; }
+          0%, 100% { opacity: .92; }
+          50% { opacity: 1; }
         }
 
         @keyframes astraLogoFloat {
-          0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-          50% { transform: translate3d(0, -5px, 0) scale(1.045); }
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-3px) scale(1.025); }
         }
 
         @keyframes astraLogoGlow {
-          0%, 100% { opacity: .94; filter: drop-shadow(0 0 10px rgba(125,227,255,.24)) drop-shadow(0 0 22px rgba(75,70,200,.38)); }
-          50% { opacity: 1; filter: drop-shadow(0 0 20px rgba(125,227,255,.58)) drop-shadow(0 0 42px rgba(75,70,200,.68)); }
+          0%, 100% { opacity: .94; filter: drop-shadow(0 0 10px rgba(125,227,255,.22)) drop-shadow(0 0 22px rgba(75,70,200,.34)); }
+          50% { opacity: 1; filter: drop-shadow(0 0 17px rgba(125,227,255,.48)) drop-shadow(0 0 34px rgba(75,70,200,.56)); }
         }
 
         @keyframes astraLogoHalo {
-          0%, 100% { opacity: .48; transform: scale(.92); }
-          50% { opacity: .98; transform: scale(1.13); }
+          0%, 100% { opacity: .58; transform: scale(.94); }
+          50% { opacity: .95; transform: scale(1.08); }
         }
 
         @keyframes astraOrbHexPulse {
@@ -1472,7 +1446,6 @@ export const LandingPage = () => {
         }
 
         .server-card:hover {
-          transform: translateY(-4px) scale(1.012);
           border-color: transparent;
           background:
             linear-gradient(rgba(16, 20, 38, .98), rgba(16, 20, 38, .98)) padding-box,
@@ -1514,7 +1487,6 @@ export const LandingPage = () => {
         @media (prefers-reduced-motion: reduce) {
           .server-track { animation: none !important; }
           .server-card, .server-card * { transition-duration: .01ms !important; }
-          .server-card:hover { transform: none !important; }
           .astra-orb-ring,
           .astra-orb-dashed-ring,
           .astra-orb-shell,
@@ -1526,8 +1498,7 @@ export const LandingPage = () => {
           .astra-orb-core-dot,
           .astra-orbit-particle,
           .astra-orb-star,
-          .astra-orb-status-card,
-          .astra-feature-card {
+          .astra-orb-status-card {
             animation: none !important;
           }
         }
