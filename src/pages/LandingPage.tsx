@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { ctaLinks } from '@/lib/landing-content';
 import { LandingFooter } from '@/components/landing/LandingFooter';
 import { AstraLandingLoader } from '@/components/landing/AstraLandingLoader';
+import AstraLogo from '@/assets/Astra.png';
 
 const A = {
     purple: '#4b46c8',
@@ -90,62 +91,154 @@ const SectionHeading = ({
 ───────────────────────────────────────────── */
 
 const AstraOrb = () => (
-    <svg viewBox="0 0 500 450" fill="none" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid meet" shapeRendering="geometricPrecision">
+    <svg
+        viewBox="0 0 500 450"
+        fill="none"
+        className="astra-orb h-full w-full"
+        aria-hidden="true"
+        preserveAspectRatio="xMidYMid meet"
+        shapeRendering="geometricPrecision"
+        xmlns="http://www.w3.org/2000/svg"
+    >
         <defs>
             <radialGradient id="orbGlow">
-                <stop stopColor="#746DFF" stopOpacity=".32" />
+                <stop stopColor="#746DFF" stopOpacity=".34" />
                 <stop offset="1" stopColor="#4B46C8" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="orbStroke" x1="90" y1="50" x2="410" y2="400">
-                <stop stopColor="#8B85FF" />
+                <stop stopColor="#A39EFF" />
                 <stop offset=".5" stopColor="#4B46C8" />
                 <stop offset="1" stopColor="#7DE3FF" />
             </linearGradient>
             <linearGradient id="orbFill" x1="160" y1="100" x2="350" y2="360">
-                <stop stopColor="#25245C" />
+                <stop stopColor="#292765" />
                 <stop offset="1" stopColor="#10152D" />
             </linearGradient>
-            <filter id="orbBlur">
-                <feGaussianBlur stdDeviation="25" />
+            <filter id="orbBlur" x="-35%" y="-35%" width="170%" height="170%">
+                <feGaussianBlur stdDeviation="22" />
+            </filter>
+            <filter id="orbCoreGlow" x="-200%" y="-200%" width="500%" height="500%">
+                <feGaussianBlur stdDeviation="8" />
             </filter>
         </defs>
 
+        {/* Soft ambient glow */}
         <circle cx="250" cy="220" r="180" fill="url(#orbGlow)" filter="url(#orbBlur)" />
-        <ellipse cx="250" cy="225" rx="202" ry="76" stroke="#7DE3FF" strokeOpacity=".25" strokeWidth="1.2" transform="rotate(-27 250 225)" />
-        <ellipse cx="250" cy="225" rx="202" ry="76" stroke="#817BFF" strokeOpacity=".35" strokeWidth="1.2" transform="rotate(42 250 225)" />
-        <circle cx="250" cy="225" r="130" stroke="url(#orbStroke)" strokeOpacity=".55" strokeDasharray="3 9" />
 
-        <path d="M250 92C323 92 383 152 383 225S323 358 250 358 117 298 117 225 177 92 250 92Z"
-              fill="url(#orbFill)" stroke="url(#orbStroke)" strokeWidth="1.5" />
+        {/* Rotating orbital rings */}
+        <g className="astra-orb-ring astra-orb-ring-one">
+            <ellipse
+                cx="250"
+                cy="225"
+                rx="202"
+                ry="76"
+                stroke="#7DE3FF"
+                strokeOpacity=".28"
+                strokeWidth="1.25"
+                vectorEffect="non-scaling-stroke"
+                transform="rotate(-27 250 225)"
+            />
+        </g>
+        <g className="astra-orb-ring astra-orb-ring-two">
+            <ellipse
+                cx="250"
+                cy="225"
+                rx="202"
+                ry="76"
+                stroke="#817BFF"
+                strokeOpacity=".38"
+                strokeWidth="1.25"
+                vectorEffect="non-scaling-stroke"
+                transform="rotate(42 250 225)"
+            />
+        </g>
+        <circle
+            className="astra-orb-dashed-ring"
+            cx="250"
+            cy="225"
+            r="130"
+            stroke="url(#orbStroke)"
+            strokeOpacity=".65"
+            strokeWidth="1.2"
+            strokeDasharray="3 9"
+            vectorEffect="non-scaling-stroke"
+        />
 
-        <path d="M250 132L328 174V266L250 310L172 266V174L250 132Z"
-              fill="#17193C" stroke="#7D78F0" strokeOpacity=".5" strokeWidth="1.5" />
+        {/* Main orb */}
+        <path
+            className="astra-orb-shell"
+            d="M250 92C323 92 383 152 383 225S323 358 250 358 117 298 117 225 177 92 250 92Z"
+            fill="url(#orbFill)"
+            stroke="url(#orbStroke)"
+            strokeWidth="1.7"
+            vectorEffect="non-scaling-stroke"
+        />
 
-        <path d="M250 166L302 194V252L250 281L198 252V194L250 166Z"
-              fill="#24225C" stroke="#8E89FF" strokeWidth="1.5" />
+        {/* Branded center: the real Astra logo, framed by a soft energy halo */}
+        <circle className="astra-orb-logo-halo" cx="250" cy="225" r="78" fill="#4B46C8" fillOpacity=".24" filter="url(#orbCoreGlow)" />
+        <circle className="astra-orb-logo-aura" cx="250" cy="225" r="70" stroke="#7DE3FF" strokeOpacity=".34" strokeWidth="1.2" strokeDasharray="2 8" />
+        <circle cx="250" cy="225" r="63" fill="#0B1028" fillOpacity=".88" stroke="#8B85FF" strokeOpacity=".42" strokeWidth="1.2" />
+        <image
+            className="astra-orb-logo"
+            href={AstraLogo}
+            x="184"
+            y="159"
+            width="132"
+            height="132"
+            preserveAspectRatio="xMidYMid meet"
+        />
 
-        <path d="M250 188L283 207V240L250 259L217 240V207L250 188Z"
-              fill="url(#orbStroke)" fillOpacity=".85" />
+        {/* Orbiting particles */}
+        <g className="astra-orbit-particle astra-orbit-particle-one">
+            <circle cx="75" cy="145" r="5" fill="#7DE3FF" />
+            <path d="M75 145L95 132" stroke="#7DE3FF" strokeOpacity=".58" strokeWidth="1.2" />
+        </g>
+        <g className="astra-orbit-particle astra-orbit-particle-two">
+            <circle cx="416" cy="160" r="4" fill="#8A83FF" />
+        </g>
+        <g className="astra-orbit-particle astra-orbit-particle-three">
+            <circle cx="390" cy="340" r="5" fill="#7DE3FF" />
+            <path d="M390 340L365 325" stroke="#7DE3FF" strokeOpacity=".58" strokeWidth="1.2" />
+        </g>
+        <g className="astra-orbit-particle astra-orbit-particle-four">
+            <circle cx="110" cy="335" r="3" fill="#8A83FF" />
+        </g>
 
-        <path d="M250 205L267 215V232L250 242L233 232V215L250 205Z"
-              fill="#D9F9FF" />
+        {/* Floating stars */}
+        <path
+            className="astra-orb-star astra-orb-star-one"
+            d="M350 85L354 97L366 101L354 105L350 117L346 105L334 101L346 97L350 85Z"
+            fill="#7DE3FF"
+        />
+        <path
+            className="astra-orb-star astra-orb-star-two"
+            d="M120 260L123 269L132 272L123 275L120 284L117 275L108 272L117 269L120 260Z"
+            fill="#8C85FF"
+        />
 
-        <circle cx="250" cy="225" r="5" fill="white" />
-
-        <circle cx="75" cy="145" r="5" fill="#7DE3FF" />
-        <circle cx="416" cy="160" r="4" fill="#8A83FF" />
-        <circle cx="390" cy="340" r="5" fill="#7DE3FF" />
-        <circle cx="110" cy="335" r="3" fill="#8A83FF" />
-
-        <path d="M75 145L95 132" stroke="#7DE3FF" strokeOpacity=".5" />
-        <path d="M390 340L365 325" stroke="#7DE3FF" strokeOpacity=".5" />
-
-        <path d="M350 85L354 97L366 101L354 105L350 117L346 105L334 101L346 97L350 85Z" fill="#7DE3FF" />
-        <path d="M120 260L123 269L132 272L123 275L120 284L117 275L108 272L117 269L120 260Z" fill="#8C85FF" />
-
-        <rect x="317" y="286" width="100" height="42" rx="11" fill="#10152D" stroke="#7DE3FF" strokeOpacity=".4" />
-        <circle cx="333" cy="307" r="4" fill="#7DE3FF" />
-        <path d="M345 302H398M345 310H381" stroke="#B6C2E8" strokeOpacity=".7" strokeWidth="3" strokeLinecap="round" />
+        {/* Floating status card */}
+        <g className="astra-orb-status-card">
+            <rect
+                x="317"
+                y="286"
+                width="100"
+                height="42"
+                rx="11"
+                fill="#10152D"
+                stroke="#7DE3FF"
+                strokeOpacity=".48"
+                strokeWidth="1.2"
+                vectorEffect="non-scaling-stroke"
+            />
+            <circle cx="333" cy="307" r="4" fill="#7DE3FF" />
+            <path
+                d="M345 302H398M345 310H381"
+                stroke="#B6C2E8"
+                strokeOpacity=".78"
+                strokeWidth="3"
+                strokeLinecap="round"
+            />
+        </g>
     </svg>
 );
 
@@ -1125,6 +1218,175 @@ export const LandingPage = () => {
     return (
         <div className="relative min-h-screen bg-[#080713] text-white selection:bg-[#4b46c8]/50" style={{ overflowX: 'clip' }}>
             <style>{`
+
+        /* Astra Orb: crisp vector strokes with slow, layered motion */
+        .astra-orb {
+          display: block;
+          overflow: visible;
+          shape-rendering: geometricPrecision;
+          backface-visibility: hidden;
+        }
+
+        .astra-orb-ring {
+          transform-box: view-box;
+          transform-origin: 250px 225px;
+          will-change: transform;
+        }
+
+        .astra-orb-ring-one {
+          animation: astraOrbitalRotate 42s linear infinite;
+        }
+
+        .astra-orb-ring-two {
+          animation: astraOrbitalRotateReverse 56s linear infinite;
+        }
+
+        .astra-orb-dashed-ring {
+          transform-box: view-box;
+          transform-origin: 250px 225px;
+          animation: astraOrbitalRotate 34s linear infinite;
+          will-change: transform;
+        }
+
+        .astra-orb-shell {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: astraOrbShellPulse 7s ease-in-out infinite;
+        }
+
+        .astra-orb-logo {
+          transform-box: view-box;
+          transform-origin: 250px 225px;
+          filter: drop-shadow(0 0 12px rgba(125,227,255,.28)) drop-shadow(0 0 26px rgba(75,70,200,.42));
+          animation: astraLogoFloat 5.2s ease-in-out infinite, astraLogoGlow 4.4s ease-in-out infinite;
+          will-change: transform, filter;
+        }
+
+        .astra-orb-logo-halo {
+          transform-box: view-box;
+          transform-origin: 250px 225px;
+          animation: astraLogoHalo 5.5s ease-in-out infinite;
+        }
+
+        .astra-orb-logo-aura {
+          transform-box: view-box;
+          transform-origin: 250px 225px;
+          animation: astraOrbitalRotate 24s linear infinite;
+        }
+
+        .astra-orb-hex {
+          transform-box: fill-box;
+          transform-origin: center;
+        }
+
+        .astra-orb-hex-back {
+          animation: astraOrbHexPulse 8s ease-in-out infinite;
+        }
+
+        .astra-orb-hex-middle {
+          animation: astraOrbHexPulse 8s ease-in-out -2.2s infinite;
+        }
+
+        .astra-orb-hex-front,
+        .astra-orb-core,
+        .astra-orb-core-dot {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: astraOrbCorePulse 3.8s ease-in-out infinite;
+        }
+
+        .astra-orb-core-dot {
+          animation-delay: -1.1s;
+        }
+
+        .astra-orbit-particle {
+          transform-box: view-box;
+          transform-origin: 250px 225px;
+          will-change: transform;
+        }
+
+        .astra-orbit-particle-one {
+          animation: astraOrbitalRotate 30s linear infinite;
+        }
+
+        .astra-orbit-particle-two {
+          animation: astraOrbitalRotateReverse 37s linear infinite;
+        }
+
+        .astra-orbit-particle-three {
+          animation: astraOrbitalRotate 44s linear infinite;
+        }
+
+        .astra-orbit-particle-four {
+          animation: astraOrbitalRotateReverse 33s linear infinite;
+        }
+
+        .astra-orb-star {
+          transform-box: fill-box;
+          transform-origin: center;
+          animation: astraOrbStarFloat 5.5s ease-in-out infinite;
+        }
+
+        .astra-orb-star-two {
+          animation-delay: -2.7s;
+        }
+
+        .astra-orb-status-card {
+          transform-box: view-box;
+          transform-origin: 367px 307px;
+          animation: astraOrbCardFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes astraOrbitalRotate {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes astraOrbitalRotateReverse {
+          from { transform: rotate(360deg); }
+          to { transform: rotate(0deg); }
+        }
+
+        @keyframes astraOrbShellPulse {
+          0%, 100% { opacity: .92; }
+          50% { opacity: 1; }
+        }
+
+        @keyframes astraLogoFloat {
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-3px) scale(1.025); }
+        }
+
+        @keyframes astraLogoGlow {
+          0%, 100% { opacity: .94; filter: drop-shadow(0 0 10px rgba(125,227,255,.22)) drop-shadow(0 0 22px rgba(75,70,200,.34)); }
+          50% { opacity: 1; filter: drop-shadow(0 0 17px rgba(125,227,255,.48)) drop-shadow(0 0 34px rgba(75,70,200,.56)); }
+        }
+
+        @keyframes astraLogoHalo {
+          0%, 100% { opacity: .58; transform: scale(.94); }
+          50% { opacity: .95; transform: scale(1.08); }
+        }
+
+        @keyframes astraOrbHexPulse {
+          0%, 100% { opacity: .88; }
+          50% { opacity: 1; }
+        }
+
+        @keyframes astraOrbCorePulse {
+          0%, 100% { transform: scale(.96); opacity: .88; }
+          50% { transform: scale(1.055); opacity: 1; }
+        }
+
+        @keyframes astraOrbStarFloat {
+          0%, 100% { transform: translateY(0) scale(1); opacity: .82; }
+          50% { transform: translateY(-5px) scale(1.08); opacity: 1; }
+        }
+
+        @keyframes astraOrbCardFloat {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-5px); }
+        }
+
         @keyframes serverMoveRight {
           from { transform: translate3d(0, 0, 0); }
           to { transform: translate3d(-50%, 0, 0); }
@@ -1219,6 +1481,20 @@ export const LandingPage = () => {
         @media (prefers-reduced-motion: reduce) {
           .server-track { animation: none !important; }
           .server-card, .server-card * { transition-duration: .01ms !important; }
+          .astra-orb-ring,
+          .astra-orb-dashed-ring,
+          .astra-orb-shell,
+          .astra-orb-logo,
+          .astra-orb-logo-halo,
+          .astra-orb-logo-aura,
+          .astra-orb-hex,
+          .astra-orb-core,
+          .astra-orb-core-dot,
+          .astra-orbit-particle,
+          .astra-orb-star,
+          .astra-orb-status-card {
+            animation: none !important;
+          }
         }
 
         /* Weniger Linien, dafür ein ruhiges Netzwerk mit Scroll-Parallax */
