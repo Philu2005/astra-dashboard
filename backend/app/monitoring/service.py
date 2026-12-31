@@ -22,6 +22,8 @@ logger = logging.getLogger("astra.monitoring")
 # Scheduler-Lock: Verhindert doppelte Instanzen
 _scheduler_running = False
 _scheduler_task: Optional[asyncio.Task] = None
+_backfill_task: Optional[asyncio.Task] = None
+_backfill_running = False
 
 # Status-Konstanten
 STATUS_OPERATIONAL = "operational"
@@ -565,85 +567,120 @@ async def _update_daily_aggregation(service_id: int) -> None:
 
 
 async def _backfill_daily_aggregations() -> None:
-    """Befüllt die Aggregationstabelle mit historischen Daten (einmalig beim Start)."""
-    pool = get_pool()
-    async with pool.acquire() as conn:
-        async with conn.cursor() as cur:
-            # Prüfen ob bereits Daten vorhanden
-            await cur.execute("SELECT COUNT(*) FROM status_daily_aggregations")
-            count = (await cur.fetchone())[0]
-            if count > 0:
-                logger.info("Tagesaggregationen bereits vorhanden (%d Einträge), überspringe Backfill", count)
-                return
+    """Befüllt die Aggregationstabelle mit historischen Daten.
 
-            logger.info("Starte Backfill der Tagesaggregationen...")
-            cutoff = datetime.now(timezone.utc) - timedelta(days=90)
+    Verwendet LEAD() Window Function statt korrelierter Unterabfragen.
+    Verarbeitet tageweise, um die Datenbank nicht zu blockieren.
+    Ist idempotent und kann bei Abbruch erneut gestartet werden.
+    """
+    global _backfill_running
+    _backfill_running = True
 
-            # Alle historischen Tage aggregieren (ohne den heutigen Tag,
-            # der wird bei jedem Check aktualisiert)
-            await cur.execute(
-                """
-                INSERT IGNORE INTO status_daily_aggregations
-                    (service_id, check_date, total_checks, ok_checks, degraded_checks, outage_checks,
-                     total_seconds, operational_seconds)
-                SELECT
-                    sc.service_id,
-                    DATE(sc.checked_at) AS check_date,
-                    COUNT(*) AS total_checks,
-                    SUM(CASE WHEN sc.status = 'operational' THEN 1 ELSE 0 END),
-                    SUM(CASE WHEN sc.status = 'degraded' THEN 1 ELSE 0 END),
-                    SUM(CASE WHEN sc.status = 'outage' THEN 1 ELSE 0 END),
-                    COALESCE(SUM(
-                        LEAST(
-                            GREATEST(
-                                TIMESTAMPDIFF(SECOND, sc.checked_at,
-                                    COALESCE(
-                                        (SELECT MIN(sc2.checked_at)
-                                         FROM status_checks sc2
-                                         WHERE sc2.service_id = sc.service_id
-                                           AND sc2.checked_at > sc.checked_at),
-                                        UTC_TIMESTAMP()
-                                    )
-                                ),
-                                0
-                            ),
-                            300
+    try:
+        pool = get_pool()
+        cutoff = datetime.now(timezone.utc) - timedelta(days=90)
+        today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+        async with pool.acquire() as conn:
+            async with conn.cursor() as cur:
+                # Alle Tage ermitteln, die Checks haben aber noch keine Aggregation
+                await cur.execute(
+                    """
+                    SELECT DISTINCT DATE(sc.checked_at) AS check_date
+                    FROM status_checks sc
+                    WHERE sc.checked_at >= %s
+                      AND DATE(sc.checked_at) < %s
+                      AND NOT EXISTS (
+                          SELECT 1 FROM status_daily_aggregations da
+                          WHERE da.service_id = sc.service_id
+                            AND da.check_date = DATE(sc.checked_at)
+                      )
+                    ORDER BY check_date
+                    """,
+                    (cutoff.replace(tzinfo=None), today_str),
+                )
+                missing_dates = [row[0] for row in await cur.fetchall()]
+
+        if not missing_dates:
+            logger.info("Backfill: Keine fehlenden Tagesaggregationen gefunden")
+            return
+
+        logger.info("Starte Backfill für %d fehlende Tage...", len(missing_dates))
+        total_inserted = 0
+
+        for day in missing_dates:
+            day_str = day.isoformat() if hasattr(day, "isoformat") else str(day)
+            try:
+                async with pool.acquire() as conn:
+                    async with conn.cursor() as cur:
+                        # LEAD() Window Function: nächsten Check pro Service ermitteln
+                        await cur.execute(
+                            """
+                            INSERT IGNORE INTO status_daily_aggregations
+                                (service_id, check_date, total_checks, ok_checks,
+                                 degraded_checks, outage_checks, total_seconds, operational_seconds)
+                            SELECT
+                                w.service_id,
+                                w.check_date,
+                                COUNT(*) AS total_checks,
+                                SUM(CASE WHEN w.status = 'operational' THEN 1 ELSE 0 END),
+                                SUM(CASE WHEN w.status = 'degraded' THEN 1 ELSE 0 END),
+                                SUM(CASE WHEN w.status = 'outage' THEN 1 ELSE 0 END),
+                                COALESCE(SUM(
+                                    LEAST(GREATEST(
+                                        TIMESTAMPDIFF(SECOND, w.checked_at,
+                                            COALESCE(w.next_checked_at, UTC_TIMESTAMP())
+                                        ), 0), 300)
+                                ), 0) AS total_seconds,
+                                COALESCE(SUM(
+                                    CASE
+                                        WHEN w.status = 'operational' THEN
+                                            LEAST(GREATEST(TIMESTAMPDIFF(SECOND, w.checked_at,
+                                                COALESCE(w.next_checked_at, UTC_TIMESTAMP())
+                                            ), 0), 300)
+                                        WHEN w.status = 'degraded' THEN
+                                            LEAST(GREATEST(TIMESTAMPDIFF(SECOND, w.checked_at,
+                                                COALESCE(w.next_checked_at, UTC_TIMESTAMP())
+                                            ), 0), 300) * 0.5
+                                        ELSE 0
+                                    END
+                                ), 0) AS operational_seconds
+                            FROM (
+                                SELECT
+                                    sc.service_id,
+                                    sc.status,
+                                    sc.checked_at,
+                                    DATE(sc.checked_at) AS check_date,
+                                    LEAD(sc.checked_at) OVER (
+                                        PARTITION BY sc.service_id
+                                        ORDER BY sc.checked_at, sc.id
+                                    ) AS next_checked_at
+                                FROM status_checks sc
+                                WHERE sc.service_id IN (
+                                    SELECT id FROM status_services WHERE is_active = 1
+                                )
+                                  AND sc.checked_at >= %s
+                                  AND sc.checked_at < DATE_ADD(%s, INTERVAL 1 DAY)
+                            ) w
+                            WHERE w.check_date = %s
+                            GROUP BY w.service_id, w.check_date
+                            """,
+                            (day_str, day_str, day_str),
                         )
-                    ), 0),
-                    COALESCE(SUM(
-                        CASE
-                            WHEN sc.status = 'operational' THEN
-                                LEAST(GREATEST(TIMESTAMPDIFF(SECOND, sc.checked_at,
-                                    COALESCE(
-                                        (SELECT MIN(sc2.checked_at)
-                                         FROM status_checks sc2
-                                         WHERE sc2.service_id = sc.service_id
-                                           AND sc2.checked_at > sc.checked_at),
-                                        UTC_TIMESTAMP()
-                                    )
-                                ), 0), 300)
-                            WHEN sc.status = 'degraded' THEN
-                                LEAST(GREATEST(TIMESTAMPDIFF(SECOND, sc.checked_at,
-                                    COALESCE(
-                                        (SELECT MIN(sc2.checked_at)
-                                         FROM status_checks sc2
-                                         WHERE sc2.service_id = sc.service_id
-                                           AND sc2.checked_at > sc.checked_at),
-                                        UTC_TIMESTAMP()
-                                    )
-                                ), 0), 300) * 0.5
-                            ELSE 0
-                        END
-                    ), 0)
-                FROM status_checks sc
-                WHERE sc.checked_at >= %s
-                  AND DATE(sc.checked_at) < UTC_DATE()
-                GROUP BY sc.service_id, DATE(sc.checked_at)
-                """,
-                (cutoff.replace(tzinfo=None),),
-            )
-            inserted = cur.rowcount
-            logger.info("Backfill abgeschlossen: %d Tagesaggregationen erstellt", inserted)
+                        total_inserted += cur.rowcount
+
+                # Kurze Pause, damit andere Queries nicht blockiert werden
+                await asyncio.sleep(0.05)
+
+            except Exception:
+                logger.exception("Backfill-Fehler für Tag %s", day_str)
+
+        logger.info("Backfill abgeschlossen: %d Tagesaggregationen erstellt", total_inserted)
+
+    except Exception:
+        logger.exception("Backfill fehlgeschlagen")
+    finally:
+        _backfill_running = False
 
 
 async def _manage_incidents(service_id: int, status: str, error: Optional[str]) -> None:
@@ -742,7 +779,7 @@ async def _scheduler_loop(interval: int = 120) -> None:
 
 async def start_scheduler(interval: int = 120) -> None:
     """Startet den Monitoring-Scheduler (mit Schutz vor Doppelstart)."""
-    global _scheduler_running, _scheduler_task
+    global _scheduler_running, _scheduler_task, _backfill_task
 
     if _scheduler_running:
         logger.warning("Monitoring-Scheduler läuft bereits")
@@ -752,12 +789,13 @@ async def start_scheduler(interval: int = 120) -> None:
     await init_monitoring_tables()
     await seed_default_services()
 
-    # Aggregationstabelle initial befüllen
-    await _backfill_daily_aggregations()
-
     _scheduler_running = True
     _scheduler_task = asyncio.create_task(_scheduler_loop(interval))
     logger.info("Monitoring-Scheduler initialisiert")
+
+    # Backfill im Hintergrund starten (blockiert nicht den Startup)
+    _backfill_task = asyncio.create_task(_backfill_daily_aggregations())
+    logger.info("Backfill-Task im Hintergrund gestartet")
 
 
 async def stop_scheduler() -> None:
@@ -774,6 +812,15 @@ async def stop_scheduler() -> None:
             pass
 
     _scheduler_task = None
+
+    if _backfill_task and not _backfill_task.done():
+        _backfill_task.cancel()
+        try:
+            await _backfill_task
+        except asyncio.CancelledError:
+            pass
+    _backfill_task = None
+
     logger.info("Monitoring-Scheduler gestoppt")
 
 
