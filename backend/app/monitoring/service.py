@@ -593,92 +593,227 @@ async def stop_scheduler() -> None:
 # ─── Datenabfragen für API ────────────────────────────────────
 
 async def get_all_services_status() -> list[dict]:
-    """Gibt den aktuellen Status aller aktiven Dienste zurück."""
+    """
+    Gibt den aktuellen Status aller aktiven Dienste zurück.
+
+    Optimierung:
+    - Aktive Dienste und deren letzten Status in einer Abfrage laden.
+    - Die 90-Tage-Historie aller Dienste mit einer einzigen Abfrage laden.
+    - Uptime und Tageshistorie gemeinsam aus denselben Datensätzen berechnen.
+    """
     request_start = time.perf_counter()
     pool = get_pool()
 
-    # Zeit für das Laden der aktiven Dienste separat erfassen.
+    # Aktive Dienste und jeweils letzten Status gemeinsam laden.
     db_start = time.perf_counter()
     async with pool.acquire() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
                 """
-                SELECT id, name, description, service_type
-                FROM status_services
-                WHERE is_active = 1
-                ORDER BY id
+                SELECT
+                    s.id,
+                    s.name,
+                    s.description,
+                    s.service_type,
+                    c.status,
+                    c.response_time_ms,
+                    c.checked_at
+                FROM status_services AS s
+                LEFT JOIN status_checks AS c
+                    ON c.id = (
+                        SELECT sc.id
+                        FROM status_checks AS sc
+                        WHERE sc.service_id = s.id
+                        ORDER BY sc.checked_at DESC, sc.id DESC
+                        LIMIT 1
+                    )
+                WHERE s.is_active = 1
+                ORDER BY s.id
                 """
             )
-            services = await cur.fetchall()
+            service_rows = await cur.fetchall()
 
     logger.info(
-        "[STATUS-PERF] Services laden: %.2f ms",
+        "[STATUS-PERF] Services + Current laden: %.2f ms",
         (time.perf_counter() - db_start) * 1000,
     )
 
-    if not services:
+    if not service_rows:
         logger.info(
             "[STATUS-PERF] GESAMT get_all_services_status: %.2f ms (keine Dienste)",
             (time.perf_counter() - request_start) * 1000,
         )
         return []
 
-    semaphore = asyncio.Semaphore(8)
+    # Der Uptime-Zeitraum beginnt exakt 90 * 24 Stunden vor jetzt.
+    # Die Tageshistorie benötigt nur die letzten 90 UTC-Kalendertage.
+    now_for_cutoff = datetime.now(timezone.utc)
+    cutoff = now_for_cutoff - timedelta(days=90)
+    today = now_for_cutoff.date()
+    start_date = today - timedelta(days=89)
 
-    async def timed(label: str, awaitable):
-        # Semaphore-Wartezeit und eigentliche Funktionslaufzeit trennen.
-        wait_start = time.perf_counter()
+    service_ids = [row[0] for row in service_rows]
+    placeholders = ", ".join(["%s"] * len(service_ids))
 
-        async with semaphore:
-            acquired_at = time.perf_counter()
-            wait_ms = (acquired_at - wait_start) * 1000
+    # Alle historischen Checks aller aktiven Dienste in EINER Abfrage laden.
+    history_start = time.perf_counter()
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                f"""
+                SELECT service_id, status, checked_at
+                FROM status_checks
+                WHERE service_id IN ({placeholders})
+                  AND checked_at >= %s
+                ORDER BY service_id ASC, checked_at ASC, id ASC
+                """,
+                (*service_ids, cutoff.replace(tzinfo=None)),
+            )
+            historical_rows = await cur.fetchall()
 
-            try:
-                result = await awaitable
-                return result
-            finally:
-                elapsed_ms = (time.perf_counter() - acquired_at) * 1000
-                logger.info(
-                    "[STATUS-PERF] %s: %.2f ms (Semaphore-Wartezeit: %.2f ms)",
-                    label,
-                    elapsed_ms,
-                    wait_ms,
-                )
-
-    async def load_service(svc):
-        svc_id, name, description, service_type = svc
-
-        status_data, uptime, history = await asyncio.gather(
-            timed(
-                f"Service {svc_id} Current",
-                _get_service_current_status(svc_id),
-            ),
-            timed(
-                f"Service {svc_id} Uptime",
-                _calculate_uptime(svc_id, 90),
-            ),
-            timed(
-                f"Service {svc_id} History",
-                _get_daily_history(svc_id, 90),
-            ),
-        )
-
-        return {
-            "id": svc_id,
-            "name": name,
-            "description": description,
-            "service_type": service_type,
-            "current_status": status_data["status"],
-            "response_time_ms": status_data["response_time_ms"],
-            "last_check": status_data["last_check"],
-            "uptime_percent": uptime,
-            "daily_history": history,
-        }
-
-    result = await asyncio.gather(
-        *(load_service(svc) for svc in services)
+    logger.info(
+        "[STATUS-PERF] Historische Checks laden: %.2f ms (%d Datensätze)",
+        (time.perf_counter() - history_start) * 1000,
+        len(historical_rows),
     )
 
+    # Die Historie nach Dienst gruppieren. Beide Kennzahlen werden anschließend
+    # aus denselben Datensätzen berechnet, statt die Tabelle doppelt abzufragen.
+    checks_by_service = {service_id: [] for service_id in service_ids}
+    for service_id, status, checked_at in historical_rows:
+        checks_by_service[service_id].append((status, checked_at))
+
+    aggregation_start = time.perf_counter()
+    now = datetime.now(timezone.utc)
+    result = []
+
+    for row in service_rows:
+        (
+            service_id,
+            name,
+            description,
+            service_type,
+            current_status,
+            response_time_ms,
+            last_check,
+        ) = row
+
+        if current_status is None:
+            current_status = STATUS_UNKNOWN
+
+        checks = checks_by_service.get(service_id, [])
+
+        # Uptime mit exakt derselben Intervall- und Gewichtungslogik wie zuvor.
+        total_seconds = 0.0
+        operational_seconds = 0.0
+
+        # Tageswerte für die letzten 90 UTC-Kalendertage.
+        daily_counts = {}
+
+        for index, (status, check_time) in enumerate(checks):
+            if check_time.tzinfo is None:
+                check_time_utc = check_time.replace(tzinfo=timezone.utc)
+            else:
+                check_time_utc = check_time.astimezone(timezone.utc)
+
+            # Uptime: Zeit bis zum nächsten Check, maximal 300 Sekunden.
+            if index + 1 < len(checks):
+                next_time = checks[index + 1][1]
+                if next_time.tzinfo is None:
+                    next_time = next_time.replace(tzinfo=timezone.utc)
+                else:
+                    next_time = next_time.astimezone(timezone.utc)
+                interval = (next_time - check_time_utc).total_seconds()
+            else:
+                interval = (now - check_time_utc).total_seconds()
+
+            interval = min(max(interval, 0.0), 300.0)
+            total_seconds += interval
+
+            if status == STATUS_OPERATIONAL:
+                operational_seconds += interval
+            elif status == STATUS_DEGRADED:
+                operational_seconds += interval * 0.5
+
+            # Tageshistorie: dieselben Statuszählungen wie in der bisherigen SQL-Abfrage.
+            check_date = check_time_utc.date()
+            if check_date >= start_date:
+                counts = daily_counts.setdefault(
+                    check_date,
+                    {
+                        "ok": 0,
+                        "degraded": 0,
+                        "outage": 0,
+                        "total": 0,
+                    },
+                )
+                counts["total"] += 1
+                if status == STATUS_OPERATIONAL:
+                    counts["ok"] += 1
+                elif status == STATUS_DEGRADED:
+                    counts["degraded"] += 1
+                elif status == STATUS_OUTAGE:
+                    counts["outage"] += 1
+
+        uptime = (
+            round((operational_seconds / total_seconds) * 100, 2)
+            if total_seconds > 0
+            else 0.0
+        )
+
+        daily_history = []
+        for day_offset in range(90):
+            day = start_date + timedelta(days=day_offset)
+            counts = daily_counts.get(day)
+
+            if not counts or counts["total"] == 0:
+                day_status = STATUS_UNKNOWN
+                daily_uptime = 0.0
+            else:
+                total = counts["total"]
+                outage = counts["outage"]
+                degraded = counts["degraded"]
+                ok = counts["ok"]
+
+                if outage > 0:
+                    day_status = (
+                        STATUS_OUTAGE if outage / total > 0.3 else STATUS_DEGRADED
+                    )
+                elif degraded > 0:
+                    day_status = (
+                        STATUS_DEGRADED if degraded / total > 0.3 else STATUS_OPERATIONAL
+                    )
+                else:
+                    day_status = STATUS_OPERATIONAL
+
+                daily_uptime = round((ok / total) * 100, 1)
+
+            daily_history.append(
+                {
+                    "date": day.isoformat(),
+                    "status": day_status,
+                    "uptime_percent": daily_uptime,
+                }
+            )
+
+        result.append(
+            {
+                "id": service_id,
+                "name": name,
+                "description": description,
+                "service_type": service_type,
+                "current_status": current_status,
+                "response_time_ms": response_time_ms,
+                "last_check": last_check,
+                "uptime_percent": uptime,
+                "daily_history": daily_history,
+            }
+        )
+
+    logger.info(
+        "[STATUS-PERF] Uptime + Tageshistorie berechnen: %.2f ms",
+        (time.perf_counter() - aggregation_start) * 1000,
+    )
     logger.info(
         "[STATUS-PERF] GESAMT get_all_services_status: %.2f ms",
         (time.perf_counter() - request_start) * 1000,
