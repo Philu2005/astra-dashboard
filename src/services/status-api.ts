@@ -41,10 +41,24 @@ export interface StatusPageData {
   last_updated: string | null;
 }
 
+const STATUS_REQUEST_TIMEOUT_MS = 1200;
+
 export const statusApi = {
   async getStatusPage(): Promise<StatusPageData> {
-    const res = await apiClient.get('/status/');
-    if (!res.ok) throw new Error(`Status API error: ${res.status}`);
-    return res.json();
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), STATUS_REQUEST_TIMEOUT_MS);
+
+    try {
+      const res = await apiClient.get('/status/', { signal: controller.signal });
+      if (!res.ok) throw new Error(`Status API error: ${res.status}`);
+      return res.json();
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        throw new Error('Status request timeout');
+      }
+      throw error;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
   },
 };
