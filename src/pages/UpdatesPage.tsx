@@ -8,6 +8,7 @@ import {
   Search, 
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { MiniLoader } from '@/components/ui/MiniLoader';
 import { UpdatesSidebar } from '@/components/updates/UpdatesSidebar';
 import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateCards';
 
