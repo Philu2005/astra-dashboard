@@ -603,14 +603,15 @@ function IncidentCard({ incident }: { incident: Incident }) {
 // ─── Hauptkomponente ─────────────────────────────────────────
 
 export default function StatusPage() {
-  const MIN_LOADING_MS = 180;
+  const MIN_LOADING_MS = 500;
   const [data, setData] = useState<StatusPageData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isFetching, setIsFetching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const backTo = getReturnToFromUrl(undefined, '/');
 
   const fetchData = useCallback(async () => {
-    const startedAt = Date.now();
+    setIsFetching(true);
     try {
       const result = await statusApi.getStatusPage();
       setData(result);
@@ -618,14 +619,14 @@ export default function StatusPage() {
     } catch (e) {
       setError('Statusdaten konnten nicht geladen werden');
     } finally {
-      const elapsed = Date.now() - startedAt;
-      const remaining = Math.max(0, MIN_LOADING_MS - elapsed);
-      if (remaining > 0 && loading) {
-        await new Promise(resolve => setTimeout(resolve, remaining));
-      }
-      setLoading(false);
+      setIsFetching(false);
     }
-  }, [loading]);
+  }, []);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), MIN_LOADING_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     fetchData();
@@ -650,7 +651,7 @@ export default function StatusPage() {
           STATUS_BG[overallStatus],
         )}>
           <div className="flex items-center gap-4">
-            {loading ? (
+            {isFetching && !data ? (
               <RefreshCw className="h-8 w-8 text-[#6b7280] animate-spin" />
             ) : (
               <OverallIcon className="h-8 w-8" style={{ color: overallColor }} />
