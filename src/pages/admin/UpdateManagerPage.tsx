@@ -482,9 +482,7 @@ export const UpdateManagerPage = () => {
           {view === 'list' ? (
               <div className="space-y-6 relative">
                 {loadingList && (
-                  <div className="absolute inset-0 z-50 bg-[#070912]/60 backdrop-blur-[2px] flex items-start justify-center pt-20 rounded-2xl">
-                    <MiniLoader label="Update-Liste wird geladen..." />
-                  </div>
+                  <MiniLoader label="Update-Liste wird geladen..." />
                 )}
                 <div className="relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5e6684]" />

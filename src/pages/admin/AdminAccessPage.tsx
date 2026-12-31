@@ -664,9 +664,7 @@ export const AdminAccessPage: React.FC = () => {
 
               <div className="p-4 sm:p-5 relative">
                 {loading && (
-                  <div className="absolute inset-0 z-50 bg-[#101629]/80 backdrop-blur-[2px] flex items-start justify-center pt-20">
-                    <MiniLoader label="Administratoren werden geladen..." />
-                  </div>
+                  <MiniLoader label="Administratoren werden geladen..." />
                 )}
                 {assignments.length === 0 ? (
                     <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.1] bg-[#090e1c]/60 px-5 text-center">
