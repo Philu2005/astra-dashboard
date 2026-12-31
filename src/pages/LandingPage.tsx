@@ -293,19 +293,20 @@ function discordIconUrl(serverId: string, iconHash: string): string {
     const value = iconHash.trim();
     if (!value) return '';
 
-    // Vollständige URLs direkt verwenden; animierte Discord-Hashes auf GIF korrigieren.
-    if (/^https?:\/\//i.test(value)) {
-        return value.replace(
-            /(\/icons\/[^/]+\/a_[^/?#]+)\.(?:png|webp|jpe?g)(?=([?#]|$))/i,
-            '$1.gif'
-        );
-    }
+    // Discord-Icon-URLs können bereits mit einer Bild-Endung geliefert werden.
+    // Deshalb zuerst den eigentlichen Hash aus einer CDN-URL herauslesen.
+    const cdnMatch = value.match(
+        /\/icons\/([^/]+)\/([^/?#]+)(?:\.(?:gif|webp|png|jpe?g))?(?:[?#].*)?$/i
+    );
 
-    // Discord-Hash: animierte Guild-Icons beginnen mit "a_".
-    const hash = value.split(/[?#]/, 1)[0].replace(/\.(?:gif|webp|png|jpe?g)$/i, '');
-    const extension = /^a_/i.test(hash) ? 'gif' : 'webp';
+    const resolvedServerId = cdnMatch?.[1] ?? serverId;
+    const rawHash = cdnMatch?.[2] ?? value.split(/[?#]/, 1)[0].replace(/\.(?:gif|webp|png|jpe?g)$/i, '');
+    const animated = rawHash.startsWith('a_');
+    const extension = animated ? 'gif' : 'webp';
 
-    return `https://cdn.discordapp.com/icons/${serverId}/${hash}.${extension}?size=128`;
+    // Immer eine eindeutige Discord-CDN-URL mit passender Endung erzeugen.
+    // Bei GIFs wird zusätzlich format=gif gesetzt, damit keine WebP-Variante angefordert wird.
+    return `https://cdn.discordapp.com/icons/${resolvedServerId}/${rawHash}.${extension}?size=128${animated ? '&format=gif' : ''}`;
 }
 
 const ServerCard = ({ server }: { server: CarouselServer }) => (
