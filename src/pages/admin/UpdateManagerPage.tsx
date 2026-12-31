@@ -28,6 +28,8 @@ import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateC
 import type { UpdateCategory, UpdateEntry } from '@/data/updates/types';
 import { UpdateDetailArticle } from '@/pages/UpdateDetailPage';
 
+import { MiniLoader } from '@/components/ui/MiniLoader';
+
 // --- Types ---
 interface UpdateSection {
   title: string;
@@ -95,6 +97,8 @@ const ILLUSTRATIONS = [
 export const UpdateManagerPage = () => {
   const [view, setView] = useState<'list' | 'edit'>('list');
   const [updates, setUpdates] = useState<UpdateListItem[]>([]);
+  const [loadingList, setLoadingList] = useState(false);
+  const [loadingEdit, setLoadingEdit] = useState(false);
   const [formData, setFormData] = useState<UpdateFormData>({
     id: '',
     title: '',
@@ -132,6 +136,7 @@ export const UpdateManagerPage = () => {
   }, [formData, activeTab]);
 
   const fetchUpdates = async () => {
+    setLoadingList(true);
     try {
       const res = await apiClient.get('/admin/updates');
       if (res.ok) {
@@ -140,6 +145,8 @@ export const UpdateManagerPage = () => {
       }
     } catch (err) {
       console.error('Failed to fetch updates:', err);
+    } finally {
+      setLoadingList(false);
     }
   };
 
@@ -289,7 +296,7 @@ export const UpdateManagerPage = () => {
   };
 
   const handleEdit = async (id: string) => {
-    setLoading(true);
+    setLoadingEdit(true);
     try {
       const res = await apiClient.get(`/admin/updates/${id}`);
       if (res.ok) {
@@ -329,7 +336,7 @@ export const UpdateManagerPage = () => {
       console.error('Edit fetch failed:', err);
       alert('Fehler beim Laden der Update-Daten.');
     } finally {
-      setLoading(false);
+      setLoadingEdit(false);
     }
   };
 
@@ -466,7 +473,12 @@ export const UpdateManagerPage = () => {
           )}
 
           {view === 'list' ? (
-              <div className="space-y-6">
+              <div className="space-y-6 relative">
+                {loadingList && (
+                  <div className="absolute inset-0 z-50 bg-[#070912]/60 backdrop-blur-[2px] flex items-start justify-center pt-20 rounded-2xl">
+                    <MiniLoader label="Update-Liste wird geladen..." />
+                  </div>
+                )}
                 <div className="relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#5e6684]" />
                   <input

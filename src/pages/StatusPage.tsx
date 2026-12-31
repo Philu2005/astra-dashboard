@@ -20,6 +20,8 @@ import { AstraLogo } from '@/components/AstraLogo';
 import { statusApi, type StatusPageData, type ServiceStatus, type Incident, type DayHistory } from '@/services/status-api';
 import { getReturnToFromUrl } from '@/lib/returnTo';
 
+import { MiniLoader } from '@/components/ui/MiniLoader';
+
 // ─── Konstanten ──────────────────────────────────────────────
 
 const STATUS_COLORS: Record<string, string> = {
@@ -666,19 +668,8 @@ export default function StatusPage() {
 
         {/* Dienstkarten */}
         {loading && !data ? (
-          <div className="grid gap-4">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="rounded-xl border border-[#1e2240] bg-[#12152a]/80 p-5 animate-pulse">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="h-9 w-9 rounded-lg bg-[#1a1e38]" />
-                  <div className="space-y-2">
-                    <div className="h-4 w-32 rounded bg-[#1a1e38]" />
-                    <div className="h-3 w-48 rounded bg-[#1a1e38]" />
-                  </div>
-                </div>
-                <div className="h-[32px] rounded bg-[#1a1e38]" />
-              </div>
-            ))}
+          <div className="flex flex-col items-center justify-center py-20 bg-[#11182b]/30 rounded-2xl border border-white/[0.05]">
+            <MiniLoader label="Status-System wird geladen..." />
           </div>
         ) : (
           <div className="grid gap-4">

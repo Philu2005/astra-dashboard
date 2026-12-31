@@ -299,13 +299,20 @@ function discordIconUrl(serverId: string, iconHash: string | null): string {
     );
 
     const resolvedServerId = cdnMatch?.[1] ?? serverId;
-    const rawHash = cdnMatch?.[2] ?? value.split(/[?#]/, 1)[0].replace(/\.(?:gif|webp|png|jpe?g)$/i, '');
+    let rawHash = cdnMatch?.[2] ?? value.split(/[?#]/, 1)[0].replace(/\.(?:gif|webp|png|jpe?g)$/i, '');
     
+    // Falls im rawHash noch Verzeichnispfade stecken (wenn kein cdnMatch aber Pfad-ähnlicher String)
+    if (rawHash.includes('/')) {
+        const parts = rawHash.split('/');
+        rawHash = parts[parts.length - 1];
+    }
+
     // Discord animierte Icons fangen mit a_ an
     const isAnimated = rawHash.startsWith('a_');
     const extension = isAnimated ? 'gif' : 'webp';
 
-    return `https://cdn.discordapp.com/icons/${resolvedServerId}/${rawHash}.${extension}?size=128${isAnimated ? '&format=gif' : ''}`;
+    // Wir entfernen eventuelle Query-Parameter, um sauber neu zu generieren
+    return `https://cdn.discordapp.com/icons/${resolvedServerId}/${rawHash}.${extension}?size=128&quality=lossless${isAnimated ? '&format=gif' : ''}`;
 }
 
 const ServerCard = ({ server }: { server: CarouselServer }) => (

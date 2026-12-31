@@ -23,6 +23,8 @@ import { apiClient } from '@/lib/api-client';
 import { StaticInfoPage } from '@/pages/StaticInfoPage';
 import { cn } from '@/lib/utils';
 
+import { MiniLoader } from '@/components/ui/MiniLoader';
+
 type PermissionKey = 'updates_manage' | 'support_tickets';
 
 interface AdminAssignment {
@@ -653,7 +655,12 @@ export const AdminAccessPage: React.FC = () => {
               </span>
               </div>
 
-              <div className="p-4 sm:p-5">
+              <div className="p-4 sm:p-5 relative">
+                {loading && (
+                  <div className="absolute inset-0 z-50 bg-[#101629]/80 backdrop-blur-[2px] flex items-start justify-center pt-20">
+                    <MiniLoader label="Administratoren werden geladen..." />
+                  </div>
+                )}
                 {assignments.length === 0 ? (
                     <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-dashed border-white/[0.1] bg-[#090e1c]/60 px-5 text-center">
                       <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7de3ff]/15 bg-[#7de3ff]/[0.06]">

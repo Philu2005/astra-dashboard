@@ -13,6 +13,8 @@ import { MessageList } from '@/components/support/MessageList';
 import { ArrowLeft, Ticket } from 'lucide-react';
 import { useTicketMessagesPolling } from '@/hooks/useTicketMessagesPolling';
 
+import { MiniLoader } from '@/components/ui/MiniLoader';
+
 // Polling-Intervall für Ticketliste und Counter
 const LIST_POLL_INTERVAL = 8000;
 
@@ -303,7 +305,12 @@ export const AdminTicketsPage: React.FC = () => {
                 <h2 className="text-white font-semibold">Tickets</h2>
                 {loadingList && <span className="text-[0.8rem] text-[#8a90ad]">Laden…</span>}
               </div>
-              <div className="p-3 space-y-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide min-w-0">
+              <div className="p-3 space-y-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide min-w-0 relative">
+                {loadingList && tickets.length === 0 && (
+                  <div className="absolute inset-0 z-50 bg-[#131625]/80 backdrop-blur-[2px] flex flex-col items-center justify-center pt-10">
+                    <MiniLoader label="Tickets werden geladen..." />
+                  </div>
+                )}
                 {tickets.map((t) => (
                     <button key={t.id} onClick={() => setSelected(t)} className={cn('w-full text-left p-3 rounded-xl border transition-colors', selected?.id === t.id ? 'border-astra-purple/40 bg-astra-purple/10 shadow-[inset_0_0_0_1px_rgba(125,227,255,0.08)]' : 'border-[#2a2f45] bg-[#131625] hover:bg-[#171a2b] hover:border-astra-purple/40 hover:shadow-[0_0_0_1px_rgba(125,227,255,0.06)]')}>
                       <div className="flex items-center justify-between gap-3">

@@ -15,6 +15,8 @@ import { MarkdownRenderer } from './components/MarkdownRenderer';
 import type { DocArticle } from './types';
 import { getReturnToFromUrl } from '@/lib/returnTo';
 
+import { MiniLoader } from '@/components/ui/MiniLoader';
+
 const iconMap: Record<string, React.ElementType> = {
   Rocket, Server, Shield, Code, LifeBuoy,
 };
@@ -29,6 +31,7 @@ function getSlugFromPath(): string | null {
 export const DocsPage: React.FC = () => {
   const [currentSlug, setCurrentSlug] = useState<string | null>(getSlugFromPath);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [feedback, setFeedback] = useState<Record<string, 'up' | 'down'>>({});
   const [likeCount, setLikeCount] = useState<Record<string, number>>({});
   const [likeLoading, setLikeLoading] = useState<boolean>(false);
@@ -73,6 +76,12 @@ export const DocsPage: React.FC = () => {
     setCurrentSlug(slug);
     setMobileNavOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Simulate loading for better UX transition
+    if (slug) {
+      setLoading(true);
+      setTimeout(() => setLoading(false), 250);
+    }
   }, []);
 
   const article = currentSlug ? getArticle(currentSlug) : null;
@@ -250,7 +259,12 @@ export const DocsPage: React.FC = () => {
 
           {/* Main content */}
           {/* Hauptinhalt: min-w-0 verhindert horizontale Überläufe in Flex-Layouts auf XS */}
-          <main ref={contentRef} className="flex-1 min-w-0 px-6 sm:px-10 lg:px-14 py-10 max-w-3xl">
+          <main ref={contentRef} className="flex-1 min-w-0 px-6 sm:px-10 lg:px-14 py-10 max-w-3xl relative">
+            {loading && (
+              <div className="absolute inset-0 z-50 bg-[#070912]/60 backdrop-blur-[2px] flex items-start justify-center pt-20">
+                <MiniLoader label="Inhalt wird geladen..." />
+              </div>
+            )}
             {/* Zurück zur Dokumentation */}
             <button
               onClick={() => navigate(null)}
@@ -298,7 +312,11 @@ export const DocsPage: React.FC = () => {
             {/* API Endpoint-Explorer (nur für api-reference) */}
             {article.slug === 'api-reference' && (
               <div className="mt-12">
-                {!!openapi && (
+                {oaLoading ? (
+                  <div className="rounded-xl border border-[#2a2f45] bg-[#0f1322] p-8 flex flex-col items-center justify-center">
+                    <MiniLoader label="API-Definition wird geladen..." />
+                  </div>
+                ) : !!openapi ? (
                   <>
                     <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                       <div className="w-1 h-6 rounded-full bg-astra-purple" />
@@ -388,7 +406,7 @@ print(r.json())`}</code></pre>
                       )}
                     </div>
                   </>
-                )}
+                ) : null}
                 <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                   <div className="w-1 h-6 rounded-full bg-astra-purple" />
                   Endpoint‑Explorer (aus /api/openapi.json)

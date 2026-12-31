@@ -17,11 +17,16 @@ import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateC
 export const UpdatesPage = () => {
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [allUpdates, setAllUpdates] = useState<UpdateEntry[]>([]);
+  const [loading, setLoading] = useState(true);
   const { user } = useAuth();
   const isAdmin = user?.id === appConfig.adminDiscordId;
 
   useEffect(() => {
-    fetchAllUpdates().then(setAllUpdates).catch(console.error);
+    setLoading(true);
+    fetchAllUpdates()
+      .then(setAllUpdates)
+      .catch(console.error)
+      .finally(() => setLoading(false));
   }, []);
   
   const filteredUpdates = useMemo(() => {
@@ -74,34 +79,42 @@ export const UpdatesPage = () => {
           
           {/* Left: Featured + Newsfeed */}
           <div>
-            {/* Featured Post – Dashboard (compact) */}
-            {!activeTag && featured && (
-              <div className="mb-6 sm:mb-10">
-                <UpdateFeaturedCard entry={featured} />
-              </div>
-            )}
-
-            {/* Newsfeed Grid */}
-            {filteredUpdates.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
-                {filteredUpdates
-                  .filter((u: UpdateEntry) => activeTag || !u.isFeatured)
-                  .map((update: UpdateEntry) => (
-                    <UpdateGridCard key={update.id} entry={update} />
-                  ))
-                }
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-20 bg-[#11182b]/30 rounded-2xl border border-white/[0.05]">
+                <MiniLoader label="Updates werden geladen..." />
               </div>
             ) : (
-              <div className="text-center py-20 bg-[#11182b]/30 rounded-2xl border border-dashed border-[#2a2f45]">
-                <Search className="w-10 h-10 text-[#2a2f45] mx-auto mb-4" />
-                <p className="text-[#5e6684]">Keine Beiträge für diese Auswahl gefunden.</p>
-                <button 
-                  onClick={() => { setActiveTag(null); }}
-                  className="mt-4 text-[#4b46c8] text-sm font-bold hover:underline"
-                >
-                  Alle Filter zurücksetzen
-                </button>
-              </div>
+              <>
+                {/* Featured Post – Dashboard (compact) */}
+                {!activeTag && featured && (
+                  <div className="mb-6 sm:mb-10">
+                    <UpdateFeaturedCard entry={featured} />
+                  </div>
+                )}
+
+                {/* Newsfeed Grid */}
+                {filteredUpdates.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-8">
+                    {filteredUpdates
+                      .filter((u: UpdateEntry) => activeTag || !u.isFeatured)
+                      .map((update: UpdateEntry) => (
+                        <UpdateGridCard key={update.id} entry={update} />
+                      ))
+                    }
+                  </div>
+                ) : (
+                  <div className="text-center py-20 bg-[#11182b]/30 rounded-2xl border border-dashed border-[#2a2f45]">
+                    <Search className="w-10 h-10 text-[#2a2f45] mx-auto mb-4" />
+                    <p className="text-[#5e6684]">Keine Beiträge für diese Auswahl gefunden.</p>
+                    <button 
+                      onClick={() => { setActiveTag(null); }}
+                      className="mt-4 text-[#4b46c8] text-sm font-bold hover:underline"
+                    >
+                      Alle Filter zurücksetzen
+                    </button>
+                  </div>
+                )}
+              </>
             )}
           </div>
 
