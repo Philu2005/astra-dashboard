@@ -91,10 +91,6 @@ export const DocsPage: React.FC = () => {
 
   const article = currentSlug ? getArticle(currentSlug) : null;
 
-  if (loading) {
-    return <MiniLoader label="Dokumentation wird geladen..." />;
-  }
-
   // Load OpenAPI only for API reference article
   useEffect(() => {
     if (article?.slug !== 'api-reference') return;
@@ -212,6 +208,10 @@ export const DocsPage: React.FC = () => {
       setLikeLoading(false);
     }
   }, []);
+
+  if (loading) {
+    return <MiniLoader label="Dokumentation wird geladen..." />;
+  }
 
   // Article view
   if (article) {

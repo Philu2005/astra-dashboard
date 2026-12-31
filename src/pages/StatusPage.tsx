@@ -603,7 +603,7 @@ function IncidentCard({ incident }: { incident: Incident }) {
 // ─── Hauptkomponente ─────────────────────────────────────────
 
 export default function StatusPage() {
-  const MIN_LOADING_MS = 650;
+  const MIN_LOADING_MS = 320;
   const [data, setData] = useState<StatusPageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
