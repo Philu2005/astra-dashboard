@@ -593,148 +593,155 @@ async def stop_scheduler() -> None:
 # ─── Datenabfragen für API ────────────────────────────────────
 
 async def get_all_services_status() -> list[dict]:
-    """Gibt den aktuellen Status aller aktiven Dienste zurück."""
+    """Gibt den aktuellen Status aller aktiven Dienste mit gebündelten DB-Abfragen zurück.
+
+    Statt pro Dienst drei einzelne Abfragen auszuführen, werden aktuelle Werte,
+    Uptime und Tageshistorie jeweils für alle aktiven Dienste gemeinsam geladen.
+    Die Berechnungsregeln und das Rückgabeformat bleiben unverändert.
+    """
     pool = get_pool()
+
     async with pool.acquire() as conn:
         async with conn.cursor() as cur:
+            # 1. Aktive Dienste
             await cur.execute(
-                "SELECT id, name, description, service_type FROM status_services WHERE is_active = 1 ORDER BY id"
+                """
+                SELECT id, name, description, service_type
+                FROM status_services
+                WHERE is_active = 1
+                ORDER BY id
+                """
             )
             services = await cur.fetchall()
 
-    result = []
-    for svc_id, name, description, service_type in services:
-        status_data = await _get_service_current_status(svc_id)
-        uptime = await _calculate_uptime(svc_id, 90)
-        history = await _get_daily_history(svc_id, 90)
+            if not services:
+                return []
 
-        result.append({
-            "id": svc_id,
-            "name": name,
-            "description": description,
-            "service_type": service_type,
-            "current_status": status_data["status"],
-            "response_time_ms": status_data["response_time_ms"],
-            "last_check": status_data["last_check"],
-            "uptime_percent": uptime,
-            "daily_history": history,
-        })
+            service_ids = [row[0] for row in services]
 
-    return result
-
-
-async def _get_service_current_status(service_id: int) -> dict:
-    """Holt den letzten Prüfstatus eines Dienstes."""
-    pool = get_pool()
-    async with pool.acquire() as conn:
-        async with conn.cursor() as cur:
+            # 2. Neuester Check pro Dienst (eine Abfrage für alle Dienste)
             await cur.execute(
                 """
-                SELECT status, response_time_ms, checked_at
-                FROM status_checks
-                WHERE service_id = %s
-                ORDER BY checked_at DESC
-                LIMIT 1
-                """,
-                (service_id,),
+                SELECT service_id, status, response_time_ms, checked_at
+                FROM (
+                    SELECT
+                        sc.service_id,
+                        sc.status,
+                        sc.response_time_ms,
+                        sc.checked_at,
+                        ROW_NUMBER() OVER (
+                            PARTITION BY sc.service_id
+                            ORDER BY sc.checked_at DESC, sc.id DESC
+                        ) AS row_num
+                    FROM status_checks sc
+                    INNER JOIN status_services ss ON ss.id = sc.service_id
+                    WHERE ss.is_active = 1
+                ) latest_checks
+                WHERE row_num = 1
+                """
             )
-            row = await cur.fetchone()
+            latest_rows = await cur.fetchall()
 
-    if not row:
-        return {"status": STATUS_UNKNOWN, "response_time_ms": None, "last_check": None}
+            # 3. Uptime für alle Dienste in einer SQL-Auswertung.
+            #    LEAD bildet exakt die Intervalle der bisherigen Python-Logik ab;
+            #    jedes Intervall bleibt auf maximal 300 Sekunden begrenzt.
+            cutoff = datetime.now(timezone.utc) - timedelta(days=90)
+            await cur.execute(
+                """
+                WITH ordered_checks AS (
+                    SELECT
+                        sc.service_id,
+                        sc.status,
+                        sc.checked_at,
+                        LEAD(sc.checked_at) OVER (
+                            PARTITION BY sc.service_id
+                            ORDER BY sc.checked_at ASC, sc.id ASC
+                        ) AS next_checked_at
+                    FROM status_checks sc
+                    INNER JOIN status_services ss ON ss.id = sc.service_id
+                    WHERE ss.is_active = 1
+                      AND sc.checked_at >= %s
+                ), intervals AS (
+                    SELECT
+                        service_id,
+                        status,
+                        LEAST(
+                            GREATEST(
+                                TIMESTAMPDIFF(
+                                    MICROSECOND,
+                                    checked_at,
+                                    COALESCE(next_checked_at, UTC_TIMESTAMP())
+                                ) / 1000000.0,
+                                0
+                            ),
+                            300
+                        ) AS interval_seconds
+                    FROM ordered_checks
+                )
+                SELECT
+                    service_id,
+                    SUM(interval_seconds) AS total_seconds,
+                    SUM(
+                        CASE
+                            WHEN status = %s THEN interval_seconds
+                            WHEN status = %s THEN interval_seconds * 0.5
+                            ELSE 0
+                        END
+                    ) AS operational_seconds
+                FROM intervals
+                GROUP BY service_id
+                """,
+                (cutoff, STATUS_OPERATIONAL, STATUS_DEGRADED),
+            )
+            uptime_rows = await cur.fetchall()
 
-    return {
-        "status": row[0],
-        "response_time_ms": row[1],
-        "last_check": row[2],
+            # 4. Tageshistorie für alle Dienste gemeinsam aggregieren
+            today = datetime.now(timezone.utc).date()
+            start_date = today - timedelta(days=89)
+            await cur.execute(
+                """
+                SELECT
+                    sc.service_id,
+                    DATE(sc.checked_at) AS check_date,
+                    SUM(CASE WHEN sc.status = 'operational' THEN 1 ELSE 0 END) AS ok_count,
+                    SUM(CASE WHEN sc.status = 'degraded' THEN 1 ELSE 0 END) AS degraded_count,
+                    SUM(CASE WHEN sc.status = 'outage' THEN 1 ELSE 0 END) AS outage_count,
+                    COUNT(*) AS total_count
+                FROM status_checks sc
+                INNER JOIN status_services ss ON ss.id = sc.service_id
+                WHERE ss.is_active = 1
+                  AND sc.checked_at >= %s
+                GROUP BY sc.service_id, DATE(sc.checked_at)
+                ORDER BY sc.service_id, check_date ASC
+                """,
+                (start_date,),
+            )
+            history_rows = await cur.fetchall()
+
+    latest_by_service = {
+        row[0]: {
+            "status": row[1],
+            "response_time_ms": row[2],
+            "last_check": row[3],
+        }
+        for row in latest_rows
     }
 
+    uptime_by_service = {}
+    for service_id, total_seconds, operational_seconds in uptime_rows:
+        total = float(total_seconds or 0)
+        operational = float(operational_seconds or 0)
+        uptime_by_service[service_id] = (
+            round((operational / total) * 100, 2) if total > 0 else 0.0
+        )
 
-async def _calculate_uptime(service_id: int, days: int = 90) -> float:
-    """Berechnet die prozentuale Verfügbarkeit basierend auf Zeiträumen."""
-    pool = get_pool()
-    async with pool.acquire() as conn:
-        async with conn.cursor() as cur:
-            cutoff = datetime.now(timezone.utc) - timedelta(days=days)
-            await cur.execute(
-                """
-                SELECT status, checked_at
-                FROM status_checks
-                WHERE service_id = %s AND checked_at >= %s
-                ORDER BY checked_at ASC
-                """,
-                (service_id, cutoff),
-            )
-            checks = await cur.fetchall()
-
-    if not checks:
-        return 0.0
-
-    total_seconds = 0.0
-    operational_seconds = 0.0
-
-    for i in range(len(checks)):
-        status = checks[i][0]
-        check_time = checks[i][1]
-        if check_time.tzinfo is None:
-            check_time = check_time.replace(tzinfo=timezone.utc)
-
-        if i + 1 < len(checks):
-            next_time = checks[i + 1][1]
-            if next_time.tzinfo is None:
-                next_time = next_time.replace(tzinfo=timezone.utc)
-            interval = (next_time - check_time).total_seconds()
-        else:
-            # Letzter Check bis jetzt
-            interval = (datetime.now(timezone.utc) - check_time).total_seconds()
-
-        # Maximal 300s pro Intervall (Schutz vor großen Lücken)
-        interval = min(interval, 300)
-        total_seconds += interval
-
-        if status == STATUS_OPERATIONAL:
-            operational_seconds += interval
-        elif status == STATUS_DEGRADED:
-            operational_seconds += interval * 0.5  # Teilweise verfügbar
-
-    if total_seconds == 0:
-        return 0.0
-
-    return round((operational_seconds / total_seconds) * 100, 2)
-
-
-async def _get_daily_history(service_id: int, days: int = 90) -> list[dict]:
-    """Gibt 90 Tageswerte für die historischen Balken zurück."""
-    pool = get_pool()
-    today = datetime.now(timezone.utc).date()
-    start_date = today - timedelta(days=days - 1)
-
-    async with pool.acquire() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute(
-                """
-                SELECT DATE(checked_at) as check_date,
-                       SUM(CASE WHEN status = 'operational' THEN 1 ELSE 0 END) as ok_count,
-                       SUM(CASE WHEN status = 'degraded' THEN 1 ELSE 0 END) as degraded_count,
-                       SUM(CASE WHEN status = 'outage' THEN 1 ELSE 0 END) as outage_count,
-                       COUNT(*) as total_count
-                FROM status_checks
-                WHERE service_id = %s AND checked_at >= %s
-                GROUP BY DATE(checked_at)
-                ORDER BY check_date ASC
-                """,
-                (service_id, start_date),
-            )
-            rows = await cur.fetchall()
-
-    # In ein Dict umwandeln für schnellen Zugriff
-    day_data = {}
-    for row in rows:
-        date_str = row[0].isoformat() if hasattr(row[0], 'isoformat') else str(row[0])
-        ok = row[1] or 0
-        degraded = row[2] or 0
-        outage = row[3] or 0
-        total = row[4] or 0
+    daily_by_service = {service_id: {} for service_id in service_ids}
+    for service_id, check_date, ok_count, degraded_count, outage_count, total_count in history_rows:
+        date_str = check_date.isoformat() if hasattr(check_date, "isoformat") else str(check_date)
+        ok = ok_count or 0
+        degraded = degraded_count or 0
+        outage = outage_count or 0
+        total = total_count or 0
 
         if total == 0:
             day_status = STATUS_UNKNOWN
@@ -745,21 +752,173 @@ async def _get_daily_history(service_id: int, days: int = 90) -> list[dict]:
         else:
             day_status = STATUS_OPERATIONAL
 
-        uptime_pct = round((ok / total) * 100, 1) if total > 0 else 0
-        day_data[date_str] = {"status": day_status, "uptime_percent": uptime_pct}
+        daily_by_service.setdefault(service_id, {})[date_str] = {
+            "status": day_status,
+            "uptime_percent": round((ok / total) * 100, 1) if total > 0 else 0,
+        }
 
-    # Genau 90 Tage generieren
     result = []
-    for i in range(days):
-        d = start_date + timedelta(days=i)
-        d_str = d.isoformat()
-        if d_str in day_data:
-            result.append({"date": d_str, **day_data[d_str]})
-        else:
-            result.append({"date": d_str, "status": STATUS_UNKNOWN, "uptime_percent": 0})
+    for svc_id, name, description, service_type in services:
+        status_data = latest_by_service.get(
+            svc_id,
+            {
+                "status": STATUS_UNKNOWN,
+                "response_time_ms": None,
+                "last_check": None,
+            },
+        )
+
+        day_data = daily_by_service.get(svc_id, {})
+        history = []
+        for day_offset in range(90):
+            day = start_date + timedelta(days=day_offset)
+            date_str = day.isoformat()
+            if date_str in day_data:
+                history.append({"date": date_str, **day_data[date_str]})
+            else:
+                history.append({
+                    "date": date_str,
+                    "status": STATUS_UNKNOWN,
+                    "uptime_percent": 0,
+                })
+
+        result.append({
+            "id": svc_id,
+            "name": name,
+            "description": description,
+            "service_type": service_type,
+            "current_status": status_data["status"],
+            "response_time_ms": status_data["response_time_ms"],
+            "last_check": status_data["last_check"],
+            "uptime_percent": uptime_by_service.get(svc_id, 0.0),
+            "daily_history": history,
+        })
 
     return result
 
+
+async def _get_service_current_status(service_id: int) -> dict:
+    """Holt den letzten Prüfstatus eines Dienstes (Einzelabfrage für interne Nutzung)."""
+    pool = get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT status, response_time_ms, checked_at
+                FROM status_checks
+                WHERE service_id = %s
+                ORDER BY checked_at DESC, id DESC
+                LIMIT 1
+                """,
+                (service_id,),
+            )
+            row = await cur.fetchone()
+
+    if not row:
+        return {"status": STATUS_UNKNOWN, "response_time_ms": None, "last_check": None}
+
+    return {"status": row[0], "response_time_ms": row[1], "last_check": row[2]}
+
+
+async def _calculate_uptime(service_id: int, days: int = 90) -> float:
+    """Berechnet die prozentuale Verfügbarkeit eines einzelnen Dienstes."""
+    pool = get_pool()
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT status, checked_at
+                FROM status_checks
+                WHERE service_id = %s AND checked_at >= %s
+                ORDER BY checked_at ASC, id ASC
+                """,
+                (service_id, cutoff),
+            )
+            checks = await cur.fetchall()
+
+    if not checks:
+        return 0.0
+
+    total_seconds = 0.0
+    operational_seconds = 0.0
+    now = datetime.now(timezone.utc)
+
+    for i, (status, check_time) in enumerate(checks):
+        if check_time.tzinfo is None:
+            check_time = check_time.replace(tzinfo=timezone.utc)
+
+        if i + 1 < len(checks):
+            next_time = checks[i + 1][1]
+            if next_time.tzinfo is None:
+                next_time = next_time.replace(tzinfo=timezone.utc)
+            interval = (next_time - check_time).total_seconds()
+        else:
+            interval = (now - check_time).total_seconds()
+
+        interval = min(interval, 300)
+        total_seconds += interval
+
+        if status == STATUS_OPERATIONAL:
+            operational_seconds += interval
+        elif status == STATUS_DEGRADED:
+            operational_seconds += interval * 0.5
+
+    if total_seconds == 0:
+        return 0.0
+
+    return round((operational_seconds / total_seconds) * 100, 2)
+
+
+async def _get_daily_history(service_id: int, days: int = 90) -> list[dict]:
+    """Gibt die Tageshistorie eines einzelnen Dienstes zurück."""
+    pool = get_pool()
+    today = datetime.now(timezone.utc).date()
+    start_date = today - timedelta(days=days - 1)
+
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                """
+                SELECT DATE(checked_at) AS check_date,
+                       SUM(CASE WHEN status = 'operational' THEN 1 ELSE 0 END) AS ok_count,
+                       SUM(CASE WHEN status = 'degraded' THEN 1 ELSE 0 END) AS degraded_count,
+                       SUM(CASE WHEN status = 'outage' THEN 1 ELSE 0 END) AS outage_count,
+                       COUNT(*) AS total_count
+                FROM status_checks
+                WHERE service_id = %s AND checked_at >= %s
+                GROUP BY DATE(checked_at)
+                ORDER BY check_date ASC
+                """,
+                (service_id, start_date),
+            )
+            rows = await cur.fetchall()
+
+    day_data = {}
+    for row in rows:
+        date_str = row[0].isoformat() if hasattr(row[0], "isoformat") else str(row[0])
+        ok, degraded, outage, total = (value or 0 for value in row[1:5])
+
+        if total == 0:
+            day_status = STATUS_UNKNOWN
+        elif outage > 0:
+            day_status = STATUS_OUTAGE if outage / total > 0.3 else STATUS_DEGRADED
+        elif degraded > 0:
+            day_status = STATUS_DEGRADED if degraded / total > 0.3 else STATUS_OPERATIONAL
+        else:
+            day_status = STATUS_OPERATIONAL
+
+        day_data[date_str] = {
+            "status": day_status,
+            "uptime_percent": round((ok / total) * 100, 1) if total > 0 else 0,
+        }
+
+    return [
+        {"date": (start_date + timedelta(days=i)).isoformat(),
+         **day_data.get((start_date + timedelta(days=i)).isoformat(),
+                        {"status": STATUS_UNKNOWN, "uptime_percent": 0})}
+        for i in range(days)
+    ]
 
 def _calculate_overall_status(services: list[dict], active_incidents: Optional[list[dict]] = None) -> tuple[str, str]:
     """Berechnet den Gesamtstatus mit Gewichtung und aktiven Incidents."""
@@ -965,3 +1124,4 @@ async def cleanup_old_data(retention_days: int = 180) -> None:
             await cur.execute(
                 "DELETE FROM status_heartbeats WHERE received_at < %s", (cutoff,)
             )
+
