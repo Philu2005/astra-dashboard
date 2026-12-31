@@ -166,6 +166,26 @@ async def init_monitoring_tables() -> None:
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
             """)
 
+            # Aggregationstabelle für vorberechnete Tageswerte
+            await cur.execute("""
+                CREATE TABLE IF NOT EXISTS status_daily_aggregations (
+                    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                    service_id BIGINT UNSIGNED NOT NULL,
+                    check_date DATE NOT NULL,
+                    total_checks INT UNSIGNED NOT NULL DEFAULT 0,
+                    ok_checks INT UNSIGNED NOT NULL DEFAULT 0,
+                    degraded_checks INT UNSIGNED NOT NULL DEFAULT 0,
+                    outage_checks INT UNSIGNED NOT NULL DEFAULT 0,
+                    total_seconds DOUBLE NOT NULL DEFAULT 0,
+                    operational_seconds DOUBLE NOT NULL DEFAULT 0,
+                    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    UNIQUE KEY uq_service_date (service_id, check_date),
+                    CONSTRAINT fk_daily_agg_service
+                        FOREIGN KEY (service_id) REFERENCES status_services(id)
+                        ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+            """)
+
             # Heartbeat-Tabelle für Bot-Status
             await cur.execute("""
                 CREATE TABLE IF NOT EXISTS status_heartbeats (
@@ -458,8 +478,172 @@ async def run_check(service_id: int, service_type: str, config_str: str) -> None
                 (service_id, status, response_time, error),
             )
 
+    # Tagesaggregation aktualisieren
+    await _update_daily_aggregation(service_id)
+
     # Störungsverwaltung
     await _manage_incidents(service_id, status, error)
+
+
+async def _update_daily_aggregation(service_id: int) -> None:
+    """Aktualisiert die Tagesaggregation für den heutigen Tag eines Dienstes."""
+    pool = get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cur:
+            # Heutigen Tag komplett aus Rohdaten neu berechnen
+            await cur.execute(
+                """
+                INSERT INTO status_daily_aggregations
+                    (service_id, check_date, total_checks, ok_checks, degraded_checks, outage_checks,
+                     total_seconds, operational_seconds)
+                SELECT
+                    sc.service_id,
+                    DATE(sc.checked_at) AS check_date,
+                    COUNT(*) AS total_checks,
+                    SUM(CASE WHEN sc.status = 'operational' THEN 1 ELSE 0 END) AS ok_checks,
+                    SUM(CASE WHEN sc.status = 'degraded' THEN 1 ELSE 0 END) AS degraded_checks,
+                    SUM(CASE WHEN sc.status = 'outage' THEN 1 ELSE 0 END) AS outage_checks,
+                    COALESCE(SUM(
+                        LEAST(
+                            GREATEST(
+                                TIMESTAMPDIFF(SECOND, sc.checked_at,
+                                    COALESCE(
+                                        (SELECT MIN(sc2.checked_at)
+                                         FROM status_checks sc2
+                                         WHERE sc2.service_id = sc.service_id
+                                           AND sc2.checked_at > sc.checked_at
+                                           AND DATE(sc2.checked_at) = DATE(sc.checked_at)),
+                                        UTC_TIMESTAMP()
+                                    )
+                                ),
+                                0
+                            ),
+                            300
+                        )
+                    ), 0) AS total_seconds,
+                    COALESCE(SUM(
+                        CASE
+                            WHEN sc.status = 'operational' THEN
+                                LEAST(GREATEST(TIMESTAMPDIFF(SECOND, sc.checked_at,
+                                    COALESCE(
+                                        (SELECT MIN(sc2.checked_at)
+                                         FROM status_checks sc2
+                                         WHERE sc2.service_id = sc.service_id
+                                           AND sc2.checked_at > sc.checked_at
+                                           AND DATE(sc2.checked_at) = DATE(sc.checked_at)),
+                                        UTC_TIMESTAMP()
+                                    )
+                                ), 0), 300)
+                            WHEN sc.status = 'degraded' THEN
+                                LEAST(GREATEST(TIMESTAMPDIFF(SECOND, sc.checked_at,
+                                    COALESCE(
+                                        (SELECT MIN(sc2.checked_at)
+                                         FROM status_checks sc2
+                                         WHERE sc2.service_id = sc.service_id
+                                           AND sc2.checked_at > sc.checked_at
+                                           AND DATE(sc2.checked_at) = DATE(sc.checked_at)),
+                                        UTC_TIMESTAMP()
+                                    )
+                                ), 0), 300) * 0.5
+                            ELSE 0
+                        END
+                    ), 0) AS operational_seconds
+                FROM status_checks sc
+                WHERE sc.service_id = %s
+                  AND DATE(sc.checked_at) = UTC_DATE()
+                GROUP BY sc.service_id, DATE(sc.checked_at)
+                ON DUPLICATE KEY UPDATE
+                    total_checks = VALUES(total_checks),
+                    ok_checks = VALUES(ok_checks),
+                    degraded_checks = VALUES(degraded_checks),
+                    outage_checks = VALUES(outage_checks),
+                    total_seconds = VALUES(total_seconds),
+                    operational_seconds = VALUES(operational_seconds)
+                """,
+                (service_id,),
+            )
+
+
+async def _backfill_daily_aggregations() -> None:
+    """Befüllt die Aggregationstabelle mit historischen Daten (einmalig beim Start)."""
+    pool = get_pool()
+    async with pool.acquire() as conn:
+        async with conn.cursor() as cur:
+            # Prüfen ob bereits Daten vorhanden
+            await cur.execute("SELECT COUNT(*) FROM status_daily_aggregations")
+            count = (await cur.fetchone())[0]
+            if count > 0:
+                logger.info("Tagesaggregationen bereits vorhanden (%d Einträge), überspringe Backfill", count)
+                return
+
+            logger.info("Starte Backfill der Tagesaggregationen...")
+            cutoff = datetime.now(timezone.utc) - timedelta(days=90)
+
+            # Alle historischen Tage aggregieren (ohne den heutigen Tag,
+            # der wird bei jedem Check aktualisiert)
+            await cur.execute(
+                """
+                INSERT IGNORE INTO status_daily_aggregations
+                    (service_id, check_date, total_checks, ok_checks, degraded_checks, outage_checks,
+                     total_seconds, operational_seconds)
+                SELECT
+                    sc.service_id,
+                    DATE(sc.checked_at) AS check_date,
+                    COUNT(*) AS total_checks,
+                    SUM(CASE WHEN sc.status = 'operational' THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN sc.status = 'degraded' THEN 1 ELSE 0 END),
+                    SUM(CASE WHEN sc.status = 'outage' THEN 1 ELSE 0 END),
+                    COALESCE(SUM(
+                        LEAST(
+                            GREATEST(
+                                TIMESTAMPDIFF(SECOND, sc.checked_at,
+                                    COALESCE(
+                                        (SELECT MIN(sc2.checked_at)
+                                         FROM status_checks sc2
+                                         WHERE sc2.service_id = sc.service_id
+                                           AND sc2.checked_at > sc.checked_at),
+                                        UTC_TIMESTAMP()
+                                    )
+                                ),
+                                0
+                            ),
+                            300
+                        )
+                    ), 0),
+                    COALESCE(SUM(
+                        CASE
+                            WHEN sc.status = 'operational' THEN
+                                LEAST(GREATEST(TIMESTAMPDIFF(SECOND, sc.checked_at,
+                                    COALESCE(
+                                        (SELECT MIN(sc2.checked_at)
+                                         FROM status_checks sc2
+                                         WHERE sc2.service_id = sc.service_id
+                                           AND sc2.checked_at > sc.checked_at),
+                                        UTC_TIMESTAMP()
+                                    )
+                                ), 0), 300)
+                            WHEN sc.status = 'degraded' THEN
+                                LEAST(GREATEST(TIMESTAMPDIFF(SECOND, sc.checked_at,
+                                    COALESCE(
+                                        (SELECT MIN(sc2.checked_at)
+                                         FROM status_checks sc2
+                                         WHERE sc2.service_id = sc.service_id
+                                           AND sc2.checked_at > sc.checked_at),
+                                        UTC_TIMESTAMP()
+                                    )
+                                ), 0), 300) * 0.5
+                            ELSE 0
+                        END
+                    ), 0)
+                FROM status_checks sc
+                WHERE sc.checked_at >= %s
+                  AND DATE(sc.checked_at) < UTC_DATE()
+                GROUP BY sc.service_id, DATE(sc.checked_at)
+                """,
+                (cutoff.replace(tzinfo=None),),
+            )
+            inserted = cur.rowcount
+            logger.info("Backfill abgeschlossen: %d Tagesaggregationen erstellt", inserted)
 
 
 async def _manage_incidents(service_id: int, status: str, error: Optional[str]) -> None:
@@ -568,6 +752,9 @@ async def start_scheduler(interval: int = 120) -> None:
     await init_monitoring_tables()
     await seed_default_services()
 
+    # Aggregationstabelle initial befüllen
+    await _backfill_daily_aggregations()
+
     _scheduler_running = True
     _scheduler_task = asyncio.create_task(_scheduler_loop(interval))
     logger.info("Monitoring-Scheduler initialisiert")
@@ -645,46 +832,51 @@ async def get_all_services_status() -> list[dict]:
         )
         return []
 
-    # Der Uptime-Zeitraum beginnt exakt 90 * 24 Stunden vor jetzt.
-    # Die Tageshistorie benötigt nur die letzten 90 UTC-Kalendertage.
+    # Tageshistorie und Uptime aus der Aggregationstabelle laden.
     now_for_cutoff = datetime.now(timezone.utc)
-    cutoff = now_for_cutoff - timedelta(days=90)
     today = now_for_cutoff.date()
     start_date = today - timedelta(days=89)
+    cutoff_date = start_date
 
     service_ids = [row[0] for row in service_rows]
     placeholders = ", ".join(["%s"] * len(service_ids))
 
-    # Alle historischen Checks aller aktiven Dienste in EINER Abfrage laden.
+    # Vorberechnete Tagesaggregationen laden (max. ~540 Zeilen statt ~183k).
     history_start = time.perf_counter()
     async with pool.acquire() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
                 f"""
-                SELECT service_id, status, checked_at
-                FROM status_checks
+                SELECT service_id, check_date, total_checks, ok_checks,
+                       degraded_checks, outage_checks, total_seconds, operational_seconds
+                FROM status_daily_aggregations
                 WHERE service_id IN ({placeholders})
-                  AND checked_at >= %s
-                ORDER BY service_id ASC, checked_at ASC, id ASC
+                  AND check_date >= %s
+                ORDER BY service_id, check_date
                 """,
-                (*service_ids, cutoff.replace(tzinfo=None)),
+                (*service_ids, cutoff_date),
             )
-            historical_rows = await cur.fetchall()
+            agg_rows = await cur.fetchall()
 
     logger.info(
-        "[STATUS-PERF] Historische Checks laden: %.2f ms (%d Datensätze)",
+        "[STATUS-PERF] Aggregationen laden: %.2f ms (%d Datensätze)",
         (time.perf_counter() - history_start) * 1000,
-        len(historical_rows),
+        len(agg_rows),
     )
 
-    # Die Historie nach Dienst gruppieren. Beide Kennzahlen werden anschließend
-    # aus denselben Datensätzen berechnet, statt die Tabelle doppelt abzufragen.
-    checks_by_service = {service_id: [] for service_id in service_ids}
-    for service_id, status, checked_at in historical_rows:
-        checks_by_service[service_id].append((status, checked_at))
+    # Aggregationen nach Service gruppieren
+    agg_by_service: dict[int, dict] = {sid: {} for sid in service_ids}
+    for sid, check_date, total, ok, degraded, outage, total_s, op_s in agg_rows:
+        agg_by_service[sid][check_date] = {
+            "total": total,
+            "ok": ok,
+            "degraded": degraded,
+            "outage": outage,
+            "total_seconds": total_s,
+            "operational_seconds": op_s,
+        }
 
     aggregation_start = time.perf_counter()
-    now = datetime.now(timezone.utc)
     result = []
 
     for row in service_rows:
@@ -701,59 +893,11 @@ async def get_all_services_status() -> list[dict]:
         if current_status is None:
             current_status = STATUS_UNKNOWN
 
-        checks = checks_by_service.get(service_id, [])
+        day_aggs = agg_by_service.get(service_id, {})
 
-        # Uptime mit exakt derselben Intervall- und Gewichtungslogik wie zuvor.
-        total_seconds = 0.0
-        operational_seconds = 0.0
-
-        # Tageswerte für die letzten 90 UTC-Kalendertage.
-        daily_counts = {}
-
-        for index, (status, check_time) in enumerate(checks):
-            if check_time.tzinfo is None:
-                check_time_utc = check_time.replace(tzinfo=timezone.utc)
-            else:
-                check_time_utc = check_time.astimezone(timezone.utc)
-
-            # Uptime: Zeit bis zum nächsten Check, maximal 300 Sekunden.
-            if index + 1 < len(checks):
-                next_time = checks[index + 1][1]
-                if next_time.tzinfo is None:
-                    next_time = next_time.replace(tzinfo=timezone.utc)
-                else:
-                    next_time = next_time.astimezone(timezone.utc)
-                interval = (next_time - check_time_utc).total_seconds()
-            else:
-                interval = (now - check_time_utc).total_seconds()
-
-            interval = min(max(interval, 0.0), 300.0)
-            total_seconds += interval
-
-            if status == STATUS_OPERATIONAL:
-                operational_seconds += interval
-            elif status == STATUS_DEGRADED:
-                operational_seconds += interval * 0.5
-
-            # Tageshistorie: dieselben Statuszählungen wie in der bisherigen SQL-Abfrage.
-            check_date = check_time_utc.date()
-            if check_date >= start_date:
-                counts = daily_counts.setdefault(
-                    check_date,
-                    {
-                        "ok": 0,
-                        "degraded": 0,
-                        "outage": 0,
-                        "total": 0,
-                    },
-                )
-                counts["total"] += 1
-                if status == STATUS_OPERATIONAL:
-                    counts["ok"] += 1
-                elif status == STATUS_DEGRADED:
-                    counts["degraded"] += 1
-                elif status == STATUS_OUTAGE:
-                    counts["outage"] += 1
+        # Uptime aus allen Tagesaggregationen summieren
+        total_seconds = sum(d["total_seconds"] for d in day_aggs.values())
+        operational_seconds = sum(d["operational_seconds"] for d in day_aggs.values())
 
         uptime = (
             round((operational_seconds / total_seconds) * 100, 2)
@@ -761,10 +905,11 @@ async def get_all_services_status() -> list[dict]:
             else 0.0
         )
 
+        # Tageshistorie aus Aggregationen aufbauen
         daily_history = []
         for day_offset in range(90):
             day = start_date + timedelta(days=day_offset)
-            counts = daily_counts.get(day)
+            counts = day_aggs.get(day)
 
             if not counts or counts["total"] == 0:
                 day_status = STATUS_UNKNOWN
@@ -1145,6 +1290,14 @@ async def cleanup_old_data(retention_days: int = 180) -> None:
             deleted = cur.rowcount
             if deleted:
                 logger.info("Alte Monitoring-Daten bereinigt: %d Einträge", deleted)
+
+            await cur.execute(
+                "DELETE FROM status_daily_aggregations WHERE check_date < %s",
+                (cutoff.date(),),
+            )
+            deleted_agg = cur.rowcount
+            if deleted_agg:
+                logger.info("Alte Tagesaggregationen bereinigt: %d Einträge", deleted_agg)
 
             await cur.execute(
                 "DELETE FROM status_heartbeats WHERE received_at < %s", (cutoff,)
