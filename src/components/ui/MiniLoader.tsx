@@ -8,10 +8,11 @@ export interface MiniLoaderProps {
 }
 
 /**
- * MiniLoader – hochwertiger Fullscreen-Loader für Astra.
+ * MiniLoader – hochwertiger, sichtbarer Fullscreen-Loader für Astra.
  *
  * - Originales Astra-Logo
- * - Sanfte Purple-/Cyan-Animationen
+ * - Intensivere Purple-/Cyan-Beleuchtung
+ * - Sanfte Logo- und Ringanimationen
  * - Optionales Label
  * - Unterstützung für reduzierte Bewegung
  */
@@ -26,41 +27,68 @@ export const MiniLoader: React.FC<MiniLoaderProps> = ({
           aria-label={label}
           className={`fixed inset-0 z-[9999] flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#090b14] ${className ?? ''}`}
       >
-        {/* Background glow */}
+        {/* Background atmosphere */}
         <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0"
             style={{
-              background:
-                  'radial-gradient(ellipse at 50% 46%, rgba(75,70,200,0.16) 0%, rgba(75,70,200,0.055) 30%, transparent 64%)',
+              background: `
+                        radial-gradient(ellipse at 50% 46%,
+                            rgba(75,70,200,0.25) 0%,
+                            rgba(75,70,200,0.10) 27%,
+                            transparent 65%
+                        ),
+                        radial-gradient(ellipse at 50% 55%,
+                            rgba(125,227,255,0.075) 0%,
+                            transparent 48%
+                        )
+                    `,
             }}
+        />
+
+        {/* Subtle background light */}
+        <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-[65%] rounded-full bg-[#4b46c8]/[0.07] blur-[80px]"
         />
 
         <div className="relative flex flex-col items-center">
 
           {/* ASTRA LOGO LOADER */}
-          <div className="relative flex h-[104px] w-[104px] items-center justify-center sm:h-[116px] sm:w-[116px]">
+          <div className="relative flex h-[136px] w-[136px] items-center justify-center sm:h-[152px] sm:w-[152px]">
+
+            {/* Outer glow */}
+            <div
+                aria-hidden="true"
+                className="absolute inset-[12px] rounded-full bg-[#4b46c8]/[0.13] blur-[22px] mini-loader-glow"
+            />
 
             {/* Outer ring */}
             <div
                 aria-hidden="true"
-                className="absolute inset-[7px] rounded-full border border-white/[0.065]"
+                className="absolute inset-[7px] rounded-full border border-white/[0.12]"
             />
 
             {/* Inner ring */}
             <div
                 aria-hidden="true"
-                className="absolute inset-[17px] rounded-full border border-[#7de3ff]/[0.13]"
+                className="absolute inset-[19px] rounded-full border border-[#7771f0]/[0.35]"
             />
 
             {/* Rotating cyan ring */}
             <div
                 aria-hidden="true"
-                className="absolute inset-[7px] rounded-full border border-transparent border-t-[#7de3ff]/75 mini-loader-spin animate-[mini-loader-spin_3.2s_linear_infinite]"
+                className="absolute inset-[7px] rounded-full border-[1.5px] border-transparent border-t-[#7de3ff] border-r-[#7de3ff]/30 mini-loader-spin"
+            />
+
+            {/* Second rotating accent */}
+            <div
+                aria-hidden="true"
+                className="absolute inset-[19px] rounded-full border border-transparent border-b-[#8b85ff]/75 mini-loader-spin-reverse"
             />
 
             {/* Original Astra logo */}
-            <div className="relative h-[58px] w-[58px] overflow-hidden rounded-[15px] border border-[#7de3ff]/30 bg-[#080F25] shadow-[0_0_22px_rgba(75,70,200,0.32),0_0_12px_rgba(125,227,255,0.12)] sm:h-[64px] sm:w-[64px]">
+            <div className="relative h-[76px] w-[76px] overflow-hidden rounded-[19px] border border-[#7de3ff]/45 bg-[#080F25] shadow-[0_0_30px_rgba(75,70,200,0.42),0_0_18px_rgba(125,227,255,0.22),inset_0_1px_0_rgba(255,255,255,0.18)] mini-loader-logo sm:h-[84px] sm:w-[84px]">
 
               <img
                   src={astraLogo}
@@ -69,31 +97,40 @@ export const MiniLoader: React.FC<MiniLoaderProps> = ({
                   className="h-full w-full object-cover"
               />
 
-              {/* Subtle overlay */}
+              {/* Glass highlight */}
               <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-[15px] ring-1 ring-inset ring-white/10"
+                  className="pointer-events-none absolute inset-0 rounded-[19px] ring-1 ring-inset ring-white/15"
               />
             </div>
 
-            {/* Orbit light */}
+            {/* Orbit particles */}
             <div
                 aria-hidden="true"
-                className="absolute right-[12px] top-[20px] h-2 w-2 rounded-full bg-[#7de3ff]/85 shadow-[0_0_11px_rgba(125,227,255,0.5)]"
+                className="absolute right-[15px] top-[25px] h-[9px] w-[9px] rounded-full bg-[#7de3ff] shadow-[0_0_15px_rgba(125,227,255,0.85)] mini-loader-node"
+            />
+
+            <div
+                aria-hidden="true"
+                className="absolute bottom-[20px] left-[19px] h-[6px] w-[6px] rounded-full bg-[#8b85ff] shadow-[0_0_12px_rgba(119,113,240,0.85)] mini-loader-node-delay"
             />
           </div>
 
           {/* Loading label */}
-          <p className="mt-7 text-[15px] font-medium tracking-[0.015em] text-[#b3bad2] sm:mt-8 sm:text-[16px]">
+          <p className="mt-8 text-[15px] font-semibold tracking-[0.025em] text-[#d5ddf5] sm:mt-9 sm:text-[17px]">
             {label}
+          </p>
+
+          <p className="mt-2 text-[12px] font-medium tracking-wide text-[#8491b2]">
+            ASTRA DASHBOARD
           </p>
 
           {/* Progress bar */}
           <div
               aria-hidden="true"
-              className="mt-4 h-[2px] w-28 overflow-hidden rounded-full bg-white/[0.08] sm:w-32"
+              className="mt-6 h-[3px] w-[140px] overflow-hidden rounded-full bg-white/[0.10] sm:w-[160px]"
           >
-            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-transparent via-[#7de3ff]/75 to-transparent mini-loader-progress animate-[mini-loader-progress_1.9s_ease-in-out_infinite]" />
+            <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-[#4b46c8] via-[#8d87ff] to-[#7de3ff] shadow-[0_0_14px_rgba(125,227,255,0.7)] mini-loader-progress" />
           </div>
         </div>
 
@@ -105,10 +142,31 @@ export const MiniLoader: React.FC<MiniLoaderProps> = ({
                     }
                 }
 
-                @keyframes mini-loader-breathe {
+                @keyframes mini-loader-spin-reverse {
+                    to {
+                        transform: rotate(-360deg);
+                    }
+                }
+
+                @keyframes mini-loader-logo {
                     0%, 100% {
-                        opacity: .72;
-                        transform: scale(.88);
+                        transform: scale(1);
+                        box-shadow:
+                            0 0 24px rgba(75,70,200,.35),
+                            0 0 12px rgba(125,227,255,.15);
+                    }
+                    50% {
+                        transform: scale(1.045);
+                        box-shadow:
+                            0 0 36px rgba(75,70,200,.5),
+                            0 0 22px rgba(125,227,255,.28);
+                    }
+                }
+
+                @keyframes mini-loader-glow {
+                    0%, 100% {
+                        opacity: .55;
+                        transform: scale(.9);
                     }
                     50% {
                         opacity: 1;
@@ -116,23 +174,66 @@ export const MiniLoader: React.FC<MiniLoaderProps> = ({
                     }
                 }
 
+                @keyframes mini-loader-node {
+                    0%, 100% {
+                        opacity: .55;
+                        transform: scale(.8);
+                    }
+                    50% {
+                        opacity: 1;
+                        transform: scale(1.35);
+                    }
+                }
+
                 @keyframes mini-loader-progress {
                     0% {
-                        transform: translateX(-110%);
+                        transform: translateX(-115%);
                         opacity: .3;
                     }
                     50% {
-                        opacity: .95;
+                        opacity: 1;
                     }
                     100% {
-                        transform: translateX(210%);
+                        transform: translateX(215%);
                         opacity: .3;
                     }
                 }
 
+                .mini-loader-spin {
+                    animation: mini-loader-spin 3.2s linear infinite;
+                }
+
+                .mini-loader-spin-reverse {
+                    animation: mini-loader-spin-reverse 5.5s linear infinite;
+                }
+
+                .mini-loader-logo {
+                    animation: mini-loader-logo 3s ease-in-out infinite;
+                }
+
+                .mini-loader-glow {
+                    animation: mini-loader-glow 3s ease-in-out infinite;
+                }
+
+                .mini-loader-node {
+                    animation: mini-loader-node 2s ease-in-out infinite;
+                }
+
+                .mini-loader-node-delay {
+                    animation: mini-loader-node 2.5s ease-in-out infinite .5s;
+                }
+
+                .mini-loader-progress {
+                    animation: mini-loader-progress 1.8s cubic-bezier(.4,0,.2,1) infinite;
+                }
+
                 @media (prefers-reduced-motion: reduce) {
                     .mini-loader-spin,
-                    .mini-loader-breathe,
+                    .mini-loader-spin-reverse,
+                    .mini-loader-logo,
+                    .mini-loader-glow,
+                    .mini-loader-node,
+                    .mini-loader-node-delay,
                     .mini-loader-progress {
                         animation: none !important;
                     }
