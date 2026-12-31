@@ -593,13 +593,12 @@ async def stop_scheduler() -> None:
 # ─── Datenabfragen für API ────────────────────────────────────
 
 async def get_all_services_status() -> list[dict]:
-    """Gibt den aktuellen Status aller aktiven Dienste zurück.
-
-    Die Einzelabfragen verwenden den vorhandenen Index
-    (service_id, checked_at). Die Dienste werden parallel geladen,
-    ohne MySQL mit mehr als acht gleichzeitigen Abfragen zu belasten.
-    """
+    """Gibt den aktuellen Status aller aktiven Dienste zurück."""
+    request_start = time.perf_counter()
     pool = get_pool()
+
+    # Zeit für das Laden der aktiven Dienste separat erfassen.
+    db_start = time.perf_counter()
     async with pool.acquire() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
@@ -612,22 +611,58 @@ async def get_all_services_status() -> list[dict]:
             )
             services = await cur.fetchall()
 
+    logger.info(
+        "[STATUS-PERF] Services laden: %.2f ms",
+        (time.perf_counter() - db_start) * 1000,
+    )
+
     if not services:
+        logger.info(
+            "[STATUS-PERF] GESAMT get_all_services_status: %.2f ms (keine Dienste)",
+            (time.perf_counter() - request_start) * 1000,
+        )
         return []
 
     semaphore = asyncio.Semaphore(8)
 
-    async def limited(awaitable):
+    async def timed(label: str, awaitable):
+        # Semaphore-Wartezeit und eigentliche Funktionslaufzeit trennen.
+        wait_start = time.perf_counter()
+
         async with semaphore:
-            return await awaitable
+            acquired_at = time.perf_counter()
+            wait_ms = (acquired_at - wait_start) * 1000
+
+            try:
+                result = await awaitable
+                return result
+            finally:
+                elapsed_ms = (time.perf_counter() - acquired_at) * 1000
+                logger.info(
+                    "[STATUS-PERF] %s: %.2f ms (Semaphore-Wartezeit: %.2f ms)",
+                    label,
+                    elapsed_ms,
+                    wait_ms,
+                )
 
     async def load_service(svc):
         svc_id, name, description, service_type = svc
+
         status_data, uptime, history = await asyncio.gather(
-            limited(_get_service_current_status(svc_id)),
-            limited(_calculate_uptime(svc_id, 90)),
-            limited(_get_daily_history(svc_id, 90)),
+            timed(
+                f"Service {svc_id} Current",
+                _get_service_current_status(svc_id),
+            ),
+            timed(
+                f"Service {svc_id} Uptime",
+                _calculate_uptime(svc_id, 90),
+            ),
+            timed(
+                f"Service {svc_id} History",
+                _get_daily_history(svc_id, 90),
+            ),
         )
+
         return {
             "id": svc_id,
             "name": name,
@@ -640,7 +675,16 @@ async def get_all_services_status() -> list[dict]:
             "daily_history": history,
         }
 
-    return await asyncio.gather(*(load_service(svc) for svc in services))
+    result = await asyncio.gather(
+        *(load_service(svc) for svc in services)
+    )
+
+    logger.info(
+        "[STATUS-PERF] GESAMT get_all_services_status: %.2f ms",
+        (time.perf_counter() - request_start) * 1000,
+    )
+
+    return result
 
 
 async def _get_service_current_status(service_id: int) -> dict:
