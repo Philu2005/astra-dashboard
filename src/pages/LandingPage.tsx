@@ -287,26 +287,25 @@ function formatMemberCount(count: number | undefined | null): string {
     return count.toLocaleString('de-DE');
 }
 
-function discordIconUrl(serverId: string, iconHash: string): string {
+function discordIconUrl(serverId: string, iconHash: string | null): string {
     if (!iconHash) return '';
 
     const value = iconHash.trim();
     if (!value) return '';
 
-    // Discord-Icon-URLs können bereits mit einer Bild-Endung geliefert werden.
-    // Deshalb zuerst den eigentlichen Hash aus einer CDN-URL herauslesen.
+    // Falls bereits eine URL übergeben wurde, die einen Hash enthält
     const cdnMatch = value.match(
         /\/icons\/([^/]+)\/([^/?#]+)(?:\.(?:gif|webp|png|jpe?g))?(?:[?#].*)?$/i
     );
 
     const resolvedServerId = cdnMatch?.[1] ?? serverId;
     const rawHash = cdnMatch?.[2] ?? value.split(/[?#]/, 1)[0].replace(/\.(?:gif|webp|png|jpe?g)$/i, '');
-    const animated = rawHash.startsWith('a_');
-    const extension = animated ? 'gif' : 'webp';
+    
+    // Discord animierte Icons fangen mit a_ an
+    const isAnimated = rawHash.startsWith('a_');
+    const extension = isAnimated ? 'gif' : 'webp';
 
-    // Immer eine eindeutige Discord-CDN-URL mit passender Endung erzeugen.
-    // Bei GIFs wird zusätzlich format=gif gesetzt, damit keine WebP-Variante angefordert wird.
-    return `https://cdn.discordapp.com/icons/${resolvedServerId}/${rawHash}.${extension}?size=128${animated ? '&format=gif' : ''}`;
+    return `https://cdn.discordapp.com/icons/${resolvedServerId}/${rawHash}.${extension}?size=128${isAnimated ? '&format=gif' : ''}`;
 }
 
 const ServerCard = ({ server }: { server: CarouselServer }) => (
@@ -320,12 +319,13 @@ const ServerCard = ({ server }: { server: CarouselServer }) => (
         <div className="relative z-10 flex h-[58px] w-[58px] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-white/[0.14] bg-[#171b30] shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-colors duration-300 sm:h-[64px] sm:w-[64px]">
             <div className="absolute inset-0 opacity-80" style={{ background: `radial-gradient(circle at 30% 20%, ${server.color} 0%, #171b30 78%)` }} />
             {server.id && server.icon ? (
-                <img
-                    src={discordIconUrl(server.id, server.icon)}
-                    alt={`${server.name} Server-Icon`}
-                    className="relative h-full w-full object-cover"
-                    loading="lazy"
-                />
+                    <img
+                        src={discordIconUrl(server.id, server.icon)}
+                        alt={`${server.name} Server-Icon`}
+                        className="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        loading="lazy"
+                        key={server.icon} // Key hilft React beim Re-Rendering bei Icon-Wechsel
+                    />
             ) : (
                 <span className="relative text-2xl font-black tracking-tight text-white/90">{server.name.charAt(0).toUpperCase()}</span>
             )}
@@ -884,8 +884,6 @@ const StepsSection = () => (
             />
 
             <div className="relative mt-16 grid gap-5 md:grid-cols-3">
-                <div className="pointer-events-none absolute left-[16%] right-[16%] top-[40px] hidden h-px bg-gradient-to-r from-[#a49aff]/10 via-[#7de3ff]/40 to-[#54dca5]/10 md:block" />
-
                 {steps.map(step => (
                     <div key={step.number} className="relative rounded-2xl border border-white/[0.07] bg-[#0f1325]/70 p-7 text-center">
                         <div className="relative mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-white/[0.1] bg-[#171c35] shadow-[0_0_35px_rgba(75,70,200,0.12)]">
