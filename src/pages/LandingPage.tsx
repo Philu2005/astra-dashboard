@@ -288,10 +288,12 @@ function formatMemberCount(count: number | undefined | null): string {
 }
 
 function discordIconUrl(serverId: string, iconHash: string): string {
-    const value = iconHash.trim();
+    if (!iconHash) return '';
 
-    // Die API kann den reinen Discord-Hash oder eine vollständige CDN-URL liefern.
-    // Animierte Discord-Server-Icons haben das Präfix "a_".
+    const value = iconHash.trim();
+    if (!value) return '';
+
+    // Vollständige URLs direkt verwenden; animierte Discord-Hashes auf GIF korrigieren.
     if (/^https?:\/\//i.test(value)) {
         return value.replace(
             /(\/icons\/[^/]+\/a_[^/?#]+)\.(?:png|webp|jpe?g)(?=([?#]|$))/i,
@@ -299,10 +301,8 @@ function discordIconUrl(serverId: string, iconHash: string): string {
         );
     }
 
-    const hash = value
-        .replace(/\.(?:gif|webp|png|jpe?g)(?=([?#]|$))/i, '')
-        .split(/[?#]/, 1)[0];
-
+    // Discord-Hash: animierte Guild-Icons beginnen mit "a_".
+    const hash = value.split(/[?#]/, 1)[0].replace(/\.(?:gif|webp|png|jpe?g)$/i, '');
     const extension = /^a_/i.test(hash) ? 'gif' : 'webp';
 
     return `https://cdn.discordapp.com/icons/${serverId}/${hash}.${extension}?size=128`;
