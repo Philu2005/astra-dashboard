@@ -19,6 +19,7 @@ import { MiniLoader } from '@/components/ui/MiniLoader';
 const LIST_POLL_INTERVAL = 8000;
 
 export const AdminTicketsPage: React.FC = () => {
+  const MIN_LOADING_MS = 550;
   const { authenticated, loading, user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isAdmin, setIsAdmin] = useState(false);
@@ -49,6 +50,7 @@ export const AdminTicketsPage: React.FC = () => {
   const listPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(async (silent = false) => {
+    const startedAt = Date.now();
     try {
       if (!silent) setLoadingList(true);
       const [c, list] = await Promise.all([
@@ -61,6 +63,11 @@ export const AdminTicketsPage: React.FC = () => {
     } catch (e: any) {
       if (!silent) setError(e.message || 'Tickets konnten nicht geladen werden');
     } finally {
+      const elapsed = Date.now() - startedAt;
+      const remaining = Math.max(0, MIN_LOADING_MS - elapsed);
+      if (!silent && remaining > 0) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
+      }
       if (!silent) setLoadingList(false);
     }
   }, [status, category, priorityFilter, search]);

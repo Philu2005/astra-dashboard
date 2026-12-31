@@ -95,6 +95,7 @@ const ILLUSTRATIONS = [
 ];
 
 export const UpdateManagerPage = () => {
+  const MIN_LOADING_MS = 550;
   const [view, setView] = useState<'list' | 'edit'>('list');
   const [updates, setUpdates] = useState<UpdateListItem[]>([]);
   const [loadingList, setLoadingList] = useState(false);
@@ -136,6 +137,7 @@ export const UpdateManagerPage = () => {
   }, [formData, activeTab]);
 
   const fetchUpdates = async () => {
+    const startedAt = Date.now();
     setLoadingList(true);
     try {
       const res = await apiClient.get('/admin/updates');
@@ -146,6 +148,11 @@ export const UpdateManagerPage = () => {
     } catch (err) {
       console.error('Failed to fetch updates:', err);
     } finally {
+      const elapsed = Date.now() - startedAt;
+      const remaining = Math.max(0, MIN_LOADING_MS - elapsed);
+      if (remaining > 0) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
+      }
       setLoadingList(false);
     }
   };

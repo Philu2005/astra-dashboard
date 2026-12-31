@@ -603,12 +603,14 @@ function IncidentCard({ incident }: { incident: Incident }) {
 // ─── Hauptkomponente ─────────────────────────────────────────
 
 export default function StatusPage() {
+  const MIN_LOADING_MS = 650;
   const [data, setData] = useState<StatusPageData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const backTo = getReturnToFromUrl(undefined, '/');
 
   const fetchData = useCallback(async () => {
+    const startedAt = Date.now();
     try {
       const result = await statusApi.getStatusPage();
       setData(result);
@@ -616,9 +618,14 @@ export default function StatusPage() {
     } catch (e) {
       setError('Statusdaten konnten nicht geladen werden');
     } finally {
+      const elapsed = Date.now() - startedAt;
+      const remaining = Math.max(0, MIN_LOADING_MS - elapsed);
+      if (remaining > 0 && loading) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
+      }
       setLoading(false);
     }
-  }, []);
+  }, [loading]);
 
   useEffect(() => {
     fetchData();

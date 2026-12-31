@@ -73,6 +73,7 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 };
 
 export const AdminAccessPage: React.FC = () => {
+  const MIN_LOADING_MS = 550;
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
@@ -90,6 +91,7 @@ export const AdminAccessPage: React.FC = () => {
   const [status, setStatus] = useState<PageStatus | null>(null);
 
   const loadAdmins = useCallback(async () => {
+    const startedAt = Date.now();
     setLoading(true);
 
     try {
@@ -122,6 +124,11 @@ export const AdminAccessPage: React.FC = () => {
         message: getErrorMessage(error, 'Fehler beim Laden der Admin-Rechte.'),
       });
     } finally {
+      const elapsed = Date.now() - startedAt;
+      const remaining = Math.max(0, MIN_LOADING_MS - elapsed);
+      if (remaining > 0) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
+      }
       setLoading(false);
     }
   }, []);

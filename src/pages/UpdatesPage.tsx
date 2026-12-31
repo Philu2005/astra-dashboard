@@ -16,6 +16,7 @@ import { UpdateFeaturedCard, UpdateGridCard } from '@/components/updates/UpdateC
 
 
 export const UpdatesPage = () => {
+  const MIN_LOADING_MS = 650;
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [allUpdates, setAllUpdates] = useState<UpdateEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -23,11 +24,32 @@ export const UpdatesPage = () => {
   const isAdmin = user?.id === appConfig.adminDiscordId;
 
   useEffect(() => {
+    let mounted = true;
     setLoading(true);
-    fetchAllUpdates()
-      .then(setAllUpdates)
-      .catch(console.error)
-      .finally(() => setLoading(false));
+    (async () => {
+      const startedAt = Date.now();
+      try {
+        const updates = await fetchAllUpdates();
+        if (mounted) {
+          setAllUpdates(updates);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        const elapsed = Date.now() - startedAt;
+        const remaining = Math.max(0, MIN_LOADING_MS - elapsed);
+        if (remaining > 0) {
+          await new Promise(resolve => setTimeout(resolve, remaining));
+        }
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
   
   const filteredUpdates = useMemo(() => {

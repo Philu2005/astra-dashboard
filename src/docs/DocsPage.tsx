@@ -29,9 +29,10 @@ function getSlugFromPath(): string | null {
 }
 
 export const DocsPage: React.FC = () => {
+  const MIN_LOADING_MS = 500;
   const [currentSlug, setCurrentSlug] = useState<string | null>(getSlugFromPath);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<Record<string, 'up' | 'down'>>({});
   const [likeCount, setLikeCount] = useState<Record<string, number>>({});
   const [likeLoading, setLikeLoading] = useState<boolean>(false);
@@ -46,6 +47,11 @@ export const DocsPage: React.FC = () => {
   const [tagFilter, setTagFilter] = useState<string>('');
   const contentRef = useRef<HTMLDivElement>(null);
   const backTo = getReturnToFromUrl(undefined, '/');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setLoading(false), MIN_LOADING_MS);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Handle popstate for browser back/forward
   useEffect(() => {
@@ -77,14 +83,17 @@ export const DocsPage: React.FC = () => {
     setMobileNavOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Simulate loading for better UX transition
     if (slug) {
       setLoading(true);
-      setTimeout(() => setLoading(false), 250);
+      setTimeout(() => setLoading(false), MIN_LOADING_MS);
     }
   }, []);
 
   const article = currentSlug ? getArticle(currentSlug) : null;
+
+  if (loading) {
+    return <MiniLoader label="Dokumentation wird geladen..." />;
+  }
 
   // Load OpenAPI only for API reference article
   useEffect(() => {
@@ -260,11 +269,6 @@ export const DocsPage: React.FC = () => {
           {/* Main content */}
           {/* Hauptinhalt: min-w-0 verhindert horizontale Überläufe in Flex-Layouts auf XS */}
           <main ref={contentRef} className="flex-1 min-w-0 px-6 sm:px-10 lg:px-14 py-10 max-w-3xl relative">
-            {loading && (
-              <div className="absolute inset-0 z-50 bg-[#070912]/60 backdrop-blur-[2px] flex items-start justify-center pt-20">
-                <MiniLoader label="Inhalt wird geladen..." />
-              </div>
-            )}
             {/* Zurück zur Dokumentation */}
             <button
               onClick={() => navigate(null)}
