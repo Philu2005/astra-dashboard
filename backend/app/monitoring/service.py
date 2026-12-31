@@ -37,6 +37,10 @@ INCIDENT_IDENTIFIED = "identified"
 INCIDENT_MONITORING = "monitoring"
 INCIDENT_RESOLVED = "resolved"
 
+# Schwellenwerte für konsekutive Health-Checks
+FAILURE_THRESHOLD = 3
+RECOVERY_THRESHOLD = 3
+
 # Standard-Dienste
 DEFAULT_SERVICES = [
     {
@@ -129,9 +133,20 @@ async def init_monitoring_tables() -> None:
                     config JSON,
                     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    failure_counter INT UNSIGNED NOT NULL DEFAULT 0,
+                    recovery_counter INT UNSIGNED NOT NULL DEFAULT 0,
                     INDEX idx_active (is_active)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
             """)
+
+            # Spalten nachträglich hinzufügen (idempotent)
+            for col in ("failure_counter", "recovery_counter"):
+                try:
+                    await cur.execute(
+                        f"ALTER TABLE status_services ADD COLUMN {col} INT UNSIGNED NOT NULL DEFAULT 0"
+                    )
+                except Exception:
+                    pass  # Spalte existiert bereits
 
             await cur.execute("""
                 CREATE TABLE IF NOT EXISTS status_checks (
@@ -684,11 +699,25 @@ async def _backfill_daily_aggregations() -> None:
 
 
 async def _manage_incidents(service_id: int, status: str, error: Optional[str]) -> None:
-    """Erstellt oder löst Störungen basierend auf dem Prüfergebnis."""
+    """Erstellt oder löst Störungen basierend auf konsekutiven Health-Checks.
+
+    Downtime wird erst nach FAILURE_THRESHOLD aufeinanderfolgenden Fehlschlägen
+    bestätigt. Recovery wird erst nach RECOVERY_THRESHOLD aufeinanderfolgenden
+    erfolgreichen Checks bestätigt. Counter werden in der DB persistiert.
+    """
     pool = get_pool()
     async with pool.acquire() as conn:
         async with conn.cursor() as cur:
-            # Aktive Störung suchen
+            # Counter und aktiven Incident atomar laden
+            await cur.execute(
+                "SELECT failure_counter, recovery_counter FROM status_services WHERE id = %s FOR UPDATE",
+                (service_id,),
+            )
+            counters = await cur.fetchone()
+            if not counters:
+                return
+            failure_counter, recovery_counter = counters
+
             await cur.execute(
                 """
                 SELECT id, status FROM status_incidents
@@ -699,12 +728,15 @@ async def _manage_incidents(service_id: int, status: str, error: Optional[str]) 
             )
             active_incident = await cur.fetchone()
 
-            if status in (STATUS_OUTAGE, STATUS_DEGRADED):
-                if not active_incident:
-                    # Neue Störung erstellen
+            is_failure = status in (STATUS_OUTAGE, STATUS_DEGRADED)
+
+            if is_failure:
+                failure_counter += 1
+                recovery_counter = 0  # Recovery-Zähler zurücksetzen
+
+                if failure_counter >= FAILURE_THRESHOLD and not active_incident:
+                    # Downtime bestätigt – Incident erstellen
                     sev = "Störung" if status == STATUS_OUTAGE else "Beeinträchtigung"
-                    desc = error or "Automatisch erkannt"
-                    # Keine internen Details veröffentlichen
                     public_desc = f"{sev} erkannt"
                     await cur.execute(
                         """
@@ -714,8 +746,7 @@ async def _manage_incidents(service_id: int, status: str, error: Optional[str]) 
                         """,
                         (service_id, sev, public_desc, INCIDENT_INVESTIGATING),
                     )
-                else:
-                    # Incident-Status aktualisieren falls nötig
+                elif active_incident:
                     inc_id, inc_status = active_incident
                     if inc_status == INCIDENT_INVESTIGATING:
                         await cur.execute(
@@ -723,16 +754,31 @@ async def _manage_incidents(service_id: int, status: str, error: Optional[str]) 
                             (INCIDENT_IDENTIFIED, inc_id),
                         )
 
-            elif status == STATUS_OPERATIONAL and active_incident:
-                inc_id, _ = active_incident
-                await cur.execute(
-                    """
-                    UPDATE status_incidents
-                    SET status = %s, resolved_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP()
-                    WHERE id = %s
-                    """,
-                    (INCIDENT_RESOLVED, inc_id),
-                )
+            else:
+                # Erfolgreicher Check
+                failure_counter = 0  # Failure-Zähler zurücksetzen
+
+                if active_incident:
+                    recovery_counter += 1
+                    if recovery_counter >= RECOVERY_THRESHOLD:
+                        inc_id, _ = active_incident
+                        await cur.execute(
+                            """
+                            UPDATE status_incidents
+                            SET status = %s, resolved_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP()
+                            WHERE id = %s
+                            """,
+                            (INCIDENT_RESOLVED, inc_id),
+                        )
+                        recovery_counter = 0
+                else:
+                    recovery_counter = 0
+
+            # Counter persistieren
+            await cur.execute(
+                "UPDATE status_services SET failure_counter = %s, recovery_counter = %s WHERE id = %s",
+                (failure_counter, recovery_counter, service_id),
+            )
 
 
 # ─── Scheduler ────────────────────────────────────────────────
