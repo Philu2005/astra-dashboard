@@ -5,6 +5,7 @@ import astraLogo from '@/assets/Idee_2_blau.jpg';
 export interface MiniLoaderProps {
   label?: string;
   className?: string;
+  inline?: boolean;
 }
 
 /**
@@ -19,20 +20,27 @@ export interface MiniLoaderProps {
 export const MiniLoader: React.FC<MiniLoaderProps> = ({
                                                         label = 'Wird geladen …',
                                                         className,
+                                                        inline = false,
                                                       }) => {
+  const containerClasses = inline
+      ? 'relative z-10 flex w-full flex-col items-center justify-center overflow-hidden bg-transparent'
+      : 'fixed inset-0 z-[9999] flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#090b14]';
+
   return (
       <div
           role="status"
           aria-live="polite"
           aria-label={label}
-          className={`fixed inset-0 z-[9999] flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#090b14] ${className ?? ''}`}
+          className={`${containerClasses} ${className ?? ''}`}
       >
-        {/* Background atmosphere */}
-        <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background: `
+        {!inline && (
+            <>
+              {/* Background atmosphere */}
+              <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background: `
                         radial-gradient(ellipse at 50% 46%,
                             rgba(75,70,200,0.25) 0%,
                             rgba(75,70,200,0.10) 27%,
@@ -43,16 +51,18 @@ export const MiniLoader: React.FC<MiniLoaderProps> = ({
                             transparent 48%
                         )
                     `,
-            }}
-        />
+                  }}
+              />
 
-        {/* Subtle background light */}
-        <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-[65%] rounded-full bg-[#4b46c8]/[0.07] blur-[80px]"
-        />
+              {/* Subtle background light */}
+              <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 h-[280px] w-[280px] -translate-x-1/2 -translate-y-[65%] rounded-full bg-[#4b46c8]/[0.07] blur-[80px]"
+              />
+            </>
+        )}
 
-        <div className="relative flex flex-col items-center">
+        <div className={`relative flex flex-col items-center ${inline ? 'scale-[0.82] sm:scale-90' : ''}`}>
 
           {/* ASTRA LOGO LOADER */}
           <div className="relative flex h-[136px] w-[136px] items-center justify-center sm:h-[152px] sm:w-[152px]">

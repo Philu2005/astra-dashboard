@@ -262,7 +262,7 @@ export const DocsPage: React.FC = () => {
           <main ref={contentRef} className="flex-1 min-w-0 px-6 sm:px-10 lg:px-14 py-10 max-w-3xl relative">
             {loading && (
               <div className="absolute inset-0 z-50 bg-[#070912]/60 backdrop-blur-[2px] flex items-start justify-center pt-20">
-                <MiniLoader label="Inhalt wird geladen..." />
+                <MiniLoader inline label="Inhalt wird geladen..." />
               </div>
             )}
             {/* Zurück zur Dokumentation */}
@@ -314,7 +314,7 @@ export const DocsPage: React.FC = () => {
               <div className="mt-12">
                 {oaLoading ? (
                   <div className="rounded-xl border border-[#2a2f45] bg-[#0f1322] p-8 flex flex-col items-center justify-center">
-                    <MiniLoader label="API-Definition wird geladen..." />
+                    <MiniLoader inline label="API-Definition wird geladen..." />
                   </div>
                 ) : !!openapi ? (
                   <>

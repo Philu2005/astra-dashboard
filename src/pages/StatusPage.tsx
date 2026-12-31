@@ -669,7 +669,7 @@ export default function StatusPage() {
         {/* Dienstkarten */}
         {loading && !data ? (
           <div className="flex flex-col items-center justify-center py-20 bg-[#11182b]/30 rounded-2xl border border-white/[0.05]">
-            <MiniLoader label="Status-System wird geladen..." />
+            <MiniLoader inline label="Status wird geladen..." />
           </div>
         ) : (
           <div className="grid gap-4">
