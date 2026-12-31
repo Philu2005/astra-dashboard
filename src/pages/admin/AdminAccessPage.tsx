@@ -75,8 +75,10 @@ const getErrorMessage = (error: unknown, fallback: string) => {
 export const AdminAccessPage: React.FC = () => {
   const MIN_LOADING_MS = 550;
   const [loading, setLoading] = useState(true);
+  const [initialLoad, setInitialLoad] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const [ownerId, setOwnerId] = useState('');
   const [assignments, setAssignments] = useState<AdminAssignment[]>([]);
@@ -118,7 +120,9 @@ export const AdminAccessPage: React.FC = () => {
       );
       setAssignments(Array.isArray(data?.assignments) ? data.assignments : []);
       setStatus(null);
+      setAuthChecked(true);
     } catch (error) {
+      setAuthChecked(true);
       setStatus({
         type: 'error',
         message: getErrorMessage(error, 'Fehler beim Laden der Admin-Rechte.'),
@@ -130,6 +134,7 @@ export const AdminAccessPage: React.FC = () => {
         await new Promise(resolve => setTimeout(resolve, remaining));
       }
       setLoading(false);
+      setInitialLoad(false);
     }
   }, []);
 
@@ -386,17 +391,9 @@ export const AdminAccessPage: React.FC = () => {
     }
   };
 
-  if (loading) {
+  if (initialLoad) {
     return (
-        <div className="min-h-screen bg-[#080b16] p-6 text-white">
-          <div className="mx-auto max-w-7xl animate-pulse space-y-8">
-            <div className="h-36 rounded-3xl border border-white/[0.06] bg-[#101629]" />
-            <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
-              <div className="h-72 rounded-2xl bg-[#101629]" />
-              <div className="h-72 rounded-2xl bg-[#101629]" />
-            </div>
-          </div>
-        </div>
+        <MiniLoader label="Admin-Rechte werden geladen..." />
     );
   }
 
