@@ -149,7 +149,12 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage })
         )}
 
         <div className="relative z-10 flex w-full flex-1 flex-col items-center">
-          <div className="relative mb-3 flex h-[76px] w-[76px] shrink-0 items-center justify-center">
+          <div
+              className={cn(
+                  'relative mb-3 flex h-[76px] w-[76px] shrink-0 items-center justify-center transition-[filter,opacity] duration-300',
+                  !astraInstalled && 'grayscale opacity-55'
+              )}
+          >
             <div className={cn(
                 'absolute inset-0 rounded-[1.5rem] blur-xl transition-opacity duration-300',
                 astraInstalled ? 'bg-[#625ce0]/20 opacity-70 group-hover:opacity-100' : 'bg-white/[0.04] opacity-60'
@@ -161,11 +166,15 @@ const ServerCard: React.FC<ServerCardProps> = ({ server, colorClass, onManage })
                     loading="lazy"
                     decoding="async"
                     onError={() => setIconFailed(true)}
-                    className="relative h-[76px] w-[76px] rounded-[1.35rem] border border-white/[0.09] object-cover shadow-[0_8px_22px_-12px_rgba(0,0,0,0.95)] transition-transform duration-300 group-hover:scale-[1.04]"
+                    className={cn(
+                        'relative h-[76px] w-[76px] rounded-[1.35rem] border border-white/[0.09] object-cover shadow-[0_8px_22px_-12px_rgba(0,0,0,0.95)] transition-transform duration-300',
+                        astraInstalled && 'group-hover:scale-[1.04]'
+                    )}
                 />
             ) : (
                 <div className={cn(
-                    'relative flex h-[76px] w-[76px] items-center justify-center rounded-[1.35rem] border border-white/[0.09] text-xl font-bold text-white shadow-inner transition-transform duration-300 group-hover:scale-[1.04]',
+                    'relative flex h-[76px] w-[76px] items-center justify-center rounded-[1.35rem] border border-white/[0.09] text-xl font-bold text-white shadow-inner transition-transform duration-300',
+                    astraInstalled && 'group-hover:scale-[1.04]',
                     colorClass
                 )}>
                   {server.initials}

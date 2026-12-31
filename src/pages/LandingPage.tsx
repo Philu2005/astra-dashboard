@@ -288,8 +288,24 @@ function formatMemberCount(count: number | undefined | null): string {
 }
 
 function discordIconUrl(serverId: string, iconHash: string): string {
-    const ext = iconHash.startsWith('a_') ? 'gif' : 'webp';
-    return `https://cdn.discordapp.com/icons/${serverId}/${iconHash}.${ext}?size=128`;
+    const value = iconHash.trim();
+
+    // Die API kann den reinen Discord-Hash oder eine vollständige CDN-URL liefern.
+    // Animierte Discord-Server-Icons haben das Präfix "a_".
+    if (/^https?:\/\//i.test(value)) {
+        return value.replace(
+            /(\/icons\/[^/]+\/a_[^/?#]+)\.(?:png|webp|jpe?g)(?=([?#]|$))/i,
+            '$1.gif'
+        );
+    }
+
+    const hash = value
+        .replace(/\.(?:gif|webp|png|jpe?g)(?=([?#]|$))/i, '')
+        .split(/[?#]/, 1)[0];
+
+    const extension = /^a_/i.test(hash) ? 'gif' : 'webp';
+
+    return `https://cdn.discordapp.com/icons/${serverId}/${hash}.${extension}?size=128`;
 }
 
 const ServerCard = ({ server }: { server: CarouselServer }) => (
@@ -1689,5 +1705,3 @@ export const LandingPage = () => {
         </div>
     );
 };
-
-
