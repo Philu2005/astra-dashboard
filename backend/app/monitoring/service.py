@@ -593,17 +593,15 @@ async def stop_scheduler() -> None:
 # ─── Datenabfragen für API ────────────────────────────────────
 
 async def get_all_services_status() -> list[dict]:
-    """Gibt den aktuellen Status aller aktiven Dienste mit gebündelten DB-Abfragen zurück.
+    """Gibt den aktuellen Status aller aktiven Dienste zurück.
 
-    Statt pro Dienst drei einzelne Abfragen auszuführen, werden aktuelle Werte,
-    Uptime und Tageshistorie jeweils für alle aktiven Dienste gemeinsam geladen.
-    Die Berechnungsregeln und das Rückgabeformat bleiben unverändert.
+    Die Einzelabfragen verwenden den vorhandenen Index
+    (service_id, checked_at). Die Dienste werden parallel geladen,
+    ohne MySQL mit mehr als acht gleichzeitigen Abfragen zu belasten.
     """
     pool = get_pool()
-
     async with pool.acquire() as conn:
         async with conn.cursor() as cur:
-            # 1. Aktive Dienste
             await cur.execute(
                 """
                 SELECT id, name, description, service_type
@@ -614,175 +612,23 @@ async def get_all_services_status() -> list[dict]:
             )
             services = await cur.fetchall()
 
-            if not services:
-                return []
+    if not services:
+        return []
 
-            service_ids = [row[0] for row in services]
+    semaphore = asyncio.Semaphore(8)
 
-            # 2. Neuester Check pro Dienst (eine Abfrage für alle Dienste)
-            await cur.execute(
-                """
-                SELECT service_id, status, response_time_ms, checked_at
-                FROM (
-                    SELECT
-                        sc.service_id,
-                        sc.status,
-                        sc.response_time_ms,
-                        sc.checked_at,
-                        ROW_NUMBER() OVER (
-                            PARTITION BY sc.service_id
-                            ORDER BY sc.checked_at DESC, sc.id DESC
-                        ) AS row_num
-                    FROM status_checks sc
-                    INNER JOIN status_services ss ON ss.id = sc.service_id
-                    WHERE ss.is_active = 1
-                ) latest_checks
-                WHERE row_num = 1
-                """
-            )
-            latest_rows = await cur.fetchall()
+    async def limited(awaitable):
+        async with semaphore:
+            return await awaitable
 
-            # 3. Uptime für alle Dienste in einer SQL-Auswertung.
-            #    LEAD bildet exakt die Intervalle der bisherigen Python-Logik ab;
-            #    jedes Intervall bleibt auf maximal 300 Sekunden begrenzt.
-            cutoff = datetime.now(timezone.utc) - timedelta(days=90)
-            await cur.execute(
-                """
-                WITH ordered_checks AS (
-                    SELECT
-                        sc.service_id,
-                        sc.status,
-                        sc.checked_at,
-                        LEAD(sc.checked_at) OVER (
-                            PARTITION BY sc.service_id
-                            ORDER BY sc.checked_at ASC, sc.id ASC
-                        ) AS next_checked_at
-                    FROM status_checks sc
-                    INNER JOIN status_services ss ON ss.id = sc.service_id
-                    WHERE ss.is_active = 1
-                      AND sc.checked_at >= %s
-                ), intervals AS (
-                    SELECT
-                        service_id,
-                        status,
-                        LEAST(
-                            GREATEST(
-                                TIMESTAMPDIFF(
-                                    MICROSECOND,
-                                    checked_at,
-                                    COALESCE(next_checked_at, UTC_TIMESTAMP())
-                                ) / 1000000.0,
-                                0
-                            ),
-                            300
-                        ) AS interval_seconds
-                    FROM ordered_checks
-                )
-                SELECT
-                    service_id,
-                    SUM(interval_seconds) AS total_seconds,
-                    SUM(
-                        CASE
-                            WHEN status = %s THEN interval_seconds
-                            WHEN status = %s THEN interval_seconds * 0.5
-                            ELSE 0
-                        END
-                    ) AS operational_seconds
-                FROM intervals
-                GROUP BY service_id
-                """,
-                (cutoff, STATUS_OPERATIONAL, STATUS_DEGRADED),
-            )
-            uptime_rows = await cur.fetchall()
-
-            # 4. Tageshistorie für alle Dienste gemeinsam aggregieren
-            today = datetime.now(timezone.utc).date()
-            start_date = today - timedelta(days=89)
-            await cur.execute(
-                """
-                SELECT
-                    sc.service_id,
-                    DATE(sc.checked_at) AS check_date,
-                    SUM(CASE WHEN sc.status = 'operational' THEN 1 ELSE 0 END) AS ok_count,
-                    SUM(CASE WHEN sc.status = 'degraded' THEN 1 ELSE 0 END) AS degraded_count,
-                    SUM(CASE WHEN sc.status = 'outage' THEN 1 ELSE 0 END) AS outage_count,
-                    COUNT(*) AS total_count
-                FROM status_checks sc
-                INNER JOIN status_services ss ON ss.id = sc.service_id
-                WHERE ss.is_active = 1
-                  AND sc.checked_at >= %s
-                GROUP BY sc.service_id, DATE(sc.checked_at)
-                ORDER BY sc.service_id, check_date ASC
-                """,
-                (start_date,),
-            )
-            history_rows = await cur.fetchall()
-
-    latest_by_service = {
-        row[0]: {
-            "status": row[1],
-            "response_time_ms": row[2],
-            "last_check": row[3],
-        }
-        for row in latest_rows
-    }
-
-    uptime_by_service = {}
-    for service_id, total_seconds, operational_seconds in uptime_rows:
-        total = float(total_seconds or 0)
-        operational = float(operational_seconds or 0)
-        uptime_by_service[service_id] = (
-            round((operational / total) * 100, 2) if total > 0 else 0.0
+    async def load_service(svc):
+        svc_id, name, description, service_type = svc
+        status_data, uptime, history = await asyncio.gather(
+            limited(_get_service_current_status(svc_id)),
+            limited(_calculate_uptime(svc_id, 90)),
+            limited(_get_daily_history(svc_id, 90)),
         )
-
-    daily_by_service = {service_id: {} for service_id in service_ids}
-    for service_id, check_date, ok_count, degraded_count, outage_count, total_count in history_rows:
-        date_str = check_date.isoformat() if hasattr(check_date, "isoformat") else str(check_date)
-        ok = ok_count or 0
-        degraded = degraded_count or 0
-        outage = outage_count or 0
-        total = total_count or 0
-
-        if total == 0:
-            day_status = STATUS_UNKNOWN
-        elif outage > 0:
-            day_status = STATUS_OUTAGE if outage / total > 0.3 else STATUS_DEGRADED
-        elif degraded > 0:
-            day_status = STATUS_DEGRADED if degraded / total > 0.3 else STATUS_OPERATIONAL
-        else:
-            day_status = STATUS_OPERATIONAL
-
-        daily_by_service.setdefault(service_id, {})[date_str] = {
-            "status": day_status,
-            "uptime_percent": round((ok / total) * 100, 1) if total > 0 else 0,
-        }
-
-    result = []
-    for svc_id, name, description, service_type in services:
-        status_data = latest_by_service.get(
-            svc_id,
-            {
-                "status": STATUS_UNKNOWN,
-                "response_time_ms": None,
-                "last_check": None,
-            },
-        )
-
-        day_data = daily_by_service.get(svc_id, {})
-        history = []
-        for day_offset in range(90):
-            day = start_date + timedelta(days=day_offset)
-            date_str = day.isoformat()
-            if date_str in day_data:
-                history.append({"date": date_str, **day_data[date_str]})
-            else:
-                history.append({
-                    "date": date_str,
-                    "status": STATUS_UNKNOWN,
-                    "uptime_percent": 0,
-                })
-
-        result.append({
+        return {
             "id": svc_id,
             "name": name,
             "description": description,
@@ -790,11 +636,11 @@ async def get_all_services_status() -> list[dict]:
             "current_status": status_data["status"],
             "response_time_ms": status_data["response_time_ms"],
             "last_check": status_data["last_check"],
-            "uptime_percent": uptime_by_service.get(svc_id, 0.0),
+            "uptime_percent": uptime,
             "daily_history": history,
-        })
+        }
 
-    return result
+    return await asyncio.gather(*(load_service(svc) for svc in services))
 
 
 async def _get_service_current_status(service_id: int) -> dict:
@@ -1124,4 +970,3 @@ async def cleanup_old_data(retention_days: int = 180) -> None:
             await cur.execute(
                 "DELETE FROM status_heartbeats WHERE received_at < %s", (cutoff,)
             )
-
