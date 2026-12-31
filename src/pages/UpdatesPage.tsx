@@ -82,7 +82,7 @@ export const UpdatesPage = () => {
           <div>
             {loading ? (
               <div className="flex flex-col items-center justify-center py-20 bg-[#11182b]/30 rounded-2xl border border-white/[0.05]">
-                <MiniLoader inline label="Updates werden geladen..." />
+                <MiniLoader label="Updates werden geladen..." />
               </div>
             ) : (
               <>

@@ -476,7 +476,7 @@ export const UpdateManagerPage = () => {
               <div className="space-y-6 relative">
                 {loadingList && (
                   <div className="absolute inset-0 z-50 bg-[#070912]/60 backdrop-blur-[2px] flex items-start justify-center pt-20 rounded-2xl">
-                    <MiniLoader inline label="Update-Liste wird geladen..." />
+                    <MiniLoader label="Update-Liste wird geladen..." />
                   </div>
                 )}
                 <div className="relative">

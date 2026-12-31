@@ -308,7 +308,7 @@ export const AdminTicketsPage: React.FC = () => {
               <div className="p-3 space-y-2 flex-1 min-h-0 overflow-y-auto scrollbar-hide min-w-0 relative">
                 {loadingList && tickets.length === 0 && (
                   <div className="absolute inset-0 z-50 bg-[#131625]/80 backdrop-blur-[2px] flex flex-col items-center justify-center pt-10">
-                    <MiniLoader inline label="Tickets werden geladen..." />
+                    <MiniLoader label="Tickets werden geladen..." />
                   </div>
                 )}
                 {tickets.map((t) => (
