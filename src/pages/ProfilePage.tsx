@@ -171,10 +171,9 @@ const ProfilePage: React.FC = () => {
 
   const handleCopyId = useCallback(() => {
     if (!user) return;
-    navigator.clipboard.writeText(user.id).then(() => {
-      setCopiedId(true);
-      window.setTimeout(() => setCopiedId(false), 2000);
-    }).catch(() => setCopiedId(false));
+    navigator.clipboard.writeText(user.id);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
   }, [user]);
 
   const handleOptoutToggle = useCallback(async (checked: boolean) => {
@@ -219,13 +218,13 @@ const ProfilePage: React.FC = () => {
   const accentColor = dp?.accent_color ? `#${dp.accent_color.toString(16).padStart(6, '0')}` : null;
 
   return (
-      <div className="min-h-[calc(100vh-78px)] w-full min-w-0 px-3 py-4 sm:px-5 sm:py-5 xl:px-7">
+      <div className="min-h-[calc(100vh-78px)] w-full min-w-0 px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
         <div className="mx-auto w-full max-w-[1600px] min-w-0 space-y-4 sm:space-y-5">
 
           {/* ═══ Profile Header ═══ */}
-          <div className="relative isolate rounded-[1.25rem] border border-[#2d3246] bg-[linear-gradient(180deg,#171421_0%,#11111a_100%)] shadow-astra">
+          <div className="rounded-[1.4rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] overflow-hidden shadow-astra">
             {/* Banner */}
-            <div className="relative h-[112px] overflow-hidden rounded-t-[1.25rem] sm:h-[142px] lg:h-[168px]">
+            <div className="h-[160px] sm:h-[220px] lg:h-[260px] relative overflow-hidden">
               {bannerUrl ? (
                   <img src={bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
               ) : (
@@ -241,93 +240,87 @@ const ProfilePage: React.FC = () => {
                     </div>
                   </>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#15121b]/90 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#141728]/80 via-transparent to-transparent" />
               {/* Decorative */}
               <div className="absolute top-6 right-8 opacity-10 animate-pulse">
                 <Sparkles className="w-8 h-8 text-white" />
               </div>
             </div>
 
-            {/* Avatar + profile information */}
-            <div className="relative px-4 pb-4 sm:px-6 sm:pb-5 lg:px-7">
-              <div className="flex min-w-0 flex-col items-center gap-3 text-center sm:flex-row sm:items-end sm:gap-4 sm:text-left">
-                {/* Avatar: decoration is outside the clipped image circle */}
-                <div className="relative z-10 -mt-[48px] h-[96px] w-[96px] shrink-0 sm:-mt-[52px] sm:h-[108px] sm:w-[108px] lg:h-[116px] lg:w-[116px]">
-                  <div className="pointer-events-none absolute -inset-[9%] z-20">
+            {/* Avatar + Name */}
+            <div className="relative px-5 sm:px-8 pb-6 sm:pb-8">
+              <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:items-end sm:gap-6">
+                {/* Avatar */}
+                <div className="relative -mt-[56px] sm:-mt-[68px] shrink-0">
+                  <div className="relative isolate h-[112px] w-[112px] shrink-0 sm:h-[128px] sm:w-[128px]">
                     {dp?.avatar_decoration_data?.asset && (
                         <img
                             src={`https://cdn.discordapp.com/avatar-decoration-presets/${dp.avatar_decoration_data.asset}.png?size=256`}
                             alt=""
-                            className="h-full w-full object-contain"
+                            className="pointer-events-none absolute -inset-[10%] z-20 h-[120%] w-[120%] object-contain"
                             draggable={false}
                         />
                     )}
+                    <div className="absolute inset-[5%] z-10 overflow-hidden rounded-full border-[5px] border-[#141728] bg-[#1a1d35] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9),0_0_0_2px_rgba(108,99,255,0.15)]">
+                      <img src={avatarUrl} alt="Avatar" className="h-full w-full rounded-full object-cover" draggable={false} />
+                    </div>
                   </div>
-                  <div className="absolute inset-[5%] overflow-hidden rounded-full border-[3px] border-[#171421] bg-[#1a1d35] shadow-[0_8px_28px_rgba(0,0,0,0.55),0_0_0_1px_rgba(157,151,255,0.45)]">
-                    <img
-                        src={avatarUrl}
-                        alt={`${displayName} Avatar`}
-                        className="h-full w-full rounded-full object-cover"
-                        draggable={false}
-                        referrerPolicy="no-referrer"
-                    />
-                  </div>
-                  <span className="absolute bottom-[7%] right-[5%] z-30 h-4 w-4 rounded-full border-[3px] border-[#171421] bg-[#747b8d]" title="Discord-Status nicht verfügbar" />
                 </div>
 
-                {/* Name + badges */}
-                <div className="min-w-0 flex-1 pb-0.5">
-                  <div className="mb-1 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <span className="inline-flex items-center gap-1.5 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#e7a5c5]">
-                    <Sparkles className="h-3 w-3" /> Dein persönlicher Bereich
-                  </span>
-                    <span className="rounded-full border border-emerald-400/20 bg-emerald-400/[0.07] px-2 py-0.5 text-[0.58rem] font-bold uppercase tracking-wider text-emerald-300">Profil</span>
-                  </div>
-                  <div className="flex min-w-0 flex-wrap items-center justify-center gap-2 sm:justify-start">
-                    <h1 className="max-w-full truncate text-[1.45rem] font-extrabold leading-tight tracking-tight text-white sm:text-[1.75rem] lg:text-[1.95rem]">
+                {/* Name + Badges */}
+                <div className="flex-1 min-w-0 pb-1">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <h1 className="text-[1.6rem] sm:text-[2rem] lg:text-[2.3rem] font-extrabold text-white leading-tight tracking-tight truncate">
                       {displayName}
                     </h1>
+                    {/* Clan / Primary Guild Tag */}
                     {(dp?.clan || dp?.primary_guild) && (
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.06] px-2 py-1 text-[0.7rem] font-semibold text-[#a6adca]">
+                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[0.78rem] font-semibold text-[#a6adca]">
                       {dp?.clan?.badge && (
-                          <img src={`https://cdn.discordapp.com/clan-badges/${dp.clan.identity_guild_id}/${dp.clan.badge}.png?size=32`} alt="" className="h-3.5 w-3.5 rounded-sm" />
+                          <img src={`https://cdn.discordapp.com/clan-badges/${dp.clan.identity_guild_id}/${dp.clan.badge}.png?size=32`} alt="" className="w-4 h-4 rounded-sm" />
                       )}
                           {dp?.clan?.tag || dp?.primary_guild?.tag}
                     </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-[0.82rem] font-medium text-[#9290a3]">@{dp?.username || user.username}</p>
-                  <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5 sm:justify-start">
+                  <p className="text-[0.95rem] sm:text-[1.05rem] text-[#8a90ad] font-medium mt-0.5">
+                    @{dp?.username || user.username}
+                  </p>
+                  {/* Badges */}
+                  <div className="flex flex-wrap items-center gap-2 mt-3">
                     {badges.map((badge, i) => (
-                        <span key={`${badge.name}-${i}`} className="inline-flex items-center gap-1 rounded-full border border-[#5865F2]/25 bg-[#5865F2]/10 px-2 py-0.5 text-[0.65rem] font-semibold text-[#aab5ff]" title={badge.name}>
-                      <span>{badge.icon}</span>{badge.name}
+                        <span key={i} className="inline-flex items-center gap-1 rounded-full bg-[#5865F2]/12 border border-[#5865F2]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#8a9cff]" title={badge.name}>
+                      <span>{badge.icon}</span>
+                          {badge.name}
                     </span>
                     ))}
                     {accountAge && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#23a55a]/20 bg-[#23a55a]/[0.07] px-2 py-0.5 text-[0.65rem] font-semibold text-[#72d99a]">
-                      <Award className="h-3 w-3" /> {accountAge} dabei
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#23a55a]/12 border border-[#23a55a]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#5ddb8a]">
+                      <Award className="w-3 h-3" />
+                          {accountAge} dabei
                     </span>
                     )}
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex w-full shrink-0 flex-wrap items-center justify-center gap-2 sm:w-auto sm:pb-1">
+                {/* Quick Actions */}
+                <div className="flex items-center gap-2 sm:pb-1">
                   <button
                       onClick={handleCopyId}
-                      className="inline-flex min-h-9 max-w-full items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-2 text-[0.7rem] font-medium text-[#a0a0b2] transition-colors hover:bg-white/[0.07] hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[0.8rem] font-medium text-[#8a90ad] hover:bg-white/[0.06] hover:text-white transition-all"
                       title="User ID kopieren"
                   >
-                    {copiedId ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                    <span>{copiedId ? 'Kopiert!' : user.id}</span>
+                    {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedId ? 'Kopiert!' : user.id}
                   </button>
                   <a
                       href={`https://discord.com/users/${user.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-2 text-[0.7rem] font-semibold text-[#aab5ff] transition-colors hover:bg-[#5865F2]/20 hover:text-white"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-2 text-[0.8rem] font-semibold text-[#8a9cff] hover:bg-[#5865F2]/20 hover:text-white transition-all"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" /> Discord
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Discord
                   </a>
                 </div>
               </div>
@@ -335,7 +328,7 @@ const ProfilePage: React.FC = () => {
           </div>
 
           {/* ═══ Tab Navigation ═══ */}
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#2d3246] bg-[#131625]/80 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex items-center gap-1 rounded-2xl border border-[#2d3246] bg-[#131625]/80 p-1.5 overflow-x-auto">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const active = activeTab === tab.id;
@@ -344,7 +337,7 @@ const ProfilePage: React.FC = () => {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
-                          'inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-[0.75rem] font-semibold transition-all duration-200 whitespace-nowrap sm:px-3.5',
+                          'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[0.85rem] font-semibold transition-all duration-200 whitespace-nowrap',
                           active
                               ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white shadow-[0_0_12px_rgba(75,70,200,0.1)]'
                               : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
@@ -369,7 +362,7 @@ const ProfilePage: React.FC = () => {
               />
           )}
           {activeTab === 'stats' && (
-              <StatsTab stats={stats} loading={statsLoading} error={statsError} />
+              <StatsTab stats={stats} loading={statsLoading} error={statsError} createdAt={createdAt} accountAge={accountAge} username={dp?.username || user.username} />
           )}
           {activeTab === 'servers' && (
               <ServersTab
@@ -403,17 +396,17 @@ const ProfilePage: React.FC = () => {
 
 // ─── Section Card ───
 const SectionCard: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <div className={cn('rounded-[1.05rem] border border-[#2d3246] bg-[linear-gradient(180deg,#171421_0%,#12111a_100%)] p-3.5 shadow-astra sm:p-4', className)}>
+    <div className={cn('rounded-[1.3rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-4 sm:p-5 shadow-astra', className)}>
       {children}
     </div>
 );
 
 const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle?: string }> = ({ icon, title, subtitle }) => (
-    <div className="mb-3.5 flex min-w-0 items-center gap-2.5">
-      <div className="shrink-0 rounded-lg bg-[#4b46c8]/10 p-2 text-[#e17cac]">{icon}</div>
-      <div className="min-w-0">
-        <h2 className="text-[0.95rem] font-bold leading-tight text-white">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-[0.7rem] leading-snug text-[#858197]">{subtitle}</p>}
+    <div className="flex items-center gap-3 mb-5">
+      <div className="p-2.5 rounded-xl bg-[#4b46c8]/10 text-[#9d97ff]">{icon}</div>
+      <div>
+        <h2 className="text-[1.1rem] font-bold text-white">{title}</h2>
+        {subtitle && <p className="text-[0.8rem] text-[#6b7194]">{subtitle}</p>}
       </div>
     </div>
 );
@@ -450,13 +443,13 @@ const StatMini: React.FC<{
   };
   const c = colors[color];
   return (
-      <div className="min-w-0 rounded-[0.85rem] border border-[#302b3b] bg-[#17141e]/75 p-3 transition-colors hover:border-[#51445b]">
-        <div className="mb-1.5 flex min-w-0 items-center gap-2">
-          <div className={cn('shrink-0 rounded-md p-1.5', c.bg, c.text)}>{icon}</div>
-          <span className="min-w-0 truncate text-[0.64rem] font-semibold uppercase tracking-[0.09em] text-[#898397]">{label}</span>
+      <div className="rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 p-3.5 sm:p-4 transition-all hover:border-[#3d4260]">
+        <div className="flex items-center gap-2.5 mb-2.5">
+          <div className={cn('p-1.5 rounded-lg', c.bg, c.text)}>{icon}</div>
+          <span className="text-[0.72rem] font-semibold text-[#6b7194] uppercase tracking-wider">{label}</span>
         </div>
-        <p className="truncate text-[1.05rem] font-bold leading-tight text-[#f0edf5] sm:text-[1.15rem]">{value}</p>
-        {sub && <p className="mt-1 truncate text-[0.67rem] text-[#777184]">{sub}</p>}
+        <p className="text-[1.15rem] sm:text-[1.3rem] font-bold text-[#dbe3ff] leading-snug truncate">{value}</p>
+        {sub && <p className="text-[0.75rem] text-[#525a7a] mt-1">{sub}</p>}
       </div>
   );
 };
@@ -469,112 +462,99 @@ const OverviewTab: React.FC<{
   createdAt: Date | null;
   accountAge: string | null;
   user: { id: string; username: string; display_name: string };
-}> = ({ stats, statsLoading, statsError, createdAt, accountAge, user }) => {
-  if (statsLoading) return <SectionCard><LoadingState text="Statistiken werden geladen…" /></SectionCard>;
+}> = ({ stats, statsLoading, statsError }) => {
+  if (statsLoading) return <SectionCard><LoadingState text="Profilübersicht wird geladen…" /></SectionCard>;
   if (statsError) return <SectionCard><ErrorState text={statsError} /></SectionCard>;
 
-  const s = stats;
-  const msgs = s?.activity?.global?.messages;
-  const voice = s?.activity?.global?.voice_minutes;
-  const eco = s?.economy;
-  const voting = s?.voting;
-  const highlights = s?.highlights;
-  // Optional daily buckets are rendered only when the API actually supplies them.
-  // Aggregate totals must never be expanded into invented day-by-day activity.
-  const dailyActivity = (() => {
-    const activity = (s as any)?.activity;
-    const raw = activity?.daily ?? activity?.global?.daily;
-    if (!Array.isArray(raw)) return [];
-    return raw
-        .map((item: any) => ({
-          date: String(item.date ?? item.day ?? ''),
-          messages: Number(item.messages ?? item.count ?? 0),
-          voiceMinutes: Number(item.voice_minutes ?? item.voice_minutes_total ?? 0),
-        }))
-        .filter((item: { date: string; messages: number; voiceMinutes: number }) =>
-            /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
-            Number.isFinite(item.messages) && Number.isFinite(item.voiceMinutes)
-        );
-  })();
+  const messages = stats?.activity?.global?.messages;
+  const voice = stats?.activity?.global?.voice_minutes;
+  const highlights = stats?.highlights;
+  const voting = stats?.voting;
 
   return (
       <div className="space-y-4">
-        {/* Highlights */}
-        {highlights && (highlights.net_worth != null || highlights.active_job || highlights.best_streak != null) && (
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
-              {highlights.net_worth != null && (
-                  <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={formatNumber(highlights.net_worth)} color="amber" />
-              )}
-              {highlights.active_job && (
-                  <StatMini icon={<Briefcase className="w-4 h-4" />} label="Aktueller Job" value={highlights.active_job} color="cyan" />
-              )}
-              {highlights.best_streak != null && (
-                  <StatMini icon={<Zap className="w-4 h-4" />} label="Beste Vote-Streak" value={`${highlights.best_streak} Tage`} color="rose" />
-              )}
-            </div>
-        )}
-
-        {/* Account + Activity Overview */}
-        <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-          {/* Account Info */}
-          <SectionCard>
-            <SectionHeader icon={<Fingerprint className="w-5 h-5" />} title="Account" subtitle="Discord-Account Informationen" />
-            <div className="grid grid-cols-2 gap-2.5">
-              <StatMini icon={<AtSign className="w-4 h-4" />} label="Username" value={user.username || '–'} color="purple" />
-              <StatMini icon={<Calendar className="w-4 h-4" />} label="Erstellt" value={createdAt ? createdAt.toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' }) : (s?.account?.created_at ? formatDate(s.account.created_at) : '–')} color="green" />
-              <StatMini icon={<Clock className="w-4 h-4" />} label="Account-Alter" value={accountAge || (s?.account?.age_days ? `${s.account.age_days} Tage` : '–')} color="amber" />
-              <StatMini icon={<TrendingUp className="w-4 h-4" />} label="Erstellungsjahr" value={createdAt ? String(createdAt.getFullYear()) : '–'} color="blue" />
-            </div>
-          </SectionCard>
-
-          {/* Activity Summary */}
-          <SectionCard>
-            <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Globale Nachrichten- und Voice-Statistiken" />
-            <div className="grid grid-cols-2 gap-2.5">
-              <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Nachrichten gesamt" value={msgs ? formatNumber(msgs.total) : '–'} color="cyan" />
-              <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Letzte 30 Tage" value={msgs ? formatNumber(msgs.last_30d) : '–'} sub={msgs ? `${formatNumber(msgs.last_7d)} letzte 7 Tage` : undefined} color="purple" />
-              <StatMini icon={<Mic className="w-4 h-4" />} label="Voice gesamt" value={voice ? formatMinutes(voice.total) : '–'} color="green" />
-              <StatMini icon={<Mic className="w-4 h-4" />} label="Voice 30 Tage" value={voice ? formatMinutes(voice.last_30d) : '–'} sub={voice ? `${formatMinutes(voice.last_7d)} letzte 7 Tage` : undefined} color="amber" />
-            </div>
-          </SectionCard>
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Nachrichten" value={messages ? formatNumber(messages.total) : '–'} sub={messages ? `${formatNumber(messages.last_30d)} in 30 Tagen` : 'Keine Daten'} color="cyan" />
+          <StatMini icon={<Mic className="w-4 h-4" />} label="Voice-Zeit" value={voice ? formatMinutes(voice.total) : '–'} sub={voice ? `${formatMinutes(voice.last_30d)} in 30 Tagen` : 'Keine Daten'} color="green" />
+          <StatMini icon={<Vote className="w-4 h-4" />} label="Vote-Streak" value={voting ? `${voting.streak} Tage` : '–'} sub={voting ? `Beste Streak: ${voting.best_streak} Tage` : 'Keine Daten'} color="rose" />
+          <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={highlights?.net_worth != null ? formatNumber(highlights.net_worth) : '–'} sub={highlights?.active_job || 'Economy-Highlight'} color="amber" />
         </div>
 
-        {/* Contribution-style activity overview */}
         <SectionCard>
-          <SectionHeader
-              icon={<Calendar className="h-4 w-4" />}
-              title="Aktivitätsverlauf"
-              subtitle="Deine tägliche Aktivität über die letzten 26 Wochen"
-          />
-          <ActivityHeatmap items={dailyActivity} />
+          <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Deine Beiträge der letzten 26 Wochen" />
+          <ContributionGrid stats={stats} />
         </SectionCard>
 
-        {/* Economy + Voting */}
-        <div className="grid grid-cols-1 gap-3.5 xl:grid-cols-2">
-          {eco && (
-              <SectionCard>
-                <SectionHeader icon={<Wallet className="w-5 h-5" />} title="Economy" subtitle="Dein Kontostand und Job" />
-                <div className="grid grid-cols-2 gap-2.5">
-                  {eco.wallet != null && <StatMini icon={<Wallet className="w-4 h-4" />} label="Wallet" value={formatNumber(eco.wallet)} color="amber" />}
-                  {eco.bank != null && <StatMini icon={<Crown className="w-4 h-4" />} label="Bank" value={formatNumber(eco.bank)} color="purple" />}
-                  {eco.net_worth != null && <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={formatNumber(eco.net_worth)} color="cyan" />}
-                  {eco.job && <StatMini icon={<Briefcase className="w-4 h-4" />} label="Job" value={eco.job} color="green" />}
-                </div>
-              </SectionCard>
-          )}
+        {highlights && (highlights.active_job || highlights.best_streak != null) && (
+            <SectionCard>
+              <SectionHeader icon={<Sparkles className="w-5 h-5" />} title="Highlights" subtitle="Besondere Profilwerte" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {highlights.active_job && <StatMini icon={<Briefcase className="w-4 h-4" />} label="Aktiver Job" value={highlights.active_job} color="cyan" />}
+                {highlights.best_streak != null && <StatMini icon={<Zap className="w-4 h-4" />} label="Beste Vote-Streak" value={`${highlights.best_streak} Tage`} color="rose" />}
+              </div>
+            </SectionCard>
+        )}
+      </div>
+  );
+};
 
-          {voting && (
-              <SectionCard>
-                <SectionHeader icon={<Vote className="w-5 h-5" />} title="Voting" subtitle="Top.gg Vote-Aktivität" />
-                <div className="grid grid-cols-2 gap-2.5">
-                  <StatMini icon={<Vote className="w-4 h-4" />} label="Votes diesen Monat" value={String(voting.month_count)} color="purple" />
-                  <StatMini icon={<Zap className="w-4 h-4" />} label="Aktuelle Streak" value={`${voting.streak} Tage`} color="rose" />
-                  <StatMini icon={<Star className="w-4 h-4" />} label="Beste Streak" value={`${voting.best_streak} Tage`} color="amber" />
-                  <StatMini icon={<Clock className="w-4 h-4" />} label="Nächster Vote" value={timeUntil(voting.next_vote_ts)} color="cyan" />
-                </div>
-              </SectionCard>
-          )}
+// ─── GitHub-style contribution grid ───
+const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
+  const raw = (stats as any)?.activity?.daily ?? (stats as any)?.activity?.global?.daily ?? [];
+  const daily = Array.isArray(raw) ? raw : [];
+  const byDate = new Map<string, number>();
+  daily.forEach((item: any) => {
+    const date = String(item.date ?? item.day ?? '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      byDate.set(date, Number(item.messages ?? item.count ?? 0) + Number(item.voice_minutes ?? 0));
+    }
+  });
+  const activeDays = Array.from(byDate.values()).filter((value) => value > 0).length;
+  const totalXp = daily.reduce((sum: number, item: any) => sum + Number(item.xp ?? 0), 0);
+  const max = Math.max(1, ...Array.from(byDate.values()));
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const cells = Array.from({ length: 182 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(today.getDate() - (181 - index));
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const value = byDate.get(key) ?? 0;
+    const level = value <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil(value / max * 4)));
+    return { key, date, value, level };
+  });
+  const colors = ['bg-[#29232f]', 'bg-[#63334f]', 'bg-[#913d68]', 'bg-[#c14d83]', 'bg-[#ed6ba4]'];
+  const hasDaily = daily.length > 0;
+
+  return (
+      <div className="min-w-0">
+        <div className="overflow-x-auto pb-2">
+          <div className="min-w-[590px]">
+            <div className="mb-2 ml-8 grid grid-cols-6 text-[0.65rem] text-[#858092]">
+              {['Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map((month) => <span key={month}>{month}</span>)}
+            </div>
+            <div className="flex gap-2">
+              <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-[0.58rem] text-[#858092]">
+                <span>Mo</span><span>Mi</span><span>Fr</span>
+              </div>
+              <div className="grid flex-1 grid-flow-col grid-rows-7 gap-[3px]">
+                {cells.map((cell) => (
+                    <div key={cell.key} title={hasDaily ? `${cell.date.toLocaleDateString('de-DE')}: ${cell.value}` : `${cell.date.toLocaleDateString('de-DE')}: Tagesdaten nicht verfügbar`} className={cn('aspect-square min-w-0 rounded-[4px]', colors[hasDaily ? cell.level : 0])} />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <span className="text-[0.72rem] font-semibold text-[#dbe3ff]">
+          {hasDaily ? `${activeDays} aktive Tage · ${formatNumber(totalXp)} XP` : 'Tagesdaten noch nicht verfügbar'}
+        </span>
+          <div className="flex items-center gap-1.5 text-[0.65rem] text-[#858092]">
+            <span>Weniger</span>
+            {colors.map((color) => <span key={color} className={cn('h-2.5 w-2.5 rounded-[3px]', color)} />)}
+            <span>Mehr</span>
+          </div>
+        </div>
+        {!hasDaily && <p className="mt-2 text-[0.68rem] text-[#777184]">Die aktuelle API liefert aggregierte 7-/30-Tage-Werte, aber noch keine Tageswerte. Die Quadrate bleiben deshalb neutral.</p>}
       </div>
   );
 };
@@ -584,7 +564,10 @@ const StatsTab: React.FC<{
   stats: UserStats | null;
   loading: boolean;
   error: string | null;
-}> = ({ stats, loading, error }) => {
+  createdAt: Date | null;
+  accountAge: string | null;
+  username: string;
+}> = ({ stats, loading, error, createdAt, accountAge, username }) => {
   if (loading) return <SectionCard><LoadingState text="Statistiken werden geladen…" /></SectionCard>;
   if (error) return <SectionCard><ErrorState text={error} /></SectionCard>;
   if (!stats) return <SectionCard><ErrorState text="Keine Statistiken verfügbar." /></SectionCard>;
@@ -593,13 +576,46 @@ const StatsTab: React.FC<{
   const voice = stats.activity?.global?.voice_minutes;
 
   return (
-      <div className="space-y-4">
+      <div className="space-y-6">
+        <SectionCard>
+          <SectionHeader icon={<Fingerprint className="w-5 h-5" />} title="Accountdetails" subtitle="Discord-Kontoinformationen" />
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
+            <StatMini icon={<AtSign className="w-4 h-4" />} label="Username" value={username || '–'} color="purple" />
+            <StatMini icon={<Calendar className="w-4 h-4" />} label="Erstellt am" value={createdAt ? createdAt.toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' }) : (stats.account?.created_at ? formatDate(stats.account.created_at) : '–')} color="green" />
+            <StatMini icon={<Clock className="w-4 h-4" />} label="Account-Alter" value={accountAge || (stats.account?.age_days != null ? `${stats.account.age_days} Tage` : '–')} color="amber" />
+          </div>
+        </SectionCard>
+
+        {stats.economy && (
+            <SectionCard>
+              <SectionHeader icon={<Wallet className="w-5 h-5" />} title="Economy" subtitle="Kontostand und Beruf" />
+              <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                {stats.economy.wallet != null && <StatMini icon={<Wallet className="w-4 h-4" />} label="Wallet" value={formatNumber(stats.economy.wallet)} color="amber" />}
+                {stats.economy.bank != null && <StatMini icon={<Crown className="w-4 h-4" />} label="Bank" value={formatNumber(stats.economy.bank)} color="purple" />}
+                {stats.economy.net_worth != null && <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={formatNumber(stats.economy.net_worth)} color="cyan" />}
+                {stats.economy.job && <StatMini icon={<Briefcase className="w-4 h-4" />} label="Job" value={stats.economy.job} color="green" />}
+              </div>
+            </SectionCard>
+        )}
+
+        {stats.voting && (
+            <SectionCard>
+              <SectionHeader icon={<Vote className="w-5 h-5" />} title="Voting" subtitle="Top.gg Vote-Aktivität" />
+              <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                <StatMini icon={<Vote className="w-4 h-4" />} label="Votes diesen Monat" value={String(stats.voting.month_count)} color="purple" />
+                <StatMini icon={<Zap className="w-4 h-4" />} label="Aktuelle Streak" value={`${stats.voting.streak} Tage`} color="rose" />
+                <StatMini icon={<Star className="w-4 h-4" />} label="Beste Streak" value={`${stats.voting.best_streak} Tage`} color="amber" />
+                <StatMini icon={<Clock className="w-4 h-4" />} label="Nächster Vote" value={timeUntil(stats.voting.next_vote_ts)} color="cyan" />
+              </div>
+            </SectionCard>
+        )}
+
         {/* Messages Detail */}
         <SectionCard>
           <SectionHeader icon={<MessageSquare className="w-5 h-5" />} title="Nachrichtenaktivität" subtitle="Detaillierte Nachrichtenstatistiken" />
           {msgs ? (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Gesamt" value={formatNumber(msgs.total)} color="cyan" />
                   <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Letzte 30 Tage" value={formatNumber(msgs.last_30d)} color="purple" />
                   <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Letzte 7 Tage" value={formatNumber(msgs.last_7d)} color="blue" />
@@ -622,7 +638,7 @@ const StatsTab: React.FC<{
           <SectionHeader icon={<Mic className="w-5 h-5" />} title="Voice-Aktivität" subtitle="Detaillierte Voice-Statistiken" />
           {voice ? (
               <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <StatMini icon={<Mic className="w-4 h-4" />} label="Gesamt" value={formatMinutes(voice.total)} sub={voice.total >= 60 ? `${Math.floor(voice.total / 60)} Stunden` : undefined} color="green" />
                   <StatMini icon={<Mic className="w-4 h-4" />} label="Letzte 30 Tage" value={formatMinutes(voice.last_30d)} color="amber" />
                   <StatMini icon={<Mic className="w-4 h-4" />} label="Letzte 7 Tage" value={formatMinutes(voice.last_7d)} color="rose" />
@@ -643,104 +659,12 @@ const StatsTab: React.FC<{
         {stats.totals && (
             <SectionCard>
               <SectionHeader icon={<BarChart3 className="w-5 h-5" />} title="Gesamtstatistiken" subtitle="Über alle Server hinweg" />
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <StatMini icon={<AlertTriangle className="w-4 h-4" />} label="Verwarnungen" value={String(stats.totals.warns)} color="rose" />
                 <StatMini icon={<Gift className="w-4 h-4" />} label="Giveaway-Teilnahmen" value={String(stats.totals.giveaway_entries)} color="purple" />
               </div>
             </SectionCard>
         )}
-      </div>
-  );
-};
-
-// ─── Contribution-style activity heatmap ───
-type DailyActivityPoint = { date: string; messages: number; voiceMinutes: number };
-
-const ActivityHeatmap: React.FC<{ items: DailyActivityPoint[] }> = ({ items }) => {
-  const days = useMemo(() => {
-    if (!items.length) return [];
-    const byDate = new Map<string, DailyActivityPoint>(items.map((item): [string, DailyActivityPoint] => [item.date, item]));
-    const end = new Date();
-    end.setHours(0, 0, 0, 0);
-    const start = new Date(end);
-    start.setDate(start.getDate() - 181);
-    start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-    const result: Array<DailyActivityPoint & { intensity: number }> = [];
-    const max = Math.max(1, ...items.map((item) => item.messages + item.voiceMinutes / 10));
-    for (let cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
-      const date = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
-      const item = byDate.get(date);
-      const score = item ? item.messages + item.voiceMinutes / 10 : 0;
-      const intensity = score <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((score / max) * 4)));
-      result.push({ date, messages: item?.messages ?? 0, voiceMinutes: item?.voiceMinutes ?? 0, intensity });
-    }
-    return result;
-  }, [items]);
-
-  const monthLabels = useMemo(() => {
-    if (!days.length) return [];
-    const labels: Array<{ label: string; index: number }> = [];
-    days.forEach((day, index) => {
-      const date = new Date(`${day.date}T12:00:00`);
-      if (date.getDate() <= 7 && (index === 0 || date.getMonth() !== new Date(`${days[index - 1].date}T12:00:00`).getMonth())) {
-        labels.push({ label: date.toLocaleDateString('de-DE', { month: 'short' }), index: Math.floor(index / 7) });
-      }
-    });
-    return labels;
-  }, [days]);
-
-  if (!items.length) {
-    return (
-        <div className="flex min-h-[104px] flex-col items-center justify-center rounded-xl border border-dashed border-[#393244] bg-[#14111a]/60 px-4 py-5 text-center">
-          <Activity className="mb-2 h-5 w-5 text-[#a66b91]" />
-          <p className="text-[0.78rem] font-medium text-[#c5bdcc]">Tagesverlauf noch nicht verfügbar</p>
-          <p className="mt-1 max-w-lg text-[0.68rem] leading-relaxed text-[#777184]">
-            Die aktuelle Statistik-API liefert Gesamt-, 30-Tage- und 7-Tage-Werte, aber noch keine einzelnen Tageswerte für eine echte Heatmap.
-          </p>
-        </div>
-    );
-  }
-
-  return (
-      <div className="min-w-0">
-        <div className="overflow-x-auto pb-2">
-          <div className="min-w-[590px]">
-            <div className="relative mb-2 ml-8 h-4 text-[0.62rem] text-[#777184]">
-              {monthLabels.map((month) => (
-                  <span key={`${month.label}-${month.index}`} className="absolute" style={{ left: `${(month.index / 26) * 100}%` }}>
-                {month.label}
-              </span>
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-[0.58rem] text-[#777184]">
-                <span>Mo</span><span>Mi</span><span>Fr</span>
-              </div>
-              <div className="grid flex-1 grid-flow-col grid-rows-7 gap-[3px]">
-                {days.map((day) => {
-                  const shades = ['bg-[#29232f]', 'bg-[#63334f]', 'bg-[#913d68]', 'bg-[#c14d83]', 'bg-[#ed6ba4]'];
-                  const title = `${new Date(`${day.date}T12:00:00`).toLocaleDateString('de-DE')}: ${day.messages.toLocaleString('de-DE')} Nachrichten, ${formatMinutes(day.voiceMinutes)} Voice`;
-                  return (
-                      <div
-                          key={day.date}
-                          title={title}
-                          aria-label={title}
-                          className={cn('aspect-square min-w-0 rounded-[3px] transition-colors hover:outline hover:outline-1 hover:outline-[#f3a5ca]', shades[day.intensity])}
-                      />
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[0.65rem] text-[#858092]">
-          <span>{items.reduce((sum, item) => sum + item.messages, 0).toLocaleString('de-DE')} Nachrichten · {formatMinutes(items.reduce((sum, item) => sum + item.voiceMinutes, 0))} Voice</span>
-          <div className="flex items-center gap-1.5">
-            <span>Weniger</span>
-            {['bg-[#29232f]', 'bg-[#63334f]', 'bg-[#913d68]', 'bg-[#c14d83]', 'bg-[#ed6ba4]'].map((shade) => <span key={shade} className={cn('h-2.5 w-2.5 rounded-[3px]', shade)} />)}
-            <span>Mehr</span>
-          </div>
-        </div>
       </div>
   );
 };
@@ -776,7 +700,7 @@ const ServersTab: React.FC<{
   const perGuild = guildStats.activity?.per_guild;
 
   return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         {/* Period Selector */}
         <div className="flex items-center gap-2">
           <span className="text-[0.8rem] text-[#6b7194] mr-2">Zeitraum:</span>
@@ -805,7 +729,7 @@ const ServersTab: React.FC<{
                   const guildData = guilds?.find((g) => g.guild_id === srv.guild_id);
                   const activityData = perGuild?.find((g) => g.guild_id === srv.guild_id);
                   return (
-                      <div key={srv.guild_id} className="flex min-w-0 flex-wrap items-center gap-2.5 rounded-xl border border-[#2d3246]/60 bg-[#141728]/40 p-3 transition-all hover:border-[#3d4260] sm:flex-nowrap">
+                      <div key={srv.guild_id} className="flex items-center gap-3 rounded-xl border border-[#2d3246]/60 bg-[#141728]/40 p-3 sm:p-4 hover:border-[#3d4260] transition-all">
                         {/* Server Icon */}
                         <div className="w-10 h-10 rounded-xl bg-[#1e2240] border border-[#2d3246] flex items-center justify-center shrink-0 overflow-hidden">
                           {srv.icon_url ? (
@@ -824,7 +748,7 @@ const ServersTab: React.FC<{
                           </div>
                         </div>
                         {/* Activity */}
-                        <div className="ml-auto flex w-full items-center justify-end gap-4 text-[0.7rem] sm:w-auto">
+                        <div className="flex items-center gap-4 text-[0.75rem] shrink-0">
                           {activityData && (
                               <>
                                 <div className="text-right">
@@ -880,7 +804,7 @@ const PrivacyTab: React.FC<{
   onPurge: () => void;
 }> = ({ privacy, privacyLoading, privacyError, optoutBusy, optoutError, onOptoutToggle, purgeOpen, setPurgeOpen, purgeBusy, purgeError, purgeResult, onPurge }) => {
   return (
-      <div className="space-y-4">
+      <div className="space-y-6">
         {/* Leaderboard Opt-out */}
         <SectionCard>
           <SectionHeader icon={<EyeOff className="w-5 h-5" />} title="Leaderboard Opt-out" subtitle="Verwalte deine Sichtbarkeit in Ranglisten" />
