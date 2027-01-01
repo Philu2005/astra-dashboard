@@ -2,10 +2,10 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import {
-  User, AtSign, Hash, Calendar, Shield, ExternalLink, Sparkles, Globe, Clock,
-  Award, Fingerprint, Activity, Zap, Star, TrendingUp, MessageSquare, Mic,
-  Wallet, Briefcase, Vote, Trophy, Server, ChevronRight, Copy, Check,
-  ShieldOff, Trash2, AlertTriangle, Loader2, RefreshCw, Eye, EyeOff,
+  User, AtSign, Calendar, Shield, ExternalLink, Sparkles, Clock,
+  Award, Fingerprint, Activity, Zap, Star, MessageSquare, Mic,
+  Wallet, Briefcase, Vote, Trophy, Server, Copy, Check,
+  Trash2, AlertTriangle, Loader2, Eye, EyeOff,
   BarChart3, Crown, Gift,
 } from 'lucide-react';
 import { StyledSwitch } from '@/components/ui/StyledSwitch';
@@ -49,12 +49,6 @@ function formatDate(dateStr: string): string {
   });
 }
 
-function formatTimestamp(ts: string | null): string {
-  if (!ts) return '–';
-  return new Date(ts).toLocaleDateString('de-DE', {
-    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  });
-}
 
 function timeUntil(ts: string | null): string {
   if (!ts) return '–';
@@ -72,8 +66,8 @@ const ProfilePage: React.FC = () => {
 
   // Data states
   const [discordProfile, setDiscordProfile] = useState<DiscordProfile | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
-  const [profileError, setProfileError] = useState<string | null>(null);
+  const [, setProfileLoading] = useState(true);
+  const [, setProfileError] = useState<string | null>(null);
 
   const [stats, setStats] = useState<UserStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(true);
