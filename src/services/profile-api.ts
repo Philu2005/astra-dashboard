@@ -76,8 +76,8 @@ export interface GuildStats {
 
 export interface PerGuildActivity {
   guild_id: string;
-  messages: UserStatsActivity;
-  voice_minutes: UserStatsActivity;
+  messages: UserStatsActivity | number;
+  voice_minutes: UserStatsActivity | number;
 }
 
 export interface ServerInfo {

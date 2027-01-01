@@ -784,11 +784,11 @@ const StatsTab: React.FC<{
                           {activityData && (
                               <>
                                 <div className="text-right">
-                                  <p className="text-[#7de3ff] font-semibold">{formatNumber(activityData.messages?.total ?? 0)}</p>
+                                  <p className="text-[#7de3ff] font-semibold">{formatNumber(typeof activityData.messages === 'number' ? activityData.messages : (activityData.messages?.total ?? 0))}</p>
                                   <p className="text-[#525a7a]">Nachrichten</p>
                                 </div>
                                 <div className="text-right">
-                                  <p className="text-[#9d97ff] font-semibold">{formatMinutes(activityData.voice_minutes?.total ?? 0)}</p>
+                                  <p className="text-[#9d97ff] font-semibold">{formatMinutes(typeof activityData.voice_minutes === 'number' ? activityData.voice_minutes : (activityData.voice_minutes?.total ?? 0))}</p>
                                   <p className="text-[#525a7a]">Voice</p>
                                 </div>
                               </>
