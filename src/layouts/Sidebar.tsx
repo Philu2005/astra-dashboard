@@ -15,6 +15,7 @@ import {
   Check,
   Search,
   Activity,
+  User,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { withFrom } from '@/lib/returnTo';
@@ -309,6 +310,7 @@ export const Sidebar = () => {
               {/* Übergibt die Herkunft aus dem Dashboard explizit an Unterseiten */}
               <NavItem icon={BookOpen} label="Dokumentation" href={withFrom('/docs', pathname)} onClick={!isDesktop ? close : undefined} />
               <NavItem icon={Activity} label="Status" href={withFrom('/status', pathname)} onClick={!isDesktop ? close : undefined} />
+              <NavItem icon={User} label="Profil" active={pathname === '/dashboard/profile'} href="/dashboard/profile" onClick={!isDesktop ? close : undefined} />
               {isAdmin && (
                 <NavItem icon={FileText} label="Support-Tickets" active={pathname === '/dashboard/tickets'} href="/dashboard/tickets" onClick={!isDesktop ? close : undefined} />
               )}

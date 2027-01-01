@@ -480,6 +480,7 @@ const router = createBrowserRouter([
           },
           { path: 'logs', element: <ServerLogs /> },
           { path: 'stats', element: <ServerStats /> },
+          { path: 'profile', element: <ProfilePage /> },
         ],
       },
       {

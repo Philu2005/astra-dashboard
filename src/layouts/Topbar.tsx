@@ -3,7 +3,7 @@ import { appConfig } from '@/lib/app-config';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConsent } from '@/contexts/ConsentContext';
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useMatch } from 'react-router-dom';
 import { useSidebar } from '@/contexts/SidebarContext';
 import { NotificationsBell } from '@/components/NotificationsBell';
 
@@ -19,6 +19,7 @@ export const Topbar = () => {
   const { user, logout, authenticated } = useAuth();
   const { openSettings } = useConsent();
   const navigate = useNavigate();
+  const serverMatch = useMatch('/servers/:guildId/*');
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { toggle, isDesktop } = useSidebar();
@@ -103,7 +104,7 @@ export const Topbar = () => {
               onClick={(e) => {
                 e.stopPropagation();
                 setDropdownOpen(false);
-                navigate('/dashboard/profile');
+                navigate(serverMatch?.params.guildId ? `/servers/${serverMatch.params.guildId}/profile` : '/dashboard/profile');
               }}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-[0.9rem] text-[#a2a8c2] hover:text-white hover:bg-layout-hover transition-colors text-left"
             >

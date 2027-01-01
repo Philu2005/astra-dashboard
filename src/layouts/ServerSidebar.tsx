@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Layers, FileText, BarChart3, Shield, Home, Cog, LayoutDashboard, ChevronDown, BookOpen, Activity, Scale, FileCheck, ScrollText, ExternalLink } from 'lucide-react';
+import { Layers, FileText, BarChart3, Shield, Home, Cog, LayoutDashboard, ChevronDown, BookOpen, Activity, Scale, FileCheck, ScrollText, ExternalLink, User } from 'lucide-react';
 import { NavLink, useParams, Link, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { categories, modulesRegistry } from '@/modules/registry';
@@ -240,6 +240,7 @@ export const ServerSidebar: React.FC<ServerSidebarProps> = () => {
             <div className="space-y-1">
               <NavItem to={`${base}/logs`} icon={FileText} label="Logs" onClick={!isDesktop ? close : undefined} />
               <NavItem to={`${base}/stats`} icon={BarChart3} label="Statistiken" onClick={!isDesktop ? close : undefined} />
+              <NavItem to={`${base}/profile`} icon={User} label="Profil" onClick={!isDesktop ? close : undefined} />
             </div>
           </div>
 
