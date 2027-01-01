@@ -102,27 +102,72 @@ const ProfilePage: React.FC = () => {
     return () => { cancelled = true; };
   }, []);
 
-  // Load basic stats
+  // Load and refresh global profile stats so the displayed totals stay current.
   useEffect(() => {
     let cancelled = false;
+    let hasLoaded = false;
+
+    const loadStats = async () => {
+      try {
+        const data = await fetchUserStats();
+        if (!cancelled) {
+          setStats(data);
+          setStatsError(null);
+        }
+      } catch (err) {
+        if (!cancelled && !hasLoaded) {
+          setStatsError(err instanceof Error ? err.message : 'Statistiken konnten nicht geladen werden.');
+        }
+      } finally {
+        if (!cancelled && !hasLoaded) {
+          hasLoaded = true;
+          setStatsLoading(false);
+        }
+      }
+    };
+
     setStatsLoading(true);
-    fetchUserStats()
-        .then((data) => { if (!cancelled) setStats(data); })
-        .catch((err) => { if (!cancelled) setStatsError(err.message); })
-        .finally(() => { if (!cancelled) setStatsLoading(false); });
-    return () => { cancelled = true; };
+    void loadStats();
+    const interval = window.setInterval(() => { void loadStats(); }, 30_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
   }, []);
 
-  // Load guild stats when stats tab is active
+  // Load and refresh server activity while the statistics tab is visible.
   useEffect(() => {
     if (activeTab !== 'stats') return;
     let cancelled = false;
+    let hasLoaded = false;
+
+    const loadGuildStats = async () => {
+      try {
+        const data = await fetchUserStats({ includeGuilds: true, includeServers: true, perGuildDays: guildPeriod, topN: 10 });
+        if (!cancelled) {
+          setGuildStats(data);
+          setGuildStatsError(null);
+        }
+      } catch (err) {
+        if (!cancelled && !hasLoaded) {
+          setGuildStatsError(err instanceof Error ? err.message : 'Serverdaten konnten nicht geladen werden.');
+        }
+      } finally {
+        if (!cancelled && !hasLoaded) {
+          hasLoaded = true;
+          setGuildStatsLoading(false);
+        }
+      }
+    };
+
     setGuildStatsLoading(true);
-    fetchUserStats({ includeGuilds: true, includeServers: true, perGuildDays: guildPeriod, topN: 10 })
-        .then((data) => { if (!cancelled) setGuildStats(data); })
-        .catch((err) => { if (!cancelled) setGuildStatsError(err.message); })
-        .finally(() => { if (!cancelled) setGuildStatsLoading(false); });
-    return () => { cancelled = true; };
+    setGuildStatsError(null);
+    void loadGuildStats();
+    const interval = window.setInterval(() => { void loadGuildStats(); }, 30_000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
   }, [activeTab, guildPeriod]);
 
   // Load privacy when tab is active
@@ -476,9 +521,9 @@ const OverviewTab: React.FC<{
           <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={highlights?.net_worth != null ? formatNumber(highlights.net_worth) : '–'} sub={highlights?.active_job || 'Economy-Highlight'} color="amber" />
         </div>
 
-        <div className={cn('grid grid-cols-1 items-start gap-3 xl:gap-4', highlights && (highlights.active_job || highlights.best_streak != null) ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.85fr)]' : 'lg:grid-cols-1')}>
-          <SectionCard className={cn("min-w-0", !(highlights && (highlights.active_job || highlights.best_streak != null)) && "lg:max-w-[760px]")}>
-            <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Deine Beiträge der letzten 26 Wochen" />
+        <div className={cn('grid grid-cols-1 items-start gap-3 xl:gap-3', highlights && (highlights.active_job || highlights.best_streak != null) ? 'lg:grid-cols-[minmax(0,1fr)_minmax(250px,0.72fr)]' : 'lg:grid-cols-1')}>
+          <SectionCard className={cn("min-w-0 !p-3 sm:!p-3.5", !(highlights && (highlights.active_job || highlights.best_streak != null)) && "lg:max-w-[700px]")}>
+            <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Aktivitätsübersicht der letzten 26 Wochen" />
             <ContributionGrid stats={stats} />
           </SectionCard>
 
@@ -496,116 +541,105 @@ const OverviewTab: React.FC<{
   );
 };
 
-// ─── GitHub-style contribution grid (real data from aggregated stats) ───
+// ─── Contribution grid based on the available aggregate activity data ───
 const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
   const msgs = stats?.activity?.global?.messages;
   const voice = stats?.activity?.global?.voice_minutes;
   const totalMessages = msgs?.total ?? 0;
   const totalVoice = voice?.total ?? 0;
   const totalActivity = totalMessages + totalVoice;
-  const msgs7d = msgs?.last_7d ?? 0;
-  const msgs30d = msgs?.last_30d ?? 0;
-  const voice7d = voice?.last_7d ?? 0;
-  const voice30d = voice?.last_30d ?? 0;
+  const activity7d = (msgs?.last_7d ?? 0) + (voice?.last_7d ?? 0);
+  const activity30d = (msgs?.last_30d ?? 0) + (voice?.last_30d ?? 0);
 
-  // Build estimated daily values from aggregated data
-  const today = new Date();
-  today.setHours(12, 0, 0, 0);
+  const today = useMemo(() => {
+    const date = new Date();
+    date.setHours(12, 0, 0, 0);
+    return date;
+  }, []);
 
+  // The profile API currently supplies 7-day, 30-day and lifetime aggregates,
+  // not per-day records. Keep the 26-week overview honest: show period averages
+  // instead of inventing random daily activity.
   const cells = useMemo(() => {
-    // Distribute activity across days using a decay model based on real aggregates
-    const activity7d = msgs7d + voice7d;
-    const activity30d = msgs30d + voice30d;
-    const activityOlder = Math.max(0, totalActivity - activity30d);
-
-    // Average per day for each period
     const avg7d = activity7d / 7;
     const avg8to30d = Math.max(0, activity30d - activity7d) / 23;
-    const avg31to182d = activityOlder / 152;
-
-    // Seed RNG with user_id for consistent display
-    const seed = stats?.user_id ? parseInt(stats.user_id.slice(-8), 10) || 42 : 42;
-    let rng = seed;
-    const nextRng = () => { rng = (rng * 1103515245 + 12345) & 0x7fffffff; return (rng % 1000) / 1000; };
+    const avg31to182d = Math.max(0, totalActivity - activity30d) / 152;
 
     return Array.from({ length: 182 }, (_, index) => {
       const daysAgo = 181 - index;
       const date = new Date(today);
       date.setDate(today.getDate() - daysAgo);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
-      let avg: number;
-      if (daysAgo < 7) avg = avg7d;
-      else if (daysAgo < 30) avg = avg8to30d;
-      else avg = avg31to182d;
-
-      // Add variance: 0.3x to 1.7x of average, with some zero days
-      const r = nextRng();
-      const value = avg > 0.1 ? Math.round(avg * (0.3 + r * 1.4)) : 0;
+      const value = daysAgo < 7 ? avg7d : daysAgo < 30 ? avg8to30d : avg31to182d;
       return { key, date, value };
     });
-  }, [msgs7d, msgs30d, voice7d, voice30d, totalActivity, stats?.user_id]);
+  }, [activity7d, activity30d, totalActivity, today]);
 
-  const max = Math.max(1, ...cells.map(c => c.value));
-  const leveledCells = cells.map(c => ({
-    ...c,
-    level: c.value <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil(c.value / max * 4))),
-  }));
-
-  const activeDays = leveledCells.filter(c => c.level > 0).length;
+  const max = Math.max(1, ...cells.map((cell) => cell.value));
   const colors = ['bg-[#29232f]', 'bg-[#63334f]', 'bg-[#913d68]', 'bg-[#c14d83]', 'bg-[#ed6ba4]'];
   const hasData = totalActivity > 0;
-
-  // Compute month labels dynamically for the 26-week window
   const monthLabels = useMemo(() => {
-    const labels: { label: string; col: number }[] = [];
     const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const labels: { label: string; col: number }[] = [];
     let lastMonth = -1;
-    for (let i = 0; i < 182; i++) {
-      const d = new Date(today);
-      d.setDate(today.getDate() - (181 - i));
-      const m = d.getMonth();
-      if (m !== lastMonth) {
-        labels.push({ label: monthNames[m], col: Math.floor(i / 7) });
-        lastMonth = m;
+    for (let index = 0; index < 182; index++) {
+      const date = new Date(today);
+      date.setDate(today.getDate() - (181 - index));
+      if (date.getMonth() !== lastMonth) {
+        labels.push({ label: monthNames[date.getMonth()], col: Math.floor(index / 7) + 1 });
+        lastMonth = date.getMonth();
       }
     }
     return labels;
-  }, []);
+  }, [today]);
 
   return (
       <div className="min-w-0">
-        <div className="overflow-x-auto pb-2">
+        <div className="overflow-x-auto pb-1">
           <div className="w-fit min-w-0">
-            <div className="mb-2 ml-8 flex text-[0.6rem] text-[#858092]" style={{ gap: 0 }}>
-              {monthLabels.map((ml, i) => (
-                  <span key={i} style={{ position: 'relative', left: `${ml.col * 13}px`, marginRight: i < monthLabels.length - 1 ? 0 : undefined }} className="absolute">
-                    {ml.label}
-                  </span>
+            <div className="mb-2 ml-8 grid h-4 grid-cols-[repeat(26,13px)] gap-x-[4px] text-[0.62rem] text-[#858092]">
+              {monthLabels.map((month) => (
+                  <span key={`${month.label}-${month.col}`} style={{ gridColumnStart: month.col }} className="whitespace-nowrap">
+                {month.label}
+              </span>
               ))}
             </div>
-            <div className="flex gap-2 mt-4">
-              <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-[0.58rem] text-[#858092]">
+            <div className="flex gap-2">
+              <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-[0.62rem] text-[#858092]">
                 <span>Mo</span><span>Mi</span><span>Fr</span>
               </div>
-              <div className="grid w-fit grid-flow-col grid-rows-7 gap-[3px]">
-                {leveledCells.map((cell) => (
-                    <div key={cell.key} title={`${cell.date.toLocaleDateString('de-DE')}: ${hasData ? `~${cell.value} Aktivität` : 'Keine Daten'}`} className={cn('h-[10px] w-[10px] rounded-[2px] sm:h-[11px] sm:w-[11px]', colors[hasData ? cell.level : 0])} />
-                ))}
+              <div className="grid grid-flow-col grid-rows-7 gap-[4px]">
+                {cells.map((cell) => {
+                  const level = cell.value <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((cell.value / max) * 4)));
+                  return (
+                      <div
+                          key={cell.key}
+                          title={`${cell.date.toLocaleDateString('de-DE')}: ${hasData ? `ca. ${cell.value.toFixed(1)} Aktivität/Tag (aus Zeitraumwerten abgeleitet)` : 'Keine Aktivitätsdaten'}`}
+                          className={cn('h-[13px] w-[13px] rounded-[3px] transition-colors', colors[hasData ? level : 0])}
+                      />
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[0.72rem] font-semibold text-[#dbe3ff]">
-            {hasData ? `~${activeDays} aktive Tage · ${formatNumber(totalMessages)} Nachrichten · ${formatMinutes(totalVoice)} Voice` : 'Noch keine Aktivitätsdaten vorhanden'}
-          </span>
-          <div className="flex items-center gap-1.5 text-[0.65rem] text-[#858092]">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
+        <span className="text-[0.7rem] font-semibold text-[#dbe3ff]">
+          {hasData
+              ? `${formatNumber(totalMessages)} Nachrichten · ${formatMinutes(totalVoice)} Voice insgesamt`
+              : 'Noch keine Aktivitätsdaten vorhanden'}
+        </span>
+          <div className="flex items-center gap-1.5 text-[0.63rem] text-[#858092]">
             <span>Weniger</span>
             {colors.map((color) => <span key={color} className={cn('h-2.5 w-2.5 rounded-[3px]', color)} />)}
             <span>Mehr</span>
           </div>
         </div>
+        {hasData && (
+            <p className="mt-1.5 text-[0.62rem] text-[#626985]">
+              Tagesintensität geschätzt, da die API nur 7-/30-Tage- und Gesamtwerte liefert.
+            </p>
+        )}
       </div>
   );
 };
@@ -784,11 +818,27 @@ const StatsTab: React.FC<{
                           {activityData && (
                               <>
                                 <div className="text-right">
-                                  <p className="text-[#7de3ff] font-semibold">{formatNumber(typeof activityData.messages === 'number' ? activityData.messages : (activityData.messages?.total ?? 0))}</p>
+                                  <p className="text-[#7de3ff] font-semibold">
+                                    {formatNumber(typeof activityData.messages === 'number'
+                                        ? activityData.messages
+                                        : (guildPeriod === '7'
+                                            ? activityData.messages?.last_7d ?? 0
+                                            : guildPeriod === '30'
+                                                ? activityData.messages?.last_30d ?? 0
+                                                : activityData.messages?.total ?? 0))}
+                                  </p>
                                   <p className="text-[#525a7a]">Nachrichten</p>
                                 </div>
                                 <div className="text-right">
-                                  <p className="text-[#9d97ff] font-semibold">{formatMinutes(typeof activityData.voice_minutes === 'number' ? activityData.voice_minutes : (activityData.voice_minutes?.total ?? 0))}</p>
+                                  <p className="text-[#9d97ff] font-semibold">
+                                    {formatMinutes(typeof activityData.voice_minutes === 'number'
+                                        ? activityData.voice_minutes
+                                        : (guildPeriod === '7'
+                                            ? activityData.voice_minutes?.last_7d ?? 0
+                                            : guildPeriod === '30'
+                                                ? activityData.voice_minutes?.last_30d ?? 0
+                                                : activityData.voice_minutes?.total ?? 0))}
+                                  </p>
                                   <p className="text-[#525a7a]">Voice</p>
                                 </div>
                               </>
