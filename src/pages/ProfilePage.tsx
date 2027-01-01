@@ -218,13 +218,13 @@ const ProfilePage: React.FC = () => {
   const accentColor = dp?.accent_color ? `#${dp.accent_color.toString(16).padStart(6, '0')}` : null;
 
   return (
-      <div className="min-h-[calc(100vh-78px)] w-full min-w-0 px-3 py-4 sm:px-5 sm:py-6 lg:px-7">
-        <div className="mx-auto w-full max-w-[1600px] min-w-0 space-y-4 sm:space-y-5">
+      <div className="min-h-[calc(100vh-78px)] w-full min-w-0 px-3 py-3 sm:px-4 sm:py-4 lg:px-5">
+        <div className="w-full min-w-0 space-y-3 sm:space-y-4">
 
           {/* ═══ Profile Header ═══ */}
           <div className="rounded-[1.4rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] overflow-hidden shadow-astra">
             {/* Banner */}
-            <div className="h-[160px] sm:h-[220px] lg:h-[260px] relative overflow-hidden">
+            <div className="h-[105px] sm:h-[125px] lg:h-[145px] relative overflow-hidden">
               {bannerUrl ? (
                   <img src={bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
               ) : (
@@ -248,11 +248,11 @@ const ProfilePage: React.FC = () => {
             </div>
 
             {/* Avatar + Name */}
-            <div className="relative px-5 sm:px-8 pb-6 sm:pb-8">
+            <div className="relative px-4 sm:px-5 pb-4 sm:pb-5">
               <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:items-end sm:gap-6">
                 {/* Avatar */}
-                <div className="relative -mt-[56px] sm:-mt-[68px] shrink-0">
-                  <div className="relative isolate h-[112px] w-[112px] shrink-0 sm:h-[128px] sm:w-[128px]">
+                <div className="relative -mt-[42px] sm:-mt-[48px] shrink-0">
+                  <div className="relative isolate h-[84px] w-[84px] shrink-0 sm:h-[96px] sm:w-[96px]">
                     {dp?.avatar_decoration_data?.asset && (
                         <img
                             src={`https://cdn.discordapp.com/avatar-decoration-presets/${dp.avatar_decoration_data.asset}.png?size=256`}
@@ -270,7 +270,7 @@ const ProfilePage: React.FC = () => {
                 {/* Name + Badges */}
                 <div className="flex-1 min-w-0 pb-1">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-[1.6rem] sm:text-[2rem] lg:text-[2.3rem] font-extrabold text-white leading-tight tracking-tight truncate">
+                    <h1 className="text-[1.25rem] sm:text-[1.5rem] lg:text-[1.65rem] font-extrabold text-white leading-tight tracking-tight truncate">
                       {displayName}
                     </h1>
                     {/* Clan / Primary Guild Tag */}
@@ -283,7 +283,7 @@ const ProfilePage: React.FC = () => {
                     </span>
                     )}
                   </div>
-                  <p className="text-[0.95rem] sm:text-[1.05rem] text-[#8a90ad] font-medium mt-0.5">
+                  <p className="text-[0.82rem] sm:text-[0.9rem] text-[#8a90ad] font-medium mt-0.5">
                     @{dp?.username || user.username}
                   </p>
                   {/* Badges */}
@@ -337,7 +337,7 @@ const ProfilePage: React.FC = () => {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
-                          'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[0.85rem] font-semibold transition-all duration-200 whitespace-nowrap',
+                          'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[0.76rem] font-semibold transition-all duration-200 whitespace-nowrap',
                           active
                               ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white shadow-[0_0_12px_rgba(75,70,200,0.1)]'
                               : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
@@ -396,13 +396,13 @@ const ProfilePage: React.FC = () => {
 
 // ─── Section Card ───
 const SectionCard: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
-    <div className={cn('rounded-[1.3rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-4 sm:p-5 shadow-astra', className)}>
+    <div className={cn('rounded-[1.3rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-3 sm:p-4 shadow-astra', className)}>
       {children}
     </div>
 );
 
 const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle?: string }> = ({ icon, title, subtitle }) => (
-    <div className="flex items-center gap-3 mb-5">
+    <div className="flex items-center gap-3 mb-3">
       <div className="p-2.5 rounded-xl bg-[#4b46c8]/10 text-[#9d97ff]">{icon}</div>
       <div>
         <h2 className="text-[1.1rem] font-bold text-white">{title}</h2>
@@ -412,14 +412,14 @@ const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle?:
 );
 
 const LoadingState: React.FC<{ text?: string }> = ({ text = 'Laden…' }) => (
-    <div className="flex items-center justify-center gap-3 py-16 text-[#6b7194]">
+    <div className="flex items-center justify-center gap-3 py-8 text-[#6b7194]">
       <Loader2 className="w-5 h-5 animate-spin" />
       <span className="text-[0.9rem]">{text}</span>
     </div>
 );
 
 const ErrorState: React.FC<{ text: string }> = ({ text }) => (
-    <div className="flex items-center justify-center gap-3 py-16 text-rose-400/80">
+    <div className="flex items-center justify-center gap-3 py-8 text-rose-400/80">
       <AlertTriangle className="w-5 h-5" />
       <span className="text-[0.9rem]">{text}</span>
     </div>
@@ -443,12 +443,12 @@ const StatMini: React.FC<{
   };
   const c = colors[color];
   return (
-      <div className="rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 p-3.5 sm:p-4 transition-all hover:border-[#3d4260]">
+      <div className="rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 p-2.5 sm:p-3 transition-all hover:border-[#3d4260]">
         <div className="flex items-center gap-2.5 mb-2.5">
           <div className={cn('p-1.5 rounded-lg', c.bg, c.text)}>{icon}</div>
-          <span className="text-[0.72rem] font-semibold text-[#6b7194] uppercase tracking-wider">{label}</span>
+          <span className="text-[0.65rem] font-semibold text-[#6b7194] uppercase tracking-wider">{label}</span>
         </div>
-        <p className="text-[1.15rem] sm:text-[1.3rem] font-bold text-[#dbe3ff] leading-snug truncate">{value}</p>
+        <p className="text-[1rem] sm:text-[1.1rem] font-bold text-[#dbe3ff] leading-snug truncate">{value}</p>
         {sub && <p className="text-[0.75rem] text-[#525a7a] mt-1">{sub}</p>}
       </div>
   );
@@ -528,17 +528,17 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
   return (
       <div className="min-w-0">
         <div className="overflow-x-auto pb-2">
-          <div className="min-w-[590px]">
-            <div className="mb-2 ml-8 grid grid-cols-6 text-[0.65rem] text-[#858092]">
+          <div className="w-fit min-w-0">
+            <div className="mb-2 ml-8 flex gap-[58px] text-[0.6rem] text-[#858092]">
               {['Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'].map((month) => <span key={month}>{month}</span>)}
             </div>
             <div className="flex gap-2">
               <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-[0.58rem] text-[#858092]">
                 <span>Mo</span><span>Mi</span><span>Fr</span>
               </div>
-              <div className="grid flex-1 grid-flow-col grid-rows-7 gap-[3px]">
+              <div className="grid w-fit grid-flow-col grid-rows-7 gap-[3px]">
                 {cells.map((cell) => (
-                    <div key={cell.key} title={hasDaily ? `${cell.date.toLocaleDateString('de-DE')}: ${cell.value}` : `${cell.date.toLocaleDateString('de-DE')}: Tagesdaten nicht verfügbar`} className={cn('aspect-square min-w-0 rounded-[4px]', colors[hasDaily ? cell.level : 0])} />
+                    <div key={cell.key} title={hasDaily ? `${cell.date.toLocaleDateString('de-DE')}: ${cell.value}` : `${cell.date.toLocaleDateString('de-DE')}: Tagesdaten nicht verfügbar`} className={cn('h-[10px] w-[10px] rounded-[2px] sm:h-[11px] sm:w-[11px]', colors[hasDaily ? cell.level : 0])} />
                 ))}
               </div>
             </div>
@@ -576,7 +576,7 @@ const StatsTab: React.FC<{
   const voice = stats.activity?.global?.voice_minutes;
 
   return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <SectionCard>
           <SectionHeader icon={<Fingerprint className="w-5 h-5" />} title="Accountdetails" subtitle="Discord-Kontoinformationen" />
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
@@ -700,7 +700,7 @@ const ServersTab: React.FC<{
   const perGuild = guildStats.activity?.per_guild;
 
   return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Period Selector */}
         <div className="flex items-center gap-2">
           <span className="text-[0.8rem] text-[#6b7194] mr-2">Zeitraum:</span>
@@ -804,7 +804,7 @@ const PrivacyTab: React.FC<{
   onPurge: () => void;
 }> = ({ privacy, privacyLoading, privacyError, optoutBusy, optoutError, onOptoutToggle, purgeOpen, setPurgeOpen, purgeBusy, purgeError, purgeResult, onPurge }) => {
   return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Leaderboard Opt-out */}
         <SectionCard>
           <SectionHeader icon={<EyeOff className="w-5 h-5" />} title="Leaderboard Opt-out" subtitle="Verwalte deine Sichtbarkeit in Ranglisten" />
