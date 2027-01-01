@@ -50,13 +50,24 @@ function formatDate(dateStr: string): string {
 }
 
 
-function timeUntil(ts: string | null): string {
-  if (!ts) return '–';
-  const diff = new Date(ts).getTime() - Date.now();
-  if (diff <= 0) return 'Jetzt möglich';
-  const h = Math.floor(diff / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  return h > 0 ? `${h}h ${m}m` : `${m} Min.`;
+function timeUntil(ts: string | null, now = Date.now()): string {
+  // A missing next-vote timestamp means the user can vote right now.
+  if (ts == null || ts.trim() === '') return 'Jetzt';
+
+  const timestamp = new Date(ts).getTime();
+  if (!Number.isFinite(timestamp)) return '–';
+
+  const diff = timestamp - now;
+  if (diff <= 0) return 'Jetzt';
+
+  const totalMinutes = Math.ceil(diff / 60000);
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) return `${days}T ${hours}h`;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  return `${Math.max(1, minutes)} Min.`;
 }
 
 // ─── Main Component ───
@@ -521,18 +532,23 @@ const OverviewTab: React.FC<{
           <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={highlights?.net_worth != null ? formatNumber(highlights.net_worth) : '–'} sub={highlights?.active_job || 'Economy-Highlight'} color="amber" />
         </div>
 
-        <div className={cn('grid grid-cols-1 items-start gap-3 xl:gap-3', highlights && (highlights.active_job || highlights.best_streak != null) ? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]' : 'lg:grid-cols-1')}>
-          <SectionCard className={cn("min-w-0 !p-4 sm:!p-5", !(highlights && (highlights.active_job || highlights.best_streak != null)) && "lg:max-w-[760px]")}>
+        <div className={cn(
+            'grid grid-cols-1 items-start justify-start gap-3 xl:gap-4',
+            highlights && (highlights.active_job || highlights.best_streak != null)
+                ? 'lg:grid-cols-[minmax(0,610px)_minmax(320px,390px)]'
+                : 'lg:grid-cols-[minmax(0,610px)]'
+        )}>
+          <SectionCard className="w-full min-w-0 !p-4 sm:!p-5">
             <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Aktivitätsübersicht der letzten 26 Wochen" />
             <ContributionGrid stats={stats} />
           </SectionCard>
 
           {highlights && (highlights.active_job || highlights.best_streak != null) && (
-              <SectionCard className="min-w-0 !p-4 sm:!p-5">
+              <SectionCard className="w-full min-w-0 !p-4 sm:!p-5">
                 <SectionHeader icon={<Sparkles className="w-5 h-5" />} title="Highlights" subtitle="Besondere Profilwerte" />
                 <div className="grid grid-cols-1 gap-3">
                   {highlights.active_job && (
-                      <div className="flex min-h-[88px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-4 py-4 sm:px-5 transition-all hover:border-[#3d4260]">
+                      <div className="flex min-h-[104px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-5 py-5 transition-all duration-200 hover:border-[#454b6b] hover:bg-[#181c30]/80">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#7de3ff]/10 text-[#7de3ff]">
                           <Briefcase className="h-5 w-5" />
                         </div>
@@ -543,7 +559,7 @@ const OverviewTab: React.FC<{
                       </div>
                   )}
                   {highlights.best_streak != null && (
-                      <div className="flex min-h-[88px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-4 py-4 sm:px-5 transition-all hover:border-[#3d4260]">
+                      <div className="flex min-h-[104px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-5 py-5 transition-all duration-200 hover:border-[#454b6b] hover:bg-[#181c30]/80">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f23f5e]/10 text-[#f87185]">
                           <Zap className="h-5 w-5" />
                         </div>
@@ -615,9 +631,9 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
 
   return (
       <div className="min-w-0">
-        <div className="overflow-x-auto pb-1">
+        <div className="overflow-x-auto overflow-y-visible pb-2 lg:overflow-visible">
           <div className="w-fit min-w-0">
-            <div className="mb-2 ml-8 grid h-4 grid-cols-[repeat(26,15px)] gap-x-[5px] text-[0.66rem] text-[#858092]">
+            <div className="mb-2 ml-8 grid h-4 grid-cols-[repeat(26,15px)] gap-x-[5px] text-[0.66rem] font-medium text-[#858092]">
               {monthLabels.map((month) => (
                   <span key={`${month.label}-${month.col}`} style={{ gridColumnStart: month.col }} className="whitespace-nowrap">
                 {month.label}
@@ -642,11 +658,18 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
                         <div
                             aria-label={`${dateLabel}: ${tooltipText}`}
                             tabIndex={0}
-                            className={cn('h-[15px] w-[15px] cursor-help rounded-[3px] outline-none transition-all duration-150 hover:scale-125 hover:ring-2 hover:ring-white/40 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-[#7de3ff]', colors[hasData ? level : 0])}
+                            className={cn(
+                                'relative h-[15px] w-[15px] cursor-help rounded-[4px] outline-none transition-[transform,box-shadow,filter] duration-150 hover:z-20 hover:scale-[1.18] hover:brightness-125 focus-visible:z-20 focus-visible:scale-[1.18] focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141728]',
+                                colors[hasData ? level : 0]
+                            )}
                         />
-                        <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-max max-w-[230px] -translate-x-1/2 rounded-lg border border-[#3d4260] bg-[#0d1020] px-3 py-2 text-[0.7rem] leading-relaxed text-[#dbe3ff] shadow-[0_8px_28px_rgba(0,0,0,0.45)] group-hover/cell:block group-focus-within/cell:block">
-                          <span className="block font-semibold text-white">{dateLabel}</span>
-                          <span className="text-[#a6adca]">{tooltipText}</span>
+                        <div
+                            role="tooltip"
+                            className="pointer-events-none absolute left-1/2 top-[calc(100%+9px)] z-50 hidden w-max max-w-[250px] -translate-x-1/2 rounded-xl border border-white/[0.12] bg-[#101426]/[0.98] px-3.5 py-2.5 text-[0.72rem] leading-snug text-[#dbe3ff] shadow-[0_14px_38px_rgba(0,0,0,0.5)] ring-1 ring-black/20 backdrop-blur-xl group-hover/cell:block group-focus-within/cell:block"
+                        >
+                          <span className="mb-1 block font-semibold text-white">{dateLabel}</span>
+                          <span className="block text-[#a6adca]">{tooltipText}</span>
+                          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-white/[0.12] bg-[#101426]" />
                         </div>
                       </div>
                   );
@@ -690,6 +713,13 @@ const StatsTab: React.FC<{
   guildPeriod: 'all' | '30' | '7';
   onGuildPeriodChange: (p: 'all' | '30' | '7') => void;
 }> = ({ stats, loading, error, createdAt, accountAge, username, guildStats, guildStatsLoading, guildStatsError, guildPeriod, onGuildPeriodChange }) => {
+  const [clockNow, setClockNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setClockNow(Date.now()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
   if (loading) return <SectionCard><LoadingState text="Statistiken werden geladen…" /></SectionCard>;
   if (error) return <SectionCard><ErrorState text={error} /></SectionCard>;
   if (!stats) return <SectionCard><ErrorState text="Keine Statistiken verfügbar." /></SectionCard>;
@@ -730,7 +760,7 @@ const StatsTab: React.FC<{
                 <StatMini icon={<Vote className="w-4 h-4" />} label="Votes diesen Monat" value={String(stats.voting.month_count)} color="purple" />
                 <StatMini icon={<Zap className="w-4 h-4" />} label="Aktuelle Streak" value={`${stats.voting.streak} Tage`} color="rose" />
                 <StatMini icon={<Star className="w-4 h-4" />} label="Beste Streak" value={`${stats.voting.best_streak} Tage`} color="amber" />
-                <StatMini icon={<Clock className="w-4 h-4" />} label="Nächster Vote" value={timeUntil(stats.voting.next_vote_ts)} color="cyan" />
+                <StatMini icon={<Clock className="w-4 h-4" />} label="Nächster Vote" value={timeUntil(stats.voting.next_vote_ts, clockNow)} color="cyan" />
               </div>
             </SectionCard>
         )}
