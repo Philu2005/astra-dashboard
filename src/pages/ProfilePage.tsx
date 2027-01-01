@@ -766,8 +766,6 @@ const ServersTab: React.FC<{
                 {servers.items.map((srv) => {
                   const guildData = guilds?.find((g) => g.guild_id === srv.guild_id);
                   const activityData = perGuild?.find((g) => g.guild_id === srv.guild_id);
-                  // @ts-ignore
-                  // @ts-ignore
                   return (
                       <div key={srv.guild_id} className="flex items-center gap-3 rounded-xl border border-[#2d3246]/60 bg-[#141728]/40 p-3 sm:p-4 hover:border-[#3d4260] transition-all">
                         {/* Server Icon */}
@@ -792,11 +790,11 @@ const ServersTab: React.FC<{
                           {activityData && (
                               <>
                                 <div className="text-right">
-                                  <p className="text-[#7de3ff] font-semibold">{formatNumber(activityData.messages?.total ?? 0)}</p>
+                                  <p className="text-[#7de3ff] font-semibold">{formatNumber(typeof activityData.messages === 'number' ? activityData.messages : activityData.messages?.total ?? 0)}</p>
                                   <p className="text-[#525a7a]">Nachrichten</p>
                                 </div>
                                 <div className="text-right">
-                                  <p className="text-[#9d97ff] font-semibold">{formatMinutes(activityData.voice_minutes?.total ?? 0)}</p>
+                                  <p className="text-[#9d97ff] font-semibold">{formatMinutes(typeof activityData.voice_minutes === 'number' ? activityData.voice_minutes : activityData.voice_minutes?.total ?? 0)}</p>
                                   <p className="text-[#525a7a]">Voice</p>
                                 </div>
                               </>
