@@ -14,7 +14,7 @@ export const SettingsCard: React.FC<SettingsCardProps> = ({ className, header, f
   return (
     <div
       className={cn(
-        'rounded-[1.15rem] border shadow-astra transition-all duration-300 relative',
+        'rounded-[1.15rem] border shadow-astra transition-[border-color] duration-300 relative',
         'bg-[linear-gradient(180deg,#141728_0%,#121524_100%)] border-[#2d3246]',
         'hover:border-astra-purple/45 motion-reduce:transition-none',
         className,

@@ -369,7 +369,7 @@ const ProfilePage: React.FC = () => {
                 <div className="flex items-center gap-2 sm:pb-1">
                   <button
                       onClick={handleCopyId}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[0.8rem] font-medium text-[#8a90ad] hover:bg-white/[0.06] hover:text-white transition-all"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[0.8rem] font-medium text-[#8a90ad] hover:bg-white/[0.06] hover:text-white transition-colors duration-200"
                       title="User ID kopieren"
                   >
                     {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -379,7 +379,7 @@ const ProfilePage: React.FC = () => {
                       href={`https://discord.com/users/${user.id}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-2 text-[0.8rem] font-semibold text-[#8a9cff] hover:bg-[#5865F2]/20 hover:text-white transition-all"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-2 text-[0.8rem] font-semibold text-[#8a9cff] hover:bg-[#5865F2]/20 hover:text-white transition-colors duration-200"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Discord
@@ -399,7 +399,7 @@ const ProfilePage: React.FC = () => {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
-                          'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[0.76rem] font-semibold transition-all duration-200 whitespace-nowrap',
+                          'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[0.76rem] font-semibold transition-colors duration-200 whitespace-nowrap',
                           active
                               ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white shadow-[0_0_12px_rgba(75,70,200,0.1)]'
                               : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
@@ -508,7 +508,7 @@ const StatMini: React.FC<{
   };
   const c = colors[color];
   return (
-      <div className="rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 p-2.5 sm:p-3 transition-all hover:border-[#3d4260]">
+      <div className="rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 p-2.5 sm:p-3 transition-[border-color] duration-200 hover:border-[#3d4260]">
         <div className="flex items-center gap-2.5 mb-2.5">
           <div className={cn('p-1.5 rounded-lg', c.bg, c.text)}>{icon}</div>
           <span className="text-[0.65rem] font-semibold text-[#6b7194] uppercase tracking-wider">{label}</span>
@@ -561,7 +561,7 @@ const OverviewTab: React.FC<{
                 <SectionHeader icon={<Sparkles className="w-5 h-5" />} title="Highlights" subtitle="Besondere Profilwerte" />
                 <div className="grid grid-cols-1 gap-3">
                   {highlights.active_job && (
-                      <div className="flex min-h-[104px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-5 py-5 transition-all duration-200 hover:border-[#454b6b] hover:bg-[#181c30]/80">
+                      <div className="flex min-h-[104px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-5 py-5 transition-[border-color,background-color] duration-200 hover:border-[#454b6b] hover:bg-[#181c30]/80">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#7de3ff]/10 text-[#7de3ff]">
                           <Briefcase className="h-5 w-5" />
                         </div>
@@ -572,7 +572,7 @@ const OverviewTab: React.FC<{
                       </div>
                   )}
                   {highlights.best_streak != null && (
-                      <div className="flex min-h-[104px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-5 py-5 transition-all duration-200 hover:border-[#454b6b] hover:bg-[#181c30]/80">
+                      <div className="flex min-h-[104px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-5 py-5 transition-[border-color,background-color] duration-200 hover:border-[#454b6b] hover:bg-[#181c30]/80">
                         <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f23f5e]/10 text-[#f87185]">
                           <Zap className="h-5 w-5" />
                         </div>
@@ -849,7 +849,7 @@ const StatsTab: React.FC<{
                       key={p}
                       onClick={() => onGuildPeriodChange(p)}
                       className={cn(
-                          'rounded-lg px-2.5 py-1 text-[0.72rem] font-semibold transition-all',
+                          'rounded-lg px-2.5 py-1 text-[0.72rem] font-semibold transition-colors duration-200',
                           guildPeriod === p
                               ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white'
                               : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
@@ -872,7 +872,7 @@ const StatsTab: React.FC<{
                   const activityData = perGuild?.find((g) => g.guild_id === srv.guild_id);
                   const hasLevelData = guildData?.level != null;
                   return (
-                      <div key={srv.guild_id} className="flex items-center gap-3 rounded-xl border border-[#2d3246]/60 bg-[#141728]/40 p-3 sm:p-4 hover:border-[#3d4260] transition-all">
+                      <div key={srv.guild_id} className="flex items-center gap-3 rounded-xl border border-[#2d3246]/60 bg-[#141728]/40 p-3 sm:p-4 hover:border-[#3d4260] transition-[border-color] duration-200">
                         <div className="w-10 h-10 rounded-xl bg-[#1e2240] border border-[#2d3246] flex items-center justify-center shrink-0 overflow-hidden">
                           {srv.icon_url ? (
                               <img src={srv.icon_url} alt="" className="w-full h-full object-cover rounded-xl" />
@@ -947,7 +947,7 @@ const ActivityBar: React.FC<{ label: string; value: number; max: number; color: 
       <div className="flex items-center gap-3">
         <span className="text-[0.72rem] text-[#6b7194] w-16 shrink-0">{label}</span>
         <div className="flex-1 h-2 rounded-full bg-white/[0.04] overflow-hidden">
-          <div className={cn('h-full rounded-full transition-all duration-500', color)} style={{ width: `${pct}%` }} />
+          <div className={cn('h-full rounded-full transition-[width] duration-500', color)} style={{ width: `${pct}%` }} />
         </div>
         <span className="text-[0.72rem] text-[#8a90ad] w-12 text-right">{pct.toFixed(1)}%</span>
       </div>
@@ -1043,7 +1043,7 @@ const PrivacyTab: React.FC<{
 
             <button
                 onClick={() => setPurgeOpen(true)}
-                className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[0.85rem] font-semibold text-rose-300 hover:bg-rose-500/15 hover:border-rose-500/40 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[0.85rem] font-semibold text-rose-300 hover:bg-rose-500/15 hover:border-rose-500/40 transition-colors duration-200"
             >
               <Trash2 className="w-4 h-4" />
               Alle persönlichen Daten löschen
