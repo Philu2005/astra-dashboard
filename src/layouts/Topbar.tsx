@@ -3,6 +3,7 @@ import { appConfig } from '@/lib/app-config';
 import { useAuth } from '@/contexts/AuthContext';
 import { useConsent } from '@/contexts/ConsentContext';
 import { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSidebar } from '@/contexts/SidebarContext';
 import { NotificationsBell } from '@/components/NotificationsBell';
 
@@ -17,6 +18,7 @@ const DiscordIcon = () => (
 export const Topbar = () => {
   const { user, logout, authenticated } = useAuth();
   const { openSettings } = useConsent();
+  const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const { toggle, isDesktop } = useSidebar();
@@ -97,7 +99,14 @@ export const Topbar = () => {
               <p className="text-sm font-semibold text-white truncate">{user?.display_name}</p>
               <p className="text-xs text-[#9299b4] truncate">@{user?.username}</p>
             </div>
-            <button className="w-full flex items-center gap-3 px-4 py-2.5 text-[0.9rem] text-[#a2a8c2] hover:text-white hover:bg-layout-hover transition-colors text-left">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setDropdownOpen(false);
+                navigate('/dashboard/profile');
+              }}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-[0.9rem] text-[#a2a8c2] hover:text-white hover:bg-layout-hover transition-colors text-left"
+            >
               <User className="w-4 h-4" />
               Profil
             </button>
