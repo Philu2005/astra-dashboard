@@ -552,7 +552,7 @@ const OverviewTab: React.FC<{
                 : 'lg:grid-cols-[minmax(0,610px)]'
         )}>
           <SectionCard className="w-full min-w-0 !p-4 sm:!p-5">
-            <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Aktivitätsübersicht der letzten 26 Wochen" />
+            <SectionHeader icon={<Activity className="w-5 h-5" />} title="Globale Aktivität" subtitle="Nachrichten & Voice über alle Server – letzte 26 Wochen" />
             <ContributionGrid stats={stats} />
           </SectionCard>
 
@@ -596,9 +596,11 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
   const voice = stats?.activity?.global?.voice_minutes;
   const totalMessages = msgs?.total ?? 0;
   const totalVoice = voice?.total ?? 0;
+  const msgs7d = msgs?.last_7d ?? 0;
+  const msgs30d = msgs?.last_30d ?? 0;
+  const voice7d = voice?.last_7d ?? 0;
+  const voice30d = voice?.last_30d ?? 0;
   const totalActivity = totalMessages + totalVoice;
-  const activity7d = (msgs?.last_7d ?? 0) + (voice?.last_7d ?? 0);
-  const activity30d = (msgs?.last_30d ?? 0) + (voice?.last_30d ?? 0);
 
   const today = useMemo(() => {
     const date = new Date();
@@ -606,27 +608,43 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
     return date;
   }, []);
 
-  // The profile API currently supplies 7-day, 30-day and lifetime aggregates,
-  // not per-day records. Keep the 26-week overview honest: show period averages
-  // instead of inventing random daily activity.
+  // Build cells with separate message/voice estimates per day based on period averages
   const cells = useMemo(() => {
-    const avg7d = activity7d / 7;
-    const avg8to30d = Math.max(0, activity30d - activity7d) / 23;
-    const avg31to182d = Math.max(0, totalActivity - activity30d) / 152;
+    const msgAvg7d = msgs7d / 7;
+    const msgAvg8to30d = Math.max(0, msgs30d - msgs7d) / 23;
+    const msgAvg31to182d = Math.max(0, totalMessages - msgs30d) / 152;
+    const voiceAvg7d = voice7d / 7;
+    const voiceAvg8to30d = Math.max(0, voice30d - voice7d) / 23;
+    const voiceAvg31to182d = Math.max(0, totalVoice - voice30d) / 152;
 
     return Array.from({ length: 182 }, (_, index) => {
       const daysAgo = 181 - index;
       const date = new Date(today);
       date.setDate(today.getDate() - daysAgo);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-      const value = daysAgo < 7 ? avg7d : daysAgo < 30 ? avg8to30d : avg31to182d;
-      return { key, date, value };
+      const msgVal = daysAgo < 7 ? msgAvg7d : daysAgo < 30 ? msgAvg8to30d : msgAvg31to182d;
+      const voiceVal = daysAgo < 7 ? voiceAvg7d : daysAgo < 30 ? voiceAvg8to30d : voiceAvg31to182d;
+      return { key, date, messages: msgVal, voice: voiceVal, value: msgVal + voiceVal };
     });
-  }, [activity7d, activity30d, totalActivity, today]);
+  }, [msgs7d, msgs30d, totalMessages, voice7d, voice30d, totalVoice, today]);
 
   const max = Math.max(1, ...cells.map((cell) => cell.value));
-  const colors = ['bg-[#29232f]', 'bg-[#63334f]', 'bg-[#913d68]', 'bg-[#c14d83]', 'bg-[#ed6ba4]'];
   const hasData = totalActivity > 0;
+
+  // Compute inline color per cell: purple = messages, cyan = voice, blend = mixed
+  const getCellStyle = (cell: { messages: number; voice: number; value: number }) => {
+    if (cell.value <= 0) return { backgroundColor: '#1e1b2e' };
+    const intensity = Math.min(1, cell.value / max);
+    const alpha = 0.18 + intensity * 0.82; // 0.18 → 1.0
+    const voiceRatio = cell.voice / cell.value; // 0 = all messages, 1 = all voice
+    // Purple (#4b46c8) → Cyan (#7de3ff) blend based on voice ratio
+    const r = Math.round(75 + (125 - 75) * voiceRatio);
+    const g = Math.round(70 + (227 - 70) * voiceRatio);
+    const b = Math.round(200 + (255 - 200) * voiceRatio);
+    return { backgroundColor: `rgba(${r},${g},${b},${alpha})` };
+  };
+  // Static colors for legend only
+  const legendColors = ['bg-[#1e1b2e]', 'bg-[#4b46c8]/30', 'bg-[#4b46c8]/60', 'bg-[#5e8ae8]', 'bg-[#7de3ff]'];
   const monthLabels = useMemo(() => {
     const monthNames = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
     const labels: { label: string; col: number }[] = [];
@@ -641,6 +659,13 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
     }
     return labels;
   }, [today]);
+
+  // Determine which time period a cell belongs to
+  const getPeriodLabel = (daysAgo: number) => {
+    if (daysAgo < 7) return 'Letzte 7 Tage';
+    if (daysAgo < 30) return 'Letzte 30 Tage';
+    return 'Älter als 30 Tage';
+  };
 
   return (
       <div className="min-w-0">
@@ -660,28 +685,54 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
               <div className="grid grid-flow-col grid-rows-7 gap-[5px]">
                 {cells.map((cell) => {
                   const level = cell.value <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((cell.value / max) * 4)));
+                  const daysAgo = Math.round((today.getTime() - cell.date.getTime()) / 86400000);
                   const dateLabel = cell.date.toLocaleDateString('de-DE', {
                     weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
                   });
-                  const tooltipText = hasData
-                      ? `Ca. ${cell.value.toFixed(1)} Aktivität/Tag · aus Zeitraumwerten abgeleitet`
-                      : 'Keine Aktivitätsdaten';
+                  const levelLabels = ['Keine Aktivität', 'Wenig aktiv', 'Mäßig aktiv', 'Aktiv', 'Sehr aktiv'];
+                  const voicePct = cell.value > 0 ? Math.round((cell.voice / cell.value) * 100) : 0;
+                  const msgPct = 100 - voicePct;
+                  const dominance = voicePct > 60 ? 'Voice-dominiert' : msgPct > 60 ? 'Chat-dominiert' : 'Gemischt';
                   return (
                       <div key={cell.key} className="group/cell relative">
                         <div
-                            aria-label={`${dateLabel}: ${tooltipText}`}
+                            aria-label={`${dateLabel}: ~${Math.round(cell.messages)} Nachrichten, ~${Math.round(cell.voice)} Min. Voice`}
                             tabIndex={0}
-                            className={cn(
-                                'relative h-[15px] w-[15px] cursor-help rounded-[4px] outline-none transition-[transform,box-shadow,filter] duration-150 hover:z-20 hover:scale-[1.18] hover:brightness-125 focus-visible:z-20 focus-visible:scale-[1.18] focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141728]',
-                                colors[hasData ? level : 0]
-                            )}
+                            style={getCellStyle(cell)}
+                            className="relative h-[15px] w-[15px] cursor-help rounded-[4px] outline-none transition-[transform,box-shadow,filter] duration-150 hover:z-20 hover:scale-[1.18] hover:brightness-125 focus-visible:z-20 focus-visible:scale-[1.18] focus-visible:ring-2 focus-visible:ring-[#7de3ff] focus-visible:ring-offset-2 focus-visible:ring-offset-[#141728]"
                         />
                         <div
                             role="tooltip"
-                            className="pointer-events-none absolute left-1/2 top-[calc(100%+9px)] z-50 hidden w-max max-w-[250px] -translate-x-1/2 rounded-xl border border-white/[0.12] bg-[#101426]/[0.98] px-3.5 py-2.5 text-[0.72rem] leading-snug text-[#dbe3ff] shadow-[0_14px_38px_rgba(0,0,0,0.5)] ring-1 ring-black/20 backdrop-blur-xl group-hover/cell:block group-focus-within/cell:block"
+                            className="pointer-events-none absolute left-1/2 top-[calc(100%+9px)] z-50 hidden w-max max-w-[280px] -translate-x-1/2 rounded-xl border border-white/[0.12] bg-[#101426]/[0.98] px-3.5 py-2.5 text-[0.72rem] leading-snug text-[#dbe3ff] shadow-[0_14px_38px_rgba(0,0,0,0.5)] ring-1 ring-black/20 backdrop-blur-xl group-hover/cell:block group-focus-within/cell:block"
                         >
-                          <span className="mb-1 block font-semibold text-white">{dateLabel}</span>
-                          <span className="block text-[#a6adca]">{tooltipText}</span>
+                          <span className="mb-1.5 block font-semibold text-white">{dateLabel}</span>
+                          {hasData ? (
+                              <div className="space-y-1.5">
+                                <div className="flex items-center gap-1.5">
+                                  <span style={getCellStyle(cell)} className="inline-block h-2.5 w-2.5 rounded-[3px]" />
+                                  <span className="font-medium text-[#c8cdf5]">{levelLabels[level]}</span>
+                                  <span className="text-[0.63rem] text-[#6b7194]">· {dominance}</span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-[#a6adca]">
+                                  <span className="inline-block h-2 w-2 rounded-[2px] bg-[#4b46c8]" />
+                                  <span>~{Math.round(cell.messages)} Nachrichten</span>
+                                  <span className="text-[0.6rem] text-[#6b7194]">({msgPct}%)</span>
+                                </div>
+                                <div className="flex items-center gap-1.5 text-[#a6adca]">
+                                  <span className="inline-block h-2 w-2 rounded-[2px] bg-[#7de3ff]" />
+                                  <span>~{Math.round(cell.voice)} Min. Voice</span>
+                                  <span className="text-[0.6rem] text-[#6b7194]">({voicePct}%)</span>
+                                </div>
+                                {/* Mini ratio bar */}
+                                <div className="flex h-1.5 w-full overflow-hidden rounded-full mt-0.5">
+                                  <div className="bg-[#4b46c8] transition-[width]" style={{ width: `${msgPct}%` }} />
+                                  <div className="bg-[#7de3ff] transition-[width]" style={{ width: `${voicePct}%` }} />
+                                </div>
+                                <span className="mt-0.5 block text-[0.62rem] text-[#6b7194]">{getPeriodLabel(daysAgo)} · Ø/Tag · alle Server</span>
+                              </div>
+                          ) : (
+                              <span className="block text-[#6b7194]">Keine Aktivitätsdaten</span>
+                          )}
                           <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-white/[0.12] bg-[#101426]" />
                         </div>
                       </div>
@@ -694,18 +745,27 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
         <span className="text-[0.7rem] font-semibold text-[#dbe3ff]">
           {hasData
-              ? `${formatNumber(totalMessages)} Nachrichten · ${formatMinutes(totalVoice)} Voice insgesamt`
+              ? `${formatNumber(totalMessages)} Nachrichten · ${formatMinutes(totalVoice)} Voice – über alle Server`
               : 'Noch keine Aktivitätsdaten vorhanden'}
         </span>
-          <div className="flex items-center gap-1.5 text-[0.63rem] text-[#858092]">
-            <span>Weniger</span>
-            {colors.map((color) => <span key={color} className={cn('h-2.5 w-2.5 rounded-[3px]', color)} />)}
-            <span>Mehr</span>
+          <div className="flex items-center gap-3 text-[0.63rem] text-[#858092]">
+            <div className="flex items-center gap-1.5">
+              <span>Weniger</span>
+              {legendColors.map((color) => <span key={color} className={cn('h-2.5 w-2.5 rounded-[3px]', color)} />)}
+              <span>Mehr</span>
+            </div>
+            <span className="text-[#6b7194]">·</span>
+            <div className="flex items-center gap-1.5">
+              <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#4b46c8]" />
+              <span>Chat</span>
+              <span className="inline-block h-2.5 w-2.5 rounded-[3px] bg-[#7de3ff]" />
+              <span>Voice</span>
+            </div>
           </div>
         </div>
         {hasData && (
             <p className="mt-1.5 text-[0.62rem] text-[#626985]">
-              Tagesintensität geschätzt, da die API nur 7-/30-Tage- und Gesamtwerte liefert.
+              Tageswerte geschätzt aus 7-/30-Tage- und Gesamtstatistiken aller Server, auf denen Astra aktiv ist.
             </p>
         )}
       </div>
