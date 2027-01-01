@@ -33,6 +33,7 @@ from app.modules.router import router as modules_router
 from app.integrations.router import router as integrations_router
 from app.admin.router import router as admin_router
 from app.admin.updates_public import router as updates_public_router
+from app.profile.router import router as profile_router
 
 
 logging.basicConfig(level=logging.INFO)
@@ -258,6 +259,7 @@ app.include_router(modules_router, prefix="/api")
 app.include_router(integrations_router)
 app.include_router(admin_router)
 app.include_router(updates_public_router)
+app.include_router(profile_router)
 
 
 # Health check – available at both /health (direct) and /api/health (via reverse proxy)

@@ -1,54 +1,162 @@
-import React, { useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { cn } from '@/lib/utils';
 import {
-  User,
-  AtSign,
-  Hash,
-  Calendar,
-  Shield,
-  ExternalLink,
-  Sparkles,
-  Globe,
-  Clock,
-  Award,
-  Fingerprint,
-  Activity,
-  Zap,
-  Star,
-  TrendingUp,
+  User, AtSign, Hash, Calendar, Shield, ExternalLink, Sparkles, Globe, Clock,
+  Award, Fingerprint, Activity, Zap, Star, TrendingUp, MessageSquare, Mic,
+  Wallet, Briefcase, Vote, Trophy, Server, ChevronRight, Copy, Check,
+  ShieldOff, Trash2, AlertTriangle, Loader2, RefreshCw, Eye, EyeOff,
+  BarChart3, Crown, Gift,
 } from 'lucide-react';
+import { StyledSwitch } from '@/components/ui/StyledSwitch';
+import { AstraConfirmDialog } from '@/components/ui/AstraConfirmDialog';
+import {
+  fetchDiscordProfile, fetchUserStats, fetchPrivacyOptout, setPrivacyOptout,
+  purgeUserData, parseBadges,
+  type DiscordProfile, type UserStats, type PrivacyOptout, type PurgeResult,
+} from '@/services/profile-api';
 
+// ─── Tabs ───
+const TABS = [
+  { id: 'overview', label: 'Übersicht', icon: User },
+  { id: 'stats', label: 'Statistiken', icon: BarChart3 },
+  { id: 'servers', label: 'Serveraktivität', icon: Server },
+  { id: 'privacy', label: 'Datenschutz', icon: Shield },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
+// ─── Helpers ───
+function formatNumber(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+  return n.toLocaleString('de-DE');
+}
+
+function formatMinutes(mins: number): string {
+  if (mins < 60) return `${mins} Min.`;
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h >= 24) {
+    const d = Math.floor(h / 24);
+    const rh = h % 24;
+    return `${d}d ${rh}h`;
+  }
+  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+}
+
+function formatDate(dateStr: string): string {
+  return new Date(dateStr).toLocaleDateString('de-DE', {
+    day: '2-digit', month: 'long', year: 'numeric',
+  });
+}
+
+function formatTimestamp(ts: string | null): string {
+  if (!ts) return '–';
+  return new Date(ts).toLocaleDateString('de-DE', {
+    day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
+  });
+}
+
+function timeUntil(ts: string | null): string {
+  if (!ts) return '–';
+  const diff = new Date(ts).getTime() - Date.now();
+  if (diff <= 0) return 'Jetzt möglich';
+  const h = Math.floor(diff / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${m} Min.`;
+}
+
+// ─── Main Component ───
 const ProfilePage: React.FC = () => {
   const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<TabId>('overview');
 
-  if (!user) return null;
+  // Data states
+  const [discordProfile, setDiscordProfile] = useState<DiscordProfile | null>(null);
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
-  const discordProfileUrl = `https://discord.com/users/${user.id}`;
+  const [stats, setStats] = useState<UserStats | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [statsError, setStatsError] = useState<string | null>(null);
 
-  // Erstellungsdatum aus der Discord Snowflake-ID berechnen
+  const [guildStats, setGuildStats] = useState<UserStats | null>(null);
+  const [guildStatsLoading, setGuildStatsLoading] = useState(false);
+  const [guildStatsError, setGuildStatsError] = useState<string | null>(null);
+  const [guildPeriod, setGuildPeriod] = useState<'all' | '30' | '7'>('30');
+
+  const [privacy, setPrivacy] = useState<PrivacyOptout | null>(null);
+  const [privacyLoading, setPrivacyLoading] = useState(true);
+  const [privacyError, setPrivacyError] = useState<string | null>(null);
+  const [optoutBusy, setOptoutBusy] = useState(false);
+  const [optoutError, setOptoutError] = useState<string | null>(null);
+
+  const [purgeOpen, setPurgeOpen] = useState(false);
+  const [purgeBusy, setPurgeBusy] = useState(false);
+  const [purgeError, setPurgeError] = useState<string | null>(null);
+  const [purgeResult, setPurgeResult] = useState<PurgeResult | null>(null);
+
+  const [copiedId, setCopiedId] = useState(false);
+
+  // Load discord profile
+  useEffect(() => {
+    let cancelled = false;
+    setProfileLoading(true);
+    fetchDiscordProfile()
+      .then((data) => { if (!cancelled) setDiscordProfile(data); })
+      .catch((err) => { if (!cancelled) setProfileError(err.message); })
+      .finally(() => { if (!cancelled) setProfileLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Load basic stats
+  useEffect(() => {
+    let cancelled = false;
+    setStatsLoading(true);
+    fetchUserStats()
+      .then((data) => { if (!cancelled) setStats(data); })
+      .catch((err) => { if (!cancelled) setStatsError(err.message); })
+      .finally(() => { if (!cancelled) setStatsLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
+
+  // Load guild stats when servers tab is active
+  useEffect(() => {
+    if (activeTab !== 'servers') return;
+    let cancelled = false;
+    setGuildStatsLoading(true);
+    fetchUserStats({ includeGuilds: true, includeServers: true, perGuildDays: guildPeriod, topN: 10 })
+      .then((data) => { if (!cancelled) setGuildStats(data); })
+      .catch((err) => { if (!cancelled) setGuildStatsError(err.message); })
+      .finally(() => { if (!cancelled) setGuildStatsLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeTab, guildPeriod]);
+
+  // Load privacy when tab is active
+  useEffect(() => {
+    if (activeTab !== 'privacy') return;
+    let cancelled = false;
+    setPrivacyLoading(true);
+    fetchPrivacyOptout()
+      .then((data) => { if (!cancelled) setPrivacy(data); })
+      .catch((err) => { if (!cancelled) setPrivacyError(err.message); })
+      .finally(() => { if (!cancelled) setPrivacyLoading(false); });
+    return () => { cancelled = true; };
+  }, [activeTab]);
+
+  // Snowflake date
   const createdAt = useMemo(() => {
+    if (!user) return null;
     try {
       const snowflake = BigInt(user.id);
       const timestamp = Number(snowflake >> 22n) + 1420070400000;
       return new Date(timestamp);
-    } catch {
-      return null;
-    }
-  }, [user.id]);
+    } catch { return null; }
+  }, [user?.id]);
 
-  const formatDate = (date: Date) =>
-    date.toLocaleDateString('de-DE', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    });
-
-  // Account-Alter berechnen
   const accountAge = useMemo(() => {
     if (!createdAt) return null;
-    const now = new Date();
-    const diffMs = now.getTime() - createdAt.getTime();
-    const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const days = Math.floor((Date.now() - createdAt.getTime()) / 86400000);
     const years = Math.floor(days / 365);
     const months = Math.floor((days % 365) / 30);
     if (years > 0) return `${years} Jahr${years > 1 ? 'e' : ''}${months > 0 ? `, ${months} Monat${months > 1 ? 'e' : ''}` : ''}`;
@@ -56,296 +164,712 @@ const ProfilePage: React.FC = () => {
     return `${days} Tag${days !== 1 ? 'e' : ''}`;
   }, [createdAt]);
 
-  // Snowflake-basierte Statistiken
-  const snowflakeStats = useMemo(() => {
+  const badges = useMemo(() => {
+    if (!discordProfile) return [];
+    return parseBadges(discordProfile.public_flags);
+  }, [discordProfile]);
+
+  const handleCopyId = useCallback(() => {
+    if (!user) return;
+    navigator.clipboard.writeText(user.id);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  }, [user]);
+
+  const handleOptoutToggle = useCallback(async (checked: boolean) => {
+    setOptoutBusy(true);
+    setOptoutError(null);
     try {
-      const snowflake = BigInt(user.id);
-      const internalWorkerId = Number((snowflake & 0x3E0000n) >> 17n);
-      const internalProcessId = Number((snowflake & 0x1F000n) >> 12n);
-      const increment = Number(snowflake & 0xFFFn);
-      return { internalWorkerId, internalProcessId, increment };
-    } catch {
-      return null;
+      const result = await setPrivacyOptout(checked);
+      setPrivacy(result);
+    } catch (err: any) {
+      setOptoutError(err.message || 'Fehler beim Ändern des Opt-out-Status.');
+    } finally {
+      setOptoutBusy(false);
     }
-  }, [user.id]);
+  }, []);
+
+  const handlePurge = useCallback(async () => {
+    setPurgeBusy(true);
+    setPurgeError(null);
+    try {
+      const result = await purgeUserData();
+      setPurgeResult(result);
+      setPurgeOpen(false);
+      // Reload stats
+      setStatsLoading(true);
+      fetchUserStats()
+        .then(setStats)
+        .catch(() => {})
+        .finally(() => setStatsLoading(false));
+    } catch (err: any) {
+      setPurgeError(err.message || 'Fehler beim Löschen der Daten.');
+    } finally {
+      setPurgeBusy(false);
+    }
+  }, []);
+
+  if (!user) return null;
+
+  const dp = discordProfile;
+  const displayName = dp?.global_name || user.display_name || user.username;
+  const avatarUrl = dp?.avatar_url || user.avatar_url || 'https://cdn.discordapp.com/embed/avatars/0.png';
+  const bannerUrl = dp?.banner_url;
+  const accentColor = dp?.accent_color ? `#${dp.accent_color.toString(16).padStart(6, '0')}` : null;
 
   return (
-    <div className="min-h-[calc(100vh-78px)] p-4 sm:p-6 lg:p-8 xl:p-10">
-      <div className="max-w-5xl mx-auto space-y-8">
+    <div className="min-h-[calc(100vh-78px)] p-4 sm:p-6 lg:p-8">
+      <div className="space-y-6">
 
-        {/* ═══ Hero Card mit großem Banner + Avatar ═══ */}
+        {/* ═══ Profile Header ═══ */}
         <div className="rounded-[1.4rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] overflow-hidden shadow-astra">
-          {/* Banner – deutlich größer */}
-          <div className="h-[180px] sm:h-[240px] lg:h-[280px] relative overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#4b46c8]/70 via-[#6c63ff]/35 to-[#7de3ff]/25" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(108,99,255,0.5)_0%,transparent_55%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_25%,rgba(125,227,255,0.3)_0%,transparent_45%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_60%_80%,rgba(75,70,200,0.25)_0%,transparent_40%)]" />
-            {/* Dekorative Elemente */}
-            <div className="absolute top-6 right-8 opacity-15 animate-pulse">
-              <Sparkles className="w-10 h-10 text-white" />
+          {/* Banner */}
+          <div className="h-[160px] sm:h-[220px] lg:h-[260px] relative overflow-hidden">
+            {bannerUrl ? (
+              <img src={bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+            ) : (
+              <>
+                <div className="absolute inset-0" style={accentColor ? { backgroundColor: accentColor } : undefined}>
+                  {!accentColor && (
+                    <>
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#4b46c8]/70 via-[#6c63ff]/35 to-[#7de3ff]/25" />
+                      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_50%,rgba(108,99,255,0.5)_0%,transparent_55%)]" />
+                      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_85%_25%,rgba(125,227,255,0.3)_0%,transparent_45%)]" />
+                    </>
+                  )}
+                </div>
+              </>
+            )}
+            <div className="absolute inset-0 bg-gradient-to-t from-[#141728]/80 via-transparent to-transparent" />
+            {/* Decorative */}
+            <div className="absolute top-6 right-8 opacity-10 animate-pulse">
+              <Sparkles className="w-8 h-8 text-white" />
             </div>
-            <div className="absolute top-12 right-24 opacity-10">
-              <Star className="w-6 h-6 text-[#7de3ff]" />
-            </div>
-            <div className="absolute bottom-8 left-10 opacity-10">
-              <Globe className="w-16 h-16 text-white" />
-            </div>
-            <div className="absolute bottom-6 right-16 opacity-8">
-              <Zap className="w-8 h-8 text-[#9d97ff]" />
-            </div>
-            {/* Mesh-Overlay */}
-            <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0id2hpdGUiLz48L3N2Zz4=')]" />
           </div>
 
-          {/* Avatar + Name + Quick Stats */}
-          <div className="relative px-6 sm:px-10 pb-8 sm:pb-10">
-            <div className="flex flex-col sm:flex-row sm:items-end gap-5 sm:gap-8">
+          {/* Avatar + Name */}
+          <div className="relative px-5 sm:px-8 pb-6 sm:pb-8">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-4 sm:gap-6">
               {/* Avatar */}
-              <div className="relative -mt-[60px] sm:-mt-[72px] shrink-0">
-                <div className="relative h-[120px] w-[120px] sm:h-[144px] sm:w-[144px]">
-                  <div className="h-full w-full overflow-hidden rounded-full border-[6px] border-[#141728] bg-[#1a1d35] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9),0_0_0_2px_rgba(108,99,255,0.15)]">
+              <div className="relative -mt-[56px] sm:-mt-[68px] shrink-0">
+                <div className="relative h-[112px] w-[112px] sm:h-[136px] sm:w-[136px]">
+                  <div className="h-full w-full overflow-hidden rounded-full border-[5px] border-[#141728] bg-[#1a1d35] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9),0_0_0_2px_rgba(108,99,255,0.15)]">
+                    <img src={avatarUrl} alt="Avatar" className="w-full h-full object-cover" draggable={false} />
+                  </div>
+                  {/* Avatar Decoration */}
+                  {dp?.avatar_decoration_data && (
                     <img
-                      src={user.avatar_url || 'https://cdn.discordapp.com/embed/avatars/0.png'}
-                      alt="Avatar"
-                      className="w-full h-full object-cover"
+                      src={`https://cdn.discordapp.com/avatar-decoration-presets/${dp.avatar_decoration_data.asset}.png?size=128`}
+                      alt=""
+                      className="absolute inset-[-12px] w-[calc(100%+24px)] h-[calc(100%+24px)] pointer-events-none"
                       draggable={false}
                     />
-                  </div>
-                  <span
-                    aria-label="Online"
-                    className="absolute bottom-[6px] right-[6px] z-10 h-7 w-7 sm:h-8 sm:w-8 rounded-full border-[5px] border-[#141728] bg-[#23a55a] shadow-[0_0_14px_rgba(35,165,90,0.7)]"
-                  />
+                  )}
                 </div>
               </div>
 
               {/* Name + Badges */}
               <div className="flex-1 min-w-0 pb-1">
-                <h1 className="text-[1.7rem] sm:text-[2.1rem] lg:text-[2.4rem] font-extrabold text-white leading-tight tracking-tight">
-                  {user.display_name || user.username}
-                </h1>
-                {user.username && (
-                  <p className="text-[1rem] sm:text-[1.1rem] text-[#8a90ad] font-medium mt-1">
-                    @{user.username}
-                  </p>
-                )}
+                <div className="flex items-center gap-3 flex-wrap">
+                  <h1 className="text-[1.6rem] sm:text-[2rem] lg:text-[2.3rem] font-extrabold text-white leading-tight tracking-tight truncate">
+                    {displayName}
+                  </h1>
+                  {/* Clan / Primary Guild Tag */}
+                  {(dp?.clan || dp?.primary_guild) && (
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[0.78rem] font-semibold text-[#a6adca]">
+                      {dp?.clan?.badge && (
+                        <img src={`https://cdn.discordapp.com/clan-badges/${dp.clan.identity_guild_id}/${dp.clan.badge}.png?size=32`} alt="" className="w-4 h-4 rounded-sm" />
+                      )}
+                      {dp?.clan?.tag || dp?.primary_guild?.tag}
+                    </span>
+                  )}
+                </div>
+                <p className="text-[0.95rem] sm:text-[1.05rem] text-[#8a90ad] font-medium mt-0.5">
+                  @{dp?.username || user.username}
+                </p>
                 {/* Badges */}
                 <div className="flex flex-wrap items-center gap-2 mt-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#5865F2]/15 border border-[#5865F2]/30 px-3 py-1 text-[0.75rem] font-semibold text-[#8a9cff]">
-                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="currentColor">
-                      <path d="M20.317 4.37a19.8 19.8 0 0 0-4.885-1.515.074.074 0 0 0-.078.037c-.211.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.66 12.66 0 0 0-.617-1.249.078.078 0 0 0-.078-.037 19.74 19.74 0 0 0-4.885 1.515.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.06 13.06 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.095.252-.195.372-.295a.074.074 0 0 1 .078-.011c3.927 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .079.01c.12.1.246.2.373.296a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.076.076 0 0 0-.04.107c.36.698.772 1.363 1.225 1.993a.077.077 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .03-.055c.5-5.177-.838-9.674-3.549-13.66a.062.062 0 0 0-.031-.03ZM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.094 2.157 2.418 0 1.334-.956 2.419-2.157 2.419Zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.094 2.157 2.418 0 1.334-.947 2.419-2.157 2.419Z" />
-                    </svg>
-                    Discord User
-                  </span>
+                  {badges.map((badge, i) => (
+                    <span key={i} className="inline-flex items-center gap-1 rounded-full bg-[#5865F2]/12 border border-[#5865F2]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#8a9cff]" title={badge.name}>
+                      <span>{badge.icon}</span>
+                      {badge.name}
+                    </span>
+                  ))}
                   {accountAge && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#23a55a]/12 border border-[#23a55a]/25 px-3 py-1 text-[0.75rem] font-semibold text-[#5ddb8a]">
-                      <Award className="w-3.5 h-3.5" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#23a55a]/12 border border-[#23a55a]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#5ddb8a]">
+                      <Award className="w-3 h-3" />
                       {accountAge} dabei
                     </span>
                   )}
                 </div>
               </div>
+
+              {/* Quick Actions */}
+              <div className="flex items-center gap-2 sm:pb-1">
+                <button
+                  onClick={handleCopyId}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[0.8rem] font-medium text-[#8a90ad] hover:bg-white/[0.06] hover:text-white transition-all"
+                  title="User ID kopieren"
+                >
+                  {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedId ? 'Kopiert!' : user.id}
+                </button>
+                <a
+                  href={`https://discord.com/users/${user.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-2 text-[0.8rem] font-semibold text-[#8a9cff] hover:bg-[#5865F2]/20 hover:text-white transition-all"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  Discord
+                </a>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* ═══ Statistik-Übersicht (große Karten) ═══ */}
-        <div>
-          <div className="flex items-center gap-3 mb-5">
-            <div className="p-2.5 rounded-xl bg-[#7de3ff]/10 text-[#7de3ff]">
-              <Activity className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-[1.15rem] font-bold text-white">Account-Statistiken</h2>
-              <p className="text-[0.82rem] text-[#6b7194]">Informationen zu deinem Discord-Account</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-            <StatCard
-              icon={<AtSign className="w-5 h-5" />}
-              label="Benutzername"
-              value={user.username || '–'}
-              color="purple"
-            />
-            <StatCard
-              icon={<User className="w-5 h-5" />}
-              label="Anzeigename"
-              value={user.display_name || '–'}
-              color="cyan"
-            />
-            <StatCard
-              icon={<Fingerprint className="w-5 h-5" />}
-              label="Discord ID"
-              value={user.id}
-              mono
-              color="blue"
-            />
-            <StatCard
-              icon={<Calendar className="w-5 h-5" />}
-              label="Account erstellt"
-              value={createdAt ? formatDate(createdAt) : '–'}
-              color="green"
-            />
-            <StatCard
-              icon={<Clock className="w-5 h-5" />}
-              label="Account-Alter"
-              value={accountAge || '–'}
-              color="amber"
-            />
-            <StatCard
-              icon={<TrendingUp className="w-5 h-5" />}
-              label="Erstellungsjahr"
-              value={createdAt ? String(createdAt.getFullYear()) : '–'}
-              color="rose"
-            />
-          </div>
+        {/* ═══ Tab Navigation ═══ */}
+        <div className="flex items-center gap-1 rounded-2xl border border-[#2d3246] bg-[#131625]/80 p-1.5 overflow-x-auto">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={cn(
+                  'inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[0.85rem] font-semibold transition-all duration-200 whitespace-nowrap',
+                  active
+                    ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white shadow-[0_0_12px_rgba(75,70,200,0.1)]'
+                    : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* ═══ Technische Details (Snowflake) ═══ */}
-        {snowflakeStats && (
-          <div>
-            <div className="flex items-center gap-3 mb-5">
-              <div className="p-2.5 rounded-xl bg-[#9d97ff]/10 text-[#9d97ff]">
-                <Hash className="w-5 h-5" />
+        {/* ═══ Tab Content ═══ */}
+        {activeTab === 'overview' && (
+          <OverviewTab
+            stats={stats}
+            statsLoading={statsLoading}
+            statsError={statsError}
+            createdAt={createdAt}
+            accountAge={accountAge}
+            user={user}
+          />
+        )}
+        {activeTab === 'stats' && (
+          <StatsTab stats={stats} loading={statsLoading} error={statsError} />
+        )}
+        {activeTab === 'servers' && (
+          <ServersTab
+            guildStats={guildStats}
+            loading={guildStatsLoading}
+            error={guildStatsError}
+            period={guildPeriod}
+            onPeriodChange={setGuildPeriod}
+          />
+        )}
+        {activeTab === 'privacy' && (
+          <PrivacyTab
+            privacy={privacy}
+            privacyLoading={privacyLoading}
+            privacyError={privacyError}
+            optoutBusy={optoutBusy}
+            optoutError={optoutError}
+            onOptoutToggle={handleOptoutToggle}
+            purgeOpen={purgeOpen}
+            setPurgeOpen={setPurgeOpen}
+            purgeBusy={purgeBusy}
+            purgeError={purgeError}
+            purgeResult={purgeResult}
+            onPurge={handlePurge}
+          />
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ─── Section Card ───
+const SectionCard: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => (
+  <div className={cn('rounded-[1.3rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-5 sm:p-6 shadow-astra', className)}>
+    {children}
+  </div>
+);
+
+const SectionHeader: React.FC<{ icon: React.ReactNode; title: string; subtitle?: string }> = ({ icon, title, subtitle }) => (
+  <div className="flex items-center gap-3 mb-5">
+    <div className="p-2.5 rounded-xl bg-[#4b46c8]/10 text-[#9d97ff]">{icon}</div>
+    <div>
+      <h2 className="text-[1.1rem] font-bold text-white">{title}</h2>
+      {subtitle && <p className="text-[0.8rem] text-[#6b7194]">{subtitle}</p>}
+    </div>
+  </div>
+);
+
+const LoadingState: React.FC<{ text?: string }> = ({ text = 'Laden…' }) => (
+  <div className="flex items-center justify-center gap-3 py-16 text-[#6b7194]">
+    <Loader2 className="w-5 h-5 animate-spin" />
+    <span className="text-[0.9rem]">{text}</span>
+  </div>
+);
+
+const ErrorState: React.FC<{ text: string }> = ({ text }) => (
+  <div className="flex items-center justify-center gap-3 py-16 text-rose-400/80">
+    <AlertTriangle className="w-5 h-5" />
+    <span className="text-[0.9rem]">{text}</span>
+  </div>
+);
+
+// ─── Stat Mini Card ───
+const StatMini: React.FC<{
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  sub?: string;
+  color?: 'purple' | 'cyan' | 'green' | 'amber' | 'rose' | 'blue';
+}> = ({ icon, label, value, sub, color = 'purple' }) => {
+  const colors = {
+    purple: { bg: 'bg-[#9d97ff]/10', text: 'text-[#9d97ff]' },
+    cyan: { bg: 'bg-[#7de3ff]/10', text: 'text-[#7de3ff]' },
+    green: { bg: 'bg-[#23a55a]/10', text: 'text-[#5ddb8a]' },
+    amber: { bg: 'bg-[#f0b232]/10', text: 'text-[#f0b232]' },
+    rose: { bg: 'bg-[#f23f5e]/10', text: 'text-[#f87185]' },
+    blue: { bg: 'bg-[#5865F2]/10', text: 'text-[#8a9cff]' },
+  };
+  const c = colors[color];
+  return (
+    <div className="rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 p-4 sm:p-5 transition-all hover:border-[#3d4260]">
+      <div className="flex items-center gap-2.5 mb-2.5">
+        <div className={cn('p-1.5 rounded-lg', c.bg, c.text)}>{icon}</div>
+        <span className="text-[0.72rem] font-semibold text-[#6b7194] uppercase tracking-wider">{label}</span>
+      </div>
+      <p className="text-[1.15rem] sm:text-[1.3rem] font-bold text-[#dbe3ff] leading-snug truncate">{value}</p>
+      {sub && <p className="text-[0.75rem] text-[#525a7a] mt-1">{sub}</p>}
+    </div>
+  );
+};
+
+// ─── Overview Tab ───
+const OverviewTab: React.FC<{
+  stats: UserStats | null;
+  statsLoading: boolean;
+  statsError: string | null;
+  createdAt: Date | null;
+  accountAge: string | null;
+  user: { id: string; username: string; display_name: string };
+}> = ({ stats, statsLoading, statsError, createdAt, accountAge, user }) => {
+  if (statsLoading) return <SectionCard><LoadingState text="Statistiken werden geladen…" /></SectionCard>;
+  if (statsError) return <SectionCard><ErrorState text={statsError} /></SectionCard>;
+
+  const s = stats;
+  const msgs = s?.activity?.global?.messages;
+  const voice = s?.activity?.global?.voice_minutes;
+  const eco = s?.economy;
+  const voting = s?.voting;
+  const highlights = s?.highlights;
+
+  return (
+    <div className="space-y-6">
+      {/* Highlights */}
+      {highlights && (highlights.net_worth != null || highlights.active_job || highlights.best_streak != null) && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {highlights.net_worth != null && (
+            <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={formatNumber(highlights.net_worth)} color="amber" />
+          )}
+          {highlights.active_job && (
+            <StatMini icon={<Briefcase className="w-4 h-4" />} label="Aktueller Job" value={highlights.active_job} color="cyan" />
+          )}
+          {highlights.best_streak != null && (
+            <StatMini icon={<Zap className="w-4 h-4" />} label="Beste Vote-Streak" value={`${highlights.best_streak} Tage`} color="rose" />
+          )}
+        </div>
+      )}
+
+      {/* Account + Activity Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Account Info */}
+        <SectionCard>
+          <SectionHeader icon={<Fingerprint className="w-5 h-5" />} title="Account" subtitle="Discord-Account Informationen" />
+          <div className="grid grid-cols-2 gap-3">
+            <StatMini icon={<AtSign className="w-4 h-4" />} label="Username" value={user.username || '–'} color="purple" />
+            <StatMini icon={<Calendar className="w-4 h-4" />} label="Erstellt" value={createdAt ? createdAt.toLocaleDateString('de-DE', { day: '2-digit', month: 'short', year: 'numeric' }) : (s?.account?.created_at ? formatDate(s.account.created_at) : '–')} color="green" />
+            <StatMini icon={<Clock className="w-4 h-4" />} label="Account-Alter" value={accountAge || (s?.account?.age_days ? `${s.account.age_days} Tage` : '–')} color="amber" />
+            <StatMini icon={<TrendingUp className="w-4 h-4" />} label="Erstellungsjahr" value={createdAt ? String(createdAt.getFullYear()) : '–'} color="blue" />
+          </div>
+        </SectionCard>
+
+        {/* Activity Summary */}
+        <SectionCard>
+          <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Globale Nachrichten- und Voice-Statistiken" />
+          <div className="grid grid-cols-2 gap-3">
+            <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Nachrichten gesamt" value={msgs ? formatNumber(msgs.total) : '–'} color="cyan" />
+            <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Letzte 30 Tage" value={msgs ? formatNumber(msgs.last_30d) : '–'} sub={msgs ? `${formatNumber(msgs.last_7d)} letzte 7 Tage` : undefined} color="purple" />
+            <StatMini icon={<Mic className="w-4 h-4" />} label="Voice gesamt" value={voice ? formatMinutes(voice.total) : '–'} color="green" />
+            <StatMini icon={<Mic className="w-4 h-4" />} label="Voice 30 Tage" value={voice ? formatMinutes(voice.last_30d) : '–'} sub={voice ? `${formatMinutes(voice.last_7d)} letzte 7 Tage` : undefined} color="amber" />
+          </div>
+        </SectionCard>
+      </div>
+
+      {/* Economy + Voting */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {eco && (
+          <SectionCard>
+            <SectionHeader icon={<Wallet className="w-5 h-5" />} title="Economy" subtitle="Dein Kontostand und Job" />
+            <div className="grid grid-cols-2 gap-3">
+              {eco.wallet != null && <StatMini icon={<Wallet className="w-4 h-4" />} label="Wallet" value={formatNumber(eco.wallet)} color="amber" />}
+              {eco.bank != null && <StatMini icon={<Crown className="w-4 h-4" />} label="Bank" value={formatNumber(eco.bank)} color="purple" />}
+              {eco.net_worth != null && <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={formatNumber(eco.net_worth)} color="cyan" />}
+              {eco.job && <StatMini icon={<Briefcase className="w-4 h-4" />} label="Job" value={eco.job} color="green" />}
+            </div>
+          </SectionCard>
+        )}
+
+        {voting && (
+          <SectionCard>
+            <SectionHeader icon={<Vote className="w-5 h-5" />} title="Voting" subtitle="Top.gg Vote-Aktivität" />
+            <div className="grid grid-cols-2 gap-3">
+              <StatMini icon={<Vote className="w-4 h-4" />} label="Votes diesen Monat" value={String(voting.month_count)} color="purple" />
+              <StatMini icon={<Zap className="w-4 h-4" />} label="Aktuelle Streak" value={`${voting.streak} Tage`} color="rose" />
+              <StatMini icon={<Star className="w-4 h-4" />} label="Beste Streak" value={`${voting.best_streak} Tage`} color="amber" />
+              <StatMini icon={<Clock className="w-4 h-4" />} label="Nächster Vote" value={timeUntil(voting.next_vote_ts)} color="cyan" />
+            </div>
+          </SectionCard>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ─── Stats Tab ───
+const StatsTab: React.FC<{
+  stats: UserStats | null;
+  loading: boolean;
+  error: string | null;
+}> = ({ stats, loading, error }) => {
+  if (loading) return <SectionCard><LoadingState text="Statistiken werden geladen…" /></SectionCard>;
+  if (error) return <SectionCard><ErrorState text={error} /></SectionCard>;
+  if (!stats) return <SectionCard><ErrorState text="Keine Statistiken verfügbar." /></SectionCard>;
+
+  const msgs = stats.activity?.global?.messages;
+  const voice = stats.activity?.global?.voice_minutes;
+
+  return (
+    <div className="space-y-6">
+      {/* Messages Detail */}
+      <SectionCard>
+        <SectionHeader icon={<MessageSquare className="w-5 h-5" />} title="Nachrichtenaktivität" subtitle="Detaillierte Nachrichtenstatistiken" />
+        {msgs ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Gesamt" value={formatNumber(msgs.total)} color="cyan" />
+              <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Letzte 30 Tage" value={formatNumber(msgs.last_30d)} color="purple" />
+              <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Letzte 7 Tage" value={formatNumber(msgs.last_7d)} color="blue" />
+            </div>
+            {/* Simple bar visualization */}
+            {msgs.total > 0 && (
+              <div className="space-y-2 pt-2">
+                <ActivityBar label="30 Tage" value={msgs.last_30d} max={msgs.total} color="bg-[#9d97ff]" />
+                <ActivityBar label="7 Tage" value={msgs.last_7d} max={msgs.total} color="bg-[#7de3ff]" />
               </div>
-              <div>
-                <h2 className="text-[1.15rem] font-bold text-white">Snowflake-Details</h2>
-                <p className="text-[0.82rem] text-[#6b7194]">Technische Informationen aus deiner Discord-ID</p>
+            )}
+          </div>
+        ) : (
+          <p className="text-[#6b7194] text-[0.9rem]">Keine Nachrichtendaten verfügbar.</p>
+        )}
+      </SectionCard>
+
+      {/* Voice Detail */}
+      <SectionCard>
+        <SectionHeader icon={<Mic className="w-5 h-5" />} title="Voice-Aktivität" subtitle="Detaillierte Voice-Statistiken" />
+        {voice ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <StatMini icon={<Mic className="w-4 h-4" />} label="Gesamt" value={formatMinutes(voice.total)} sub={voice.total >= 60 ? `${Math.floor(voice.total / 60)} Stunden` : undefined} color="green" />
+              <StatMini icon={<Mic className="w-4 h-4" />} label="Letzte 30 Tage" value={formatMinutes(voice.last_30d)} color="amber" />
+              <StatMini icon={<Mic className="w-4 h-4" />} label="Letzte 7 Tage" value={formatMinutes(voice.last_7d)} color="rose" />
+            </div>
+            {voice.total > 0 && (
+              <div className="space-y-2 pt-2">
+                <ActivityBar label="30 Tage" value={voice.last_30d} max={voice.total} color="bg-[#23a55a]" />
+                <ActivityBar label="7 Tage" value={voice.last_7d} max={voice.total} color="bg-[#f0b232]" />
               </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-[#6b7194] text-[0.9rem]">Keine Voice-Daten verfügbar.</p>
+        )}
+      </SectionCard>
+
+      {/* Totals */}
+      {stats.totals && (
+        <SectionCard>
+          <SectionHeader icon={<BarChart3 className="w-5 h-5" />} title="Gesamtstatistiken" subtitle="Über alle Server hinweg" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <StatMini icon={<AlertTriangle className="w-4 h-4" />} label="Verwarnungen" value={String(stats.totals.warns)} color="rose" />
+            <StatMini icon={<Gift className="w-4 h-4" />} label="Giveaway-Teilnahmen" value={String(stats.totals.giveaway_entries)} color="purple" />
+          </div>
+        </SectionCard>
+      )}
+    </div>
+  );
+};
+
+// ─── Activity Bar ───
+const ActivityBar: React.FC<{ label: string; value: number; max: number; color: string }> = ({ label, value, max, color }) => {
+  const pct = max > 0 ? Math.min((value / max) * 100, 100) : 0;
+  return (
+    <div className="flex items-center gap-3">
+      <span className="text-[0.72rem] text-[#6b7194] w-16 shrink-0">{label}</span>
+      <div className="flex-1 h-2 rounded-full bg-white/[0.04] overflow-hidden">
+        <div className={cn('h-full rounded-full transition-all duration-500', color)} style={{ width: `${pct}%` }} />
+      </div>
+      <span className="text-[0.72rem] text-[#8a90ad] w-12 text-right">{pct.toFixed(1)}%</span>
+    </div>
+  );
+};
+
+// ─── Servers Tab ───
+const ServersTab: React.FC<{
+  guildStats: UserStats | null;
+  loading: boolean;
+  error: string | null;
+  period: 'all' | '30' | '7';
+  onPeriodChange: (p: 'all' | '30' | '7') => void;
+}> = ({ guildStats, loading, error, period, onPeriodChange }) => {
+  if (loading) return <SectionCard><LoadingState text="Serverdaten werden geladen…" /></SectionCard>;
+  if (error) return <SectionCard><ErrorState text={error} /></SectionCard>;
+  if (!guildStats) return <SectionCard><ErrorState text="Keine Serverdaten verfügbar." /></SectionCard>;
+
+  const servers = guildStats.servers;
+  const guilds = guildStats.guilds;
+  const perGuild = guildStats.activity?.per_guild;
+
+  return (
+    <div className="space-y-6">
+      {/* Period Selector */}
+      <div className="flex items-center gap-2">
+        <span className="text-[0.8rem] text-[#6b7194] mr-2">Zeitraum:</span>
+        {(['7', '30', 'all'] as const).map((p) => (
+          <button
+            key={p}
+            onClick={() => onPeriodChange(p)}
+            className={cn(
+              'rounded-lg px-3 py-1.5 text-[0.78rem] font-semibold transition-all',
+              period === p
+                ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white'
+                : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
+            )}
+          >
+            {p === 'all' ? 'Gesamt' : p === '30' ? '30 Tage' : '7 Tage'}
+          </button>
+        ))}
+      </div>
+
+      {/* Server List */}
+      {servers && servers.items.length > 0 && (
+        <SectionCard>
+          <SectionHeader icon={<Server className="w-5 h-5" />} title={`Server (${servers.count})`} subtitle="Server auf denen Astra aktiv ist" />
+          <div className="space-y-2">
+            {servers.items.map((srv) => {
+              const guildData = guilds?.find((g) => g.guild_id === srv.guild_id);
+              const activityData = perGuild?.find((g) => g.guild_id === srv.guild_id);
+              return (
+                <div key={srv.guild_id} className="flex items-center gap-3 rounded-xl border border-[#2d3246]/60 bg-[#141728]/40 p-3 sm:p-4 hover:border-[#3d4260] transition-all">
+                  {/* Server Icon */}
+                  <div className="w-10 h-10 rounded-xl bg-[#1e2240] border border-[#2d3246] flex items-center justify-center shrink-0 overflow-hidden">
+                    {srv.icon_url ? (
+                      <img src={srv.icon_url} alt="" className="w-full h-full object-cover rounded-xl" />
+                    ) : (
+                      <Server className="w-4 h-4 text-[#6b7194]" />
+                    )}
+                  </div>
+                  {/* Info */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[0.88rem] font-semibold text-[#dbe3ff] truncate">{srv.name}</p>
+                    <div className="flex items-center gap-3 mt-0.5 text-[0.72rem] text-[#6b7194]">
+                      {guildData?.level != null && <span>Level {guildData.level}</span>}
+                      {guildData?.rank != null && <span>Rang #{guildData.rank}</span>}
+                      {guildData?.xp != null && <span>{formatNumber(guildData.xp)} XP</span>}
+                    </div>
+                  </div>
+                  {/* Activity */}
+                  <div className="flex items-center gap-4 text-[0.75rem] shrink-0">
+                    {activityData && (
+                      <>
+                        <div className="text-right">
+                          <p className="text-[#7de3ff] font-semibold">{formatNumber(activityData.messages?.total ?? 0)}</p>
+                          <p className="text-[#525a7a]">Nachrichten</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[#9d97ff] font-semibold">{formatMinutes(activityData.voice_minutes?.total ?? 0)}</p>
+                          <p className="text-[#525a7a]">Voice</p>
+                        </div>
+                      </>
+                    )}
+                    {guildData?.warns_count != null && guildData.warns_count > 0 && (
+                      <div className="text-right">
+                        <p className="text-[#f87185] font-semibold">{guildData.warns_count}</p>
+                        <p className="text-[#525a7a]">Warns</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </SectionCard>
+      )}
+
+      {/* Empty state */}
+      {(!servers || servers.items.length === 0) && !guilds?.length && (
+        <SectionCard>
+          <div className="flex flex-col items-center justify-center py-12 text-[#6b7194]">
+            <Server className="w-10 h-10 mb-3 opacity-40" />
+            <p className="text-[0.9rem]">Keine Serverdaten verfügbar.</p>
+          </div>
+        </SectionCard>
+      )}
+    </div>
+  );
+};
+
+// ─── Privacy Tab ───
+const PrivacyTab: React.FC<{
+  privacy: PrivacyOptout | null;
+  privacyLoading: boolean;
+  privacyError: string | null;
+  optoutBusy: boolean;
+  optoutError: string | null;
+  onOptoutToggle: (checked: boolean) => void;
+  purgeOpen: boolean;
+  setPurgeOpen: (open: boolean) => void;
+  purgeBusy: boolean;
+  purgeError: string | null;
+  purgeResult: PurgeResult | null;
+  onPurge: () => void;
+}> = ({ privacy, privacyLoading, privacyError, optoutBusy, optoutError, onOptoutToggle, purgeOpen, setPurgeOpen, purgeBusy, purgeError, purgeResult, onPurge }) => {
+  return (
+    <div className="space-y-6">
+      {/* Leaderboard Opt-out */}
+      <SectionCard>
+        <SectionHeader icon={<EyeOff className="w-5 h-5" />} title="Leaderboard Opt-out" subtitle="Verwalte deine Sichtbarkeit in Ranglisten" />
+        {privacyLoading ? (
+          <LoadingState text="Privacy-Status wird geladen…" />
+        ) : privacyError ? (
+          <ErrorState text={privacyError} />
+        ) : (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[#2d3246] bg-[#141728]/60 p-4">
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <p className="text-[0.9rem] font-semibold text-[#dbe3ff]">Aus Leaderboards ausblenden</p>
+                  <p className="text-[0.78rem] text-[#6b7194] mt-0.5">
+                    Wenn aktiviert, wirst du aus allen Ranglisten ausgeblendet. Dein Rang wird nicht mehr angezeigt.
+                  </p>
+                </div>
+                <StyledSwitch
+                  checked={privacy?.opt_out_leaderboards ?? false}
+                  onChange={onOptoutToggle}
+                  disabled={optoutBusy}
+                />
+              </div>
+              {optoutBusy && (
+                <div className="flex items-center gap-2 mt-3 text-[0.78rem] text-[#6b7194]">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  Wird gespeichert…
+                </div>
+              )}
+              {optoutError && (
+                <p className="mt-3 text-[0.78rem] text-rose-400">{optoutError}</p>
+              )}
             </div>
 
-            <div className="rounded-[1.3rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] overflow-hidden shadow-astra">
-              {/* Snowflake-Visualisierung */}
-              <div className="p-5 sm:p-7 border-b border-[#2d3246]/60">
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-[0.8rem] font-semibold text-[#6b7194] uppercase tracking-wider">Snowflake-ID</span>
+            <div className="rounded-xl border border-[#7de3ff]/10 bg-[#7de3ff]/[0.03] p-4">
+              <div className="flex items-start gap-2.5">
+                <Eye className="w-4 h-4 text-[#7de3ff] mt-0.5 shrink-0" />
+                <div className="text-[0.78rem] text-[#8a90ad] space-y-1">
+                  <p><strong className="text-[#a6adca]">Was bedeutet das?</strong></p>
+                  <p>Bei aktiviertem Opt-out wirst du aus allen Leaderboards (Level, XP, Nachrichten etc.) ausgeschlossen. Dein Rang wird als nicht verfügbar angezeigt. Du kannst das Opt-out jederzeit wieder deaktivieren.</p>
                 </div>
-                <div className="font-mono text-[1.1rem] sm:text-[1.3rem] text-[#dbe3ff] bg-[#0d0f1a] rounded-xl px-5 py-3.5 border border-[#252a40] tracking-wider break-all select-all">
-                  {user.id}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#2d3246]/60">
-                <SnowflakeDetail
-                  label="Timestamp"
-                  value={createdAt ? createdAt.toISOString().replace('T', ' ').slice(0, 19) + ' UTC' : '–'}
-                  description="Erstellungszeitpunkt"
-                />
-                <SnowflakeDetail
-                  label="Worker ID"
-                  value={String(snowflakeStats.internalWorkerId)}
-                  description="Interner Discord-Worker"
-                />
-                <SnowflakeDetail
-                  label="Process ID"
-                  value={String(snowflakeStats.internalProcessId)}
-                  description="Interner Discord-Prozess"
-                />
               </div>
             </div>
           </div>
         )}
+      </SectionCard>
 
-        {/* ═══ Schnellzugriff & Verknüpfungen ═══ */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          {/* Discord-Profil */}
-          <div className="rounded-[1.3rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-6 sm:p-7 shadow-astra group hover:border-[#5865F2]/40 transition-all duration-300">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="p-2.5 rounded-xl bg-[#5865F2]/15 text-[#8a9cff] group-hover:bg-[#5865F2]/25 transition-colors">
-                <Shield className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-[1.08rem] font-semibold text-white">Discord-Profil</h2>
-                <p className="text-[0.8rem] text-[#6b7194]">Öffne dein Profil auf Discord</p>
+      {/* Data Purge */}
+      <SectionCard>
+        <SectionHeader icon={<Trash2 className="w-5 h-5" />} title="Daten löschen" subtitle="Persönliche Statistikdaten unwiderruflich entfernen" />
+        <div className="space-y-4">
+          <div className="rounded-xl border border-rose-500/15 bg-rose-500/[0.03] p-4">
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
+              <div className="text-[0.78rem] text-[#8a90ad] space-y-1.5">
+                <p><strong className="text-rose-300">Achtung – Dieser Vorgang ist nicht rückgängig zu machen!</strong></p>
+                <p>Folgende persönliche Daten werden gelöscht:</p>
+                <ul className="list-disc list-inside space-y-0.5 text-[#6b7194]">
+                  <li>Nachrichtenstatistiken (analytics_messages)</li>
+                  <li>Voice-Statistiken (analytics_voice, analytics_voice_sessions)</li>
+                  <li>Level- und XP-Daten (level_users)</li>
+                  <li>Economy-Daten (economy_users)</li>
+                  <li>Top.gg Voting-Daten (topgg)</li>
+                  <li>Geburtstags-Einträge (birthdays_guild)</li>
+                </ul>
+                <p className="text-[#7784a6]">Modulkonfigurationen werden <strong>nicht</strong> gelöscht.</p>
               </div>
             </div>
-            <a
-              href={discordProfileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-xl border px-5 py-3 text-[0.88rem] font-semibold tracking-wide transition-all duration-300 border-[#5865F2]/50 bg-[#5865F2]/10 text-[#8a9cff] hover:bg-[#5865F2]/25 hover:text-white hover:border-[#5865F2]/70 hover:translate-y-[-2px] hover:shadow-[0_8px_24px_-8px_rgba(88,101,242,0.4)] active:translate-y-0"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Discord-Profil öffnen
-            </a>
           </div>
 
-          {/* Avatar-Link */}
-          <div className="rounded-[1.3rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-6 sm:p-7 shadow-astra group hover:border-[#7de3ff]/30 transition-all duration-300">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="p-2.5 rounded-xl bg-[#7de3ff]/10 text-[#7de3ff] group-hover:bg-[#7de3ff]/20 transition-colors">
-                <Globe className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-[1.08rem] font-semibold text-white">Avatar herunterladen</h2>
-                <p className="text-[0.8rem] text-[#6b7194]">Dein Profilbild in voller Auflösung</p>
+          <button
+            onClick={() => setPurgeOpen(true)}
+            className="inline-flex items-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-[0.85rem] font-semibold text-rose-300 hover:bg-rose-500/15 hover:border-rose-500/40 transition-all"
+          >
+            <Trash2 className="w-4 h-4" />
+            Alle persönlichen Daten löschen
+          </button>
+
+          {/* Purge Result */}
+          {purgeResult && purgeResult.deleted && (
+            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-4">
+              <div className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+                <div className="text-[0.78rem] text-[#8a90ad]">
+                  <p className="font-semibold text-emerald-300 mb-1.5">Daten erfolgreich gelöscht</p>
+                  <div className="space-y-0.5">
+                    {Object.entries(purgeResult.deleted).map(([table, count]) => (
+                      <p key={table} className="text-[#6b7194]">
+                        <span className="font-mono text-[#8a90ad]">{table}</span>: {count} Einträge entfernt
+                      </p>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
-            <a
-              href={user.avatar_url ? `${user.avatar_url}?size=4096` : 'https://cdn.discordapp.com/embed/avatars/0.png'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 rounded-xl border px-5 py-3 text-[0.88rem] font-semibold tracking-wide transition-all duration-300 border-[#7de3ff]/30 bg-[#7de3ff]/8 text-[#7de3ff] hover:bg-[#7de3ff]/15 hover:text-white hover:border-[#7de3ff]/50 hover:translate-y-[-2px] hover:shadow-[0_8px_24px_-8px_rgba(125,227,255,0.3)] active:translate-y-0"
-            >
-              <ExternalLink className="w-4 h-4" />
-              Avatar öffnen (4096px)
-            </a>
-          </div>
+          )}
         </div>
-      </div>
+      </SectionCard>
+
+      {/* Purge Confirm Dialog */}
+      <AstraConfirmDialog
+        open={purgeOpen}
+        title="Alle persönlichen Daten löschen?"
+        description="Dieser Vorgang löscht alle deine persönlichen Statistikdaten unwiderruflich. Modulkonfigurationen bleiben erhalten."
+        warning="Dieser Vorgang kann nicht rückgängig gemacht werden. Alle Nachrichten-, Voice-, Level-, Economy- und Voting-Daten werden dauerhaft gelöscht."
+        confirmLabel="Endgültig löschen"
+        cancelLabel="Abbrechen"
+        loading={purgeBusy}
+        error={purgeError}
+        onConfirm={onPurge}
+        onCancel={() => setPurgeOpen(false)}
+      />
     </div>
   );
 };
-
-/* ─── Hilfskomponente: Statistik-Karte ─── */
-const COLOR_MAP = {
-  purple: { bg: 'bg-[#9d97ff]/10', text: 'text-[#9d97ff]', border: 'hover:border-[#9d97ff]/30' },
-  cyan: { bg: 'bg-[#7de3ff]/10', text: 'text-[#7de3ff]', border: 'hover:border-[#7de3ff]/30' },
-  blue: { bg: 'bg-[#5865F2]/10', text: 'text-[#8a9cff]', border: 'hover:border-[#5865F2]/30' },
-  green: { bg: 'bg-[#23a55a]/10', text: 'text-[#5ddb8a]', border: 'hover:border-[#23a55a]/30' },
-  amber: { bg: 'bg-[#f0b232]/10', text: 'text-[#f0b232]', border: 'hover:border-[#f0b232]/30' },
-  rose: { bg: 'bg-[#f23f5e]/10', text: 'text-[#f87185]', border: 'hover:border-[#f23f5e]/30' },
-} as const;
-
-interface StatCardProps {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  mono?: boolean;
-  color: keyof typeof COLOR_MAP;
-}
-
-const StatCard: React.FC<StatCardProps> = ({ icon, label, value, mono, color }) => {
-  const c = COLOR_MAP[color];
-  return (
-    <div className={`rounded-[1.2rem] border border-[#2d3246] bg-[linear-gradient(180deg,#141728_0%,#111422_100%)] p-5 sm:p-6 shadow-astra transition-all duration-300 ${c.border} group`}>
-      <div className="flex items-center gap-3 mb-3">
-        <div className={`p-2 rounded-xl ${c.bg} ${c.text} transition-colors`}>
-          {icon}
-        </div>
-        <span className="text-[0.78rem] font-semibold text-[#6b7194] uppercase tracking-wider">{label}</span>
-      </div>
-      <p className={`text-[1.15rem] sm:text-[1.25rem] font-bold text-[#dbe3ff] leading-snug truncate ${mono ? 'font-mono text-[1rem] sm:text-[1.1rem]' : ''}`}>
-        {value}
-      </p>
-    </div>
-  );
-};
-
-/* ─── Hilfskomponente: Snowflake-Detail ─── */
-interface SnowflakeDetailProps {
-  label: string;
-  value: string;
-  description: string;
-}
-
-const SnowflakeDetail: React.FC<SnowflakeDetailProps> = ({ label, value, description }) => (
-  <div className="p-5 sm:p-6">
-    <span className="text-[0.72rem] font-semibold text-[#6b7194] uppercase tracking-wider">{label}</span>
-    <p className="text-[1rem] font-bold text-[#dbe3ff] mt-1.5 font-mono">{value}</p>
-    <p className="text-[0.78rem] text-[#525a7a] mt-1">{description}</p>
-  </div>
-);
 
 export default ProfilePage;
