@@ -473,27 +473,29 @@ const OverviewTab: React.FC<{
 
   return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           <StatMini icon={<MessageSquare className="w-4 h-4" />} label="Nachrichten" value={messages ? formatNumber(messages.total) : '–'} sub={messages ? `${formatNumber(messages.last_30d)} in 30 Tagen` : 'Keine Daten'} color="cyan" />
           <StatMini icon={<Mic className="w-4 h-4" />} label="Voice-Zeit" value={voice ? formatMinutes(voice.total) : '–'} sub={voice ? `${formatMinutes(voice.last_30d)} in 30 Tagen` : 'Keine Daten'} color="green" />
           <StatMini icon={<Vote className="w-4 h-4" />} label="Vote-Streak" value={voting ? `${voting.streak} Tage` : '–'} sub={voting ? `Beste Streak: ${voting.best_streak} Tage` : 'Keine Daten'} color="rose" />
           <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={highlights?.net_worth != null ? formatNumber(highlights.net_worth) : '–'} sub={highlights?.active_job || 'Economy-Highlight'} color="amber" />
         </div>
 
-        <SectionCard>
-          <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Deine Beiträge der letzten 26 Wochen" />
-          <ContributionGrid stats={stats} />
-        </SectionCard>
+        <div className={cn('grid grid-cols-1 items-start gap-3 xl:gap-4', highlights && (highlights.active_job || highlights.best_streak != null) ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.85fr)]' : 'lg:grid-cols-1')}>
+          <SectionCard className={cn("min-w-0", !(highlights && (highlights.active_job || highlights.best_streak != null)) && "lg:max-w-[760px]")}>
+            <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Deine Beiträge der letzten 26 Wochen" />
+            <ContributionGrid stats={stats} />
+          </SectionCard>
 
-        {highlights && (highlights.active_job || highlights.best_streak != null) && (
-            <SectionCard>
-              <SectionHeader icon={<Sparkles className="w-5 h-5" />} title="Highlights" subtitle="Besondere Profilwerte" />
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {highlights.active_job && <StatMini icon={<Briefcase className="w-4 h-4" />} label="Aktiver Job" value={highlights.active_job} color="cyan" />}
-                {highlights.best_streak != null && <StatMini icon={<Zap className="w-4 h-4" />} label="Beste Vote-Streak" value={`${highlights.best_streak} Tage`} color="rose" />}
-              </div>
-            </SectionCard>
-        )}
+          {highlights && (highlights.active_job || highlights.best_streak != null) && (
+              <SectionCard className="min-w-0">
+                <SectionHeader icon={<Sparkles className="w-5 h-5" />} title="Highlights" subtitle="Besondere Profilwerte" />
+                <div className="grid grid-cols-1 gap-2.5">
+                  {highlights.active_job && <StatMini icon={<Briefcase className="w-4 h-4" />} label="Aktiver Job" value={highlights.active_job} color="cyan" />}
+                  {highlights.best_streak != null && <StatMini icon={<Zap className="w-4 h-4" />} label="Beste Vote-Streak" value={`${highlights.best_streak} Tage`} color="rose" />}
+                </div>
+              </SectionCard>
+          )}
+        </div>
       </div>
   );
 };
@@ -576,8 +578,8 @@ const StatsTab: React.FC<{
   const voice = stats.activity?.global?.voice_minutes;
 
   return (
-      <div className="space-y-4">
-        <SectionCard>
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-2 lg:gap-4">
+        <SectionCard className="min-w-0">
           <SectionHeader icon={<Fingerprint className="w-5 h-5" />} title="Accountdetails" subtitle="Discord-Kontoinformationen" />
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
             <StatMini icon={<AtSign className="w-4 h-4" />} label="Username" value={username || '–'} color="purple" />
@@ -587,7 +589,7 @@ const StatsTab: React.FC<{
         </SectionCard>
 
         {stats.economy && (
-            <SectionCard>
+            <SectionCard className="min-w-0">
               <SectionHeader icon={<Wallet className="w-5 h-5" />} title="Economy" subtitle="Kontostand und Beruf" />
               <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                 {stats.economy.wallet != null && <StatMini icon={<Wallet className="w-4 h-4" />} label="Wallet" value={formatNumber(stats.economy.wallet)} color="amber" />}
@@ -599,7 +601,7 @@ const StatsTab: React.FC<{
         )}
 
         {stats.voting && (
-            <SectionCard>
+            <SectionCard className="min-w-0 lg:col-span-2">
               <SectionHeader icon={<Vote className="w-5 h-5" />} title="Voting" subtitle="Top.gg Vote-Aktivität" />
               <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                 <StatMini icon={<Vote className="w-4 h-4" />} label="Votes diesen Monat" value={String(stats.voting.month_count)} color="purple" />
@@ -611,7 +613,7 @@ const StatsTab: React.FC<{
         )}
 
         {/* Messages Detail */}
-        <SectionCard>
+        <SectionCard className="min-w-0">
           <SectionHeader icon={<MessageSquare className="w-5 h-5" />} title="Nachrichtenaktivität" subtitle="Detaillierte Nachrichtenstatistiken" />
           {msgs ? (
               <div className="space-y-4">
@@ -634,7 +636,7 @@ const StatsTab: React.FC<{
         </SectionCard>
 
         {/* Voice Detail */}
-        <SectionCard>
+        <SectionCard className="min-w-0">
           <SectionHeader icon={<Mic className="w-5 h-5" />} title="Voice-Aktivität" subtitle="Detaillierte Voice-Statistiken" />
           {voice ? (
               <div className="space-y-4">
@@ -657,7 +659,7 @@ const StatsTab: React.FC<{
 
         {/* Totals */}
         {stats.totals && (
-            <SectionCard>
+            <SectionCard className="min-w-0 lg:col-span-2">
               <SectionHeader icon={<BarChart3 className="w-5 h-5" />} title="Gesamtstatistiken" subtitle="Über alle Server hinweg" />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <StatMini icon={<AlertTriangle className="w-4 h-4" />} label="Verwarnungen" value={String(stats.totals.warns)} color="rose" />
