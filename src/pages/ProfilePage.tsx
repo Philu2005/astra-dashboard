@@ -294,145 +294,145 @@ const ProfilePage: React.FC = () => {
                     {dp?.avatar_decoration_data?.asset && (
                         <img
                             src={`https://cdn.discordapp.com/avatar-decoration-presets/${dp.avatar_decoration_data.asset}.png?size=256`}
-                            alt=""
-                            className="pointer-events-none absolute -inset-[10%] z-20 h-[120%] w-[120%] object-contain"
-                            draggable={false}
-                        />
-                    )}
-                    <div className="absolute inset-[5%] z-10 overflow-hidden rounded-full border-[5px] border-[#141728] bg-[#1a1d35] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9),0_0_0_2px_rgba(108,99,255,0.15)]">
-                      <img src={avatarUrl} alt="Avatar" className="h-full w-full rounded-full object-cover" draggable={false} />
-                    </div>
-                  </div>
-                </div>
+    alt=""
+className="pointer-events-none absolute -inset-[10%] z-20 h-[120%] w-[120%] object-contain"
+draggable={false}
+/>
+)}
+<div className="absolute inset-[5%] z-10 overflow-hidden rounded-full border-[5px] border-[#141728] bg-[#1a1d35] shadow-[0_12px_40px_-8px_rgba(0,0,0,0.9),0_0_0_2px_rgba(108,99,255,0.15)]">
+  <img src={avatarUrl} alt="Avatar" className="h-full w-full rounded-full object-cover" draggable={false} />
+</div>
+</div>
+</div>
 
-                {/* Name + Badges */}
-                <div className="flex-1 min-w-0 pb-1">
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <h1 className="text-[1.25rem] sm:text-[1.5rem] lg:text-[1.65rem] font-extrabold text-white leading-tight tracking-tight truncate">
-                      {displayName}
-                    </h1>
-                    {/* Clan / Primary Guild Tag */}
-                    {(dp?.clan || dp?.primary_guild) && (
-                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[0.78rem] font-semibold text-[#a6adca]">
+{/* Name + Badges */}
+<div className="flex-1 min-w-0 pb-1">
+  <div className="flex items-center gap-3 flex-wrap">
+    <h1 className="text-[1.25rem] sm:text-[1.5rem] lg:text-[1.65rem] font-extrabold text-white leading-tight tracking-tight truncate">
+      {displayName}
+    </h1>
+    {/* Clan / Primary Guild Tag */}
+    {(dp?.clan || dp?.primary_guild) && (
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.06] border border-white/[0.08] px-2.5 py-1 text-[0.78rem] font-semibold text-[#a6adca]">
                       {dp?.clan?.badge && (
                           <img src={`https://cdn.discordapp.com/clan-badges/${dp.clan.identity_guild_id}/${dp.clan.badge}.png?size=32`} alt="" className="w-4 h-4 rounded-sm" />
                       )}
-                          {dp?.clan?.tag || dp?.primary_guild?.tag}
+          {dp?.clan?.tag || dp?.primary_guild?.tag}
                     </span>
-                    )}
-                  </div>
-                  <p className="text-[0.82rem] sm:text-[0.9rem] text-[#8a90ad] font-medium mt-0.5">
-                    @{dp?.username || user.username}
-                  </p>
-                  {/* Badges */}
-                  <div className="flex flex-wrap items-center gap-2 mt-3">
-                    {badges.map((badge, i) => (
-                        <span key={i} className="inline-flex items-center gap-1 rounded-full bg-[#5865F2]/12 border border-[#5865F2]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#8a9cff]" title={badge.name}>
+    )}
+  </div>
+  <p className="text-[0.82rem] sm:text-[0.9rem] text-[#8a90ad] font-medium mt-0.5">
+    @{dp?.username || user.username}
+  </p>
+  {/* Badges */}
+  <div className="flex flex-wrap items-center gap-2 mt-3">
+    {badges.map((badge, i) => (
+        <span key={i} className="inline-flex items-center gap-1 rounded-full bg-[#5865F2]/12 border border-[#5865F2]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#8a9cff]" title={badge.name}>
                       <span>{badge.icon}</span>
-                          {badge.name}
+          {badge.name}
                     </span>
-                    ))}
-                    {accountAge && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#23a55a]/12 border border-[#23a55a]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#5ddb8a]">
+    ))}
+    {accountAge && (
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#23a55a]/12 border border-[#23a55a]/25 px-2.5 py-0.5 text-[0.72rem] font-semibold text-[#5ddb8a]">
                       <Award className="w-3 h-3" />
-                          {accountAge} dabei
+          {accountAge} dabei
                     </span>
-                    )}
-                  </div>
-                </div>
+    )}
+  </div>
+</div>
 
-                {/* Quick Actions */}
-                <div className="flex items-center gap-2 sm:pb-1">
-                  <button
-                      onClick={handleCopyId}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[0.8rem] font-medium text-[#8a90ad] hover:bg-white/[0.06] hover:text-white transition-all"
-                      title="User ID kopieren"
-                  >
-                    {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copiedId ? 'Kopiert!' : user.id}
-                  </button>
-                  <a
-                      href={`https://discord.com/users/${user.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-2 text-[0.8rem] font-semibold text-[#8a9cff] hover:bg-[#5865F2]/20 hover:text-white transition-all"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    Discord
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
+{/* Quick Actions */}
+<div className="flex items-center gap-2 sm:pb-1">
+  <button
+      onClick={handleCopyId}
+      className="inline-flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[0.8rem] font-medium text-[#8a90ad] hover:bg-white/[0.06] hover:text-white transition-all"
+      title="User ID kopieren"
+  >
+    {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+    {copiedId ? 'Kopiert!' : user.id}
+  </button>
+  <a
+      href={`https://discord.com/users/${user.id}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 rounded-xl border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-2 text-[0.8rem] font-semibold text-[#8a9cff] hover:bg-[#5865F2]/20 hover:text-white transition-all"
+  >
+    <ExternalLink className="w-3.5 h-3.5" />
+    Discord
+  </a>
+</div>
+</div>
+</div>
+</div>
 
-          {/* ═══ Tab Navigation ═══ */}
-          <div className="flex items-center gap-1 rounded-2xl border border-[#2d3246] bg-[#131625]/80 p-1.5 overflow-x-auto">
-            {TABS.map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.id;
-              return (
-                  <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={cn(
-                          'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[0.76rem] font-semibold transition-all duration-200 whitespace-nowrap',
-                          active
-                              ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white shadow-[0_0_12px_rgba(75,70,200,0.1)]'
-                              : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
-                      )}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {tab.label}
-                  </button>
-              );
-            })}
-          </div>
+{/* ═══ Tab Navigation ═══ */}
+<div className="flex items-center gap-1 rounded-2xl border border-[#2d3246] bg-[#131625]/80 p-1.5 overflow-x-auto">
+  {TABS.map((tab) => {
+    const Icon = tab.icon;
+    const active = activeTab === tab.id;
+    return (
+        <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={cn(
+                'inline-flex items-center gap-2 rounded-lg px-3 py-2 text-[0.76rem] font-semibold transition-all duration-200 whitespace-nowrap',
+                active
+                    ? 'bg-[#4b46c8]/15 border border-[#4b46c8]/30 text-white shadow-[0_0_12px_rgba(75,70,200,0.1)]'
+                    : 'border border-transparent text-[#6b7194] hover:text-[#a6adca] hover:bg-white/[0.03]',
+            )}
+        >
+          <Icon className="w-4 h-4" />
+          {tab.label}
+        </button>
+    );
+  })}
+</div>
 
-          {/* ═══ Tab Content ═══ */}
-          {activeTab === 'overview' && (
-              <OverviewTab
-                  stats={stats}
-                  statsLoading={statsLoading}
-                  statsError={statsError}
-                  createdAt={createdAt}
-                  accountAge={accountAge}
-                  user={user}
-              />
-          )}
-          {activeTab === 'stats' && (
-              <StatsTab
-                  stats={stats}
-                  loading={statsLoading}
-                  error={statsError}
-                  createdAt={createdAt}
-                  accountAge={accountAge}
-                  username={dp?.username || user.username}
-                  guildStats={guildStats}
-                  guildStatsLoading={guildStatsLoading}
-                  guildStatsError={guildStatsError}
-                  guildPeriod={guildPeriod}
-                  onGuildPeriodChange={setGuildPeriod}
-              />
-          )}
-          {activeTab === 'privacy' && (
-              <PrivacyTab
-                  privacy={privacy}
-                  privacyLoading={privacyLoading}
-                  privacyError={privacyError}
-                  optoutBusy={optoutBusy}
-                  optoutError={optoutError}
-                  onOptoutToggle={handleOptoutToggle}
-                  purgeOpen={purgeOpen}
-                  setPurgeOpen={setPurgeOpen}
-                  purgeBusy={purgeBusy}
-                  purgeError={purgeError}
-                  purgeResult={purgeResult}
-                  onPurge={handlePurge}
-              />
-          )}
-        </div>
-      </div>
-  );
+{/* ═══ Tab Content ═══ */}
+{activeTab === 'overview' && (
+    <OverviewTab
+        stats={stats}
+        statsLoading={statsLoading}
+        statsError={statsError}
+        createdAt={createdAt}
+        accountAge={accountAge}
+        user={user}
+    />
+)}
+{activeTab === 'stats' && (
+    <StatsTab
+        stats={stats}
+        loading={statsLoading}
+        error={statsError}
+        createdAt={createdAt}
+        accountAge={accountAge}
+        username={dp?.username || user.username}
+        guildStats={guildStats}
+        guildStatsLoading={guildStatsLoading}
+        guildStatsError={guildStatsError}
+        guildPeriod={guildPeriod}
+        onGuildPeriodChange={setGuildPeriod}
+    />
+)}
+{activeTab === 'privacy' && (
+    <PrivacyTab
+        privacy={privacy}
+        privacyLoading={privacyLoading}
+        privacyError={privacyError}
+        optoutBusy={optoutBusy}
+        optoutError={optoutError}
+        onOptoutToggle={handleOptoutToggle}
+        purgeOpen={purgeOpen}
+        setPurgeOpen={setPurgeOpen}
+        purgeBusy={purgeBusy}
+        purgeError={purgeError}
+        purgeResult={purgeResult}
+        onPurge={handlePurge}
+    />
+)}
+</div>
+</div>
+);
 };
 
 // ─── Section Card ───
@@ -521,18 +521,38 @@ const OverviewTab: React.FC<{
           <StatMini icon={<Trophy className="w-4 h-4" />} label="Net Worth" value={highlights?.net_worth != null ? formatNumber(highlights.net_worth) : '–'} sub={highlights?.active_job || 'Economy-Highlight'} color="amber" />
         </div>
 
-        <div className={cn('grid grid-cols-1 items-start gap-3 xl:gap-3', highlights && (highlights.active_job || highlights.best_streak != null) ? 'lg:grid-cols-[minmax(0,1fr)_minmax(250px,0.72fr)]' : 'lg:grid-cols-1')}>
-          <SectionCard className={cn("min-w-0 !p-3 sm:!p-3.5", !(highlights && (highlights.active_job || highlights.best_streak != null)) && "lg:max-w-[700px]")}>
+        <div className={cn('grid grid-cols-1 items-start gap-3 xl:gap-3', highlights && (highlights.active_job || highlights.best_streak != null) ? 'lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]' : 'lg:grid-cols-1')}>
+          <SectionCard className={cn("min-w-0 !p-4 sm:!p-5", !(highlights && (highlights.active_job || highlights.best_streak != null)) && "lg:max-w-[760px]")}>
             <SectionHeader icon={<Activity className="w-5 h-5" />} title="Aktivität" subtitle="Aktivitätsübersicht der letzten 26 Wochen" />
             <ContributionGrid stats={stats} />
           </SectionCard>
 
           {highlights && (highlights.active_job || highlights.best_streak != null) && (
-              <SectionCard className="min-w-0">
+              <SectionCard className="min-w-0 !p-4 sm:!p-5">
                 <SectionHeader icon={<Sparkles className="w-5 h-5" />} title="Highlights" subtitle="Besondere Profilwerte" />
-                <div className="grid grid-cols-1 gap-2.5">
-                  {highlights.active_job && <StatMini icon={<Briefcase className="w-4 h-4" />} label="Aktiver Job" value={highlights.active_job} color="cyan" />}
-                  {highlights.best_streak != null && <StatMini icon={<Zap className="w-4 h-4" />} label="Beste Vote-Streak" value={`${highlights.best_streak} Tage`} color="rose" />}
+                <div className="grid grid-cols-1 gap-3">
+                  {highlights.active_job && (
+                      <div className="flex min-h-[88px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-4 py-4 sm:px-5 transition-all hover:border-[#3d4260]">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#7de3ff]/10 text-[#7de3ff]">
+                          <Briefcase className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#6b7194]">Aktiver Job</p>
+                          <p className="mt-1.5 truncate text-[1.15rem] font-bold text-[#dbe3ff]">{highlights.active_job}</p>
+                        </div>
+                      </div>
+                  )}
+                  {highlights.best_streak != null && (
+                      <div className="flex min-h-[88px] items-center gap-4 rounded-[1.1rem] border border-[#2d3246] bg-[#141728]/60 px-4 py-4 sm:px-5 transition-all hover:border-[#3d4260]">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#f23f5e]/10 text-[#f87185]">
+                          <Zap className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#6b7194]">Beste Vote-Streak</p>
+                          <p className="mt-1.5 text-[1.15rem] font-bold text-[#dbe3ff]">{highlights.best_streak} Tage</p>
+                        </div>
+                      </div>
+                  )}
                 </div>
               </SectionCard>
           )}
@@ -597,7 +617,7 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
       <div className="min-w-0">
         <div className="overflow-x-auto pb-1">
           <div className="w-fit min-w-0">
-            <div className="mb-2 ml-8 grid h-4 grid-cols-[repeat(26,13px)] gap-x-[4px] text-[0.62rem] text-[#858092]">
+            <div className="mb-2 ml-8 grid h-4 grid-cols-[repeat(26,15px)] gap-x-[5px] text-[0.66rem] text-[#858092]">
               {monthLabels.map((month) => (
                   <span key={`${month.label}-${month.col}`} style={{ gridColumnStart: month.col }} className="whitespace-nowrap">
                 {month.label}
@@ -608,15 +628,27 @@ const ContributionGrid: React.FC<{ stats: UserStats | null }> = ({ stats }) => {
               <div className="flex w-6 shrink-0 flex-col justify-between py-0.5 text-[0.62rem] text-[#858092]">
                 <span>Mo</span><span>Mi</span><span>Fr</span>
               </div>
-              <div className="grid grid-flow-col grid-rows-7 gap-[4px]">
+              <div className="grid grid-flow-col grid-rows-7 gap-[5px]">
                 {cells.map((cell) => {
                   const level = cell.value <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((cell.value / max) * 4)));
+                  const dateLabel = cell.date.toLocaleDateString('de-DE', {
+                    weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
+                  });
+                  const tooltipText = hasData
+                      ? `Ca. ${cell.value.toFixed(1)} Aktivität/Tag · aus Zeitraumwerten abgeleitet`
+                      : 'Keine Aktivitätsdaten';
                   return (
-                      <div
-                          key={cell.key}
-                          title={`${cell.date.toLocaleDateString('de-DE')}: ${hasData ? `ca. ${cell.value.toFixed(1)} Aktivität/Tag (aus Zeitraumwerten abgeleitet)` : 'Keine Aktivitätsdaten'}`}
-                          className={cn('h-[13px] w-[13px] rounded-[3px] transition-colors', colors[hasData ? level : 0])}
-                      />
+                      <div key={cell.key} className="group/cell relative">
+                        <div
+                            aria-label={`${dateLabel}: ${tooltipText}`}
+                            tabIndex={0}
+                            className={cn('h-[15px] w-[15px] cursor-help rounded-[3px] outline-none transition-all duration-150 hover:scale-125 hover:ring-2 hover:ring-white/40 focus-visible:scale-125 focus-visible:ring-2 focus-visible:ring-[#7de3ff]', colors[hasData ? level : 0])}
+                        />
+                        <div role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 hidden w-max max-w-[230px] -translate-x-1/2 rounded-lg border border-[#3d4260] bg-[#0d1020] px-3 py-2 text-[0.7rem] leading-relaxed text-[#dbe3ff] shadow-[0_8px_28px_rgba(0,0,0,0.45)] group-hover/cell:block group-focus-within/cell:block">
+                          <span className="block font-semibold text-white">{dateLabel}</span>
+                          <span className="text-[#a6adca]">{tooltipText}</span>
+                        </div>
+                      </div>
                   );
                 })}
               </div>
